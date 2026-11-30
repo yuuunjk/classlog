@@ -1580,6 +1580,15 @@ table.stu-table{min-width:1420px !important;}
 /* v2.3.3: 손터치 필기 시 화면 스크롤 방지 */
 #memoCanvas{touch-action:none !important;-webkit-user-select:none !important;user-select:none !important;}
 
+/* v2.4.0: 출결 세부 3줄 정렬 + 공휴일 라벨 */
+#attTable{table-layout:auto !important;}
+#attBody td,#attTable th{white-space:normal !important;word-break:keep-all;}
+.att-sub-wrap{display:flex;flex-direction:column;gap:2px;line-height:1.4;min-width:148px;}
+.att-sub-main{font-weight:800;color:var(--ink);}
+.att-sub-date{font-size:14px;color:var(--ink-2);}
+.att-sub-meta{font-size:14px;color:var(--ink-3);}
+.att-hol-dot{font-style:normal;font-size:13px;font-weight:800;margin-left:3px;color:#C55347;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2542,7 +2551,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.3.3</span>
+          <span class="hd-chip blue">v2.4.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3944,6 +3953,76 @@ td,td.tl{font-size:16px}
       '<button class="doc-pill ' + (oOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">' + (oOk ? "확인서 제출 ✓" : "확인서 미제출") + '</button>' +
     '</div>';
   }
+
+  var KR_HOLIDAYS = {
+    "2025-01-01":1,"2025-01-28":1,"2025-01-29":1,"2025-01-30":1,"2025-03-01":1,"2025-03-03":1,
+    "2025-05-05":1,"2025-05-06":1,"2025-06-06":1,"2025-08-15":1,"2025-10-03":1,"2025-10-05":1,
+    "2025-10-06":1,"2025-10-07":1,"2025-10-08":1,"2025-10-09":1,"2025-12-25":1,
+    "2026-01-01":1,"2026-02-16":1,"2026-02-17":1,"2026-02-18":1,"2026-03-01":1,"2026-03-02":1,
+    "2026-05-05":1,"2026-05-24":1,"2026-05-25":1,"2026-06-03":1,"2026-06-06":1,"2026-08-15":1,
+    "2026-08-17":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,"2026-10-03":1,"2026-10-05":1,
+    "2026-10-09":1,"2026-12-25":1,
+    "2027-01-01":1,"2027-02-06":1,"2027-02-07":1,"2027-02-08":1,"2027-02-09":1,"2027-03-01":1,
+    "2027-05-05":1,"2027-05-13":1,"2027-06-06":1,"2027-08-15":1,"2027-08-16":1,"2027-09-14":1,
+    "2027-09-15":1,"2027-09-16":1,"2027-10-03":1,"2027-10-04":1,"2027-10-09":1,"2027-10-11":1,"2027-12-25":1
+  };
+  function isHolidayOrWeekend(iso){
+    var d = parseISO(iso);
+    var dow = d.getDay();
+    return dow === 0 || dow === 6 || !!KR_HOLIDAYS[iso];
+  }
+  function parseShortDateToken(tok){
+    var m = tok.match(/^(\d{2,4})\.(\d{1,2})\.(\d{1,2})\.?$/);
+    if(!m) return null;
+    var y = m[1].length === 2 ? ("20" + m[1]) : m[1];
+    return y + "-" + pad(Number(m[2])) + "-" + pad(Number(m[3]));
+  }
+  function parseAttRange(a){
+    var src = (a && (a.sub || "") + " " + (a.reason || "")) || "";
+    var m = src.match(/(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)\s*~\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)/);
+    if(!m) return null;
+    var sIso = parseShortDateToken(m[1]), eIso = parseShortDateToken(m[2]);
+    if(!sIso || !eIso || eIso < sIso) return null;
+    return {start: sIso, end: eIso};
+  }
+  function attEntriesForDate(iso){
+    var rec = dayOf(iso);
+    var direct = (rec && rec.attendance) ? rec.attendance.map(function(a){
+      return Object.assign({}, a, {_srcDate: iso, _isSpan: false});
+    }) : [];
+    var seen = {};
+    direct.forEach(function(a){ seen[a.no] = true; });
+    if(isHolidayOrWeekend(iso)) return direct;
+    Object.keys(DB.days || {}).sort().forEach(function(srcIso){
+      if(srcIso === iso) return;
+      var day = DB.days[srcIso];
+      if(!day || !day.attendance) return;
+      day.attendance.forEach(function(a){
+        if(seen[a.no]) return;
+        var rng = parseAttRange(a);
+        if(!rng || iso < rng.start || iso > rng.end) return;
+        if(a.excludedDates && a.excludedDates.indexOf(iso) >= 0) return;
+        seen[a.no] = true;
+        direct.push(Object.assign({}, a, {_srcDate: srcIso, _isSpan: true}));
+      });
+    });
+    return direct;
+  }
+  function formatSubHtml(sub){
+    if(!sub) return "—";
+    var m = String(sub).match(/^(.+?)\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?\s*~\s*\d{2,4}\.\d{1,2}\.\d{1,2}\.?)\s*(.*)$/);
+    if(m){
+      var head = m[1].replace(/[·,\s]+$/,"").trim();
+      var rng = m[2].replace(/\s+/g,"");
+      var tail = m[3].replace(/^[·,\s]+/,"").trim();
+      return '<div class="att-sub-wrap">' +
+        '<div class="att-sub-main">' + esc(head) + '</div>' +
+        '<div class="att-sub-date">' + esc(rng) + '</div>' +
+        (tail ? '<div class="att-sub-meta">' + esc(tail) + '</div>' : '') +
+      '</div>';
+    }
+    return '<div class="att-sub-wrap"><div class="att-sub-main">' + esc(sub) + '</div></div>';
+  }
   var admDate = TODAY_ISO;
   function renderAttCal(){
     var grid = $("#attCalGrid");
@@ -3963,17 +4042,17 @@ td,td.tl{font-size:16px}
       var iso = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
       var dow = d.getDay();
       var inM = d.getMonth() === m;
-      var rec = dayOf(iso);
-      var atts = (rec && rec.attendance) ? rec.attendance : [];
-      var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + (dow===0 ? " sun wknd" : dow===6 ? " sat wknd" : "");
+      var hol = !!KR_HOLIDAYS[iso];
+      var atts = attEntriesForDate(iso);
+      var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + ((dow===0 || hol) ? " sun wknd" : dow===6 ? " sat wknd" : "");
       var tags = atts.slice(0, 3).map(function(a){
         var nm = nameOf(a.no);
-        var lbl = a.sub || STATUS[a.s].label;
-        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + lbl + ")" + (a.reason ? " · " + a.reason : "")) + '">' + esc(nm + "(" + lbl + ")") + '</span>';
+        var shortSub = (a.sub || STATUS[a.s].label).split(/\s+/)[0];
+        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + (a.sub || STATUS[a.s].label) + ")" + (a.reason ? " · " + a.reason : "")) + '">' + esc(nm + "(" + shortSub + ")") + '</span>';
       }).join("");
       if(atts.length > 3) tags += '<span class="att-cal-more">+' + (atts.length - 3) + '명</span>';
       html += '<button class="' + cls + '" data-attdate="' + iso + '" type="button">' +
-        '<div class="att-cal-top"><span>' + d.getDate() + '</span></div>' +
+        '<div class="att-cal-top"><span>' + d.getDate() + (hol ? '<em class="att-hol-dot">공휴일</em>' : '') + '</span></div>' +
         '<div class="att-cal-items">' + tags + '</div>' +
       '</button>';
     }
@@ -3986,19 +4065,20 @@ td,td.tl{font-size:16px}
     if(!modal) return;
     var d = parseISO(iso);
     $("#admTitle").textContent = (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ") 출결 상세";
-    var rec = dayOf(iso);
-    var atts = (rec && rec.attendance) ? rec.attendance.slice().sort(function(a,b){ return a.no - b.no; }) : [];
-    $("#admSub").textContent = atts.length ? ("특이사항 " + atts.length + "명 · 서류 제출 여부를 바로 체크할 수 있어요") : "이 날은 전원이 출석했어요 🌿";
+    var atts = attEntriesForDate(iso).slice().sort(function(a,b){ return a.no - b.no; });
+    $("#admSub").textContent = atts.length ? ("특이사항 " + atts.length + "명 · 서류 체크 및 비수업일 개별 제외 가능") : "이 날은 전원이 출석했어요 🌿";
     $("#admBody").innerHTML = atts.length ? atts.map(function(a){
-      var r = {date:iso, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}};
+      var srcDate = a._srcDate || iso;
+      var r = {date:srcDate, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}};
       return '<div class="adm-row">' +
         '<div class="adm-row-top">' +
           '<span class="bdg ' + a.s + '">' + STATUS[a.s].short + '</span>' +
           '<b>' + a.no + '번 ' + esc(nameOf(a.no)) + '</b>' +
           '<span style="font-size:12px;color:var(--ink-3)">' + esc(a.sub || STATUS[a.s].label) + '</span>' +
-          '<span style="margin-left:auto;display:flex;gap:4px">' +
-            '<button class="icon-btn" data-aedit="' + iso + '|' + a.no + '" type="button" title="수정">✏️</button>' +
-            '<button class="icon-btn" data-adel="' + iso + '|' + a.no + '" type="button" title="삭제">✕</button>' +
+          '<span style="margin-left:auto;display:flex;gap:4px;align-items:center">' +
+            (a._isSpan ? '<button class="btn sm ghost" data-aexclude="' + srcDate + '|' + a.no + '|' + iso + '" type="button" title="이 날만 달력에서 제외">이날 제외</button>' : '') +
+            '<button class="icon-btn" data-aedit="' + srcDate + '|' + a.no + '" type="button" title="수정">✏️</button>' +
+            (a._isSpan ? '' : '<button class="icon-btn" data-adel="' + srcDate + '|' + a.no + '" type="button" title="전체 삭제">✕</button>') +
           '</span>' +
         '</div>' +
         (a.reason ? '<div class="adm-reason">사유: ' + esc(a.reason) + '</div>' : '') +
@@ -4034,7 +4114,7 @@ td,td.tl{font-size:16px}
         '<td class="ro">' + r.no + '</td>' +
         '<td class="tl">' + esc(nameOf(r.no)) + '</td>' +
         '<td><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></td>' +
-        '<td>' + esc(r.sub || "—") + '</td>' +
+        '<td>' + formatSubHtml(r.sub) + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
         '<td>' + renderDocCell(r) + '</td>' +
         '<td><button class="icon-btn" data-aedit="' + r.date + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
@@ -5910,6 +5990,21 @@ td,td.tl{font-size:16px}
               item.docs[field] = !item.docs[field];
             }
             save(); renderAtt(); openAttDayModal(admDate);
+          }
+        }
+        return;
+      }
+      var ex = e.target.closest("[data-aexclude]");
+      if(ex){
+        var ep = ex.dataset.aexclude.split("|");
+        var recEx = dayOf(ep[0]);
+        if(recEx && recEx.attendance){
+          var itemEx = recEx.attendance.filter(function(a){ return a.no === Number(ep[1]); })[0];
+          if(itemEx){
+            itemEx.excludedDates = itemEx.excludedDates || [];
+            if(itemEx.excludedDates.indexOf(ep[2]) < 0) itemEx.excludedDates.push(ep[2]);
+            save(); renderAll(); openAttDayModal(admDate);
+            toast(mdLabel(ep[2]) + " 하루만 달력에서 제외했어요.");
           }
         }
         return;
