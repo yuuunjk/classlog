@@ -1458,6 +1458,13 @@ a.ev-link:hover{background:#FFF4D6;border-color:#E5C66B;transform:translateY(-1p
 .wd-foot{font-size:13.5px !important;padding-top:6px !important;}
 .week-nav2 b{font-size:14px !important;}
 
+/* v2.0.6: 학생기초자료 주소·연락처 겹침 방지 */
+table.stu-table{min-width:1320px !important;}
+.stu-table th:nth-child(5){width:260px !important;}
+.stu-table th:nth-child(6),.stu-table th:nth-child(8),.stu-table th:nth-child(10){width:136px !important;}
+.stu-table td.ro-cell{overflow:hidden;text-overflow:ellipsis;}
+.stu-table td.ro-cell:nth-child(5),.stu-table td.ro-cell:nth-child(12){white-space:normal !important;word-break:keep-all;line-height:1.35;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1940,6 +1947,11 @@ td,td.tl{font-size:16px}
         <div class="card-head">
           <div class="card-title"><span class="ic">🧾</span>출결 기록 <span class="muted" id="attMonthLabel">—</span></div>
           <div class="head-right">
+            <div class="week-nav2" aria-label="출결 월 이동">
+              <button class="icon-btn" id="attPrevM" type="button" aria-label="이전 달">‹</button>
+              <b id="attMonthNav">2026년 11월</b>
+              <button class="icon-btn" id="attNextM" type="button" aria-label="다음 달">›</button>
+            </div>
             <button class="btn-mini" id="attAddBtn" type="button">＋ 출결 등록</button>
             <button class="btn-mini ghost" id="attCsvBtn" type="button">📥 CSV</button>
           </div>
@@ -2013,7 +2025,7 @@ td,td.tl{font-size:16px}
     <div id="stuContent" hidden>
       <section class="card">
         <div class="card-head">
-          <div class="card-title"><span class="ic">🧑‍🎓</span>학생기초자료 <span class="muted" id="stuCount">24명</span></div>
+          <div class="card-title"><span class="ic">🧒</span>학생기초자료 <span class="muted" id="stuCount">24명</span></div>
           <div class="head-right">
             <span class="hd-chip green" id="stuLockChip">🔓 잠금 해제 · 5분</span>
             <button class="btn-mini ghost" id="stuSync" type="button">🔄 시트에서 불러오기</button>
@@ -2044,10 +2056,19 @@ td,td.tl{font-size:16px}
             <button class="btn-mini" id="counselNew" type="button">＋ 새 기록</button>
           </div>
         </div>
+        <div class="filter-chips" id="counselTargetTabs" style="margin-bottom:6px">
+          <button class="fchip on" data-ct="all" type="button">전체</button>
+          <button class="fchip" data-ct="student" type="button">🧒 학생</button>
+          <button class="fchip" data-ct="parent" type="button">👨‍👩‍👧 학부모</button>
+        </div>
         <div class="filter-chips" id="counselFilters"></div>
         <div class="c-form" id="counselForm" hidden>
           <div class="row">
             <select id="cNo" aria-label="학생"></select>
+            <select id="cTarget" aria-label="상담 대상">
+              <option value="student">🧒 학생</option>
+              <option value="parent">👨‍👩‍👧 학부모</option>
+            </select>
             <select id="cType" aria-label="상담 종류">
               <option>학생 면담</option><option>학부모 상담</option><option>출결 연락</option><option>생활 지도</option>
             </select>
@@ -2475,7 +2496,7 @@ td,td.tl{font-size:16px}
 <div class="modal" id="stuModal" aria-hidden="true">
   <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="mhead">
-      <div class="micon" style="background:linear-gradient(150deg,#EAF6EC,#CFEAD6)">🧑‍🎓</div>
+      <div class="micon" style="background:linear-gradient(150deg,#EAF6EC,#CFEAD6)">🧒</div>
       <div><h2 id="smTitle">학생 추가</h2><p>시트 ‘학생기초자료’ 탭에 한 줄로 저장돼요</p></div>
       <button class="mx" id="smClose" type="button" aria-label="닫기">✕</button>
     </div>
@@ -3674,7 +3695,7 @@ td,td.tl{font-size:16px}
   /* ============================================================
      ③ 출결 기록
      ============================================================ */
-  var attFilter = "all", attQuery = "";
+  var attFilter = "all", attQuery = "", attMonth = { y: Number(TODAY_ISO.slice(0,4)), m: Number(TODAY_ISO.slice(5,7)) - 1 };
 
   function allAttendance(){
     var out = [];
@@ -3686,17 +3707,19 @@ td,td.tl{font-size:16px}
   }
 
   function renderAtt(){
+    var ym = attMonth.y + "-" + pad(attMonth.m + 1);
+    var ymKo = attMonth.y + "년 " + (attMonth.m + 1) + "월";
+    if($("#attMonthNav")) $("#attMonthNav").textContent = ymKo;
     var rows = allAttendance();
-    var mk = TODAY_ISO.slice(0, 7);
-    var thisMonth = rows.filter(function(r){ return r.date.slice(0,7) === mk; });
-    $("#attMonthLabel").textContent = monthText() + " · " + thisMonth.length + "건";
+    var thisMonth = rows.filter(function(r){ return r.date.slice(0,7) === ym; });
+    $("#attMonthLabel").textContent = ymKo + " · " + thisMonth.length + "건";
     $("#attFilters").innerHTML = [["all","전체"],["abs","결석"],["late","지각"],["early","조퇴"],["field","체험학습"]]
       .map(function(f){
         var n = f[0] === "all" ? thisMonth.length : thisMonth.filter(function(r){ return bucketOf(r.s, r.sub) === f[0]; }).length;
         return '<button class="fchip' + (attFilter === f[0] ? " on" : "") + '" data-f="' + f[0] + '" type="button">' + f[1] + ' ' + n + '</button>';
       }).join("");
 
-    var list = rows.filter(function(r){
+    var list = thisMonth.filter(function(r){
       if(attFilter !== "all" && bucketOf(r.s, r.sub) !== attFilter) return false;
       if(attQuery && String(r.no) !== attQuery && nameOf(r.no).indexOf(attQuery) < 0) return false;
       return true;
@@ -3715,7 +3738,7 @@ td,td.tl{font-size:16px}
       '</tr>';
     }).join("") : '<tr><td colspan="7" style="padding:16px;font-size:10px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
 
-    var t = monthTotals(NOW_D.getFullYear(), NOW_D.getMonth());
+    var t = monthTotals(attMonth.y, attMonth.m);
     var total = t.att + t.late + t.early + t.abs + t.field;
     $("#attRateChip").textContent = "출석률 " + (total ? pct(presentOf(t), total).toFixed(1) : "—") + "%";
     $("#attStats").innerHTML = [["att","출석",t.att],["late","지각",t.late],["early","조퇴",t.early],["abs","결석",t.abs],["field","체험학습",t.field]]
@@ -3852,22 +3875,32 @@ td,td.tl{font-size:16px}
   /* ============================================================
      ⑤ 상담
      ============================================================ */
-  var cFilter = null, cEditId = null;
+  var cFilter = null, cTargetFilter = "all", cEditId = null;
+  function targetOfCounsel(r){ if(r && (r.target === "student" || r.target === "parent")) return r.target; return /학부모|보호자|어머니|아버지|출결 연락/.test((r && r.type) || "") ? "parent" : "student"; }
 
   function renderCounsel(){
-    $("#counselCount").textContent = DB.counsel.length + "건";
-    var nos = Array.from(new Set(DB.counsel.map(function(r){ return r.no; }))).sort(function(a,b){ return a-b; });
-    $("#counselFilters").innerHTML = '<button class="fchip' + (cFilter === null ? " on" : "") + '" data-no="all" type="button">전체 ' + DB.counsel.length + '</button>' +
+    var stuCnt = DB.counsel.filter(function(r){ return targetOfCounsel(r) === "student"; }).length;
+    var parCnt = DB.counsel.filter(function(r){ return targetOfCounsel(r) === "parent"; }).length;
+    if($("#counselTargetTabs")){
+      $("#counselTargetTabs").innerHTML =
+        '<button class="fchip' + (cTargetFilter === "all" ? " on" : "") + '" data-ct="all" type="button">전체 ' + DB.counsel.length + '</button>' +
+        '<button class="fchip' + (cTargetFilter === "student" ? " on" : "") + '" data-ct="student" type="button">🧒 학생 ' + stuCnt + '</button>' +
+        '<button class="fchip' + (cTargetFilter === "parent" ? " on" : "") + '" data-ct="parent" type="button">👨‍👩‍👧 학부모 ' + parCnt + '</button>';
+    }
+    var baseList = DB.counsel.filter(function(r){ return cTargetFilter === "all" || targetOfCounsel(r) === cTargetFilter; });
+    $("#counselCount").textContent = baseList.length + "건";
+    var nos = Array.from(new Set(baseList.map(function(r){ return r.no; }))).sort(function(a,b){ return a-b; });
+    $("#counselFilters").innerHTML = '<button class="fchip' + (cFilter === null ? " on" : "") + '" data-no="all" type="button">전체 ' + baseList.length + '</button>' +
       nos.map(function(no){
         return '<button class="fchip' + (cFilter === no ? " on" : "") + '" data-no="' + no + '" type="button">#' + esc(nameOf(no)) + '</button>';
       }).join("");
 
-    var list = DB.counsel.filter(function(r){ return cFilter === null || r.no === cFilter; });
+    var list = baseList.filter(function(r){ return cFilter === null || r.no === cFilter; });
     $("#counselList").innerHTML = list.length ? list.map(function(r){
       return '<article class="c-rec" data-cid="' + r.id + '">' +
         '<div class="c-date"><b>' + esc(r.date) + '</b><span>' + esc(r.dow) + '</span></div>' +
         '<div class="c-main">' +
-          '<div class="c-top"><span class="c-type">' + esc(r.type) + '</span><b>' + esc(r.title) + '</b>' +
+          '<div class="c-top"><span class="c-type">' + (targetOfCounsel(r) === "parent" ? "👨‍👩‍👧 학부모" : "🧒 학생") + ' · ' + esc(r.type) + '</span><b>' + esc(r.title) + '</b>' +
             '<button class="c-name" data-no="' + r.no + '" type="button">#' + esc(nameOf(r.no)) + '</button>' +
             '<span class="acts" style="margin-left:auto;display:flex;gap:2px">' +
               '<button class="icon-btn" data-cedit="' + r.id + '" type="button" title="수정" aria-label="상담 기록 수정">✏️</button>' +
@@ -3951,12 +3984,14 @@ td,td.tl{font-size:16px}
     if(rec){
       cEditId = rec.id;
       $("#cNo").value = String(rec.no);
+      if($("#cTarget")) $("#cTarget").value = targetOfCounsel(rec);
       $("#cType").value = rec.type;
       $("#cDate").value = rec.date;
       $("#cBody").value = rec.body;
     } else {
       cEditId = null;
       if(cFilter) $("#cNo").value = String(cFilter);
+      if($("#cTarget")) $("#cTarget").value = (cTargetFilter === "parent" ? "parent" : "student");
       $("#cDate").value = mdLabel(TODAY_ISO);
       $("#cBody").value = "";
     }
@@ -5512,6 +5547,14 @@ td,td.tl{font-size:16px}
       attFilter = b.dataset.f; renderAtt();
     });
     $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); renderAtt(); });
+    if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
+      attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
+      renderAtt();
+    });
+    if($("#attNextM")) $("#attNextM").addEventListener("click", function(){
+      attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
+      renderAtt();
+    });
     $("#attAddBtn").addEventListener("click", function(){ openWizard({}); });
     $("#attBody").addEventListener("click", function(e){
       var ed = e.target.closest("[data-aedit]");
@@ -5539,7 +5582,7 @@ td,td.tl{font-size:16px}
         var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "출결기록_" + TODAY_ISO.slice(0,7) + ".csv";
+        a.download = "출결기록_" + attMonth.y + "-" + pad(attMonth.m + 1) + ".csv";
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         toast("출결 기록을 CSV로 내보냈어요.");
       }catch(e){ toast("이 브라우저에서는 내보내기를 지원하지 않아요."); }
@@ -5609,6 +5652,13 @@ td,td.tl{font-size:16px}
       cFilter = b.dataset.no === "all" ? null : Number(b.dataset.no);
       renderCounsel();
     });
+    if($("#counselTargetTabs")) $("#counselTargetTabs").addEventListener("click", function(e){
+      var b = e.target.closest("[data-ct]"); if(!b) return;
+      cTargetFilter = b.dataset.ct; cFilter = null; renderCounsel();
+    });
+    if($("#cType")) $("#cType").addEventListener("change", function(){
+      if($("#cTarget")) $("#cTarget").value = /학부모|출결 연락/.test(this.value) ? "parent" : "student";
+    });
     $("#counselNew").addEventListener("click", function(){ openCounselForm(null); });
     $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
     $("#cSave").addEventListener("click", function(){
@@ -5620,11 +5670,11 @@ td,td.tl{font-size:16px}
       if(cEditId){
         var rec = DB.counsel.filter(function(r){ return r.id === cEditId; })[0];
         if(rec){
-          rec.no = no; rec.type = $("#cType").value; rec.date = date; rec.body = body;
+          rec.no = no; rec.target = $("#cTarget") ? $("#cTarget").value : targetOfCounsel({type:$("#cType").value}); rec.type = $("#cType").value; rec.date = date; rec.body = body;
           rec.title = body.split(/[.\n]/)[0].slice(0, 34);
         }
       } else {
-        DB.counsel.unshift({id:Date.now(), date:date, dow:dow, no:no, type:$("#cType").value,
+        DB.counsel.unshift({id:Date.now(), date:date, dow:dow, no:no, target:($("#cTarget") ? $("#cTarget").value : "student"), type:$("#cType").value,
           title:body.split(/[.\n]/)[0].slice(0, 34), body:body, next:"다음 시간에 이어서 확인"});
       }
       cEditId = null;
