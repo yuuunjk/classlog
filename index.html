@@ -4998,10 +4998,14 @@ td,td.tl{font-size:16px}
     $("#wzSubCustom").value = wz.subCustom;
     $("#wzSubCustom").disabled = !subs.length;
     if(isField){
+      var dDef = (wz.date || TODAY_ISO).slice(2).replace(/-/g,".") + ".";
+      if(!wz.fieldStart) wz.fieldStart = dDef;
+      if(!wz.fieldEnd) wz.fieldEnd = dDef;
+      if(!wz.fieldDays) wz.fieldDays = "1";
       $("#wzFieldStart").value = wz.fieldStart;
       $("#wzFieldEnd").value = wz.fieldEnd;
       $("#wzFieldDays").value = wz.fieldDays;
-      $("#wzFieldDest").value = wz.fieldDest;
+      $("#wzFieldDest").value = wz.fieldDest || "";
       var curD = Math.max(0, Number(wz.fieldDays) || 0);
       var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
       $("#wzFieldAcc").textContent = "학년도 누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
