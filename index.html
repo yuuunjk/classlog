@@ -1547,6 +1547,17 @@ table.stu-table{min-width:1420px !important;}
 .top{margin-bottom:14px !important;}
 .view{margin-top:8px !important;}
 
+/* v2.3.0: 출결등록 4단계 통합 및 체험학습 입력칸 */
+.wz-sub-inline,.wz-field-box{margin-top:10px;padding:12px;border-radius:14px;background:#FAF5E9;border:1px solid #E7DCC4;}
+.wz-f-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.wz-f-row:last-child{margin-bottom:0;}
+.wz-f-lbl{font-size:14px;font-weight:800;color:#6E5F47;min-width:44px;}
+.wz-f-date{width:104px !important;margin-top:0 !important;text-align:center;}
+.wz-f-days{width:64px !important;margin-top:0 !important;text-align:center;}
+.wz-f-unit{font-size:15.5px;font-weight:700;color:#4B4030;}
+.wz-f-acc{background:#EAF3FC;border:1px solid #BBD6F0;color:#1D4F7A;font-size:14px;font-weight:800;padding:5px 10px;border-radius:10px;white-space:nowrap;}
+.wz-f-dest{flex:1;min-width:170px;margin-top:0 !important;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1857,7 +1868,7 @@ td,td.tl{font-size:16px}
           </div>
           <div class="att-nums" id="attNums"></div>
           <div class="att-chips" id="attChips"></div>
-          <button class="add-checkin" id="openCheckin" type="button">＋ 출결 등록 <span class="sub">학생 → 출결 → 세부 → 사유 → 등록</span></button>
+          <button class="add-checkin" id="openCheckin" type="button">＋ 출결 등록 <span class="sub">1. 학생 → 2. 출결(세부) → 3. 사유 → 4. 확인</span></button>
         </section>
 
         <section class="card sched-card">
@@ -2276,31 +2287,42 @@ td,td.tl{font-size:16px}
         <div class="cist-picked" id="wzPicked"></div>
       </section>
 
-      <!-- ② 출결 -->
+      <!-- ② 출결(세부) -->
       <section class="wz-panel" data-step="2">
-        <div class="p-step"><span class="n">2</span>출결 선택 <span class="hint">기본은 출석이에요</span></div>
-        <div class="status-seg" id="wzStatus" style="margin-bottom:8px"></div>
-        <p class="wz-note">결석 · 지각 · 조퇴 · 체험학습 중에서 고르면 세부 구분이 이어져요.</p>
+        <div class="p-step"><span class="n">2</span>출결 · 세부 선택 <span class="hint" id="wzSubHint">출결을 고르면 바로 아래 세부가 열려요</span></div>
+        <div class="status-seg" id="wzStatus" style="margin-bottom:10px"></div>
+        <div class="wz-sub-inline" id="wzSubBox">
+          <div class="sub-grid" id="wzSubs"></div>
+          <input class="ci-custom" id="wzSubCustom" type="text" maxlength="12" placeholder="세부 직접 입력 (선택사항)" aria-label="세부 직접 입력">
+        </div>
+        <div class="wz-field-box" id="wzFieldBox" hidden>
+          <div class="wz-f-row">
+            <span class="wz-f-lbl">기간</span>
+            <input class="ci-custom wz-f-date" id="wzFieldStart" type="text" maxlength="10" placeholder="26.11.30." aria-label="체험학습 시작일">
+            <span>~</span>
+            <input class="ci-custom wz-f-date" id="wzFieldEnd" type="text" maxlength="10" placeholder="26.12.02." aria-label="체험학습 종료일">
+            <input class="ci-custom wz-f-days" id="wzFieldDays" type="number" min="1" max="60" placeholder="일수" aria-label="체험학습 일수">
+            <span class="wz-f-unit">일간</span>
+            <span class="wz-f-acc" id="wzFieldAcc">학년도 누적 0일</span>
+          </div>
+          <div class="wz-f-row">
+            <span class="wz-f-lbl">목적지</span>
+            <input class="ci-custom wz-f-dest" id="wzFieldDest" type="text" maxlength="30" placeholder="예: 제주도 (가족 체험)" aria-label="체험학습 목적지">
+          </div>
+        </div>
       </section>
 
-      <!-- ③ 세부 -->
+      <!-- ③ 사유 -->
       <section class="wz-panel" data-step="3">
-        <div class="p-step"><span class="n">3</span>세부 선택 <span class="hint" id="wzSubHint">병결 · 경조사 · 미인정</span></div>
-        <div class="sub-grid" id="wzSubs"></div>
-        <input class="ci-custom" id="wzSubCustom" type="text" maxlength="12" placeholder="직접 입력 (선택사항)" aria-label="세부 직접 입력">
-      </section>
-
-      <!-- ④ 사유 -->
-      <section class="wz-panel" data-step="4">
-        <div class="p-step"><span class="n">4</span>사유 작성 <span class="hint">자주 쓰는 사유는 눌러서</span></div>
+        <div class="p-step"><span class="n">3</span>사유 작성 <span class="hint">자주 쓰는 사유는 눌러서</span></div>
         <div class="rchips" id="wzReasons"></div>
         <input class="ci-custom" id="wzReasonInput" type="text" maxlength="30" placeholder="사유를 적어 주세요 (예: 감기 · 병원)" aria-label="사유">
         <p class="wz-note">사유는 주간·월간 일지와 시트 ‘출결’ 탭에 그대로 남아요.</p>
       </section>
 
-      <!-- ⑤ 등록 -->
-      <section class="wz-panel" data-step="5">
-        <div class="p-step"><span class="n">5</span>등록 확인</div>
+      <!-- ④ 확인 -->
+      <section class="wz-panel" data-step="4">
+        <div class="p-step"><span class="n">4</span>확인</div>
         <div class="wz-summary" id="wzSummary"></div>
         <p class="wz-note">등록하면 상단 출결 현황 · 주간 · 월간 · 출결 기록이 함께 바뀌어요.</p>
       </section>
@@ -2497,7 +2519,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.2.0</span>
+          <span class="hd-chip blue">v2.3.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
