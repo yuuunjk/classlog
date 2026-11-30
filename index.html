@@ -2582,7 +2582,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.4.2</span>
+          <span class="hd-chip blue">v2.5.5</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3171,12 +3171,9 @@ td,td.tl{font-size:16px}
     return (list || []).map(normPeriod);
   }
 
-  var cloudSyncTimer = null, cloudBusy = false;
-  function queueCloudSync(){
-    if(!sheetUrl()) return;
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(function(){ pushCloudState(true); }, 3500);
-  }
+  /* v2.5.5 — 고칠 때마다 3.5초 뒤 자동 전송하던 것을 끄고, 변경 표시(cloudDirty)만 남깁니다.
+     실제 전송은 앱을 끄거나 다른 앱으로 나갈 때(keepalive) · 주기 백업 · 직접 저장할 때 합니다. */
+  var cloudBusy = false, cloudDirty = false, lastAutoPullAt = 0;
 
   var LOCAL_STU_KEY = "classlog.localStudents.v1";
   function loadLocalStuMap(){
@@ -3210,16 +3207,15 @@ td,td.tl{font-size:16px}
     return rows;
   }
 
-  function pushCloudState(silent){
+  function pushCloudState(silent, opts){
     var url = sheetUrl();
     if(!url || cloudBusy) return Promise.resolve(false);
+    opts = opts || {};
     cloudBusy = true;
+    var revAtPush = (DB.meta && DB.meta.syncRev) || 0;
     DB.settings.lastBackup = Date.now();
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
-    return fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ type: "backup", auto: !!silent, data: (function(){
+    var body = JSON.stringify({ type: "backup", auto: !!silent, data: (function(){
         var copy = JSON.parse(JSON.stringify(DB));
         if(Array.isArray(copy.students)){
           copy.students = copy.students.map(function(s){
@@ -3227,11 +3223,25 @@ td,td.tl{font-size:16px}
           });
         }
         return copy;
-      })() })
-    }).then(function(r){ return r.json(); }).then(function(res){
+      })() });
+    function post(keepalive){
+      var o = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body };
+      if(keepalive) o.keepalive = true;
+      return fetch(url, o);
+    }
+    var req;
+    try{ req = post(!!opts.keepalive); }
+    catch(e){ req = post(false); }
+    return req.then(function(r){ return r.json(); }).catch(function(){
+      /* keepalive 는 본문이 크면 브라우저가 거절할 수 있어요 — 그때는 보통 요청으로 한 번 더 */
+      if(opts.keepalive) return post(false).then(function(r){ return r.json(); });
+      throw new Error("push failed");
+    }).then(function(res){
       cloudBusy = false;
       renderBackupLabels();
       if(res && res.ok){
+        /* 보내는 사이에 또 고쳤으면 변경 표시를 남겨 둬요 — 다음에 나갈 때 다시 올립니다 */
+        if(((DB.meta && DB.meta.syncRev) || 0) === revAtPush) cloudDirty = false;
         var t = new Date();
         if($("#saveState")) $("#saveState").textContent = "드라이브 동기화됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
         if(!silent) toast("☁️ 드라이브에 저장했어요");
@@ -3286,7 +3296,20 @@ td,td.tl{font-size:16px}
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
     var t = new Date();
     if($("#saveState")) $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
-    if(!(opts && opts.noSync)) queueCloudSync();
+    if(!(opts && opts.noSync)) cloudDirty = true;   /* 바로 보내지 않고 변경만 표시 (v2.5.5) */
+  }
+
+  /* 앱을 끄거나 다른 앱으로 나갈 때 — 바뀐 게 있으면 시간 제한 없이 바로 올립니다 */
+  function flushCloudNow(){
+    if(!sheetUrl() || DB.mode !== "mine" || !cloudDirty) return;
+    pushCloudState(true, { keepalive: true });
+  }
+  /* 다시 창을 볼 때 — 내가 바꾼 게 없을 때만 드라이브의 더 새로운 기록을 조용히 당겨옵니다 */
+  function maybePullCloudState(){
+    if(!sheetUrl() || DB.mode !== "mine" || cloudDirty || cloudBusy) return;
+    if(Date.now() - lastAutoPullAt < 12000) return;   /* 창 전환·클릭이 겹쳐도 한 번만 */
+    lastAutoPullAt = Date.now();
+    pullCloudState(true);
   }
 
   /* ---------------- 공통 조회 ---------------- */
@@ -6868,7 +6891,15 @@ td,td.tl{font-size:16px}
          Date.now() - (window.__lastBackupTry || 0) > 300000){
         window.__lastBackupTry = Date.now();
         window.__lastBackupTryAt = Date.now();
-        backupNow(false);
+        /* 바뀐 게 있으면 올리고, 없으면 드라이브 기록을 먼저 확인해 옛 상태로 덮어쓰지 않게 */
+        if(cloudDirty){ backupNow(false); }
+        else {
+          pullCloudState(true).then(function(){
+            DB.settings.lastBackup = Date.now();
+            save({ noSync: true });
+            renderBackupLabels();
+          });
+        }
       }
       renderBackupLabels();
       if(stuUnlocked){
@@ -6883,19 +6914,24 @@ td,td.tl{font-size:16px}
       syncSheet:pullSheet, syncPayload:applySheetPayload, syncNow:syncNow, openSettings:openSettingsGuard,
       webReload:reloadWebApp, autoTimetable:autoTimetable, applyTimetable:applyAutoTimetable,
       parseTimetable:parseTimetable, stuSelect:setStuSel,
-      pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; }
+      pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; },
+      flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; }
     };
   }
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  /* 창을 닫을 때 — 마지막 백업에서 10분 넘게 지났으면 한 번 더 */
-  window.addEventListener("pagehide", function(){
+  /* 창을 닫거나 다른 앱으로 나갈 때 — 바뀐 게 있으면 10분 제한 없이 바로 드라이브로 (keepalive) */
+  window.addEventListener("pagehide", function(){ try{ flushCloudNow(); }catch(e){} });
+  document.addEventListener("visibilitychange", function(){
     try{
-      if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup > 600000) pushCloudState(true);
+      if(document.visibilityState === "hidden") flushCloudNow();
+      else maybePullCloudState();
     }catch(e){}
   });
+  /* 이미 켜 둔 PC 창으로 돌아왔을 때 — 다른 기기 기록이 더 새로우면 조용히 반영 */
+  window.addEventListener("focus", function(){ try{ maybePullCloudState(); }catch(e){} });
 
   /* 오프라인에서도 열리도록 서비스 워커 등록 */
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
