@@ -970,24 +970,47 @@ table.edit-table{min-width:520px}
 .lock-mini{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:12px;font-weight:750;color:#8A6A15;background:#FFF8E4;border:1px solid #F2E2B6;border-radius:999px;padding:3px 9px}
 .lock-unlock-note{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;font-weight:800;color:#37744B}
 
-/* students table */
-table.stu-table{min-width:720px;table-layout:fixed}
-.stu-table th{background:#FFFBEF;position:static !important}
-.stu-table th:nth-child(1){width:38px}
-.stu-table th:nth-child(2){width:96px;text-align:left;padding-left:10px}
-.stu-table th:nth-child(3){width:104px}
-.stu-table th:nth-child(4){width:132px}
-.stu-table th:nth-child(5){text-align:left;padding-left:10px}
-.stu-table th:nth-child(6){width:58px}
+/* students table — 12칸(번호·이름·성별·생년월일·도로명주소·본인연락처·부이름·부연락처·모이름·모연락처·본교형제자매·비고) + 관리 */
+table.stu-table{min-width:1214px;table-layout:fixed}
+.stu-table th{background:#FFFBEF}
+.stu-table th:nth-child(1){width:44px}
+.stu-table th:nth-child(2){width:88px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(3){width:54px}
+.stu-table th:nth-child(4){width:96px}
+.stu-table th:nth-child(5){width:200px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(6){width:110px}
+.stu-table th:nth-child(7){width:74px}
+.stu-table th:nth-child(8){width:110px}
+.stu-table th:nth-child(9){width:74px}
+.stu-table th:nth-child(10){width:110px}
+.stu-table th:nth-child(11){width:104px}
+.stu-table th:nth-child(12){width:104px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(13){width:46px}
+/* 번호·이름 칸은 가로로 밀어도 왼쪽에 고정 */
+.stu-table th:nth-child(1),.stu-table td:nth-child(1),
+.stu-table th:nth-child(2),.stu-table td:nth-child(2){position:sticky;z-index:3;background:#FFFDF6}
+.stu-table th:nth-child(1),.stu-table td:nth-child(1){left:0}
+.stu-table th:nth-child(2),.stu-table td:nth-child(2){left:44px;box-shadow:7px 0 7px -7px rgba(120,96,40,.45)}
+.stu-table th:nth-child(1),.stu-table th:nth-child(2){background:#FFFBEF;z-index:4}
 .stu-table tbody td{height:32px;font-size:12px;border-bottom:1px solid #FBF4E2;text-align:center}
 .stu-table tbody td.tl{text-align:left;padding-left:8px}
 .stu-table input{width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:3px 6px;font-size:12px;font-weight:650;color:var(--ink)}
 .stu-table input:hover{background:#FFFCF0;border-color:#F5E8C5}
 .stu-table input:focus{outline:none;background:#fff;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.stu-table input.narrow{text-align:center;padding-left:2px;padding-right:2px}
+.stu-table input.wide{text-align:left}
+.stu-table .nm-cell{cursor:pointer}
 .stu-table .nm-in{font-weight:800;font-size:12.5px;letter-spacing:-.02em}
 .stu-table .rowx{border:0;background:transparent;color:var(--ink-4);font-size:12.5px;cursor:pointer;width:22px;height:22px;border-radius:7px}
 .stu-table .rowx:hover{background:#FBE3DF;color:#99352E}
 .stu-bday{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-2)}
+/* 이름(또는 줄)을 누르면 그 학생 줄 전체에 따뜻한 노란 음영 + 왼쪽 굵은 선 */
+.stu-table tbody tr.sel td{background:#FFF0BA !important}
+.stu-table tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 #E8B93B}
+.stu-table tbody tr.sel td:last-child{box-shadow:inset -3px 0 0 #E8B93B}
+.stu-table tbody tr.sel td:nth-child(2){box-shadow:7px 0 7px -7px rgba(120,96,40,.45)}
+.stu-table tbody tr.sel input{color:#4A3A05}
+@media (max-width:520px){ table.stu-table{min-width:1080px} }
 
 /* ---------------- info: credential cards ---------------- */
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -1262,6 +1285,13 @@ table.stu-table{min-width:720px;table-layout:fixed}
 .lock-hint b{color:#8A6A15;font-weight:850}
 #stLockModal .mbody{padding-bottom:16px}
 #stLockModal .pw-row button{min-width:64px}
+
+/* ---------------- 입력칸 예시 문구(placeholder) ----------------
+   작성 칸에 흐릿하게 들어 있는 예시는 실제로 쓴 글과 헷갈리지 않게 아주 연하게 */
+input::placeholder, textarea::placeholder{color:#E5E5E5 !important;opacity:1 !important}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder{color:#E5E5E5 !important;opacity:1 !important}
+input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opacity:1 !important}
+.wd-prog::placeholder,.wd-memo::placeholder,.ck-title::placeholder{color:#E5E5E5 !important}
 
 
 /* ================= v2.0 라이브 레이어 ================= */
@@ -1713,7 +1743,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       <div class="lock-card">
         <div class="lock-ic">🔒</div>
         <h2>학생기초자료는 잠겨 있어요</h2>
-        <p>생년월일·보호자 연락처가 들어 있어요.<br>비밀번호를 누르면 5분 동안 열려요.</p>
+        <p>성별 · 생년월일 · 주소 · 보호자 연락처가 들어 있어요.<br>비밀번호를 누르면 5분 동안 열려요.</p>
         <div class="pw-row">
           <input id="lockPw" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" aria-label="기초자료 비밀번호">
           <button id="lockBtn" type="button">잠금 해제</button>
@@ -1738,12 +1768,12 @@ td.ro{color:var(--ink-3);font-size:12.5px}
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>생년월일</th><th>보호자 연락처</th><th>비고</th><th>관리</th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th>관리</th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
         </div>
-        <div class="tbl-foot"><span>구글 시트 <b>학생기초자료</b> 탭 · 번호 / 이름 / 생년월일 / 보호자 연락처 / 비고</span><span id="stuSyncNote">마지막 동기화 —</span></div>
+        <div class="tbl-foot"><span>구글 시트 <b>학생기초자료</b> 탭 · 번호 / 이름 / 성별 / 생년월일 / 도로명주소 / 본인연락처 / 부이름 / 부연락처 / 모이름 / 모연락처 / 본교형제자매 / 비고</span><span id="stuSyncNote">마지막 동기화 —</span></div>
       </section>
     </div>
   </section>
@@ -1857,7 +1887,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
   </section>
 
   <footer class="foot">
-    <span>🌼 우리 반 학급일지 <b>v2.0.2</b> · 기록은 이 기기에 저장돼요</span>
+    <span>🌼 우리 반 학급일지 <b>v2.0.3</b> · 기록은 이 기기에 저장돼요</span>
     <span id="footBackup">자동 백업 1시간 · 다음 11:45</span>
   </footer>
 </div>
@@ -2114,7 +2144,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       <div class="field"><label>이름</label><input id="smName" type="text" maxlength="10" placeholder="예: 김하준" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650"></div>
       <div class="row2">
         <div class="field"><label>생년월일</label><input id="smBirth" type="text" maxlength="10" placeholder="2014-03-12" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650"></div>
-        <div class="field"><label>보호자 연락처</label><input id="smPhone" type="text" maxlength="16" placeholder="010-0000-0000" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650"></div>
+        <div class="field"><label>본인 연락처</label><input id="smPhone" type="text" maxlength="16" placeholder="010-0000-0000" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650"></div>
       </div>
       <div class="field"><label>비고</label><input id="smMemo" type="text" maxlength="30" placeholder="예: 전학 3/2 · 도서부" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:650"></div>
     </div>
@@ -2544,6 +2574,33 @@ td.ro{color:var(--ink-3);font-size:12.5px}
   if(!DB.meta.rosterSheet) DB.meta.rosterSheet = SHEET_ROSTER;
   if(!DB.meta.infoSheet) DB.meta.infoSheet = SHEET_INFO;
   if(DB.meta.appUrl == null) DB.meta.appUrl = "";
+
+  /* ============================================================
+     학생기초자료 12칸 — 번호 / 이름 / 성별 / 생년월일 / 도로명주소 / 본인연락처 /
+     부이름 / 부연락처 / 모이름 / 모연락처 / 본교형제자매 / 비고
+     (v2.0.2 까지 저장해 둔 phone·비고만 있는 기록도 같은 모양으로 맞춥니다)
+     ============================================================ */
+  var STU_FIELDS = ["no","name","gender","birth","addr","selfPhone",
+    "fatherName","fatherPhone","motherName","motherPhone","sibling","memo"];
+  function normStudent(s, i){
+    s = s || {};
+    var self = (s.selfPhone != null && s.selfPhone !== "") ? s.selfPhone : (s.phone || "");
+    return {
+      no: Number(s.no) || (i + 1),
+      name: String(s.name || "").trim(),
+      gender: String(s.gender || "").trim(),
+      birth: String(s.birth || "").trim(),
+      addr: String(s.addr || s.address || "").trim(),
+      selfPhone: String(self || "").trim(),
+      fatherName: String(s.fatherName || "").trim(),
+      fatherPhone: String(s.fatherPhone || "").trim(),
+      motherName: String(s.motherName || "").trim(),
+      motherPhone: String(s.motherPhone || "").trim(),
+      sibling: String(s.sibling || "").trim(),
+      memo: String(s.memo || "").trim()
+    };
+  }
+  if(DB.students) DB.students = DB.students.map(normStudent).filter(function(s){ return s.name; });
 
   function save(){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
@@ -3190,6 +3247,16 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     });
   }
 
+  /* 오늘 시간표·진도를 손으로 고쳤으면 표시 — 자동 채우기가 덮어쓰지 않게
+     (알림장·메모만 고친 날은 표시하지 않아요) */
+  function markManualTimetable(rec){
+    var at = DB.meta.timetableAuto;
+    var sig = periodsSig(rec && rec.periods);
+    if(at && at.date === TODAY_ISO){
+      if(sig !== at.sig) DB.meta.manualTimetable = TODAY_ISO;
+    }
+  }
+
   function saveDayModal(){
     collectDayModal();
     dm.rec.periods = dm.rec.periods.filter(function(p){ return p.sub || p.prog; });
@@ -3197,6 +3264,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     dm.rec.notices = dm.rec.notices.filter(function(n){ return n.t; });
     dm.rec.tasks = dm.rec.tasks.filter(function(t){ return t.t; });
     DB.days[dm.key] = dm.rec;
+    if(dm.key === TODAY_ISO) markManualTimetable(dm.rec);
     save();
     var key = dm.key;
     closeDayModal();
@@ -3297,23 +3365,52 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     $("#lockPw").value = "";
     $("#lockErr").textContent = "";
   }
+  var stuSelNo = null;   /* 이름을 눌러 고른 학생 — 행 전체에 음영 */
+  var STU_COLS = [
+    {k:"name",      cls:"nm-in",  ph:""},
+    {k:"gender",    cls:"narrow", ph:""},
+    {k:"birth",     cls:"stu-bday", ph:""},
+    {k:"addr",      cls:"wide",   ph:"—"},
+    {k:"selfPhone", cls:"",       ph:"—"},
+    {k:"fatherName",cls:"",       ph:"—"},
+    {k:"fatherPhone",cls:"",      ph:"—"},
+    {k:"motherName",cls:"",       ph:"—"},
+    {k:"motherPhone",cls:"",      ph:"—"},
+    {k:"sibling",   cls:"",       ph:"—"},
+    {k:"memo",      cls:"wide",   ph:"—"}
+  ];
+  var STU_LABELS = {name:"이름", gender:"성별", birth:"생년월일", addr:"도로명주소", selfPhone:"본인연락처",
+    fatherName:"부이름", fatherPhone:"부연락처", motherName:"모이름", motherPhone:"모연락처",
+    sibling:"본교형제자매", memo:"비고"};
+
   function renderStudents(){
     if(!stuUnlocked){ showLockScreen(); return; }
     $("#stuLock").hidden = true;
     $("#stuContent").hidden = false;
     $("#stuCount").textContent = DB.students.length + "명";
+    if(stuSelNo != null && !byNo(stuSelNo)) stuSelNo = null;
     $("#stuBody").innerHTML = DB.students.map(function(st){
-      return '<tr data-no="' + st.no + '">' +
+      var on = (stuSelNo === st.no);
+      return '<tr data-no="' + st.no + '"' + (on ? ' class="sel"' : '') + '>' +
         '<td class="ro">' + st.no + '</td>' +
-        '<td class="tl"><input class="nm-in" data-k="name" type="text" value="' + esc(st.name) + '" aria-label="' + st.no + '번 이름"></td>' +
-        '<td><input class="stu-bday" data-k="birth" type="text" value="' + esc(st.birth) + '" aria-label="' + st.no + '번 생년월일"></td>' +
-        '<td><input data-k="phone" type="text" value="' + esc(st.phone) + '" aria-label="' + st.no + '번 보호자 연락처"></td>' +
-        '<td class="tl"><input data-k="memo" type="text" value="' + esc(st.memo) + '" placeholder="—" aria-label="' + st.no + '번 비고"></td>' +
+        '<td class="tl nm-cell" title="이름을 누르면 이 줄에 음영"><input class="nm-in" data-k="name" type="text" value="' + esc(st.name) + '" aria-label="' + st.no + '번 이름"></td>' +
+        STU_COLS.slice(1).map(function(c){
+          return '<td' + (c.cls === "wide" ? ' class="tl"' : '') + '><input' + (c.cls ? ' class="' + c.cls + '"' : '') +
+            ' data-k="' + c.k + '" type="text" value="' + esc(st[c.k]) + '" placeholder="' + c.ph + '" aria-label="' + st.no + '번 ' + STU_LABELS[c.k] + '"></td>';
+        }).join("") +
         '<td><button class="rowx" data-sdel="' + st.no + '" type="button" aria-label="' + esc(st.name) + ' 삭제">✕</button></td>' +
       '</tr>';
     }).join("");
     $("#stuSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
   }
+  /* 이름을 눌러 고른 학생 줄에 음영 (다시 누르면 해제) */
+  function setStuSel(no){
+    stuSelNo = (no == null ? null : Number(no));
+    $$("#stuBody tr[data-no]").forEach(function(tr){
+      tr.classList.toggle("sel", stuSelNo != null && Number(tr.dataset.no) === stuSelNo);
+    });
+  }
+
   function unlockStudents(pw){
     if(String(pw) !== String(DB.settings.pw)){
       $("#lockErr").textContent = "비밀번호가 맞지 않아요. 다시 확인해 주세요.";
@@ -3585,16 +3682,8 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     var n = 0;
     if(payload.students && payload.students.length){
       /* 예시 학급을 둘러보던 중이면, 처음 시트를 받을 때 예시 기록을 지웁니다 */
-      if(DB.mode !== "mine"){ DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; }
-      DB.students = payload.students.map(function(s, i){
-        return {
-          no:Number(s.no) || i+1,
-          name:String(s.name || "").trim(),
-          birth:String(s.birth || ""),
-          phone:String(s.phone || ""),
-          memo:String(s.memo || "")
-        };
-      }).filter(function(s){ return s.name; });
+      if(DB.mode !== "mine"){ DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; clearTimetableMarks(); }
+      DB.students = payload.students.map(normStudent).filter(function(s){ return s.name; });
       n = DB.students.length;
       if(window.__classlog) window.__classlog.students = DB.students;
     }
@@ -3778,6 +3867,8 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     syncing = false; setSyncBusy(false);
     renderCalState();
     try{ renderDemoBar(); }catch(e){}
+    /* 동기화할 때마다 오늘 시간표도 .hwpx 에서 저절로 (덮어쓰면 안 되는 날은 건너뜀) */
+    setTimeout(function(){ autoTimetable({ silent:true }); }, 30);
     if(opts && opts.silent) return;
     var parts = [];
     if(r.students) parts.push("학생 " + r.students + "명");
@@ -4151,7 +4242,18 @@ td.ro{color:var(--ink-3);font-size:12.5px}
   /* ============================================================
      자동 채우기 · 설정 · 백업
      ============================================================ */
+  /* ============================================================
+     자동 채우기 · 설정 · 백업
+     ------------------------------------------------------------
+     드라이브의 .hwpx 표(가로형 시간표 · 세로형 주간학습안내)를 읽어
+     오늘 요일의 과목 · 진도 · 준비물을 채웁니다.
+     · 앱을 열 때(웹앱 주소가 있을 때)와 🔄 동기화 때는 저절로 한 번
+     · 오늘 시간표를 손으로 고쳤거나(manualTimetable) 이미 오늘 .hwpx 로
+       채워 둔 날(timetableAuto.date)이면 덮어쓰지 않아요
+     · 📥 자동 채우기 버튼은 언제든 손으로 다시 적용하는 길
+     ============================================================ */
   var auto = {files:null, file:null, rows:null, parsed:null};
+  var autoTimetableBusy = false;
 
   function renderAutoModal(){
     auto = {files:null, file:null, rows:null, parsed:null};
@@ -4173,6 +4275,11 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       }
       auto.files = d.files || [];
       renderAutoFiles();
+      /* 시간표 .hwpx 가 하나면 바로 읽어 오늘 칸까지 보여 줍니다 */
+      var idx = -1;
+      auto.files.forEach(function(f, i){ if(idx < 0 && f.kind === "hwpx" && String(f.name).indexOf("시간표") >= 0) idx = i; });
+      if(idx < 0) auto.files.forEach(function(f, i){ if(idx < 0 && f.kind === "hwpx") idx = i; });
+      if(idx >= 0) loadAutoFile(idx);
     });
   }
 
@@ -4328,10 +4435,18 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     });
   }
 
-  function applyAutoTimetable(){
-    var p = auto.parsed;
-    var items = (p && (p.today || p.items)) || [];
-    if(!items.length){ toast("먼저 .hwpx 시간표를 골라 오늘 칸을 읽어 주세요."); return; }
+  /* 오늘 교시 내용을 서명처럼 — 손으로 고쳤는지 견줄 때 씁니다 */
+  function periodsSig(ps){
+    return (ps || []).map(function(p){ return String(p.sub || "") + "/" + String(p.prog || ""); }).join("|");
+  }
+
+  function todayItems(p){
+    return (p && (p.today && p.today.length ? p.today : p.items)) || [];
+  }
+
+  /* 오늘 일지에 시간표·진도를 넣고, 준비물·안내는 오늘 알림장에 */
+  function fillToday(items, meta){
+    meta = meta || {};
     var rec = ensureDay(TODAY_ISO);
     rec.periods = items.slice(0, TIME.length).map(function(it, i){
       return {p:i+1, sub:it.sub, prog:periodProgress(it), t1:TIME[i][0], t2:TIME[i][1]};
@@ -4343,13 +4458,65 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       var tx = it.sub + " · " + note;
       if(!rec.notices.some(function(n){ return n.t === tx; })){ rec.notices.push({t:tx, due:""}); added++; }
     });
-    save(); renderToday(); renderWeek();
-    closeModal("#autoModal");
-    toast("시간표 " + rec.periods.length + "교시를 채웠어요" +
-          (added ? " · 준비물·안내 " + added + "건을 오늘 알림장에 넣었어요" : "") + ".");
+    DB.meta.timetableAuto = {date:TODAY_ISO, file:meta.file || "", n:rec.periods.length, sig:periodsSig(rec.periods), at:Date.now()};
+    if(meta.force) delete DB.meta.manualTimetable;
+    save();
+    renderToday(); renderWeek();
+    return {n:rec.periods.length, added:added};
   }
 
-    var backupSending = false, backupQueued = false;
+  /* 날짜별 기록을 비울 때(예시 지우기·처음 시트 받기) 시간표 자동 채우기 표시도 함께 비움 */
+  function clearTimetableMarks(){
+    delete DB.meta.timetableAuto;
+    delete DB.meta.manualTimetable;
+  }
+
+  /* 앱을 열 때 · 동기화할 때 저절로 — 덮어쓰면 안 되는 날은 건너뜁니다 */
+  function autoTimetable(opts){
+    opts = opts || {};
+    var url = sheetUrl();
+    if(!url || autoTimetableBusy) return false;
+    if(DB.meta.manualTimetable === TODAY_ISO) return false;           /* 오늘 시간표를 손으로 고침 */
+    var prev = DB.meta.timetableAuto;
+    if(prev && prev.date === TODAY_ISO) return false;                  /* 이미 오늘 .hwpx 로 채움 */
+    var rec = dayOf(TODAY_ISO);
+    if(DB.mode === "mine" && rec && (rec.periods || []).length){
+      /* 예전에 손으로 적어 둔 오늘 시간표가 있으면 건드리지 않아요 */
+      if(!opts.force) return false;
+    }
+    autoTimetableBusy = true;
+    var cb = "__classlogAuto" + (++sheetSeq);
+    var full = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=timetable&callback=" + cb + "&_=" + Date.now();
+    jsonpGet(full, cb, function(d){
+      autoTimetableBusy = false;
+      if(!d || d.ok === false){
+        if(opts.verbose) toast("시간표를 읽지 못했어요 · " + ((d && d.error) || "웹앱 주소를 확인해 주세요"));
+        return;
+      }
+      var t = (d.tables || [])[0];
+      if(!t || !t.rows || !t.rows.length) return;
+      var p = parseTimetable(t.rows);
+      var items = todayItems(p);
+      if(!items.length) return;
+      var r = fillToday(items, {file: d.file ? d.file.name : ""});
+      if(!opts.silent){
+        toast("🕘 " + (p.kind === "vertical" ? (p.todayName || "") + "요일 주간학습안내" : "시간표") + "에서 " +
+          r.n + "교시를 채웠어요" + (r.added ? " · 알림장 " + r.added + "건" : ""));
+      }
+    });
+    return true;
+  }
+
+  function applyAutoTimetable(){
+    var items = todayItems(auto.parsed);
+    if(!items.length){ toast("먼저 .hwpx 시간표를 골라 오늘 칸을 읽어 주세요."); return; }
+    var r = fillToday(items, {file: auto.file ? auto.file.name : "", force:true});
+    closeModal("#autoModal");
+    toast("시간표 " + r.n + "교시를 채웠어요" +
+          (r.added ? " · 준비물·안내 " + r.added + "건을 오늘 알림장에 넣었어요" : "") + ".");
+  }
+
+  var backupSending = false, backupQueued = false;
 
   function backupPayload(){
     return JSON.stringify({
@@ -4462,6 +4629,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
         var rec = ensureDay(TODAY_ISO);
         rec.periods = rec.periods.filter(function(p){ return p.p !== pno; });
         rec.periods.forEach(function(p, i){ p.p = i+1; });
+        DB.meta.manualTimetable = TODAY_ISO;
         save(); renderPeriods(); renderWeek();
         toast(pno + "교시를 지웠어요.");
         return;
@@ -4486,7 +4654,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       function commit(ok){
         if(done) return; done = true;
         var v = inp.value.trim();
-        if(ok && v !== p[key]){ p[key] = v; save(); renderPeriods(); renderWeek(); toast(p.p + "교시 " + (key === "sub" ? "과목" : "진도") + "을 저장했어요."); }
+        if(ok && v !== p[key]){ p[key] = v; DB.meta.manualTimetable = TODAY_ISO; save(); renderPeriods(); renderWeek(); toast(p.p + "교시 " + (key === "sub" ? "과목" : "진도") + "을 저장했어요."); }
         else renderPeriods();
       }
       inp.addEventListener("keydown", function(ev){
@@ -4500,6 +4668,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       var p = rec.periods.length + 1;
       if(p > TIME.length){ toast("교시는 6교시까지 넣을 수 있어요."); return; }
       rec.periods.push({p:p, sub:"", prog:"", t1:TIME[p-1][0], t2:TIME[p-1][1]});
+      DB.meta.manualTimetable = TODAY_ISO;
       save(); renderPeriods();
       toast(p + "교시 줄을 추가했어요. 눌러서 적어 주세요.");
     });
@@ -4508,7 +4677,8 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     $("#atCancel").addEventListener("click", function(){ closeModal("#autoModal"); });
     $("#atApply").addEventListener("click", applyAutoTimetable);
     $("#atFiles").addEventListener("click", function(e){
-      var b = e.target.closest("[data-file]"); if(b) loadAutoFile(Number(b.dataset.file));
+      var b = e.target.closest("[data-file]");
+      if(b) loadAutoFile(Number(b.dataset.file));
     });
 
     /* 오늘: 알림장·할 일 */
@@ -4781,7 +4951,16 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     });
     $("#stuBody").addEventListener("click", function(e){
       var b = e.target.closest("[data-sdel]");
-      if(b) removeStudent(Number(b.dataset.sdel));
+      if(b){ removeStudent(Number(b.dataset.sdel)); return; }
+      var tr = e.target.closest("tr[data-no]");
+      if(!tr) return;
+      var no = Number(tr.dataset.no);
+      /* 이름 칸이나 줄의 빈 곳을 누르면 그 학생 줄 전체에 음영, 같은 줄을 다시 누르면 해제.
+         다른 칸의 입력칸을 눌러 고칠 때는 음영을 건드리지 않아요. */
+      var nameCell = e.target.closest(".nm-cell");
+      var editing = e.target.closest("input,select,textarea,button");
+      if(!nameCell && editing) return;
+      setStuSel(stuSelNo === no ? null : no);
     });
     $("#stuAdd").addEventListener("click", function(){
       $("#smName").value = ""; $("#smBirth").value = ""; $("#smPhone").value = ""; $("#smMemo").value = "";
@@ -4794,7 +4973,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       var name = $("#smName").value.trim();
       if(!name){ toast("이름을 적어 주세요."); $("#smName").focus(); return; }
       var no = DB.students.length + 1;
-      DB.students.push({no:no, name:name, birth:$("#smBirth").value.trim(), phone:$("#smPhone").value.trim(), memo:$("#smMemo").value.trim()});
+      DB.students.push(normStudent({no:no, name:name, birth:$("#smBirth").value.trim(), selfPhone:$("#smPhone").value.trim(), memo:$("#smMemo").value.trim()}, no-1));
       save(); closeModal("#stuModal"); renderStudents(); renderCheck(); renderToday();
       toast(name + "(" + no + "번)을 명단에 추가했어요.");
     });
@@ -5027,6 +5206,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
           DB.mode = "mine";
           DB.students = [];
           DB.days = {};
+          clearTimetableMarks();
           DB.counsel = [];
           DB.events = [];
           DB.checks = DB.checks.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[]}; });
@@ -5186,8 +5366,9 @@ td.ro{color:var(--ink-3);font-size:12.5px}
     if($("#cDate")) $("#cDate").value = mdLabel(TODAY_ISO);
     save();
 
-    /* 웹앱 주소가 이미 있으면 열 때 한 번 조용히 동기화 — 오늘 일정이 바로 떠요 */
-    if(sheetUrl()) setTimeout(function(){ syncNow({ tabs:"all", silent:true }); }, 350);
+    /* 웹앱 주소가 이미 있으면 열 때 한 번 조용히 동기화 — 오늘 일정이 바로 떠요
+       같은 때 .hwpx 주간학습안내로 오늘 시간표·진도·알림장도 저절로 채웁니다 */
+    if(sheetUrl()) setTimeout(function(){ syncNow({ tabs:"all", silent:true }); autoTimetable({ silent:true }); }, 350);
 
     setInterval(function(){
       if(iso(new Date()) !== TODAY_ISO){ location.reload(); return; }   /* 자정이 지나면 오늘 날짜로 다시 */
@@ -5209,7 +5390,8 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       days:DB.days, students:DB.students, settings:DB.settings, checks:DB.checks, info:DB.info, meta:DB.meta,
       openDay:openDayModal, openWizard:openWizard, view:showView,
       syncSheet:pullSheet, syncPayload:applySheetPayload, syncNow:syncNow, openSettings:openSettingsGuard,
-      webReload:reloadWebApp,
+      webReload:reloadWebApp, autoTimetable:autoTimetable, applyTimetable:applyAutoTimetable,
+      parseTimetable:parseTimetable, stuSelect:setStuSel,
       backupMs:function(){ return DB.settings.backupMs; }
     };
   }
