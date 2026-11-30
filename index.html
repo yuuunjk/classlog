@@ -1606,6 +1606,10 @@ body, .card, .btn, .chip, .fchip, .pill, td, th, .adm-row, .c-item, .notice, .ta
   }
 }
 
+.tool-size{display:inline-flex;gap:3px;align-items:center;}
+.tool.psz{padding:4px 8px;font-size:13.5px;}
+.tool.psz.on{background:#FFF3C8;border-color:#E5B742;color:#7B5400;font-weight:800;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1997,6 +2001,12 @@ td,td.tl{font-size:16px}
               <span class="tool-color">
                 <span class="tool-color-lbl">색</span>
                 <span class="color-dots" id="colorDots" role="group" aria-label="펜 색"></span>
+              </span>
+              <span class="tool-div" aria-hidden="true"></span>
+              <span class="tool-size" id="penSizes" role="group" aria-label="펜 굵기">
+                <button class="tool psz on" type="button" data-psz="thin">가는</button>
+                <button class="tool psz" type="button" data-psz="mid">보통</button>
+                <button class="tool psz" type="button" data-psz="thick">굵게</button>
               </span>
             </div>
             <span class="tool-right">
@@ -3525,6 +3535,16 @@ td,td.tl{font-size:16px}
       return '<button class="cdot' + (memo.color === c ? " on" : "") + '" data-c="' + c + '" type="button" style="background:' + c + '" aria-label="펜 색 ' + c + '"></button>';
     }).join("");
     $$("#penBtn,#eraserBtn").forEach(function(b){ b.classList.toggle("on", b.dataset.tool === memo.tool); });
+    if($("#penSizes")){
+      var savedPsz = localStorage.getItem("classlog.penSize.v1") || "thin";
+      $$("#penSizes .psz").forEach(function(b){ b.classList.toggle("on", b.dataset.psz === savedPsz); });
+      $("#penSizes").addEventListener("click", function(e){
+        var b = e.target.closest("[data-psz]"); if(!b) return;
+        localStorage.setItem("classlog.penSize.v1", b.dataset.psz);
+        if(typeof penSizeMode !== "undefined") penSizeMode = b.dataset.psz;
+        $$("#penSizes .psz").forEach(function(x){ x.classList.toggle("on", x === b); });
+      });
+    }
     $("#penOnlyBtn").textContent = memo.penOnly ? "🖊️ S펜 전용" : "✋ 손터치 허용";
     $("#penOnlyBtn").setAttribute("aria-pressed", memo.penOnly ? "true" : "false");
     $("#textBtn").classList.toggle("on", memo.textMode);
@@ -3615,9 +3635,12 @@ td,td.tl{font-size:16px}
             pressure:(e.pointerType === "pen" && e.pressure > 0) ? e.pressure : 0.5};
   }
 
+  var PEN_SIZE_KEY = "classlog.penSize.v1";
+  var penSizeMode = localStorage.getItem(PEN_SIZE_KEY) || "thin";
   function penWidthPx(e){
-    if(e && e.pointerType === "pen" && e.pressure) return Math.max(2.5, 10 * e.pressure);
-    return 6 + 6 * (((e && e.pressure) || .5) - .5);
+    var base = penSizeMode === "thick" ? 4.8 : (penSizeMode === "mid" ? 2.8 : 1.6);
+    if(e && e.pointerType === "pen" && e.pressure) return Math.max(1.0, base * (0.7 + 0.7 * e.pressure));
+    return base;
   }
 
   function stroke(a, b, e){
@@ -3627,7 +3650,7 @@ td,td.tl{font-size:16px}
     var wPx = erase ? 16 : penWidthPx(e);
     ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : memo.color;
-    ctx.lineWidth = Math.max(1.5, wPx);
+    ctx.lineWidth = Math.max(1.0, wPx);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     if(curStroke){
       curStroke.pts.push([b.nx, b.ny, W ? wPx / W : .006]);
