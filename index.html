@@ -1501,6 +1501,42 @@ table.stu-table{min-width:1320px !important;}
 .month-grid > .week-side > .card{flex:1 1 auto;}
 @media (max-width:900px){ .month-grid{grid-template-columns:1fr !important;} }
 
+/* v2.1.0: 출결 기록 상단 월별 출결 달력 & 상세 팝업 */
+.att-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+.att-cal-dow{text-align:center;font-size:13.5px;font-weight:850;color:#8D7E63;padding:2px 0;}
+.att-cal-dow.sun{color:#C55347;}.att-cal-dow.sat{color:#4975B8;}
+.att-cal-cell{
+  border:1px solid var(--line);border-radius:11px;background:#FFFEFA;
+  min-height:76px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;
+  cursor:pointer;text-align:left;transition:transform .1s, box-shadow .12s;min-width:0;
+}
+.att-cal-cell:hover{box-shadow:0 4px 12px rgba(175,135,30,.12);border-color:#E5C66B;}
+.att-cal-cell.other{opacity:.38;background:#FAF6EB;}
+.att-cal-cell.today{border-color:#E2B83E;background:#FFF9E4;box-shadow:inset 0 0 0 1px #FBE7AE;}
+.att-cal-cell.wknd{background:#FAF6EB;}
+.att-cal-top{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:850;color:var(--ink);}
+.att-cal-cell.sun .att-cal-top{color:#C55347;}
+.att-cal-cell.sat .att-cal-top{color:#4975B8;}
+.att-cal-items{display:flex;flex-direction:column;gap:2.5px;min-width:0;}
+.att-cal-tag{
+  display:block;font-size:13px;font-weight:800;line-height:1.25;
+  padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.att-cal-tag.abs{background:var(--abs-bg);color:var(--abs-ink);}
+.att-cal-tag.late{background:var(--late-bg);color:var(--late-ink);}
+.att-cal-tag.early{background:var(--early-bg);color:var(--early-ink);}
+.att-cal-tag.field{background:var(--field-bg);color:var(--field-ink);}
+.att-cal-more{font-size:13px;font-weight:800;color:#8D7E63;padding-left:2px;}
+.adm-body{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;padding-top:4px;}
+.adm-row{border:1px solid var(--line);border-radius:12px;background:#FFFEFA;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.adm-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.adm-row-top b{font-size:15.5px;color:var(--ink);}
+.adm-reason{font-size:14px;color:var(--ink-2);line-height:1.4;}
+@media (max-width:720px){
+  .att-cal-cell{min-height:60px;padding:4px;}
+  .att-cal-tag{font-size:13px;padding:1px 3px;}
+}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1979,6 +2015,19 @@ td,td.tl{font-size:16px}
 
   <!-- ================= 3. 출결 기록 ================= -->
   <section class="view" id="view-att">
+    <section class="card att-cal-card" style="margin-bottom:14px">
+      <div class="card-head">
+        <div class="card-title"><span class="ic">🗓️</span>월별 출결 달력 <span class="muted">날짜를 누르면 그 날 출결이 자세히 열려요</span></div>
+        <div class="head-right">
+          <div class="week-nav2" aria-label="달력 월 이동">
+            <button class="icon-btn" id="attCalPrev" type="button" aria-label="이전 달">‹</button>
+            <b id="attCalMonthNav">2026년 11월</b>
+            <button class="icon-btn" id="attCalNext" type="button" aria-label="다음 달">›</button>
+          </div>
+        </div>
+      </div>
+      <div class="att-cal-grid" id="attCalGrid"></div>
+    </section>
     <div class="week-grid">
       <section class="card">
         <div class="card-head">
@@ -3782,7 +3831,71 @@ td,td.tl{font-size:16px}
       '<button class="doc-pill ' + (oOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">확인서 ' + (oOk ? "✓" : "○") + '</button>' +
     '</div>';
   }
+  var admDate = TODAY_ISO;
+  function renderAttCal(){
+    var grid = $("#attCalGrid");
+    if(!grid) return;
+    var y = attMonth.y, m = attMonth.m;
+    var ymKo = y + "년 " + (m + 1) + "월";
+    if($("#attCalMonthNav")) $("#attCalMonthNav").textContent = ymKo;
+    var first = new Date(y, m, 1);
+    var startDow = first.getDay();
+    var start = new Date(y, m, 1 - startDow);
+    var html = ["일","월","화","수","목","금","토"].map(function(d, idx){
+      return '<div class="att-cal-dow' + (idx===0?" sun":idx===6?" sat":"") + '">' + d + '</div>';
+    }).join("");
+    for(var i = 0; i < 42; i++){
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      if(i >= 35 && d.getMonth() !== m && d.getDay() === 0) break;
+      var iso = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+      var dow = d.getDay();
+      var inM = d.getMonth() === m;
+      var rec = dayOf(iso);
+      var atts = (rec && rec.attendance) ? rec.attendance : [];
+      var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + (dow===0 ? " sun wknd" : dow===6 ? " sat wknd" : "");
+      var tags = atts.slice(0, 3).map(function(a){
+        var nm = nameOf(a.no);
+        var lbl = a.sub || STATUS[a.s].label;
+        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + lbl + ")" + (a.reason ? " · " + a.reason : "")) + '">' + esc(nm + "(" + lbl + ")") + '</span>';
+      }).join("");
+      if(atts.length > 3) tags += '<span class="att-cal-more">+' + (atts.length - 3) + '명</span>';
+      html += '<button class="' + cls + '" data-attdate="' + iso + '" type="button">' +
+        '<div class="att-cal-top"><span>' + d.getDate() + '</span></div>' +
+        '<div class="att-cal-items">' + tags + '</div>' +
+      '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function openAttDayModal(iso){
+    admDate = iso;
+    var modal = $("#attDayModal");
+    if(!modal) return;
+    var d = parseISO(iso);
+    $("#admTitle").textContent = (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ") 출결 상세";
+    var rec = dayOf(iso);
+    var atts = (rec && rec.attendance) ? rec.attendance.slice().sort(function(a,b){ return a.no - b.no; }) : [];
+    $("#admSub").textContent = atts.length ? ("특이사항 " + atts.length + "명 · 서류 제출 여부를 바로 체크할 수 있어요") : "이 날은 전원이 출석했어요 🌿";
+    $("#admBody").innerHTML = atts.length ? atts.map(function(a){
+      var r = {date:iso, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}};
+      return '<div class="adm-row">' +
+        '<div class="adm-row-top">' +
+          '<span class="bdg ' + a.s + '">' + STATUS[a.s].short + '</span>' +
+          '<b>' + a.no + '번 ' + esc(nameOf(a.no)) + '</b>' +
+          '<span style="font-size:12px;color:var(--ink-3)">' + esc(a.sub || STATUS[a.s].label) + '</span>' +
+          '<span style="margin-left:auto;display:flex;gap:4px">' +
+            '<button class="icon-btn" data-aedit="' + iso + '|' + a.no + '" type="button" title="수정">✏️</button>' +
+            '<button class="icon-btn" data-adel="' + iso + '|' + a.no + '" type="button" title="삭제">✕</button>' +
+          '</span>' +
+        '</div>' +
+        (a.reason ? '<div class="adm-reason">사유: ' + esc(a.reason) + '</div>' : '') +
+        renderDocCell(r) +
+      '</div>';
+    }).join("") : '<div class="dm-empty" style="padding:20px 0">등록된 출결 특이사항이 없어요. 위 버튼으로 바로 추가할 수 있어요.</div>';
+    modal.hidden = false;
+  }
   function renderAtt(){
+    renderAttCal();
     var ym = attMonth.y + "-" + pad(attMonth.m + 1);
     var ymKo = attMonth.y + "년 " + (attMonth.m + 1) + "월";
     if($("#attMonthNav")) $("#attMonthNav").textContent = ymKo;
@@ -5631,6 +5744,62 @@ td,td.tl{font-size:16px}
       attFilter = b.dataset.f; renderAtt();
     });
     $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); renderAtt(); });
+    if($("#attCalPrev")) $("#attCalPrev").addEventListener("click", function(){
+      attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
+      renderAtt();
+    });
+    if($("#attCalNext")) $("#attCalNext").addEventListener("click", function(){
+      attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
+      renderAtt();
+    });
+    if($("#attCalGrid")) $("#attCalGrid").addEventListener("click", function(e){
+      var c = e.target.closest("[data-attdate]"); if(!c) return;
+      openAttDayModal(c.dataset.attdate);
+    });
+    if($("#admClose")) $("#admClose").addEventListener("click", function(){ $("#attDayModal").hidden = true; });
+    if($("#attDayModal")) $("#attDayModal").addEventListener("click", function(e){ if(e.target === this) this.hidden = true; });
+    if($("#admAddBtn")) $("#admAddBtn").addEventListener("click", function(){
+      $("#attDayModal").hidden = true;
+      openWizard({date: admDate});
+    });
+    if($("#admBody")) $("#admBody").addEventListener("click", function(e){
+      var dc = e.target.closest("[data-doc]");
+      if(dc){
+        var parts = dc.dataset.doc.split("|");
+        var rec = dayOf(parts[0]);
+        var no = Number(parts[1]), field = parts[2];
+        if(rec && rec.attendance){
+          var item = rec.attendance.filter(function(a){ return a.no === no; })[0];
+          if(item){
+            item.docs = item.docs || {};
+            if(field === "proof"){
+              var ord = ["none","done","parent","skip"];
+              item.docs.proof = ord[(ord.indexOf(item.docs.proof || "none") + 1) % ord.length];
+            } else {
+              item.docs[field] = !item.docs[field];
+            }
+            save(); renderAtt(); openAttDayModal(admDate);
+          }
+        }
+        return;
+      }
+      var ed = e.target.closest("[data-aedit]");
+      if(ed){
+        var p = ed.dataset.aedit.split("|");
+        $("#attDayModal").hidden = true;
+        openWizard({date:p[0], no:Number(p[1]), editing:true});
+        return;
+      }
+      var dl = e.target.closest("[data-adel]");
+      if(dl){
+        var q = dl.dataset.adel.split("|");
+        askConfirm("출결 기록 삭제", mdLabel(q[0]) + " " + nameOf(Number(q[1])) + " 기록을 지웁니다.", function(){
+          setAttendance(q[0], Number(q[1]), "att", "", "");
+          renderAll(); openAttDayModal(admDate);
+          toast("출결 기록을 지웠어요.");
+        });
+      }
+    });
     if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
       renderAtt();
