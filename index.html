@@ -1344,6 +1344,23 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 .keypad .kp-ok:hover{background:#DDEEE2}
 @media (max-width:560px){ .keypad{max-width:220px;gap:5px} .keypad button{padding:9px 0;font-size:19px} }
 
+/* ---------------- v2.0.4 여백 · 과목(쪽수) · 주간 세로배열 · 카드 클릭 · 읽기전용 ---------------- */
+.wrap{padding-top:max(20px, calc(env(safe-area-inset-top) + 14px)) !important;}
+.period{grid-template-columns:28px minmax(110px, 1.15fr) minmax(0, 1.55fr) 52px 24px !important;gap:8px !important;}
+.p-subwrap{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap;}
+.p-sub{font-weight:900;color:var(--ink);white-space:nowrap;}
+.p-pages{font-size:15.5px !important;font-weight:800;color:#6E5A20;white-space:nowrap;}
+.p-pages.empty{color:#D5D5D5 !important;font-weight:700;}
+.wday{cursor:pointer;transition:transform .12s, box-shadow .12s;}
+.wday:hover{box-shadow:0 6px 16px rgba(175,135,30,.12);}
+.wd-subj{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:4px !important;}
+.wd-subj span{display:block !important;width:100% !important;box-sizing:border-box !important;}
+.keypad .kp-fn[data-key="clear"]{font-size:14px !important;}
+.ro-nm{font-weight:900;color:var(--ink);white-space:nowrap;display:inline-block;padding:4px 2px;}
+.ro-cell{white-space:nowrap;color:var(--ink);padding:8px 8px !important;}
+.ro-empty{color:#C8BFA8;}
+#stuTable tbody tr{cursor:pointer;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1525,7 +1542,7 @@ td.ro{color:var(--ink-3);font-size:14px}
 }
 
 /* =================================================================
-   v2.0.3 — 글자 크기 한 단계 더 (SchoolSafeBoardMarker x-height 보정)
+   v2.0.4 — 글자 크기 한 단계 더 (SchoolSafeBoardMarker x-height 보정)
    본문·표·시간표·알림장 15.5~16.5 · 카드 제목 19 · 탭 15.5 · 보조 13~13.5
    ================================================================= */
 .tab,.tabs7 .tab{font-size:15.5px}
@@ -1880,7 +1897,7 @@ td,td.tl{font-size:16px}
           <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
           <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
           <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
-          <button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button><button type="button" data-key="0">0</button><button type="button" class="kp-ok" data-key="ok">열기</button>
+          <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
         </div>
         <p class="lock-hint">숫자 4자리 비밀번호를 입력해 주세요<br>탭을 옮기면 다시 잠겨요</p>
         <span class="lock-mini">🛡️ 기기 안에만 저장</span>
@@ -1894,14 +1911,14 @@ td,td.tl{font-size:16px}
           <div class="head-right">
             <span class="hd-chip green" id="stuLockChip">🔓 잠금 해제 · 5분</span>
             <button class="btn-mini ghost" id="stuSync" type="button">🔄 시트에서 불러오기</button>
-            <button class="btn-mini" id="stuAdd" type="button">＋ 학생 추가</button>
+            
             <button class="btn-mini danger" id="stuRelock" type="button">🔒 잠금</button>
           </div>
         </div>
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th>관리</th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
@@ -2264,7 +2281,7 @@ td,td.tl{font-size:16px}
         <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
         <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
         <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
-        <button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button><button type="button" data-key="0">0</button><button type="button" class="kp-ok" data-key="ok">열기</button>
+        <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
       </div>
       <p class="lock-hint">숫자 4자리 비밀번호를 입력해 주세요</p>
     </div>
@@ -2942,14 +2959,19 @@ td,td.tl{font-size:16px}
       $("#periods").innerHTML = '<div class="dm-empty">시간표가 비어 있어요 · <b>📥 자동 채우기</b> 또는 <b>＋ 교시</b>로 넣어 주세요.</div>';
       return;
     }
+    var dNow = new Date();
+    var hhmm = pad(dNow.getHours()) + ":" + pad(dNow.getMinutes());
     var html = "", nowMarked = false;
     ps.forEach(function(p, i){
-      var now = (!nowMarked && p.p === 3);
+      var now = (!nowMarked && p.t1 && p.t2 && hhmm >= p.t1 && hhmm <= p.t2);
       if(now) nowMarked = true;
+      var pgTxt = p.pages ? "(" + p.pages + ")" : "";
       html += '<div class="period' + (now ? " now" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="눌러서 고치기">' +
         '<span class="p-no">' + p.p + '</span>' +
-        '<span class="p-sub" data-k="sub">' + esc(p.sub || "—") + '</span>' +
-        '<span class="p-pages' + (p.pages ? "" : " empty") + '" data-k="pages">' + esc(p.pages || "—") + '</span>' +
+        '<span class="p-subwrap">' +
+          '<span class="p-sub" data-k="sub">' + esc(p.sub || "—") + '</span>' +
+          (pgTxt ? '<span class="p-pages" data-k="pages">' + esc(pgTxt) + '</span>' : '<span class="p-pages empty" data-k="pages">(쪽수)</span>') +
+        '</span>' +
         '<span class="p-prog' + (p.prog ? "" : " empty") + '" data-k="prog">' + esc(p.prog || "내용") + '</span>' +
         '<span class="p-time"><span>' + (p.t1 || "") + '</span><span>' + (p.t2 || "") + '</span></span>' +
         '<button class="rowx" data-delp="' + p.p + '" type="button" aria-label="' + p.p + '교시 삭제" title="이 교시 삭제">✕</button>' +
@@ -3224,10 +3246,6 @@ td,td.tl{font-size:16px}
         '<div class="wd-head">' +
           '<span class="d' + (d.getDay()===0 ? " sun" : "") + '">' + DOW[d.getDay()] + ' <small>' + (d.getMonth()+1) + "/" + d.getDate() + '</small></span>' +
           (isToday ? '<span class="today-b">오늘</span>' : '') +
-          '<span class="acts">' +
-            '<button class="icon-btn" data-edit="' + key + '" type="button" title="수정" aria-label="' + koDate(key) + ' 일지 수정">✏️</button>' +
-            '<button class="icon-btn" data-del="' + key + '" type="button" title="삭제" aria-label="' + koDate(key) + ' 일지 삭제">🗑️</button>' +
-          '</span>' +
         '</div>';
       if(!rec){
         return h + '<div class="dm-empty" style="padding:8px 2px;text-align:center">일지가 없어요<br><button class="link-btn" data-edit="' + key + '" type="button">＋ 일지 쓰기</button></div></article>';
@@ -3242,7 +3260,7 @@ td,td.tl{font-size:16px}
       var doneN = (rec.tasks || []).filter(function(t){ return t.done; }).length;
 
       return h +
-        '<div class="wd-sec"><div class="wd-lbl">시간표 <span class="wd-tap">과목만 보기 · ✏️ 로 쪽수·내용</span></div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
+        '<div class="wd-sec"><div class="wd-lbl">시간표 <span class="wd-tap">누르면 일지 팝업 열기</span></div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
         '<div class="wd-sec"><div class="wd-lbl">메모</div>' +
           '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="메모 없음" aria-label="' + koDate(key) + ' 메모"></div>' +
         '<div class="wd-sec"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
@@ -3576,12 +3594,11 @@ td,td.tl{font-size:16px}
       var on = (stuSelNo === st.no);
       return '<tr data-no="' + st.no + '"' + (on ? ' class="sel"' : '') + '>' +
         '<td class="ro">' + st.no + '</td>' +
-        '<td class="tl nm-cell" title="이름을 누르면 이 줄에 음영"><input class="nm-in" data-k="name" type="text" value="' + esc(st.name) + '" aria-label="' + st.no + '번 이름"></td>' +
+        '<td class="tl nm-cell" title="이름을 누르면 이 줄에 음영"><span class="ro-nm">' + esc(st.name) + '</span></td>' +
         STU_COLS.slice(1).map(function(c){
-          return '<td' + (c.cls === "wide" ? ' class="tl"' : '') + '><input' + (c.cls ? ' class="' + c.cls + '"' : '') +
-            ' data-k="' + c.k + '" type="text" value="' + esc(st[c.k]) + '" placeholder="' + c.ph + '" title="' + esc(st[c.k]) + '" aria-label="' + st.no + '번 ' + STU_LABELS[c.k] + '"></td>';
+          var v = String(st[c.k] || "");
+          return '<td class="ro-cell' + (c.cls === "wide" ? ' tl' : '') + '">' + (v ? esc(v) : '<span class="ro-empty">—</span>') + '</td>';
         }).join("") +
-        '<td><button class="rowx" data-sdel="' + st.no + '" type="button" aria-label="' + esc(st.name) + ' 삭제">✕</button></td>' +
       '</tr>';
     }).join("");
     $("#stuSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
@@ -4853,14 +4870,21 @@ td,td.tl{font-size:16px}
      ← 는 한 자리 지우기, 열기 는 확인 */
   function bindKeypad(padSel, inputSel, onOk){
     var pad = $(padSel);
+    var inp = $(inputSel);
+    if(inp){
+      inp.addEventListener("input", function(){
+        var v = String(this.value || "").replace(/\D/g, "");
+        if(this.value !== v) this.value = v;
+        if(v.length === 4) onOk();
+      });
+    }
     if(!pad) return;
     pad.addEventListener("click", function(e){
       var b = e.target.closest("[data-key]");
-      if(!b) return;
-      var inp = $(inputSel);
+      if(!b || !inp) return;
       var k = b.dataset.key;
       if(k === "ok"){ onOk(); return; }
-      if(!inp) return;
+      if(k === "clear"){ inp.value = ""; return; }
       if(k === "back"){ inp.value = String(inp.value).slice(0, -1); return; }
       if(String(inp.value).length >= 8) return;
       inp.value = String(inp.value) + k;
@@ -5090,16 +5114,12 @@ td,td.tl{font-size:16px}
     $("#monNext").addEventListener("click", function(){ monthM++; if(monthM > 11){ monthM = 0; monthY++; } renderMonth(); });
 
     $("#weekDays").addEventListener("click", function(e){
-      var ed = e.target.closest("[data-edit]");
-      if(ed){ openDayModal(ed.dataset.edit); return; }
-      var dl = e.target.closest("[data-del]");
-      if(dl){
-        var key = dl.dataset.del;
-        askConfirm("이 날 일지 삭제", koDate(key) + "의 기록을 지웁니다.", function(){
-          delete DB.days[key]; save(); renderWeek(); renderToday(); renderAtt();
-          toast(koDate(key) + " 일지를 지웠어요.");
-        });
+      if(e.target.closest("input,button")){
+        var ed = e.target.closest("[data-edit]"); if(ed){ openDayModal(ed.dataset.edit); return; }
+        return;
       }
+      var card = e.target.closest(".wday[data-date]");
+      if(card) openDayModal(card.dataset.date);
     });
     $("#weekDays").addEventListener("change", function(e){
       var inp = e.target.closest("[data-memo]");
@@ -5246,7 +5266,7 @@ td,td.tl{font-size:16px}
       if(!nameCell && editing) return;
       setStuSel(stuSelNo === no ? null : no);
     });
-    $("#stuAdd").addEventListener("click", function(){
+    if($("#stuAdd")) $("#stuAdd").addEventListener("click", function(){
       $("#smName").value = ""; $("#smBirth").value = ""; $("#smPhone").value = ""; $("#smMemo").value = "";
       openModal("#stuModal");
       setTimeout(function(){ $("#smName").focus(); }, 60);
