@@ -1470,7 +1470,7 @@ table.stu-table{min-width:1420px !important;}
 /* v2.1.0: 시간표 세로 시작점 맞춤, 앱아이콘, 학교계정 간격, 알림장·할일 상단 확대 + 메모 축소·크게보기, 서류 제출 체크 */
 .brand-icon{overflow:hidden;padding:0 !important;}
 .brand-icon img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
-.period{grid-template-columns:24px minmax(112px, max-content) minmax(0, 1fr) 46px 22px !important;gap:8px !important;}
+.period{grid-template-columns:24px minmax(76px, max-content) minmax(0, 1fr) 46px 22px !important;gap:8px !important;}
 .cred-line{gap:10px !important;margin-top:5px !important;}
 .cred-line .k{width:34px !important;font-size:13px !important;color:#8D7E63 !important;}
 .cred-line .v{padding-left:2px;font-size:14px !important;}
@@ -3769,7 +3769,7 @@ td,td.tl{font-size:16px}
       var doneN = (rec.tasks || []).filter(function(t){ return t.done; }).length;
 
       return h +
-        '<div class="wd-sec"><div class="wd-lbl">출결 <span class="wd-tap">누르면 일지 팝업 열기</span></div><div class="wd-att">' + attHtml + '</div></div>' +
+        '<div class="wd-sec"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
         '<div class="wd-sec"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
         '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · ✓ 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec"><div class="wd-lbl">메모</div>' +
@@ -3894,7 +3894,7 @@ td,td.tl{font-size:16px}
           '<em data-dma="' + i + '" role="button" aria-label="출결 삭제">✕</em></span>';
       }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
 
-    h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right"><button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
+    h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right"><button class="link-btn" data-dm="autofill" type="button">📥 자동 채우기</button> <button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
     h += r.periods.length ? r.periods.map(function(p, i){
       return '<div class="dm-row" data-i="' + i + '"><span class="pn">' + p.p + '</span>' +
         '<input data-k="sub" type="text" value="' + esc(p.sub) + '" placeholder="과목" aria-label="' + p.p + '교시 과목">' +
@@ -6007,6 +6007,32 @@ td,td.tl{font-size:16px}
       if(b){
         collectDayModal();
         var act = b.dataset.dm;
+        if(act === "autofill"){
+          var url = sheetUrl();
+          if(!url){ toast("⚙️ 먼저 관리·백업에서 웹앱 주소를 연결해 주세요"); return; }
+          toast("📥 주간학습안내에서 시간표를 가져오는 중…");
+          var cb = "__classlogDmAuto" + (++sheetSeq);
+          var full = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=timetable&callback=" + cb + "&_=" + Date.now();
+          jsonpGet(full, cb, function(d){
+            if(!d || !d.ok || !d.tables){ toast("⚠️ " + ((d && d.error) || "시간표 파일을 찾지 못했어요")); return; }
+            var dow = DOWNAMES[parseISO(dm.key).getDay()];
+            var parsed = parseTimetable(d.tables, dow);
+            var list = (parsed && parsed.today && parsed.today.length) ? parsed.today : (parsed && parsed.items) || [];
+            if(!list.length){ toast(dow + "요일 칸에 적힌 교시가 없어요"); return; }
+            collectDayModal();
+            dm.rec.periods = list.slice(0, TIME.length).map(function(it, i){
+              return {p:i+1, sub:it.sub, pages:cleanPages(it.pages), prog:String(it.content || "").trim(), t1:TIME[i][0], t2:TIME[i][1]};
+            });
+            list.forEach(function(it){
+              var note = String(it.note || "").trim(); if(!note) return;
+              var tx = it.sub + " · " + note;
+              if(!dm.rec.notices.some(function(n){ return n.t === tx; })) dm.rec.notices.push({t:tx, due:""});
+            });
+            renderDayModal();
+            toast("📥 " + dow + "요일 시간표 " + dm.rec.periods.length + "교시를 채웠어요!");
+          });
+          return;
+        }
         if(act === "addp"){
           var p = dm.rec.periods.length + 1;
           if(p > TIME.length){ toast("교시는 6교시까지 넣을 수 있어요."); return; }
