@@ -915,13 +915,6 @@ tfoot td.future{color:#C9BC9F}
 .confirm-box p{margin:0 0 8px;font-size:10px;font-weight:650;color:#6B6049;line-height:1.6}
 .confirm-box b{font-weight:850;color:#4A3C1E}
 
-/* install */
-.install-hero{display:flex;align-items:center;gap:11px;padding:11px;border-radius:14px;background:linear-gradient(150deg,#FFF8DF,#FDF0C8);border:1px solid #F3E2B4;margin-bottom:11px}
-.install-hero img{width:60px;height:60px;border-radius:17px;border:2px solid #fff;background:#FCE7A2;box-shadow:0 8px 18px rgba(214,168,42,.3);flex:0 0 auto}
-.install-hero b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.03em}
-.install-hero span{font-size:9.5px;font-weight:700;color:#8A7A56}
-.install-steps{display:flex;flex-direction:column;gap:8px}
-
 @media (max-width:560px){
   .row2{grid-template-columns:1fr}
   .sample-bar{font-size:10px;padding:7px 10px}
@@ -953,7 +946,6 @@ tfoot td.future{color:#C9BC9F}
     </nav>
     <div class="top-right">
       <button class="btn-soft" id="searchBtn" type="button">🔍 <span class="lbl">학생·기록 검색</span></button>
-      <button class="btn-soft" id="installBtn" type="button">📲 <span class="lbl">앱 설치</span></button>
       <button class="btn-soft" id="manageBtn" type="button">⚙️ <span class="lbl">관리·백업</span></button>
     </div>
   </header>
@@ -1417,32 +1409,6 @@ tfoot td.future{color:#C9BC9F}
 
     </div>
     <div class="mfoot"><button class="btn-ghost" id="manageDone" type="button">닫기</button></div>
-  </div>
-</div>
-
-<!-- ================= INSTALL MODAL ================= -->
-<div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-  <div class="mcard">
-    <div class="mhead">
-      <div class="micon" style="background:#FFF4D2">📲</div>
-      <div>
-        <h2 id="installTitle">홈 화면에 앱처럼 설치</h2>
-        <p>전체 화면으로 열리고, 인터넷이 느려도 바로 뜨게 해요.</p>
-      </div>
-      <button class="mx" id="installClose" type="button" aria-label="닫기">✕</button>
-    </div>
-    <div class="mbody">
-      <div class="install-hero">
-        <img src="./icon-192.png" alt="우리 반 학급일지 아이콘">
-        <div><b>우리 반 학급일지</b><span>홈 화면 아이콘 · 오프라인에서도 열려요</span></div>
-      </div>
-      <div class="install-steps" id="installSteps"></div>
-      <p class="mnote">설치해도 기록은 지금처럼 이 기기에만 저장돼요.</p>
-    </div>
-    <div class="mfoot">
-      <button class="btn-ghost" id="installDone" type="button">닫기</button>
-      <button class="btn-primary" id="installGo" type="button">지금 설치</button>
-    </div>
   </div>
 </div>
 
@@ -3228,32 +3194,6 @@ tfoot td.future{color:#C9BC9F}
   $("#pushSheet").addEventListener("click", pushToSheet);
   $("#calSyncBtn").addEventListener("click", function(){ openManage("sync"); });
 
-  /* --- install wiring --- */
-  $("#installBtn").addEventListener("click", function(){
-    if(deferredPrompt){
-      var p = deferredPrompt;
-      deferredPrompt = null;
-      p.prompt();
-      if(p.userChoice && p.userChoice.then){
-        p.userChoice.then(function(c){
-          if(c && c.outcome === "accepted") toast("설치를 시작했어요 · 홈 화면에서 열 수 있어요.");
-        });
-      }
-    } else {
-      openInstall();
-    }
-  });
-  $("#installClose").addEventListener("click", closeInstall);
-  $("#installDone").addEventListener("click", closeInstall);
-  $("#installGo").addEventListener("click", function(){
-    if(!deferredPrompt){ toast("브라우저 메뉴에서 ‘홈 화면에 추가’를 골라 주세요."); return; }
-    var p = deferredPrompt;
-    deferredPrompt = null;
-    closeInstall();
-    p.prompt();
-  });
-  $("#installModal").addEventListener("click", function(e){ if(e.target === this) closeInstall(); });
-
   /* ---------------- google sync (Apps Script · JSONP / POST) ---------------- */
   function syncCfg(){
     if(!state.sync || typeof state.sync !== "object") state.sync = {};
@@ -3420,43 +3360,6 @@ tfoot td.future{color:#C9BC9F}
     showConfirm("roster");
   }
 
-  /* ---------------- install ---------------- */
-  var deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", function(e){
-    e.preventDefault();
-    deferredPrompt = e;
-  });
-  function isStandalone(){
-    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
-  }
-  function renderInstallState(){
-    var b = $("#installBtn");
-    if(b) b.hidden = isStandalone();
-  }
-  function installSteps(){
-    var ua = navigator.userAgent || "";
-    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if(ios){
-      return ["Safari 하단의 <b>공유</b> 버튼(⬆️)을 눌러요.", "목록에서 <b>홈 화면에 추가</b>를 골라요.", "오른쪽 위 <b>추가</b>를 누르면 홈 화면에 생겨요."];
-    }
-    if(/Android/.test(ua)){
-      return ["Chrome 오른쪽 위 <b>⋮</b> 메뉴를 열어요.", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요.", "<b>설치</b>를 누르면 앱처럼 전체 화면으로 열려요."];
-    }
-    return ["주소창 오른쪽의 <b>설치</b> 아이콘을 눌러요.", "또는 브라우저 메뉴에서 <b>앱 설치</b>를 골라요.", "설치하면 앱처럼 전체 화면으로 열려요."];
-  }
-  function openInstall(){
-    $("#installSteps").innerHTML = installSteps().map(function(t,i){
-      return '<div class="step"><span class="no">' + (i+1) + '</span><p>' + t + '</p></div>';
-    }).join("");
-    $("#installGo").hidden = !deferredPrompt;
-    $("#installModal").classList.add("open");
-    document.body.style.overflow = "hidden";
-  }
-  function closeInstall(){
-    $("#installModal").classList.remove("open");
-    document.body.style.overflow = "";
-  }
-
   /* ---------------- chrome ---------------- */
   function renderChrome(){
     $("#headDate").textContent = fullLabel(TODAY_KEY);
@@ -3481,7 +3384,6 @@ tfoot td.future{color:#C9BC9F}
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
     if(drawer.classList.contains("open")) closeCheckin();
-    else if($("#installModal").classList.contains("open")) closeInstall();
     else if(manageModal.classList.contains("open")) closeManage();
     else if(searchModal.classList.contains("open")) closeSearch();
   });
@@ -3512,7 +3414,6 @@ tfoot td.future{color:#C9BC9F}
   renderAll();
   renderChrome();
   renderTodayEvents();
-  renderInstallState();
   renderSyncStatus();
   renderCalOptions();
   $("#memoText").value = MEMO.text || "";
