@@ -1465,6 +1465,35 @@ table.stu-table{min-width:1320px !important;}
 .stu-table td.ro-cell{overflow:hidden;text-overflow:ellipsis;}
 .stu-table td.ro-cell:nth-child(5),.stu-table td.ro-cell:nth-child(12){white-space:normal !important;word-break:keep-all;line-height:1.35;}
 
+/* v2.1.0: 시간표 세로 시작점 맞춤, 앱아이콘, 학교계정 간격, 알림장·할일 상단 확대 + 메모 축소·크게보기, 서류 제출 체크 */
+.brand-icon{overflow:hidden;padding:0 !important;}
+.brand-icon img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
+.period{grid-template-columns:24px minmax(112px, max-content) minmax(0, 1fr) 46px 22px !important;gap:8px !important;}
+.cred-line{gap:10px !important;margin-top:5px !important;}
+.cred-line .k{width:34px !important;font-size:13px !important;color:#8D7E63 !important;}
+.cred-line .v{padding-left:2px;font-size:14px !important;}
+.today-bottom{margin-bottom:12px;}
+.notice-card,.todo-card{min-height:210px;}
+.notice-list,.todo-list{min-height:110px;max-height:220px;overflow-y:auto;}
+.memo-card .memo-stage{height:175px !important;min-height:160px !important;}
+.memo-card.zoomed{
+  position:fixed !important;inset:16px !important;z-index:2200 !important;
+  display:flex;flex-direction:column;
+  box-shadow:0 24px 64px rgba(45,35,10,.28) !important;
+}
+.memo-card.zoomed .memo-stage{height:calc(100vh - 205px) !important;flex:1 1 auto;}
+.doc-pills{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.doc-pill{
+  border:1px solid #E6DAC0;background:#FFFDF7;color:#7C6E54;
+  border-radius:999px;padding:2px 8px;font-size:13px;font-weight:800;
+  cursor:pointer;white-space:nowrap;transition:all .12s;
+}
+.doc-pill:hover{background:#FFF4D6;border-color:#E5C66B;}
+.doc-pill.ok{background:#EAF6EC;border-color:#9ED3AC;color:#256338;}
+.doc-pill.alt{background:#EEF3FF;border-color:#B5C8F5;color:#2E4E96;}
+.doc-pill.skip{background:#F5F2EB;border-color:#DCD4C2;color:#7D7463;}
+.doc-pill.miss{background:#FFF0ED;border-color:#F0B5AA;color:#B53A2D;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1714,10 +1743,10 @@ td,td.tl{font-size:16px}
 
   <header class="top">
     <div class="brand">
-      <div class="brand-icon">🌼</div>
+      <div class="brand-icon"><img src="icon-192.png" alt="학급일지"></div>
       <div class="brand-txt">
         <div class="brand-line">
-          <h1>우리 반 학급일지</h1>
+          <h1>학급일지</h1>
           <span class="class-badge" id="classBadge" title="반 이름 바꾸기">6학년 2반</span>
         </div>
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span> · <span class="live"><i></i><span id="saveState">기기에 저장됨</span></span></p>
@@ -1805,11 +1834,42 @@ td,td.tl{font-size:16px}
 
       <div class="col-right">
 
+        <div class="today-bottom">
+          <section class="card notice-card">
+            <div class="card-head" style="margin-bottom:6px">
+              <div class="card-title"><span class="ic">📢</span>오늘 알림장</div>
+              <div class="head-right">
+                <span class="todo-badge" id="noticeCount">3건</span>
+                <button class="link-btn" id="noticeCopy" type="button">복사</button>
+              </div>
+            </div>
+            <div class="notice-list" id="noticeList"></div>
+            <div class="todo-add">
+              <input id="noticeInput" type="text" maxlength="40" placeholder="알림장 추가 후 Enter" aria-label="알림장 추가">
+              <button id="noticeAdd" type="button">추가</button>
+            </div>
+          </section>
+
+          <section class="card todo-card">
+            <div class="card-head" style="margin-bottom:6px">
+              <div class="card-title"><span class="ic">✓</span>오늘 할 일</div>
+              <span class="todo-badge" id="taskCount">1 / 3</span>
+            </div>
+            <div class="todo-list" id="taskList"></div>
+            <div class="todo-add">
+              <input id="taskInput" type="text" maxlength="30" placeholder="할 일 추가 후 Enter" aria-label="할 일 추가">
+              <button id="taskAdd" type="button">추가</button>
+            </div>
+          </section>
+        </div>
+
+
         <section class="card memo-card">
           <div class="card-head">
             <div class="card-title"><span class="ic">🖍️</span>수업·생활 메모 <span class="badge-soft" id="memoPeriodBadge">3교시</span></div>
             <div class="head-right">
               <span class="save-chip" id="memoSaved">✓ 저장됨</span>
+              <button class="btn-mini ghost" id="memoZoomBtn" type="button">🔍 크게 보기</button>
               <button class="btn-mini ghost" id="memoSave" type="button">💾 저장</button>
             </div>
           </div>
@@ -1843,36 +1903,6 @@ td,td.tl{font-size:16px}
             <button class="link-btn" id="tagToCounsel" type="button">상담기록에서 보기 ›</button>
           </div>
         </section>
-
-        <div class="today-bottom">
-          <section class="card notice-card">
-            <div class="card-head" style="margin-bottom:6px">
-              <div class="card-title"><span class="ic">📢</span>오늘 알림장</div>
-              <div class="head-right">
-                <span class="todo-badge" id="noticeCount">3건</span>
-                <button class="link-btn" id="noticeCopy" type="button">복사</button>
-              </div>
-            </div>
-            <div class="notice-list" id="noticeList"></div>
-            <div class="todo-add">
-              <input id="noticeInput" type="text" maxlength="40" placeholder="알림장 추가 후 Enter" aria-label="알림장 추가">
-              <button id="noticeAdd" type="button">추가</button>
-            </div>
-          </section>
-
-          <section class="card todo-card">
-            <div class="card-head" style="margin-bottom:6px">
-              <div class="card-title"><span class="ic">✓</span>오늘 할 일</div>
-              <span class="todo-badge" id="taskCount">1 / 3</span>
-            </div>
-            <div class="todo-list" id="taskList"></div>
-            <div class="todo-add">
-              <input id="taskInput" type="text" maxlength="30" placeholder="할 일 추가 후 Enter" aria-label="할 일 추가">
-              <button id="taskAdd" type="button">추가</button>
-            </div>
-          </section>
-        </div>
-
       </div>
     </div>
   </section>
@@ -1964,7 +1994,7 @@ td,td.tl{font-size:16px}
         <div class="table-wrap">
           <table class="edit-table">
             <thead>
-              <tr><th style="width:66px">날짜</th><th style="width:34px">번</th><th style="width:78px;text-align:left">이름</th><th style="width:64px">상태</th><th style="width:72px">세부</th><th style="text-align:left">사유</th><th style="width:56px">관리</th></tr>
+              <tr><th style="width:64px">날짜</th><th style="width:32px">번</th><th style="width:74px;text-align:left">이름</th><th style="width:58px">상태</th><th style="width:68px">세부</th><th style="text-align:left">사유</th><th style="width:170px;text-align:left">서류 제출</th><th style="width:54px">관리</th></tr>
             </thead>
             <tbody id="attBody"></tbody>
           </table>
@@ -2406,7 +2436,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.0.6</span>
+          <span class="hd-chip blue">v2.1.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
