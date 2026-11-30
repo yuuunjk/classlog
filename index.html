@@ -1459,11 +1459,13 @@ a.ev-link:hover{background:#FFF4D6;border-color:#E5C66B;transform:translateY(-1p
 .week-nav2 b{font-size:14px !important;}
 
 /* v2.0.6: 학생기초자료 주소·연락처 겹침 방지 */
-table.stu-table{min-width:1320px !important;}
+table.stu-table{min-width:1420px !important;}
 .stu-table th:nth-child(5){width:260px !important;}
 .stu-table th:nth-child(6),.stu-table th:nth-child(8),.stu-table th:nth-child(10){width:136px !important;}
 .stu-table td.ro-cell{overflow:hidden;text-overflow:ellipsis;}
-.stu-table td.ro-cell:nth-child(5),.stu-table td.ro-cell:nth-child(12){white-space:normal !important;word-break:keep-all;line-height:1.35;}
+.stu-table th:nth-child(12){width:180px !important;}
+.stu-table td.ro-cell:nth-child(5){white-space:normal !important;word-break:keep-all;line-height:1.35;}
+.stu-table td.ro-cell:nth-child(12){white-space:nowrap !important;}
 
 /* v2.1.0: 시간표 세로 시작점 맞춤, 앱아이콘, 학교계정 간격, 알림장·할일 상단 확대 + 메모 축소·크게보기, 서류 제출 체크 */
 .brand-icon{overflow:hidden;padding:0 !important;}
@@ -3604,13 +3606,13 @@ td,td.tl{font-size:16px}
     var t = monthTotals(monthY, monthM);
     var total = t.att + t.late + t.early + t.abs + t.field;
     var rate = pct(presentOf(t), total);
-    $("#rateBig").innerHTML = (total ? rate.toFixed(1) : "—") + '<small>%</small>';
-    $("#monthDays").textContent = "수업일 " + schoolDaysOfMonth(monthY, monthM).length + "일";
-    $("#monthRoster").textContent = DB.students.length;
-    $("#monthStats").innerHTML = [["att","출석",t.att],["late","지각·조퇴",t.late+t.early],["abs","결석",t.abs],["field","체험학습",t.field]]
+    if($("#rateBig")) $("#rateBig").innerHTML = (total ? rate.toFixed(1) : "—") + '<small>%</small>';
+    if($("#monthDays")) $("#monthDays").textContent = "수업일 " + schoolDaysOfMonth(monthY, monthM).length + "일";
+    if($("#monthRoster")) $("#monthRoster").textContent = DB.students.length;
+    if($("#monthStats")) $("#monthStats").innerHTML = [["att","출석",t.att],["late","지각·조퇴",t.late+t.early],["abs","결석",t.abs],["field","체험학습",t.field]]
       .map(function(r){ return '<div class="stat"><span class="cd ' + r[0] + '"></span><span class="lb">' + r[1] + '</span><b class="' + r[0] + '">' + r[2] + '</b></div>'; }).join("");
 
-    $("#monthDaybars").innerHTML = [1,2,3,4,5].map(function(dow){
+    if($("#monthDaybars")) $("#monthDaybars").innerHTML = [1,2,3,4,5].map(function(dow){
       var days = schoolDaysOfMonth(monthY, monthM).filter(function(k){ return parseISO(k).getDay() === dow; });
       var tot = days.length * DB.students.length, here = 0;
       days.forEach(function(k){ var c = attCounts(k); here += presentOf(c); });
@@ -3632,7 +3634,7 @@ td,td.tl{font-size:16px}
       var kinds = en[1].kinds, key = ["abs","late","early","field"].filter(function(k){ return kinds[k]; })[0] || "abs";
       return {no:en[0], n:en[1].n, kind:STATUS[key].label + " " + kinds[key], reason:Object.keys(en[1].reasons).sort(function(a,b){ return en[1].reasons[b]-en[1].reasons[a]; })[0] || ""};
     }).sort(function(a,b){ return b.n - a.n; }).slice(0,4);
-    $("#monthWatch").innerHTML = watch.length ? watch.map(function(w){
+    if($("#monthWatch")) $("#monthWatch").innerHTML = watch.length ? watch.map(function(w){
       return '<button class="watch-row" data-goto="' + w.no + '" type="button"><span class="nm">' + esc(nameOf(w.no)) + '</span><span class="n">' + w.kind + '</span><span class="rs">' + esc(w.reason) + '</span></button>';
     }).join("") : '<div class="watch-row"><span class="nm">이번 달은 모두 좋아요 🌿</span></div>';
 
@@ -3640,7 +3642,7 @@ td,td.tl{font-size:16px}
     schoolDaysOfMonth(monthY, monthM).forEach(function(k){
       (dayOf(k) ? dayOf(k).attendance : []).forEach(function(a){ if(a.reason) reasons.set(a.reason, (reasons.get(a.reason)||0)+1); });
     });
-    $("#monthReasons").innerHTML = Array.from(reasons.entries()).sort(function(a,b){ return b[1]-a[1]; })
+    if($("#monthReasons")) $("#monthReasons").innerHTML = Array.from(reasons.entries()).sort(function(a,b){ return b[1]-a[1]; })
       .map(function(en){ return '<span class="reason">' + esc(en[0]) + ' <b>' + en[1] + '</b></span>'; }).join("") || '<span class="reason">사유가 없어요</span>';
   }
 
