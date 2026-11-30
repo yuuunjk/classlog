@@ -1362,6 +1362,83 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 #stuTable tbody tr{cursor:pointer;}
 
 
+/* === v2.0.5 cute pattern & pin lock === */
+.app-lock-overlay{
+  position:fixed;inset:0;z-index:2500;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 50% 30%, #FFF7D6 0%, #FFFCF3 70%);
+}
+.app-lock-overlay[hidden]{display:none !important;}
+.cute-lock-card{
+  width:100%;max-width:356px;background:#fff;border:2px solid #F3E6BC;border-radius:30px;
+  padding:26px 24px 24px;box-shadow:0 16px 40px rgba(175,135,30,.12);text-align:center;
+  position:relative;
+}
+.cute-lock-close{
+  position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;
+  border:1px solid #EFE3B8;background:#FFFDF6;color:#6E5F45;font-size:16px;cursor:pointer;
+}
+.cute-top{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:#FFF6D6;border:1.5px solid #F2D88A;padding:7px 16px;border-radius:999px;
+  font-size:19px;font-weight:900;color:#2D261C;margin-bottom:16px;max-width:100%;
+}
+.cute-top .daisy{width:20px;height:20px;flex:0 0 auto;display:inline-block;}
+.cute-mode-tabs{
+  display:inline-flex;background:#FBF4DF;border:1px solid #EFE3B8;border-radius:999px;
+  padding:4px;gap:4px;margin-bottom:16px;
+}
+.cute-mode-tabs[hidden]{display:none !important;}
+.cute-mode-tab{
+  border:0;background:transparent;padding:7px 16px;border-radius:999px;
+  font-family:inherit;font-size:16px;font-weight:800;color:#6E5F45;cursor:pointer;
+}
+.cute-mode-tab.on{background:#fff;color:#2D261C;box-shadow:0 2px 8px rgba(170,130,30,.14);}
+
+.pat-wrap[hidden], .pin-wrap[hidden]{display:none !important;}
+.pat-box{
+  position:relative;width:236px;height:236px;margin:0 auto;
+  background:#FFFCF3;border:1.5px solid #F2E5BC;border-radius:24px;padding:22px;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.pat-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.pat-grid{
+  position:relative;z-index:2;display:grid;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  width:100%;height:100%;place-items:center;
+}
+.pat-dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.pat-dot span{
+  width:18px;height:18px;border-radius:50%;background:#EFE2B8;border:2.5px solid #D5BE79;
+  transition:transform .12s, background .12s;
+}
+.pat-dot.on span{
+  width:24px;height:24px;background:#F5B82E;border-color:#BD7E08;
+  box-shadow:0 0 0 6px rgba(245,184,46,.22);
+}
+.pat-empty-note{
+  margin-top:10px;font-size:15.5px;color:#9A6B10;font-weight:700;
+}
+
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:2px 0 16px;}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #D7C48B;background:#FFFDF7;display:inline-block;}
+.pin-dots i.on{background:#F5B82E;border-color:#BD7E08;}
+.cute-lock-card .keypad{max-width:252px;margin:0 auto;}
+.cute-lock-card .keypad button{border-radius:16px;border:1.5px solid #F2E5BC;background:#FFFDF6;}
+.cute-lock-card .keypad button.kp-fn{background:#FBF2D7;color:#5D4A18;}
+.sr-pin-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+.cute-lock-err{min-height:18px;margin-top:10px;font-size:15.5px;font-weight:800;color:#C83A32;}
+.cute-lock-err:empty{display:none;}
+
+.seg-ctl{display:inline-flex;background:#F3E9C9;padding:3px;border-radius:11px;gap:3px;}
+.seg-ctl button{
+  border:0;background:transparent;padding:6px 12px;border-radius:8px;
+  font-family:inherit;font-size:15.5px;font-weight:800;color:#574D3E;cursor:pointer;
+}
+.seg-ctl button.on{background:#fff;color:#2D261C;box-shadow:0 1px 5px rgba(0,0,0,.08);}
+.pat-step-lbl{font-size:17px;font-weight:800;color:#574D3E;margin-bottom:12px;}
+
+
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
 @font-face{
@@ -1631,6 +1708,7 @@ td,td.tl{font-size:16px}
     <div class="top-right">
       <button class="btn-soft" id="backupBtn" type="button" title="자동 백업 주기 바꾸기 · 지금 백업" aria-haspopup="true" aria-expanded="false" aria-controls="backupPop">☁️ <span class="lbl" id="backupLbl">자동 백업 1시간</span></button>
       <button class="btn-soft" id="syncBtn" type="button" title="구글 시트·업무 캘린더·시간표를 지금 불러오기" aria-label="시트 불러오기">🔄 <span class="lbl">시트 불러오기</span></button>
+      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기" hidden>🔒 <span class="lbl">잠그기</span></button>
       <button class="btn-soft" id="settingsBtn" type="button" aria-label="설정">⚙️ <span class="lbl">설정</span></button>
     </div>
   </header>
@@ -1884,24 +1962,32 @@ td,td.tl{font-size:16px}
   <!-- ================= 4. 학생기초자료 ================= -->
   <section class="view" id="view-students">
     <div class="lock-wrap" id="stuLock">
-      <div class="lock-card">
-        <div class="lock-ic">🔒</div>
-        <h2>학생기초자료는 잠겨 있어요</h2>
-        <p>성별 · 생년월일 · 주소 · 보호자 연락처가 들어 있어요.<br>비밀번호를 누르면 5분 동안 열려요.</p>
-        <div class="pw-row">
-          <input id="lockPw" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" aria-label="기초자료 비밀번호">
-          <button id="lockBtn" type="button">잠금 해제</button>
+      <div class="cute-lock-card" id="stuCard">
+      
+      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="stuLockTitle">학생기초자료</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-mode-tabs" id="stuModeTabs">
+        <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
+        <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
+      </div>
+      <div class="pat-wrap" id="stuPatWrap">
+        <div class="pat-box" id="stuPatBox">
+          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stuPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+          <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
         </div>
-        <p class="lock-err" id="lockErr" role="alert"></p>
+        <p class="pat-empty-note" id="stuPatEmpty" hidden>⚙️ 설정에서 패턴을 먼저 등록해 주세요</p>
+      </div>
+      <div class="pin-wrap" id="stuPinWrap" hidden>
+        <input class="sr-pin-input" id="lockPw" type="password" inputmode="numeric" maxlength="8" aria-label="기초자료 비밀번호">
+        <div class="pin-dots" id="stuPinDots"><i></i><i></i><i></i><i></i></div>
         <div class="keypad" id="stuKeypad" aria-label="숫자 키패드">
           <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
           <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
           <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
           <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
         </div>
-        <p class="lock-hint">숫자 4자리 비밀번호를 입력해 주세요<br>탭을 옮기면 다시 잠겨요</p>
-        <span class="lock-mini">🛡️ 기기 안에만 저장</span>
       </div>
+      <p class="cute-lock-err" id="stuErr" role="alert"></p>
+    </div>
     </div>
 
     <div id="stuContent" hidden>
@@ -2181,7 +2267,33 @@ td,td.tl{font-size:16px}
     <div class="mbody">
       <div class="set-sec">🔐 잠금</div>
       <div class="set-row">
-        <div class="lb">설정 · 기초자료 잠금 비밀번호<small>숫자 4자리 · ⚙️ 설정과 학생기초자료를 함께 잠가요</small></div>
+        <div class="lb">앱 전체 잠금<small>앱을 열거나 자동 잠금 시간이 지나면 전체 화면을 잠가요</small></div>
+        <div class="right">
+          <div class="seg-ctl" id="stAppLockSeg">
+            <button type="button" data-val="0" class="on">끄기</button>
+            <button type="button" data-val="1">켜기</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="lb">잠금 해제 방식<small>앱 전체 · 학생기초자료 · 설정 잠금에 모두 적용돼요</small></div>
+        <div class="right">
+          <div class="seg-ctl" id="stUnlockModeSeg">
+            <button type="button" data-mode="pattern">패턴만</button>
+            <button type="button" data-mode="pin">비번만</button>
+            <button type="button" data-mode="both" class="on">패턴 + 비번</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="lb">패턴 등록 · 변경<small>3×3 점 4개 이상을 두 번 이어 그리면 저장돼요</small></div>
+        <div class="right">
+          <span class="hd-chip" id="patStateChip">미등록</span>
+          <button class="btn-mini" id="stPatBtn" type="button">〰️ 패턴 그리기</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="lb">잠금 비밀번호<small>숫자 4자리 · 패턴과 함께 또는 단독으로 사용해요</small></div>
         <div class="right">
           <span class="hd-chip lock" id="pwMaskChip">••••</span>
           <input id="stPw" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" style="width:96px" aria-label="새 비밀번호">
@@ -2189,7 +2301,7 @@ td,td.tl{font-size:16px}
         </div>
       </div>
       <div class="set-row">
-        <div class="lb">자동 잠금<small>기초자료 잠금을 푼 뒤 이 시간이 지나면 다시 잠겨요</small></div>
+        <div class="lb">자동 잠금<small>잠금을 푼 뒤 이 시간이 지나면 다시 잠겨요</small></div>
         <div class="right">
           <select id="stLock" aria-label="자동 잠금 시간">
             <option value="1">1분</option><option value="3">3분</option>
@@ -2253,7 +2365,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.0.2</span>
+          <span class="hd-chip blue">v2.0.5</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -2263,28 +2375,79 @@ td,td.tl{font-size:16px}
   </div>
 </div>
 
-<!-- ================= 설정 잠금 (숫자 4자리) ================= -->
+<!-- ================= 설정 잠금 ================= -->
 <div class="modal" id="stLockModal" aria-hidden="true">
-  <div class="mcard" style="width:min(400px,100%)" role="dialog" aria-modal="true" aria-labelledby="slTitle">
-    <div class="mhead">
-      <div class="micon" style="background:linear-gradient(150deg,#F1F1FA,#DCDCEE)">🔒</div>
-      <div><h2 id="slTitle">설정은 잠겨 있어요</h2><p>숫자 4자리 비밀번호를 넣으면 열려요</p></div>
-      <button class="mx" id="slClose" type="button" aria-label="닫기">✕</button>
-    </div>
-    <div class="mbody">
-      <div class="pw-row">
-        <input id="stLockPw" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" aria-label="설정 비밀번호">
-        <button id="stLockBtn" type="button">열기</button>
+  <div role="dialog" aria-modal="true" aria-labelledby="stLockTitle">
+    <div class="cute-lock-card" id="stLockCard">
+      <button class="cute-lock-close" id="stLockClose" type="button" aria-label="닫기">✕</button>
+      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="stLockTitle">설정</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-mode-tabs" id="stLockModeTabs">
+        <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
+        <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
       </div>
-      <p class="lock-err" id="stLockErr" role="alert"></p>
-      <div class="keypad" id="stKeypad" aria-label="숫자 키패드">
-        <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
-        <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
-        <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
-        <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
+      <div class="pat-wrap" id="stLockPatWrap">
+        <div class="pat-box" id="stLockPatBox">
+          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stLockPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+          <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
+        </div>
+        <p class="pat-empty-note" id="stLockPatEmpty" hidden>⚙️ 설정에서 패턴을 먼저 등록해 주세요</p>
       </div>
-      <p class="lock-hint">숫자 4자리 비밀번호를 입력해 주세요</p>
+      <div class="pin-wrap" id="stLockPinWrap" hidden>
+        <input class="sr-pin-input" id="stLockPw" type="password" inputmode="numeric" maxlength="8" aria-label="설정 비밀번호">
+        <div class="pin-dots" id="stLockPinDots"><i></i><i></i><i></i><i></i></div>
+        <div class="keypad" id="stLockKeypad" aria-label="숫자 키패드">
+          <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+          <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
+        </div>
+      </div>
+      <p class="cute-lock-err" id="stLockErr" role="alert"></p>
     </div>
+  </div>
+</div>
+
+<!-- ================= 앱 전체 잠금 ================= -->
+<div class="app-lock-overlay" id="appLock" hidden>
+  <div class="cute-lock-card" id="appLockCard">
+      
+      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="appLockClassTitle">우리 반 학급일지</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-mode-tabs" id="appLockModeTabs">
+        <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
+        <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
+      </div>
+      <div class="pat-wrap" id="appLockPatWrap">
+        <div class="pat-box" id="appLockPatBox">
+          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="appLockPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+          <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
+        </div>
+        <p class="pat-empty-note" id="appLockPatEmpty" hidden>⚙️ 설정에서 패턴을 먼저 등록해 주세요</p>
+      </div>
+      <div class="pin-wrap" id="appLockPinWrap" hidden>
+        <input class="sr-pin-input" id="appLockPw" type="password" inputmode="numeric" maxlength="8" aria-label="앱 잠금 비밀번호">
+        <div class="pin-dots" id="appLockPinDots"><i></i><i></i><i></i><i></i></div>
+        <div class="keypad" id="appLockKeypad" aria-label="숫자 키패드">
+          <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+          <button type="button" class="kp-fn" data-key="clear" aria-label="전체 지우기">전체삭제</button><button type="button" data-key="0">0</button><button type="button" class="kp-fn" data-key="back" aria-label="한 자리 지우기">←</button>
+        </div>
+      </div>
+      <p class="cute-lock-err" id="appLockErr" role="alert"></p>
+    </div>
+</div>
+
+<!-- ================= 패턴 등록 ================= -->
+<div class="modal" id="patSetupModal" aria-hidden="true">
+  <div class="cute-lock-card" role="dialog" aria-modal="true" aria-labelledby="patSetupTitle">
+    <button class="cute-lock-close" id="patSetupClose" type="button" aria-label="닫기">✕</button>
+    <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="patSetupTitle">패턴 등록</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div>
+    <p class="pat-step-lbl" id="patSetupStep">원하는 패턴을 그려 주세요 (4개 이상)</p>
+    <div class="pat-box" id="patSetupBox">
+      <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="patSetupLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+      <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
+    </div>
+    <p class="cute-lock-err" id="patSetupErr" role="alert"></p>
   </div>
 </div>
 
@@ -2727,6 +2890,9 @@ td,td.tl{font-size:16px}
   })();
   DB.meta = DB.meta || {};
   DB.settings = DB.settings || {pw:"1234", lockMin:5, backupMs:3600000, lastBackup:Date.now()};
+  if(typeof DB.settings.appLock !== "boolean") DB.settings.appLock = false;
+  if(!DB.settings.unlockMode) DB.settings.unlockMode = "both";
+  if(typeof DB.settings.pattern !== "string") DB.settings.pattern = "";
   if(!DB.meta.rosterSheet) DB.meta.rosterSheet = SHEET_ROSTER;
   if(!DB.meta.infoSheet) DB.meta.infoSheet = SHEET_INFO;
   if(DB.meta.appUrl == null) DB.meta.appUrl = "";
@@ -3563,8 +3729,10 @@ td,td.tl{font-size:16px}
   function showLockScreen(){
     $("#stuLock").hidden = false;
     $("#stuContent").hidden = true;
-    $("#lockPw").value = "";
-    $("#lockErr").textContent = "";
+    if($("#lockPw")) $("#lockPw").value = "";
+    updatePinDots("stu", 0);
+    if($("#stuErr")) $("#stuErr").textContent = "";
+    syncLockCard("stu");
   }
   var stuSelNo = null;   /* 이름을 눌러 고른 학생 — 행 전체에 음영 */
   var STU_COLS = [
@@ -3611,15 +3779,16 @@ td,td.tl{font-size:16px}
     });
   }
 
-  function unlockStudents(pw){
-    if(String(pw) !== String(DB.settings.pw)){
-      $("#lockErr").textContent = "비밀번호가 맞지 않아요. 다시 확인해 주세요.";
-      $("#lockPw").select();
+  function unlockStudents(pw, isPattern){
+    var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern)) : (String(pw) === String(DB.settings.pw));
+    if(!ok){
+      if($("#stuErr")) $("#stuErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
+      if(!isPattern && $("#lockPw")){ $("#lockPw").value = ""; updatePinDots("stu", 0); }
       return;
     }
     stuUnlocked = true;
-    $("#lockErr").textContent = "";
-    if($("#lockPw")) $("#lockPw").value = "";
+    if($("#stuErr")) $("#stuErr").textContent = "";
+    if($("#lockPw")){ $("#lockPw").value = ""; updatePinDots("stu", 0); }
     renderStudents();
     scheduleLock();
     toast("학생기초자료를 열었어요 · " + DB.settings.lockMin + "분 뒤 자동으로 잠겨요.");
@@ -4204,14 +4373,35 @@ td,td.tl{font-size:16px}
     var su = $("#stSheetUrl");
     if(su && document.activeElement !== su) su.value = sheetUrl();
     renderCalState();
+    if($("#stAppLockSeg")){
+      $$("#stAppLockSeg button").forEach(function(b){
+        b.classList.toggle("on", (b.dataset.val === "1") === !!DB.settings.appLock);
+      });
+    }
+    if($("#stUnlockModeSeg")){
+      $$("#stUnlockModeSeg button").forEach(function(b){
+        b.classList.toggle("on", b.dataset.mode === (DB.settings.unlockMode || "both"));
+      });
+    }
+    if($("#patStateChip")){
+      var hasPat = !!(DB.settings.pattern && DB.settings.pattern.length >= 4);
+      $("#patStateChip").textContent = hasPat ? "등록됨 (" + DB.settings.pattern.length + "점)" : "미등록";
+      $("#patStateChip").className = "hd-chip" + (hasPat ? " green" : "");
+    }
+    if($("#appLockBtn")) $("#appLockBtn").hidden = !DB.settings.appLock;
+    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
   }
 
   function openSettingsGuard(){
     var pw = $("#stLockPw");
     if(pw) pw.value = "";
-    $("#stLockErr").textContent = "";
+    updatePinDots("stLock", 0);
+    if($("#stLockErr")) $("#stLockErr").textContent = "";
+    syncLockCard("stLock");
     openModal("#stLockModal");
-    setTimeout(function(){ var p = $("#stLockPw"); if(p) p.focus(); }, 70);
+    if(DB.settings.unlockMode === "pin" || (!DB.settings.pattern && DB.settings.unlockMode === "both")){
+      setTimeout(function(){ var p = $("#stLockPw"); if(p) p.focus(); }, 70);
+    }
   }
 
   function openSettingsModal(){
@@ -4223,17 +4413,18 @@ td,td.tl{font-size:16px}
     openModal("#settingsModal");
   }
 
-  function unlockSettings(){
+  function unlockSettings(pw, isPattern){
     var inp = $("#stLockPw");
-    var v = String((inp && inp.value) || "").trim();
-    if(!v){ $("#stLockErr").textContent = "비밀번호를 넣어 주세요."; return; }
-    if(v !== String(DB.settings.pw)){
-      $("#stLockErr").textContent = "비밀번호가 맞지 않아요. 다시 확인해 주세요.";
-      inp.select();
+    var v = isPattern ? String(pw || "") : String((typeof pw === "string" ? pw : (inp && inp.value)) || "").trim();
+    if(!v){ if($("#stLockErr")) $("#stLockErr").textContent = isPattern ? "패턴을 그려 주세요" : "비밀번호를 넣어 주세요"; return; }
+    var ok = isPattern ? (DB.settings.pattern && v === String(DB.settings.pattern)) : (v === String(DB.settings.pw));
+    if(!ok){
+      if($("#stLockErr")) $("#stLockErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
+      if(!isPattern && inp){ inp.value = ""; updatePinDots("stLock", 0); }
       return;
     }
-    $("#stLockErr").textContent = "";
-    if(inp) inp.value = "";
+    if($("#stLockErr")) $("#stLockErr").textContent = "";
+    if(inp){ inp.value = ""; updatePinDots("stLock", 0); }
     closeModal("#stLockModal");
     openSettingsModal();
     toast("설정을 열었어요.");
@@ -4868,13 +5059,112 @@ td,td.tl{font-size:16px}
 
   /* 숫자 키패드 — 키보드 입력칸과 함께 씁니다. 4자리를 채우면 바로 열어 봐요.
      ← 는 한 자리 지우기, 열기 는 확인 */
-  function bindKeypad(padSel, inputSel, onOk){
+  function updatePinDots(prefix, len){
+    var box = $("#" + prefix + "PinDots");
+    if(!box) return;
+    var dots = box.querySelectorAll("i");
+    for(var i = 0; i < dots.length; i++){
+      dots[i].classList.toggle("on", i < len);
+    }
+  }
+  function setLockMode(prefix, mode){
+    var patW = $("#" + prefix + "PatWrap");
+    var pinW = $("#" + prefix + "PinWrap");
+    var tabs = $("#" + prefix + "ModeTabs");
+    var err = $("#" + prefix + "Err");
+    if(err) err.textContent = "";
+    if(patW) patW.hidden = (mode !== "pattern");
+    if(pinW) pinW.hidden = (mode !== "pin");
+    if(tabs){
+      tabs.querySelectorAll("[data-mode]").forEach(function(b){
+        b.classList.toggle("on", b.dataset.mode === mode);
+      });
+    }
+    var pe = $("#" + prefix + "PatEmpty");
+    if(pe) pe.hidden = !!(DB.settings.pattern && DB.settings.pattern.length >= 4);
+  }
+  function syncLockCard(prefix){
+    var um = DB.settings.unlockMode || "both";
+    var tabs = $("#" + prefix + "ModeTabs");
+    if(tabs) tabs.hidden = (um !== "both");
+    if(um === "pattern") setLockMode(prefix, "pattern");
+    else if(um === "pin") setLockMode(prefix, "pin");
+    else setLockMode(prefix, (DB.settings.pattern && DB.settings.pattern.length >= 4) ? "pattern" : "pin");
+  }
+  function bindPatternPad(boxSel, lineSel, onDone){
+    var box = $(boxSel);
+    var line = $(lineSel);
+    if(!box || !line) return;
+    var dots = Array.prototype.slice.call(box.querySelectorAll(".pat-dot"));
+    var seq = [], drawing = false;
+    function centerOf(idx){
+      var d = dots[idx];
+      var br = box.getBoundingClientRect();
+      var dr = d.getBoundingClientRect();
+      if(!br.width || !br.height) return [0,0];
+      return [
+        ((dr.left + dr.width/2 - br.left) / br.width) * 236,
+        ((dr.top + dr.height/2 - br.top) / br.height) * 236
+      ];
+    }
+    function redraw(px, py){
+      dots.forEach(function(d, idx){ d.classList.toggle("on", seq.indexOf(idx) !== -1); });
+      var pts = seq.map(function(idx){ var c = centerOf(idx); return c[0].toFixed(1)+","+c[1].toFixed(1); });
+      if(drawing && px != null && seq.length){
+        var br = box.getBoundingClientRect();
+        if(br.width && br.height){
+          pts.push((((px - br.left)/br.width)*236).toFixed(1)+","+(((py - br.top)/br.height)*236).toFixed(1));
+        }
+      }
+      line.setAttribute("points", pts.join(" "));
+    }
+    function hitDot(x, y){
+      for(var i = 0; i < dots.length; i++){
+        var r = dots[i].getBoundingClientRect();
+        var cx = r.left + r.width/2, cy = r.top + r.height/2;
+        var rad = Math.max(24, r.width * 0.56);
+        if((x-cx)*(x-cx) + (y-cy)*(y-cy) <= rad*rad) return i;
+      }
+      return -1;
+    }
+    function reset(){
+      seq = []; drawing = false;
+      dots.forEach(function(d){ d.classList.remove("on"); });
+      line.setAttribute("points", "");
+    }
+    box.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      try{ box.setPointerCapture(e.pointerId); }catch(_){}
+      drawing = true; seq = [];
+      var h = hitDot(e.clientX, e.clientY);
+      if(h !== -1) seq.push(h);
+      redraw(e.clientX, e.clientY);
+    });
+    box.addEventListener("pointermove", function(e){
+      if(!drawing) return;
+      var h = hitDot(e.clientX, e.clientY);
+      if(h !== -1 && seq.indexOf(h) === -1) seq.push(h);
+      redraw(e.clientX, e.clientY);
+    });
+    function finish(){
+      if(!drawing) return;
+      drawing = false;
+      var code = seq.join("");
+      redraw();
+      setTimeout(reset, 180);
+      if(code.length >= 4) onDone(code);
+    }
+    box.addEventListener("pointerup", finish);
+    box.addEventListener("pointercancel", finish);
+  }
+  function bindKeypad(padSel, inputSel, onOk, prefix){
     var pad = $(padSel);
     var inp = $(inputSel);
     if(inp){
       inp.addEventListener("input", function(){
         var v = String(this.value || "").replace(/\D/g, "");
         if(this.value !== v) this.value = v;
+        if(prefix) updatePinDots(prefix, v.length);
         if(v.length === 4) onOk();
       });
     }
@@ -4884,11 +5174,12 @@ td,td.tl{font-size:16px}
       if(!b || !inp) return;
       var k = b.dataset.key;
       if(k === "ok"){ onOk(); return; }
-      if(k === "clear"){ inp.value = ""; return; }
-      if(k === "back"){ inp.value = String(inp.value).slice(0, -1); return; }
+      if(k === "clear"){ inp.value = ""; if(prefix) updatePinDots(prefix, 0); return; }
+      if(k === "back"){ inp.value = String(inp.value).slice(0, -1); if(prefix) updatePinDots(prefix, inp.value.length); return; }
       if(String(inp.value).length >= 8) return;
       inp.value = String(inp.value) + k;
-      if(String(inp.value).length === 4) onOk();   /* 4자리를 다 누르면 바로 */
+      if(prefix) updatePinDots(prefix, inp.value.length);
+      if(String(inp.value).length === 4) onOk();
     });
   }
 
@@ -5235,9 +5526,19 @@ td,td.tl{font-size:16px}
     });
 
     /* 학생기초자료 */
-    $("#lockBtn").addEventListener("click", function(){ unlockStudents($("#lockPw").value); });
-    bindKeypad("#stuKeypad", "#lockPw", function(){ unlockStudents($("#lockPw").value); });
-    bindKeypad("#stKeypad", "#stLockPw", function(){ unlockSettings(); });
+    bindKeypad("#stuKeypad", "#lockPw", function(){ unlockStudents($("#lockPw").value, false); }, "stu");
+    bindKeypad("#stLockKeypad", "#stLockPw", function(){ unlockSettings($("#stLockPw").value, false); }, "stLock");
+    bindKeypad("#appLockKeypad", "#appLockPw", function(){ unlockApp($("#appLockPw").value, false); }, "appLock");
+    bindPatternPad("#stuPatBox", "#stuPatLine", function(code){ unlockStudents(code, true); });
+    bindPatternPad("#stLockPatBox", "#stLockPatLine", function(code){ unlockSettings(code, true); });
+    bindPatternPad("#appLockPatBox", "#appLockPatLine", function(code){ unlockApp(code, true); });
+    ["stu", "stLock", "appLock"].forEach(function(px){
+      var tabs = $("#" + px + "ModeTabs");
+      if(tabs) tabs.addEventListener("click", function(e){
+        var b = e.target.closest("[data-mode]"); if(!b) return;
+        setLockMode(px, b.dataset.mode);
+      });
+    });
     $("#lockPw").addEventListener("keydown", function(e){ if(e.key === "Enter") unlockStudents(this.value); });
     $("#stuRelock").addEventListener("click", function(){ lockStudents(false); });
     $("#stuSync").addEventListener("click", function(){ pullSheet("roster"); });
@@ -5527,12 +5828,51 @@ td,td.tl{font-size:16px}
           toast("예시를 지웠어요 · ⚙️ 설정에서 웹앱 주소를 넣고 시트에서 불러와 주세요.");
         }, "지우기");
     });
-    $("#slClose").addEventListener("click", function(){ closeModal("#stLockModal"); });
-    $("#stLockBtn").addEventListener("click", unlockSettings);
-    $("#stLockPw").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); unlockSettings(); } });
-    $("#stLockPw").addEventListener("input", function(){
-      var want = String(DB.settings.pw || "").length;
-      if(want && this.value.length >= want) unlockSettings();
+    if($("#stLockClose")) $("#stLockClose").addEventListener("click", function(){ closeModal("#stLockModal"); });
+    if($("#appLockBtn")) $("#appLockBtn").addEventListener("click", function(){ showAppLock(); });
+    $("#stLockPw").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); unlockSettings(this.value, false); } });
+    if($("#stAppLockSeg")) $("#stAppLockSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-val]"); if(!b) return;
+      DB.settings.appLock = (b.dataset.val === "1");
+      save(); renderSettingsSummary();
+      toast(DB.settings.appLock ? "앱 전체 잠금을 켰어요." : "앱 전체 잠금을 껐어요.");
+    });
+    if($("#stUnlockModeSeg")) $("#stUnlockModeSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-mode]"); if(!b) return;
+      var m = b.dataset.mode;
+      if(m === "pattern" && !(DB.settings.pattern && DB.settings.pattern.length >= 4)){
+        toast("먼저 패턴을 그려서 등록해 주세요.");
+        openPatSetup();
+        return;
+      }
+      DB.settings.unlockMode = m;
+      save(); renderSettingsSummary();
+      toast("잠금 해제 방식을 바꿨어요.");
+    });
+    if($("#stPatBtn")) $("#stPatBtn").addEventListener("click", openPatSetup);
+    if($("#patSetupClose")) $("#patSetupClose").addEventListener("click", function(){ closeModal("#patSetupModal"); });
+    var patFirst = "";
+    function openPatSetup(){
+      patFirst = "";
+      if($("#patSetupStep")) $("#patSetupStep").textContent = "원하는 패턴을 그려 주세요 (4개 이상)";
+      if($("#patSetupErr")) $("#patSetupErr").textContent = "";
+      openModal("#patSetupModal");
+    }
+    bindPatternPad("#patSetupBox", "#patSetupLine", function(code){
+      if(!patFirst){
+        patFirst = code;
+        if($("#patSetupStep")) $("#patSetupStep").textContent = "확인용으로 한 번 더 그려 주세요";
+        if($("#patSetupErr")) $("#patSetupErr").textContent = "";
+      }else if(patFirst === code){
+        DB.settings.pattern = code;
+        save(); renderSettingsSummary();
+        closeModal("#patSetupModal");
+        toast("패턴을 저장했어요!");
+      }else{
+        patFirst = "";
+        if($("#patSetupStep")) $("#patSetupStep").textContent = "원하는 패턴을 그려 주세요 (4개 이상)";
+        if($("#patSetupErr")) $("#patSetupErr").textContent = "처음 패턴과 달라요. 다시 그려 주세요";
+      }
     });
     $("#stSheetSave").addEventListener("click", function(){
       var v = $("#stSheetUrl").value.trim();
@@ -5672,8 +6012,39 @@ td,td.tl{font-size:16px}
     renderBackupLabels();
   }
 
+  var appLockTimer = null;
+  function showAppLock(){
+    if(!$("#appLock")) return;
+    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
+    if($("#appLockPw")) $("#appLockPw").value = "";
+    updatePinDots("appLock", 0);
+    if($("#appLockErr")) $("#appLockErr").textContent = "";
+    syncLockCard("appLock");
+    $("#appLock").hidden = false;
+  }
+  function unlockApp(pw, isPattern){
+    var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern)) : (String(pw) === String(DB.settings.pw));
+    if(!ok){
+      if($("#appLockErr")) $("#appLockErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
+      if(!isPattern && $("#appLockPw")){ $("#appLockPw").value = ""; updatePinDots("appLock", 0); }
+      return;
+    }
+    if($("#appLockErr")) $("#appLockErr").textContent = "";
+    if($("#appLockPw")){ $("#appLockPw").value = ""; updatePinDots("appLock", 0); }
+    $("#appLock").hidden = true;
+    scheduleAppLock();
+  }
+  function scheduleAppLock(){
+    clearTimeout(appLockTimer);
+    if(!DB.settings.appLock) return;
+    appLockTimer = setTimeout(function(){
+      if(DB.settings.appLock) showAppLock();
+    }, (DB.settings.lockMin || 5) * 60000);
+  }
+
   function boot(){
     $("#classBadge").textContent = DB.className;
+    if(DB.settings.appLock) showAppLock();
     $("#todayLabel").textContent = NOW_D.getFullYear() + "년 " + koDate(TODAY_ISO);
     renderCalState();
     $("#attSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
