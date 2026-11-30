@@ -4423,10 +4423,12 @@ td,td.tl{font-size:16px}
   }
 
   function renderInfo(){
-    $("#credSchool").innerHTML = DB.info.school.map(function(c){ return credCard(c, "school"); }).join("") +
-      '<button class="cred-add" data-credadd="school" type="button">＋ 계정 추가</button>';
-    $("#credRoom").innerHTML = DB.info.rooms.map(function(c){ return credCard(c, "room"); }).join("") +
-      '<button class="cred-add" data-credadd="room" type="button">＋ 비밀번호 추가</button>';
+    $("#credSchool").innerHTML = DB.info.school.length
+      ? DB.info.school.map(function(c){ return credCard(c, "school"); }).join("")
+      : '<div class="dm-empty" style="padding:18px 0">등록된 계정이 없어요. 오른쪽 위 <b>+ 계정 추가</b>로 넣을 수 있어요.</div>';
+    $("#credRoom").innerHTML = DB.info.rooms.length
+      ? DB.info.rooms.map(function(c){ return credCard(c, "room"); }).join("")
+      : '<div class="dm-empty" style="padding:18px 0">등록된 비밀번호가 없어요. 오른쪽 위 <b>+ 비밀번호 추가</b>로 넣을 수 있어요.</div>';
 
     $("#roomBody").innerHTML = DB.info.roomTable.map(function(r, i){
       return '<tr data-ri="' + i + '"><td class="tl"><input data-k="name" type="text" value="' + esc(r.name) + '" placeholder="특별실" aria-label="특별실 이름"></td>' +
