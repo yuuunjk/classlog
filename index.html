@@ -2300,7 +2300,6 @@ td,td.tl{font-size:16px}
         <div class="status-seg" id="wzStatus" style="margin-bottom:10px"></div>
         <div class="wz-sub-inline" id="wzSubBox">
           <div class="sub-grid" id="wzSubs"></div>
-          <input class="ci-custom" id="wzSubCustom" type="text" maxlength="12" placeholder="세부 직접 입력 (선택사항)" aria-label="세부 직접 입력">
         </div>
         <div class="wz-field-box" id="wzFieldBox" hidden>
           <div class="wz-f-row" style="margin-bottom:10px">
@@ -2328,10 +2327,9 @@ td,td.tl{font-size:16px}
 
       <!-- ③ 사유 -->
       <section class="wz-panel" data-step="3">
-        <div class="p-step"><span class="n">3</span>사유 작성 <span class="hint">자주 쓰는 사유는 눌러서</span></div>
+        <div class="p-step"><span class="n">3</span>사유 작성</div>
         <div class="rchips" id="wzReasons"></div>
         <input class="ci-custom" id="wzReasonInput" type="text" maxlength="30" placeholder="없으면 직접 입력 (예: 두통 · 안과)" aria-label="사유">
-        <p class="wz-note">사유는 주간·월간 일지와 시트 ‘출결’ 탭에 그대로 남아요.</p>
       </section>
 
       <!-- ④ 확인 -->
@@ -2533,7 +2531,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.3.2</span>
+          <span class="hd-chip blue">v2.3.3</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5010,9 +5008,7 @@ td,td.tl{font-size:16px}
     $("#wzSubs").innerHTML = subs.map(function(s){
       return '<button class="subchip' + (wz.sub === s ? " on" : "") + '" data-sub="' + esc(s) + '" type="button">' + esc(s) + '</button>';
     }).join("");
-    $("#wzSubCustom").value = wz.subCustom;
-    $("#wzSubCustom").disabled = !subs.length;
-    if(isField){
+        if(isField){
       $$("#wzFieldKind .subchip").forEach(function(b){ b.classList.toggle("on", b.dataset.fkind === (wz.fieldKind || "전일체험")); });
       var dDef = (wz.date || TODAY_ISO).slice(2).replace(/-/g,".") + ".";
       if(!wz.fieldStart) wz.fieldStart = dDef;
@@ -5037,7 +5033,7 @@ td,td.tl{font-size:16px}
 
     /* ④ 확인 */
     var names = wz.nos.map(function(no){ return esc(nameOf(no)); }).join(", ");
-    var subTxt = wz.subCustom || wz.sub || "—";
+    var subTxt = wz.sub || "—";
     if(wz.status === "field"){
       var fD = Math.max(0, Number(wz.fieldDays) || 0);
       var fBase = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
@@ -5072,7 +5068,7 @@ td,td.tl{font-size:16px}
 
   function wizardRegister(){
     if(!wz.nos.length) return;
-    var sub = wz.subCustom || wz.sub || "";
+    var sub = wz.sub || "";
     var reason = wz.reasonCustom || wz.reason || "";
     var extra = null;
     if(wz.status === "field"){
@@ -6261,7 +6257,6 @@ td,td.tl{font-size:16px}
       wz.subCustom = "";
       renderWizard();
     });
-    $("#wzSubCustom").addEventListener("input", function(){ wz.subCustom = this.value.trim(); });
     $("#wzFieldKind").addEventListener("click", function(e){
       var b = e.target.closest("[data-fkind]"); if(!b) return;
       wz.fieldKind = b.dataset.fkind;
