@@ -3618,8 +3618,8 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       todayN = DB.events.filter(function(e){ return e.date === TODAY_ISO; }).length;
     }
     if(typeof payload.calendarFound === "boolean") DB.meta.calFound = payload.calendarFound;
-    if(payload.calendarVia) DB.meta.calVia = payload.calendarVia;
-    if(payload.__retriedFrom){ DB.meta.calFound = true; DB.meta.calVia = "alias-id"; DB.meta.calId = CAL_FALLBACK_ID; }
+    if(payload.calendarVia){ DB.meta.calVia = payload.calendarVia; if(payload.calendarVia !== "alias-id") DB.meta.calRetried = false; }
+    if(payload.__retriedFrom){ DB.meta.calFound = true; DB.meta.calVia = "alias-id"; DB.meta.calRetried = true; DB.meta.calId = CAL_FALLBACK_ID; }
     else if(payload.calName && payload.calendarFound !== false) DB.meta.calId = payload.calName;
     if(Object.prototype.toString.call(payload.calendars) === "[object Array]" && payload.calendars.length){
       DB.meta.calendars = payload.calendars.map(String);
@@ -3627,7 +3627,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
 
     DB.meta.lastSync = mdLabel(TODAY_ISO) + " " + timeLabel(Date.now());
     save();
-    renderStudents(); renderInfo(); renderCheck(); renderToday(); renderSettingsSummary(); renderCalState();
+    renderStudents(); renderInfo(); renderCheck(); renderToday(); renderWeek(); renderAtt(); renderSettingsSummary(); renderCalState();
     if(opts.preview){
       toast("(시안 미리보기) " + (DB.meta.rosterSheet || SHEET_ROSTER) + " " + n + "명 · " +
             (DB.meta.infoSheet || SHEET_INFO) + " " + infoN + "항목" + (lock ? " · 잠금 비번 반영" : ""));
@@ -3687,7 +3687,7 @@ td.ro{color:var(--ink-3);font-size:12.5px}
       else if(DB.meta.calFound === false){ chip.textContent = "⚠ 이름 확인 필요"; chip.className = "hd-chip warn"; }
       else {
         var via = DB.meta.calVia || "";
-        var how = via === "alias-id" ? "이름 별칭" : (via === "id" ? "ID 기준" : "이름 인식");
+        var how = DB.meta.calRetried ? "ID로 읽음" : (via === "id" ? "ID 기준" : "이름 인식");
         chip.textContent = "✓ " + how + " · " + n + "건";
         chip.className = "hd-chip green";
       }
