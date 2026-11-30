@@ -2531,7 +2531,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.3.3</span>
+          <span class="hd-chip blue">v2.3.4</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5045,7 +5045,7 @@ td,td.tl{font-size:16px}
       '<div class="row"><span class="k">학생</span><b>' + (names || "—") + '</b></div>' +
       '<div class="row"><span class="k">출결</span><b>' + STATUS[wz.status].label + '</b></div>' +
       '<div class="row"><span class="k">세부</span><b>' + esc(subTxt) + '</b></div>' +
-      '<div class="row"><span class="k">사유</span><b>' + esc(reaTxt) + '</b></div>';
+      (wz.status === 'field' ? '' : '<div class="row"><span class="k">사유</span><b>' + esc(reaTxt) + '</b></div>');
 
     /* footer */
     var ok = wz.step < 4 ? (wz.step !== 1 || wz.nos.length > 0) : wz.nos.length > 0;
@@ -6222,7 +6222,7 @@ td,td.tl{font-size:16px}
       var b = e.target.closest("[data-step]");
       if(!b) return;
       var n = Number(b.dataset.step);
-      if(n === 1 || wz.nos.length) { wz.step = n; renderWizard(); }
+      if(n === 1 || wz.nos.length) { wz.step = (wz.status === "field" && n === 3) ? 4 : n; renderWizard(); }
       else toast("먼저 학생을 골라 주세요.");
     });
     $("#wzStudents").addEventListener("click", function(e){
