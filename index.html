@@ -2695,7 +2695,7 @@ td,td.tl{font-size:16px}
   var SORDER = ["att","late","early","abs","field"];
   var SUBS = {
     att:[],
-    abs:["병결","경조사","미인정"],
+    abs:["병결","경조사","인정","미인정"],
     late:["병지각","경조사","미인정"],
     early:["병조퇴","경조사","미인정"],
     field:["가족여행","현장체험","문화체험","개인 사정"]
@@ -5024,7 +5024,7 @@ td,td.tl{font-size:16px}
     }
 
     /* ④ */
-    var presets = REASONS[wz.status] || [];
+    var presets = (wz.status === "abs" && wz.sub === "인정") ? ["독감","코로나","전염성 눈병"] : (REASONS[wz.status] || []);
     $("#wzReasons").innerHTML = presets.length ? presets.map(function(r){
       return '<button class="rchip' + (wz.reason === r ? " on" : "") + '" data-r="' + esc(r) + '" type="button">' + esc(r) + '</button>';
     }).join("") + '<button class="rclear" data-r="" type="button">사유 없음</button>' : '<span class="ci-empty">출석은 사유를 적지 않아요.</span>';
