@@ -1868,7 +1868,7 @@ td,td.tl{font-size:16px}
           </div>
           <div class="att-nums" id="attNums"></div>
           <div class="att-chips" id="attChips"></div>
-          <button class="add-checkin" id="openCheckin" type="button">＋ 출결 등록 <span class="sub">1. 학생 → 2. 출결(세부) → 3. 사유 → 4. 확인</span></button>
+          <button class="add-checkin" id="openCheckin" type="button">＋ 출결 등록</button>
         </section>
 
         <section class="card sched-card">
@@ -1988,7 +1988,6 @@ td,td.tl{font-size:16px}
       <div class="week-days" id="weekDays"></div>
       <div class="week-foot">
         <div class="mini" id="weekMini"></div>
-        <div>이번 주 출석률 <b id="wRate">97.5%</b> · 셀에서 바로 고치고 지울 수 있어요</div>
       </div>
     </section>
 
@@ -3217,7 +3216,7 @@ td,td.tl{font-size:16px}
   }
   function presentOf(c){ return c.att + c.late + c.early + c.field; }
   function pct(a,b){ return b ? a/b*100 : 0; }
-  function setAttendance(key, no, s, sub, reason){
+  function setAttendance(key, no, s, sub, reason, extra){
     var rec = ensureDay(key);
     var i = -1;
     for(var k=0;k<rec.attendance.length;k++){ if(rec.attendance[k].no === no){ i = k; break; } }
@@ -3660,16 +3659,8 @@ td,td.tl{font-size:16px}
       '</article>';
     }).join("");
 
-    var totals = {att:0,late:0,early:0,abs:0,field:0};
-    ds.forEach(function(k){
-      var c = attCounts(k);
-      SORDER.forEach(function(s){ totals[s] += c[s]; });
-    });
-    var total = DB.students.length * ds.length;
-    var rate = pct(presentOf(totals), total);
-    $("#wRate").textContent = rate.toFixed(1) + "%";
-    $("#weekMini").innerHTML = [["att","출석",totals.att],["late","지각",totals.late],["early","조퇴",totals.early],["abs","결석",totals.abs],["field","체험",totals.field]]
-      .map(function(r){ return '<span><i class="cd ' + r[0] + '"></i>' + r[1] + ' <b>' + r[2] + '</b></span>'; }).join("");
+    $("#weekMini").innerHTML = [["att","출석"],["late","지각"],["early","조퇴"],["abs","결석"],["field","체험"]]
+      .map(function(r){ return '<span><i class="cd ' + r[0] + '"></i>' + r[1] + '</span>'; }).join("");
 
     renderMonth();
   }
@@ -4910,6 +4901,24 @@ td,td.tl{font-size:16px}
      ============================================================ */
   var wz = {step:1, date:TODAY_ISO, nos:[], status:"abs", sub:"", subCustom:"", reason:"", reasonCustom:"", editing:false};
 
+  function schoolYearBounds(iso){
+    var y = Number((iso || TODAY_ISO).slice(0,4)), m = Number((iso || TODAY_ISO).slice(5,7));
+    var sy = m >= 3 ? y : y - 1;
+    return { start: sy + "-03-01", end: (sy + 1) + "-02-29" };
+  }
+  function calcFieldAccDays(no, refIso, excludeIso){
+    var b = schoolYearBounds(refIso), sum = 0;
+    Object.keys(DB.days).forEach(function(k){
+      if(k < b.start || k > b.end || k === excludeIso) return;
+      var arr = (DB.days[k] && DB.days[k].attendance) || [];
+      arr.forEach(function(a){
+        if(a.no === no && bucketOf(a.s, a.sub) === "field"){
+          sum += (Number(a.fieldDays) > 0 ? Number(a.fieldDays) : 1);
+        }
+      });
+    });
+    return sum;
+  }
   function openWizard(opts){
     opts = opts || {};
     wz.step = 1;
@@ -4931,7 +4940,7 @@ td,td.tl{font-size:16px}
       }
     }
     $("#wzSearch").value = "";
-    $("#wzSub").textContent = wz.editing ? "기록을 고칩니다 · ① 학생 → ② 출결 → ③ 세부 → ④ 사유 → ⑤ 저장" : "① 학생 → ② 출결 → ③ 세부 → ④ 사유 → ⑤ 등록";
+    $("#wzSub").textContent = wz.editing ? "기록을 고칩니다 · ① 학생 → ② 출결(세부) → ③ 사유 → ④ 저장" : "① 학생 → ② 출결(세부) → ③ 사유 → ④ 확인";
     renderWizard();
     $("#wizard").classList.add("open");
     $("#wizard").setAttribute("aria-hidden", "false");
@@ -4945,7 +4954,7 @@ td,td.tl{font-size:16px}
   }
 
   function renderWizard(){
-    var steps = ["학생","출결","세부","사유","등록"];
+    var steps = ["학생","출결(세부)","사유","확인"];
     $("#wzSteps").innerHTML = steps.map(function(t, i){
       var n = i+1;
       return (i ? '<span class="wz-step-sep"></span>' : '') +
@@ -4973,19 +4982,30 @@ td,td.tl{font-size:16px}
     }).join("") : "";
     $("#wzPickHint").textContent = wz.nos.length ? wz.nos.length + "명 선택됨" : "여러 명을 한 번에 골라도 돼요";
 
-    /* ② */
+    /* ② 출결 + 바로 아래 세부/체험학습 */
     $("#wzStatus").innerHTML = SORDER.map(function(k){
       return '<button class="sbtn ' + (wz.status === k ? "on " + k : "") + '" data-s="' + k + '" type="button" aria-pressed="' + (wz.status === k) + '">' + STATUS[k].label + '</button>';
     }).join("");
 
-    /* ③ */
+    var isField = (wz.status === "field");
     var subs = SUBS[wz.status] || [];
-    $("#wzSubHint").textContent = subs.length ? subs.join(" · ") : "출석은 세부 구분이 없어요";
-    $("#wzSubs").innerHTML = subs.length ? subs.map(function(s){
+    $("#wzSubBox").hidden = isField || !subs.length;
+    $("#wzFieldBox").hidden = !isField;
+    $("#wzSubHint").textContent = isField ? "기간 · 일수 · 목적지를 적어 주세요" : (subs.length ? subs.join(" · ") : "출석은 세부 구분이 없어요");
+    $("#wzSubs").innerHTML = subs.map(function(s){
       return '<button class="subchip' + (wz.sub === s ? " on" : "") + '" data-sub="' + esc(s) + '" type="button">' + esc(s) + '</button>';
-    }).join("") : '<span class="ci-empty">출석으로 두면 세부 구분 없이 저장돼요.</span>';
+    }).join("");
     $("#wzSubCustom").value = wz.subCustom;
     $("#wzSubCustom").disabled = !subs.length;
+    if(isField){
+      $("#wzFieldStart").value = wz.fieldStart;
+      $("#wzFieldEnd").value = wz.fieldEnd;
+      $("#wzFieldDays").value = wz.fieldDays;
+      $("#wzFieldDest").value = wz.fieldDest;
+      var curD = Math.max(0, Number(wz.fieldDays) || 0);
+      var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
+      $("#wzFieldAcc").textContent = "학년도 누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
+    }
 
     /* ④ */
     var presets = REASONS[wz.status] || [];
@@ -4995,9 +5015,14 @@ td,td.tl{font-size:16px}
     $("#wzReasonInput").value = wz.reasonCustom;
     $("#wzReasonInput").disabled = !presets.length;
 
-    /* ⑤ */
+    /* ④ 확인 */
     var names = wz.nos.map(function(no){ return esc(nameOf(no)); }).join(", ");
     var subTxt = wz.subCustom || wz.sub || "—";
+    if(wz.status === "field"){
+      var fD = Math.max(0, Number(wz.fieldDays) || 0);
+      var fBase = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
+      subTxt = (wz.fieldStart || "") + " ~ " + (wz.fieldEnd || "") + " (" + fD + "일간 · 누적 " + (fBase + fD) + "일)" + (wz.fieldDest ? " · " + wz.fieldDest : "");
+    }
     var reaTxt = wz.reasonCustom || wz.reason || "—";
     $("#wzSummary").innerHTML =
       '<div class="row"><span class="k">날짜</span><b>' + koDate(wz.date) + '</b></div>' +
@@ -5007,17 +5032,16 @@ td,td.tl{font-size:16px}
       '<div class="row"><span class="k">사유</span><b>' + esc(reaTxt) + '</b></div>';
 
     /* footer */
-    var ok = wz.step < 5 ? (wz.step !== 1 || wz.nos.length > 0) : wz.nos.length > 0;
+    var ok = wz.step < 4 ? (wz.step !== 1 || wz.nos.length > 0) : wz.nos.length > 0;
     $("#wzBack").hidden = wz.step === 1;
-    $("#wzNext").hidden = wz.step === 5;
-    $("#wzRegister").hidden = wz.step !== 5;
+    $("#wzNext").hidden = wz.step === 4;
+    $("#wzRegister").hidden = wz.step !== 4;
     $("#wzRegister").textContent = wz.editing ? "저장" : "등록";
     $("#wzNext").disabled = !ok;
     $("#wzRegister").disabled = !ok;
     var hints = [
       "학생을 고르면 다음으로 넘어갈 수 있어요",
-      "출결 상태를 고르세요",
-      "세부 구분은 선택사항이에요",
+      "출결과 세부 내역을 고르세요",
       "사유를 적거나 자주 쓰는 사유를 누르세요",
       "확인하고 " + (wz.editing ? "저장" : "등록") + "을 누르세요"
     ];
@@ -5030,8 +5054,18 @@ td,td.tl{font-size:16px}
     if(!wz.nos.length) return;
     var sub = wz.subCustom || wz.sub || "";
     var reason = wz.reasonCustom || wz.reason || "";
+    var extra = null;
+    if(wz.status === "field"){
+      var fD = Math.max(1, Number(wz.fieldDays) || 1);
+      extra = { fieldStart: wz.fieldStart, fieldEnd: wz.fieldEnd, fieldDays: fD, fieldDest: wz.fieldDest };
+    }
     wz.nos.forEach(function(no){
-      setAttendance(wz.date, no, wz.status, sub, reason);
+      var sSub = sub;
+      if(wz.status === "field"){
+        var acc = calcFieldAccDays(no, wz.date, wz.date) + extra.fieldDays;
+        sSub = (extra.fieldStart || "") + "~" + (extra.fieldEnd || "") + " (" + extra.fieldDays + "일간 · 누적 " + acc + "일)" + (extra.fieldDest ? " · " + extra.fieldDest : "");
+      }
+      setAttendance(wz.date, no, wz.status, sSub, reason, extra);
     });
     var n = wz.nos.length, label = STATUS[wz.status].label;
     closeWizard();
@@ -6208,6 +6242,15 @@ td,td.tl{font-size:16px}
       renderWizard();
     });
     $("#wzSubCustom").addEventListener("input", function(){ wz.subCustom = this.value.trim(); });
+    $("#wzFieldStart").addEventListener("input", function(){ wz.fieldStart = this.value.trim(); });
+    $("#wzFieldEnd").addEventListener("input", function(){ wz.fieldEnd = this.value.trim(); });
+    $("#wzFieldDays").addEventListener("input", function(){
+      wz.fieldDays = this.value;
+      var curD = Math.max(0, Number(wz.fieldDays) || 0);
+      var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
+      $("#wzFieldAcc").textContent = "학년도 누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
+    });
+    $("#wzFieldDest").addEventListener("input", function(){ wz.fieldDest = this.value.trim(); });
     $("#wzReasons").addEventListener("click", function(e){
       var b = e.target.closest("[data-r]"); if(!b) return;
       wz.reason = b.dataset.r; wz.reasonCustom = "";
