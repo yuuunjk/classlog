@@ -3230,7 +3230,7 @@ td,td.tl{font-size:16px}
     }
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
     var t = new Date();
-    $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+    if($("#saveState")) $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
     if(!(opts && opts.noSync)) queueCloudSync();
   }
 
