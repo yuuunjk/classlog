@@ -3652,11 +3652,11 @@ td,td.tl{font-size:16px}
       var doneN = (rec.tasks || []).filter(function(t){ return t.done; }).length;
 
       return h +
-        '<div class="wd-sec"><div class="wd-lbl">시간표 <span class="wd-tap">누르면 일지 팝업 열기</span></div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
+        '<div class="wd-sec"><div class="wd-lbl">출결 <span class="wd-tap">누르면 일지 팝업 열기</span></div><div class="wd-att">' + attHtml + '</div></div>' +
+        '<div class="wd-sec"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
+        '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · ✓ 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec"><div class="wd-lbl">메모</div>' +
           '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="메모 없음" aria-label="' + koDate(key) + ' 메모"></div>' +
-        '<div class="wd-sec"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
-        '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · ✓ 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
       '</article>';
     }).join("");
 
