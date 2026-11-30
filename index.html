@@ -4247,7 +4247,10 @@ td,td.tl{font-size:16px}
     $("#stuContent").hidden = false;
     $("#stuCount").textContent = DB.students.length + "명";
     if(stuSelNo != null && !byNo(stuSelNo)) stuSelNo = null;
-    $("#stuBody").innerHTML = DB.students.map(function(st){
+    var localMap = loadLocalStuMap();
+    $("#stuBody").innerHTML = DB.students.map(function(rawSt){
+      var loc = localMap[stuLocalKey(rawSt)] || localMap["no::" + rawSt.no] || {};
+      var st = Object.assign({}, rawSt, loc);
       var on = (stuSelNo === st.no);
       return '<tr data-no="' + st.no + '"' + (on ? ' class="sel"' : '') + '>' +
         '<td class="ro">' + st.no + '</td>' +
