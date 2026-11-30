@@ -1346,8 +1346,8 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 
 /* ---------------- v2.0.4 여백 · 과목(쪽수) · 주간 세로배열 · 카드 클릭 · 읽기전용 ---------------- */
 .wrap{padding-top:max(20px, calc(env(safe-area-inset-top) + 14px)) !important;}
-.period{grid-template-columns:28px minmax(110px, 1.15fr) minmax(0, 1.55fr) 52px 24px !important;gap:8px !important;}
-.p-subwrap{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap;}
+.period{grid-template-columns:24px auto minmax(0, 1fr) 46px 22px !important;gap:6px !important;}
+.p-subwrap{display:flex;align-items:baseline;gap:3px;min-width:0;white-space:nowrap;}
 .p-sub{font-weight:900;color:var(--ink);white-space:nowrap;}
 .p-pages{font-size:15.5px !important;font-weight:800;color:#6E5A20;white-space:nowrap;}
 .p-pages.empty{color:#D5D5D5 !important;font-weight:700;}
@@ -1708,7 +1708,7 @@ td,td.tl{font-size:16px}
     <div class="top-right">
       <button class="btn-soft" id="backupBtn" type="button" title="자동 백업 주기 바꾸기 · 지금 백업" aria-haspopup="true" aria-expanded="false" aria-controls="backupPop">☁️ <span class="lbl" id="backupLbl">자동 백업 1시간</span></button>
       <button class="btn-soft" id="syncBtn" type="button" title="구글 시트·업무 캘린더·시간표를 지금 불러오기" aria-label="시트 불러오기">🔄 <span class="lbl">시트 불러오기</span></button>
-      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기" hidden>🔒 <span class="lbl">잠그기</span></button>
+      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒 <span class="lbl">잠그기</span></button>
       <button class="btn-soft" id="settingsBtn" type="button" aria-label="설정">⚙️ <span class="lbl">설정</span></button>
     </div>
   </header>
@@ -2365,7 +2365,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.0.5</span>
+          <span class="hd-chip blue">v2.0.6</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4388,7 +4388,6 @@ td,td.tl{font-size:16px}
       $("#patStateChip").textContent = hasPat ? "등록됨 (" + DB.settings.pattern.length + "점)" : "미등록";
       $("#patStateChip").className = "hd-chip" + (hasPat ? " green" : "");
     }
-    if($("#appLockBtn")) $("#appLockBtn").hidden = !DB.settings.appLock;
     if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
   }
 
