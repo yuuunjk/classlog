@@ -3783,6 +3783,12 @@ td,td.tl{font-size:16px}
   function renderDayModal(){
     var r = dm.rec;
     var h = "";
+    h += '<div class="dm-sec"><h3>🧾 출결 <span class="badge-soft">' + r.attendance.length + '건</span><span class="right"><button class="link-btn" data-dm="wizard" type="button">＋ 출결 등록</button></span></h3>' +
+      (r.attendance.length ? '<div class="dm-chips">' + r.attendance.map(function(a, i){
+        return '<span class="st-chip ' + a.s + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
+          '<em data-dma="' + i + '" role="button" aria-label="출결 삭제">✕</em></span>';
+      }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
+
     h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right"><button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
     h += r.periods.length ? r.periods.map(function(p, i){
       return '<div class="dm-row" data-i="' + i + '"><span class="pn">' + p.p + '</span>' +
@@ -3808,12 +3814,6 @@ td,td.tl{font-size:16px}
           '<button class="rowx" data-dmtx="' + i + '" type="button" aria-label="할 일 삭제">✕</button></div>';
       }).join("") +
       '<div class="dm-add"><input id="dmTaskNew" type="text" maxlength="30" placeholder="할 일 추가" aria-label="할 일 추가"><button data-dm="addt" type="button">추가</button></div></div>';
-
-    h += '<div class="dm-sec"><h3>🧾 출결 <span class="badge-soft">' + r.attendance.length + '건</span><span class="right"><button class="link-btn" data-dm="wizard" type="button">＋ 출결 등록</button></span></h3>' +
-      (r.attendance.length ? '<div class="dm-chips">' + r.attendance.map(function(a, i){
-        return '<span class="st-chip ' + a.s + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
-          '<em data-dma="' + i + '" role="button" aria-label="출결 삭제">✕</em></span>';
-      }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
 
     h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea></div>';
 
