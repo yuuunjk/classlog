@@ -1940,7 +1940,7 @@ td,td.tl{font-size:16px}
             </div>
             <div class="notice-list" id="noticeList"></div>
             <div class="todo-add">
-              <input id="noticeInput" type="text" maxlength="40" placeholder="알림장 추가 후 Enter" aria-label="알림장 추가">
+              <input id="noticeInput" type="text" maxlength="40" placeholder="알림장 / 기한 입력 후 Enter" aria-label="알림장 추가">
               <button id="noticeAdd" type="button">추가</button>
             </div>
           </section>
@@ -1952,7 +1952,7 @@ td,td.tl{font-size:16px}
             </div>
             <div class="todo-list" id="taskList"></div>
             <div class="todo-add">
-              <input id="taskInput" type="text" maxlength="30" placeholder="할 일 추가 후 Enter" aria-label="할 일 추가">
+              <input id="taskInput" type="text" maxlength="30" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가">
               <button id="taskAdd" type="button">추가</button>
             </div>
           </section>
@@ -2551,7 +2551,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.4.0</span>
+          <span class="hd-chip blue">v2.4.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5717,14 +5717,24 @@ td,td.tl{font-size:16px}
       if(b) loadAutoFile(Number(b.dataset.file));
     });
 
+    function splitSlashTag(raw){
+      var idx = raw.lastIndexOf("/");
+      if(idx > 0 && idx < raw.length - 1){
+        var left = raw.slice(0, idx).trim();
+        var right = raw.slice(idx + 1).trim();
+        if(left && right) return {t:left, tag:right};
+      }
+      return {t:raw.trim(), tag:""};
+    }
     /* 오늘: 알림장·할 일 */
     function addNotice(){
       var v = $("#noticeInput").value.trim();
       if(!v) return;
-      ensureDay(TODAY_ISO).notices.push({t:v, due:""});
+      var sp = splitSlashTag(v);
+      ensureDay(TODAY_ISO).notices.push({t:sp.t, due:sp.tag});
       $("#noticeInput").value = "";
       save(); renderNotices(); renderWeek();
-      toast("알림장에 ‘" + v + "’을 추가했어요.");
+      toast("알림장에 ‘" + sp.t + "’을 추가했어요.");
     }
     $("#noticeAdd").addEventListener("click", addNotice);
     $("#noticeInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addNotice(); } });
@@ -5741,14 +5751,14 @@ td,td.tl{font-size:16px}
       var item = ensureDay(TODAY_ISO).notices[i];
       if(!item) return;
       var inp = document.createElement("input");
-      inp.value = item.t; inp.className = "r-memo";
+      inp.value = item.due ? (item.t + " / " + item.due) : item.t; inp.className = "r-memo";
       inp.setAttribute("aria-label","알림장 수정");
       tx.replaceWith(inp); inp.focus(); inp.select();
       var done = false;
       function commit(ok){
         if(done) return; done = true;
         var v = inp.value.trim();
-        if(ok && v){ item.t = v; save(); renderWeek(); toast("알림장을 고쳤어요."); }
+        if(ok && v){ var sp = splitSlashTag(v); item.t = sp.t; item.due = sp.tag; save(); renderWeek(); toast("알림장을 고쳤어요."); }
         renderNotices();
       }
       inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ev.preventDefault();commit(true);} if(ev.key==="Escape"){ev.preventDefault();commit(false);} });
@@ -5757,10 +5767,11 @@ td,td.tl{font-size:16px}
     function addTask(){
       var v = $("#taskInput").value.trim();
       if(!v) return;
-      ensureDay(TODAY_ISO).tasks.push({t:v, tm:"", done:false});
+      var sp = splitSlashTag(v);
+      ensureDay(TODAY_ISO).tasks.push({t:sp.t, tm:sp.tag, done:false});
       $("#taskInput").value = "";
       save(); renderTasks(); renderWeek();
-      toast("할 일에 ‘" + v + "’을 추가했어요.");
+      toast("할 일에 ‘" + sp.t + "’을 추가했어요.");
     }
     $("#taskAdd").addEventListener("click", addTask);
     $("#taskInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addTask(); } });
@@ -5918,12 +5929,14 @@ td,td.tl{font-size:16px}
         if(act === "addn"){
           var v = ($("#dmNoticeNew").value || "").trim();
           if(!v) return;
-          dm.rec.notices.push({t:v, due:""});
+          var spn = splitSlashTag(v);
+          dm.rec.notices.push({t:spn.t, due:spn.tag});
         }
         if(act === "addt"){
           var t2 = ($("#dmTaskNew").value || "").trim();
           if(!t2) return;
-          dm.rec.tasks.push({t:t2, tm:"", done:false});
+          var spt = splitSlashTag(t2);
+          dm.rec.tasks.push({t:spt.t, tm:spt.tag, done:false});
         }
         if(act === "wizard"){ var wk = dm.key; closeDayModal(); openWizard({date:wk}); return; }
         renderDayModal();
