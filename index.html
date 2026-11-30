@@ -847,14 +847,14 @@ details.code pre{margin:0;padding:9px 11px;background:#3B3427;color:#F6E9C8;font
 }
 
 /* ================= v1.0 additions ================= */
-/* 우리 반 학급일지 기본 글꼴 — 조선굴림(눈누) */
+/* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
 @font-face{
-  font-family:'JoseonGulim';
-  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/ChosunGu.woff') format('woff');
+  font-family:'SchoolSafeBoardMarker';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimBoadmarkerR.woff2') format('woff2');
   font-weight:normal;
   font-display:swap;
 }
-body{font-family:'JoseonGulim',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{font-family:'SchoolSafeBoardMarker',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 button,input,textarea,select{font-family:inherit}
 .class-badge{cursor:pointer;font-family:inherit}
 .class-badge:hover{background:#FFEFC0}
@@ -1273,6 +1273,99 @@ body{line-height:1.5}
   .rs-desc b{font-weight:850;color:var(--ink)}
 }
 
+/* ---------- 출결 날짜 선택 · 지난 출결 ---------- */
+.ci-datebar{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 8px;background:#FFFCF3;
+  border:1px solid var(--line);border-radius:12px}
+.ci-nav{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  font-size:15px;line-height:1;color:var(--ink-2);font-family:inherit;flex:0 0 auto}
+.ci-nav:hover:not([disabled]){background:var(--cream)}
+.ci-nav[disabled]{opacity:.35;cursor:default}
+.ci-datebar input[type="date"]{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;
+  padding:6px 9px;font-size:12px;font-weight:750;color:var(--ink);font-family:inherit}
+.ci-today{border:1px solid #E9C257;background:#FFF6DA;color:#7A5A08;border-radius:9px;padding:6px 10px;
+  font-size:11px;font-weight:850;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.ci-today:hover{background:#FFEFC0}
+.ci-today.on{background:#3B3324;color:#FFF6DC;border-color:#3B3324}
+.dd-add{width:100%;margin-top:8px;border:1px dashed #E4CE91;background:#FFFCF0;border-radius:10px;padding:8px 10px;
+  font-size:11.5px;font-weight:850;color:#8A6A15;cursor:pointer;font-family:inherit}
+.dd-add:hover{background:#FFF6DA;border-color:#DCBE72}
+@media (min-width:561px){
+  .ci-datebar{padding:7px 9px}
+  .ci-datebar input[type="date"]{font-size:12.5px;padding:7px 10px}
+  .dd-add{font-size:12px;padding:9px 11px}
+}
+@media (max-width:560px){
+  .ci-datebar{gap:4px;padding:5px 6px}
+  .ci-nav{width:26px;height:26px;font-size:13px}
+  .ci-datebar input[type="date"]{font-size:11px;padding:5px 7px}
+  .ci-today{font-size:10px;padding:5px 8px}
+  .dd-add{font-size:10.5px;padding:7px 8px}
+}
+
+/* ---------- 출결 세부 구분 칩 ---------- */
+.sub-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;padding:9px 11px;
+  background:#FFFCF3;border:1px dashed #EBD9A6;border-radius:11px}
+.sub-lbl{font-size:10.5px;font-weight:850;color:#8A6A15;white-space:nowrap}
+.subchips{display:flex;flex-wrap:wrap;gap:5px}
+.subchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;
+  font-size:11.5px;font-weight:800;color:var(--ink-2);cursor:pointer;font-family:inherit;transition:.12s}
+.subchip:hover{background:#FFFCF0;border-color:#EFDCAB}
+.subchip.on{background:#3B3324;color:#FFF6DC;border-color:#3B3324}
+.sub-row.abs .subchip.on{background:var(--abs-bg);color:var(--abs-ink);border-color:var(--abs-line)}
+.sub-row.early .subchip.on{background:var(--early-bg);color:var(--early-ink);border-color:var(--early-line)}
+.sub-row.late .subchip.on{background:var(--late-bg);color:var(--late-ink);border-color:var(--late-line)}
+.sub-row .rclear{padding:5px 10px;font-size:10.5px}
+@media (max-width:560px){
+  .sub-row{padding:7px 9px;gap:6px}
+  .sub-lbl{font-size:9.5px}
+  .subchip{font-size:10.5px;padding:4px 9px}
+}
+
+/* ---------- 관리 모달: 동선 정리 ---------- */
+.ab-inline{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ab-inline .link-btn{font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.act-grid.backup-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.act-grid.backup-row .btn-line{justify-content:center;padding-left:8px;padding-right:8px;white-space:nowrap}
+.mod-sec p.mnote{margin-top:8px}
+@media (max-width:560px){
+  .act-grid.backup-row{grid-template-columns:1fr 1fr}
+  .ab-inline{gap:6px}
+}
+
+/* ---------- 메모 크게 쓰기 · S펜 토글 ---------- */
+.memo-tools .tool-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.memo-tools .zoom-btn{margin-left:0}
+.memo-tools .text-toggle{margin-left:0}
+.penonly.on{background:#E4EFFB;color:#2C5C8F;border:1px solid #BFD6EF;box-shadow:none}
+.zoom-btn.on{background:#3B3324;color:#FFF6DC;box-shadow:0 2px 6px rgba(59,51,36,.18)}
+@media (min-width:561px){
+  .memo-tools .tool{font-size:11.5px;padding:7px 10px}
+}
+@media (min-width:761px) and (max-width:1080px){
+  .memo-tools .tool{font-size:11px;padding:6px 8px}
+}
+@media (max-width:560px){
+  .memo-tools .tool-right{gap:4px}
+  .memo-tools .tool{font-size:10px;padding:5px 7px}
+}
+/* 확대 모드 — 화면을 넓게 채우는 메모장 (배경은 box-shadow로 어둡게) */
+.memo-card.expanded{
+  position:fixed;top:12px;left:14px;right:14px;bottom:12px;z-index:60;margin:0;
+  display:flex;flex-direction:column;border-radius:20px;border:1px solid #EDDFBC;
+  box-shadow:0 0 0 100vmax rgba(60,47,20,.34), 0 24px 60px rgba(86,64,20,.28);
+  animation:memozoom .16s ease-out;
+}
+@keyframes memozoom{from{transform:scale(.985);opacity:.7}to{transform:none;opacity:1}}
+.memo-card.expanded .memo-stage{flex:1;height:auto;min-height:0;border-radius:14px}
+.memo-card.expanded .memo-text{font-size:16px;line-height:44px}
+.memo-card.expanded .card-head{margin-bottom:10px}
+body.memo-zoom{overflow:hidden}
+body.memo-zoom .view{pointer-events:none}
+body.memo-zoom .memo-card.expanded{pointer-events:auto}
+@media (max-width:560px){
+  .memo-card.expanded{top:8px;left:8px;right:8px;bottom:8px;border-radius:16px}
+}
+
 /* ---------- 자동 백업 · 드라이브 복원 블록 ---------- */
 .auto-backup{margin:2px 0 4px;padding:11px 12px;border:1px solid #DCEBDE;background:#F7FBF7;border-radius:13px}
 .ab-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
@@ -1480,7 +1573,11 @@ body{line-height:1.5}
               <button class="tool" id="eraserBtn" data-tool="eraser" type="button">🧽 지우개</button>
             </div>
             <div class="color-dots" id="colorDots" role="group" aria-label="펜 색"></div>
-            <button class="tool text-toggle" id="textBtn" type="button">⌨️ 텍스트</button>
+            <span class="tool-right">
+              <button class="tool penonly" id="penOnlyBtn" type="button" aria-pressed="false">✋ 손터치 허용</button>
+              <button class="tool zoom-btn" id="memoZoom" type="button" aria-pressed="false">🔍 크게 쓰기</button>
+              <button class="tool text-toggle" id="textBtn" type="button">⌨️ 텍스트</button>
+            </span>
           </div>
           <div class="memo-stage" id="memoStage">
             <canvas id="ruleCanvas" class="rule-canvas"></canvas>
@@ -1748,14 +1845,24 @@ body{line-height:1.5}
     <div class="p-head">
       <div class="p-icon">👥</div>
       <div>
-        <h2 id="ciTitle">빠른 출결 체크</h2>
+        <h2 id="ciTitle">출결 체크</h2>
         <p id="ciWhen">—</p>
       </div>
       <button class="p-x" id="ciClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="p-body">
+      <div class="ci-datebar">
+        <button class="ci-nav" id="ciPrev" type="button" aria-label="이전 날">‹</button>
+        <input type="date" id="ciDate" aria-label="출결 날짜">
+        <button class="ci-nav" id="ciNext" type="button" aria-label="다음 날">›</button>
+        <button class="ci-today" id="ciToday" type="button">오늘</button>
+      </div>
       <div class="p-step"><span class="n">1</span>상태 <span class="hint">기본값 · 결석</span></div>
       <div class="status-seg" id="ciStatus"></div>
+      <div class="sub-row" id="ciSubRow" hidden>
+        <span class="sub-lbl">세부 구분</span>
+        <div class="subchips" id="ciSubs"></div>
+      </div>
 
       <div class="p-step"><span class="n">2</span>학생 <span class="hint" id="ciPickHint">이름을 검색하거나 눌러서 고르세요</span></div>
       <div class="ci-search">🔍<input id="ciSearch" type="text" placeholder="이름 또는 번호" autocomplete="off" aria-label="학생 검색"></div>
@@ -1802,81 +1909,34 @@ body{line-height:1.5}
     <div class="mhead">
       <div class="micon">⚙️</div>
       <div>
-        <h2 id="manageTitle">관리 · 백업 · 연동</h2>
-        <p>기록은 이 기기에 저장돼요. 1년치를 파일로 내려받아 두면 학년이 바뀌어도 다시 열 수 있어요.</p>
+        <h2 id="manageTitle">관리 · 연동 · 백업</h2>
+        <p>반 정보는 입력하는 대로 저장되고, 시트·드라이브를 이어 두면 기록이 알아서 백업돼요.</p>
       </div>
       <button class="mx" id="manageClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
 
       <section class="mod-sec">
-        <h3>🏫 반 정보 <span class="badge-soft">이 기기에 저장</span></h3>
+        <h3>① 우리 반 정보 <span class="badge-soft">입력하면 바로 저장</span></h3>
         <div class="row2">
-          <div class="field"><label for="setClass">반 이름</label><input id="setClass" type="text" maxlength="20" placeholder="예: 3학년 2반"></div>
-          <div class="field"><label for="setTeacher">담임</label><input id="setTeacher" type="text" maxlength="20" placeholder="예: 김하늘"></div>
+          <div class="field"><label for="setClass">학년 · 반</label><input id="setClass" type="text" maxlength="20" placeholder="예: 3학년 2반" autocomplete="off"></div>
+          <div class="field"><label for="setTeacher">담임</label><input id="setTeacher" type="text" maxlength="20" placeholder="예: 김하늘" autocomplete="off"></div>
         </div>
-        <div class="roster-sync">
-          <div class="rs-head">
-            <b>👥 학생 명단</b>
-            <span class="rs-count" id="rosterSyncCount">24명</span>
-            <span class="rs-src">구글 시트 · 명단 탭</span>
-          </div>
-          <p class="rs-desc">반 명단은 여기서 적지 않고, 연결된 구글 시트의 <b>명단</b> 탭에서 불러와요. 시트 한 줄이 학생 한 명(2행부터 이름)이에요.</p>
-          <div class="act-grid">
-            <button class="btn-line" id="rosterSyncNow" type="button">🔄 지금 동기화</button>
-            <button class="btn-line" id="rosterApply" type="button">📋 시트 명단 반영</button>
-          </div>
-          <div class="mod-status" id="rosterSyncStatus"></div>
-        </div>
-        <div class="act-grid"><button class="btn-primary" id="saveInfo" type="button">반 정보 저장</button></div>
-        <p class="mnote">이름은 명렬표에서 한 줄씩 고쳐도 돼요. 시트에서 순서가 바뀌면 <b>시트 명단 반영</b>으로 한 번에 맞춰요.</p>
+        <p class="mnote">👥 학생 명단은 여기서 적지 않아요 · 아래 <b>구글 시트</b>의 <b>명단</b> 탭에서 동기화해요.</p>
       </section>
 
       <section class="mod-sec">
-        <h3>☁️ 자동 백업 · 드라이브</h3>
-        <p class="desc">기록이 바뀌면 <b>10초 뒤</b> 드라이브의 오늘 날짜 파일(<b>classlog-backup-YYYY-MM-DD.json</b>)에 자동으로 저장해요. 창을 닫거나 백그라운드로 갈 때도 한 번 더 보내고, 최근 30일치만 남겨요.</p>
-        <div class="auto-backup">
-          <div class="ab-head">
-            <b>☁️ 자동 백업</b>
-            <span class="ab-state" id="autoBackupState">꺼짐 · 시트 연동 주소를 넣으면 켜져요</span>
-          </div>
-          <div class="act-grid">
-            <button class="btn-line" id="autoBackupNow" type="button">☁️ 지금 바로 백업</button>
-            <button class="btn-line" id="driveRestore" type="button">📥 드라이브에서 복원</button>
-          </div>
-          <div class="drive-list" id="driveList" hidden></div>
-        </div>
-      </section>
-
-      <section class="mod-sec">
-        <h3>💾 1년치 기록 백업</h3>
-        <p class="desc">출결 · 시간표/진도 · 수업 메모(필기 포함) · 알림장 · 할 일 · 명렬표 · 상담기록 · 체크리스트를 모두 담아요.</p>
-        <div class="act-grid">
-          <button class="btn-line" id="exportJson" type="button">⬇️ 전체 기록 저장 (.json)</button>
-          <button class="btn-line" id="exportCsv" type="button">📊 출결·상담 요약 (.csv)</button>
-          <button class="btn-line" id="importBtn" type="button">⬆️ 백업 불러오기 (.json)</button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
-        <div class="mod-status" id="backupStatus"></div>
-        <p class="mnote">CSV는 Excel·구글 시트에서 바로 열려요. 백업 파일은 다운로드 폴더에 저장돼요.</p>
-      </section>
-
-      <section class="mod-sec">
-        <h3>📄 구글 시트 · 업무 캘린더 <span class="badge-soft">선택</span></h3>
-        <p class="desc">Apps Script를 한 번 배포하면 시트 명단과 ‘업무’ 캘린더 일정을 학급일지로 모아 와요. 기록은 시트로도 보낼 수 있어요.</p>
-        <div class="field">
-          <label for="syncUrl">Apps Script 웹앱 주소</label>
-          <input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="calName">업무 캘린더 이름</label>
-          <input id="calName" type="text" list="calList" placeholder="업무" autocomplete="off">
-          <datalist id="calList"></datalist>
+        <h3>② 구글 시트 · 업무 캘린더 <span class="badge-soft">동기화 · 자동 백업</span></h3>
+        <div class="row2">
+          <div class="field"><label for="syncUrl">Apps Script 웹앱 주소</label><input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+          <div class="field"><label for="calName">업무 캘린더 이름</label><input id="calName" type="text" list="calList" placeholder="업무" autocomplete="off"><datalist id="calList"></datalist></div>
         </div>
         <div class="act-grid">
           <button class="btn-primary" id="syncNow" type="button">🔄 지금 동기화</button>
-          <button class="btn-line" id="sheetRosterBtn" type="button">📋 시트 명단 반영</button>
-          <button class="btn-line" id="pushSheet" type="button">📤 지금 기록을 시트로 보내기</button>
+          <span class="ab-inline">
+            <span class="ab-state" id="autoBackupState">꺼짐 · 시트 연동 주소를 넣으면 켜져요</span>
+            <button class="link-btn" id="autoBackupNow" type="button">지금 백업</button>
+          </span>
         </div>
         <div class="sync-status" id="syncStatus"></div>
         <details class="code">
@@ -1885,17 +1945,30 @@ body{line-height:1.5}
             <div class="steps">
               <div class="step"><span class="no">1</span><p>시트에서 <b>확장 프로그램 → Apps Script</b>를 열어요.</p></div>
               <div class="step"><span class="no">2</span><p>함께 받은 <code>apps-script-classlog.gs</code> 내용을 붙여 넣고 저장해요.</p></div>
-              <div class="step"><span class="no">3</span><p>편집기 위 함수에서 <b>auth</b>를 한 번 실행해 시트·캘린더 권한을 승인해요.</p></div>
+              <div class="step"><span class="no">3</span><p>편집기 위 함수에서 <b>auth</b>를 한 번 실행해 시트·캘린더·드라이브 권한을 승인해요.</p></div>
               <div class="step"><span class="no">4</span><p><b>배포 → 새 배포 → 웹앱</b>, 실행 계정 <b>나</b>, 액세스 <b>링크가 있는 모든 사용자</b>로 배포하고 주소를 위에 붙여 넣어요.</p></div>
             </div>
           </div>
         </details>
-        <p class="mnote">시트 ID와 캘린더 이름은 함께 받은 파일에 담겨 있어요. 웹앱 주소는 이 기기에만 저장돼요.</p>
+        <p class="mnote">동기화하면 시트 <b>명단</b> 이름으로 명렬표를 맞추고, <b>업무</b> 캘린더 일정을 가져와요. 기록이 바뀌면 10초 뒤 드라이브 오늘 날짜 파일에 자동 저장되고, 최근 30일치만 남겨요.</p>
       </section>
 
       <section class="mod-sec">
-        <h3>🌱 새 학년 준비</h3>
-        <p class="desc">3월에 새 반으로 시작할 때 써요. 출결 · 메모 · 상담 · 할 일 · 알림장이 비워지고, 위의 반 정보와 <b>연결된 시트의 명단</b>으로 새로 시작해요. 시트를 아직 동기화하지 않았다면 명단은 비워 두고, 동기화한 뒤 <b>시트 명단 반영</b>을 누르면 돼요.</p>
+        <h3>③ 백업 · 복원</h3>
+        <div class="act-grid backup-row">
+          <button class="btn-line" id="driveRestore" type="button">☁️ 드라이브 복원</button>
+          <button class="btn-line" id="exportJson" type="button">📥 JSON 저장</button>
+          <button class="btn-line" id="exportCsv" type="button">📊 출결 CSV</button>
+          <button class="btn-line" id="importBtn" type="button">📤 파일 복원</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="drive-list" id="driveList" hidden></div>
+        <div class="mod-status" id="backupStatus"></div>
+      </section>
+
+      <section class="mod-sec">
+        <h3>④ 새 학년 시작</h3>
+        <p class="desc">3월에 새 반으로 시작할 때 써요. 출결 · 메모 · 상담 · 할 일 · 알림장이 비워지고, 위의 반 정보와 <b>연결된 시트 명단</b>으로 새로 시작해요. 시트를 아직 동기화하지 않았다면 명단이 빈 채로 시작하고, 동기화하면 채워져요.</p>
         <div class="act-grid">
           <button class="btn-danger" id="resetBtn" type="button">🔄 새 학년 초기화</button>
           <button class="link-btn" id="sampleBtn" type="button">예시 데이터 다시 채우기</button>
@@ -1939,6 +2012,37 @@ body{line-height:1.5}
     field:{label:"체험학습",short:"체"}
   };
   var SORDER = ["att","late","early","abs","field"];
+  /* 대분류별 세부 구분 — 결석/조퇴/지각 */
+  var SUBS = {
+    abs:["병결","체험학습","경조사","미인정"],
+    early:["병조퇴","반일체험","경조사","미인정"],
+    late:["병지각","경조사","미인정"],
+    field:["가족여행","현장체험","문화체험"],
+    att:[]
+  };
+  /* 출결 기록은 [번호, 상태, 사유, 세부] 배열 입니다 (세부는 없을 수 있음) */
+  function entrySub(e){ if(!e) return ""; return Array.isArray(e) ? (e[3] || "") : (e.sub || ""); }
+  function entryReason(e){ if(!e) return ""; return Array.isArray(e) ? (e[2] || "") : (e.reason || ""); }
+  function entryStatus(e){ if(!e) return "att"; return Array.isArray(e) ? e[1] : e.s; }
+  function bucketOf(s, sub){
+    if(s === "field") return "field";
+    if(s === "abs" && sub === "체험학습") return "field";
+    if(s === "early" && sub === "반일체험") return "field";
+    return s;
+  }
+  function entryBucket(e){ return e ? bucketOf(entryStatus(e), entrySub(e)) : "att"; }
+  function statusText(s, sub){ return sub ? STATUS[s].label + "(" + sub + ")" : STATUS[s].label; }
+  function entryLabel(e){ return e ? statusText(entryStatus(e), entrySub(e)) : STATUS.att.label; }
+  function entryNote(e){ return e ? (entrySub(e) || entryReason(e) || "") : ""; }
+  /* 한 학생의 세부 출결 집계 — CSV·시트 전송용 (예: "병결 2 · 경조사 1") */
+  function subSummary(no, days){
+    var m = new Map();
+    days.forEach(function(d){
+      var e = excMap(d).get(no);
+      if(e && e.sub) m.set(e.sub, (m.get(e.sub) || 0) + 1);
+    });
+    return Array.from(m.entries()).map(function(x){ return x[0] + " " + x[1]; }).join(" · ");
+  }
   var REASONS = {
     abs:["감기","독감","병원","가정사정","장염","코로나 검사"],
     late:["늦잠","버스 지연","병원","가정사정"],
@@ -1946,24 +2050,25 @@ body{line-height:1.5}
     field:["가족여행","현장체험","문화체험","개인 사정"],
     att:[]
   };
+  /* 예시 출결: [번호, 상태, 사유, 세부] */
   var SAMPLE_ROSTER = [
     "김하준","이서연","박도윤","최지우","정민서","강예준","김민준","윤시우",
     "임하린","한지호","오채원","서준혁","신다은","권태윤","이서아","안유찬",
     "문지안","백승우","유하윤","남도현","황서윤","정하람","박지우","조은결"
   ];
   var SEED = {
-    2:[[9,"abs","독감"],[12,"late","버스 지연"]],
-    5:[[20,"abs","병원"]],
-    9:[[23,"late","병원"],[7,"early","치과"]],
-    11:[[3,"late","버스 지연"]],
-    13:[[16,"abs","가정사정"],[10,"field","현장체험"]],
-    16:[[15,"abs","감기"]],
-    18:[[12,"late","늦잠"]],
-    20:[[19,"early","병원"]],
-    23:[[9,"abs","독감"]],
-    24:[[12,"late","버스 지연"]],
-    26:[[16,"early","병원"],[18,"abs","가정사정"]],
-    27:[[7,"abs","감기"],[15,"field","가족여행"]]
+    2:[[9,"abs","독감","병결"],[12,"late","버스 지연","미인정"]],
+    5:[[20,"abs","병원","병결"]],
+    9:[[23,"late","병원","병지각"],[7,"early","치과","병조퇴"]],
+    11:[[3,"late","버스 지연","미인정"]],
+    13:[[16,"abs","가정사정","미인정"],[10,"field","현장체험",""]],
+    16:[[15,"abs","감기","병결"]],
+    18:[[12,"late","늦잠","미인정"]],
+    20:[[19,"early","병원","병조퇴"]],
+    23:[[9,"abs","독감","병결"]],
+    24:[[12,"late","버스 지연","미인정"]],
+    26:[[16,"early","병원","병조퇴"],[18,"abs","가정사정","경조사"]],
+    27:[[7,"abs","감기","병결"],[15,"field","가족여행",""]]
   };
   var SAMPLE_MEMO = "#김민준 #박지우 3교시 수학 — 분수 이해가 어려운 아이들.\n내일 아침 자습 시간에 보충 설명, 지우는 몫 개념부터 다시.\n학부모님께 안내 문구는 오늘 저녁에 보내기.";
 
@@ -2018,7 +2123,7 @@ body{line-height:1.5}
     MONTH_DAYS.forEach(function(k){
       if(k >= TODAY_KEY) return;
       var day = parseYmd(k).getDate();
-      if(SEED[day]) out[k] = SEED[day].map(function(e){ return [e[0], e[1], e[2] || ""]; });
+      if(SEED[day]) out[k] = SEED[day].map(function(e){ return [e[0], e[1], e[2] || "", e[3] || ""]; });
     });
     return out;
   }
@@ -2169,6 +2274,9 @@ body{line-height:1.5}
     out.memo = out.memo && typeof out.memo === "object" ? out.memo : {text:"", strokes:[]};
     if(typeof out.memo.text !== "string") out.memo.text = "";
     if(!Array.isArray(out.memo.strokes)) out.memo.strokes = [];
+    if(typeof out.memo.penOnly !== "boolean") out.memo.penOnly = false;
+    if(typeof out.memo.penOnlyTouched !== "boolean") out.memo.penOnlyTouched = false;
+    if(typeof out.memo.penSeen !== "boolean") out.memo.penSeen = false;
     out.sheetUrl = typeof out.sheetUrl === "string" ? out.sheetUrl : "";
     out.lastBackupAt = typeof out.lastBackupAt === "string" ? out.lastBackupAt : "";
     if(!out.sync || typeof out.sync !== "object") out.sync = {};
@@ -2269,45 +2377,52 @@ body{line-height:1.5}
   /* ---------------- attendance data helpers ---------------- */
   function excMap(key){
     var m = new Map();
-    (ATT[key] || []).forEach(function(e){ m.set(e[0], {s:e[1], reason:e[2] || ""}); });
+    (ATT[key] || []).forEach(function(e){ m.set(e[0], {s:e[1], reason:e[2] || "", sub:e[3] || ""}); });
     return m;
   }
   function todayList(){ return (ATT[TODAY_KEY] || []).slice(); }
-  function todayCounts(){
+  function bucketCount(list){
     var c = {att:0,late:0,early:0,abs:0,field:0};
-    var ex = excMap(TODAY_KEY);
-    ROSTER.forEach(function(st){ var e = ex.get(st.no); c[e ? e.s : "att"]++; });
+    list.forEach(function(e){ c[entryBucket(e)]++; });
     return c;
   }
-  function setStatus(no, s, reason){
-    var list = ATT[TODAY_KEY] || (ATT[TODAY_KEY] = []);
+  function todayCounts(){
+    var ex = excMap(TODAY_KEY);
+    return bucketCount(ROSTER.map(function(st){ return ex.get(st.no) || [st.no, "att", "", ""]; }));
+  }
+  function setStatus(no, s, reason, sub, key){
+    var k = key || TODAY_KEY;
+    var list = ATT[k] || (ATT[k] = []);
     var idx = -1;
     for(var i=0;i<list.length;i++){ if(list[i][0] === no){ idx = i; break; } }
     if(s === "att"){
       if(idx >= 0) list.splice(idx,1);
     } else if(idx >= 0){
-      list[idx][1] = s; list[idx][2] = reason || "";
+      list[idx][1] = s; list[idx][2] = reason || ""; list[idx][3] = sub || "";
     } else {
-      list.push([no, s, reason || ""]);
+      list.push([no, s, reason || "", sub || ""]);
     }
     list.sort(function(a,b){ return a[0] - b[0]; });
-    if(!list.length) delete ATT[TODAY_KEY];
+    if(!list.length) delete ATT[k];
   }
   function totalsFor(no, days){
-    var t = {att:0,late:0,early:0,abs:0,field:0};
+    var list = [];
     days.forEach(function(d){
       var e = excMap(d).get(no);
-      t[e ? e.s : "att"]++;
+      if(e) list.push([no, e.s, e.reason, e.sub]);
     });
-    return t;
+    return bucketCount(list);
   }
   function monthTotals(){
-    var t = {att:0,late:0,early:0,abs:0,field:0};
+    var c = {att:0,late:0,early:0,abs:0,field:0};
     countedDays().forEach(function(d){
       var ex = excMap(d);
-      ROSTER.forEach(function(st){ var e = ex.get(st.no); t[e ? e.s : "att"]++; });
+      ROSTER.forEach(function(st){
+        var e = ex.get(st.no);
+        c[e ? bucketOf(e.s, e.sub) : "att"]++;
+      });
     });
-    return t;
+    return c;
   }
   function allCountedDays(){
     var months = {};
@@ -2346,8 +2461,11 @@ body{line-height:1.5}
     } else {
       $("#attChips").innerHTML = entries.map(function(e){
         var st = byNo(e[0]);
-        return '<button class="st-chip ' + e[1] + '" data-no="' + e[0] + '" type="button" title="' + esc(st.name) + ' · ' + STATUS[e[1]].label + (e[2] ? ' · ' + esc(e[2]) : '') + '">' +
-          '<i></i><b>' + esc(st.name) + '</b><span>' + esc(e[2] || STATUS[e[1]].label) + '</span>' +
+        var label = statusText(e[1], entrySub(e));
+        var title = esc(st.name) + ' · ' + label + (e[2] ? ' · ' + esc(e[2]) : '');
+        var note = entrySub(e) ? label + (e[2] ? ' · ' + e[2] : '') : (e[2] || label);
+        return '<button class="st-chip ' + e[1] + '" data-no="' + e[0] + '" type="button" title="' + title + '">' +
+          '<i></i><b>' + esc(st.name) + '</b><span>' + esc(note) + '</span>' +
           '<em data-del="' + e[0] + '" role="button" aria-label="' + esc(st.name) + ' 기록 삭제">✕</em></button>';
       }).join("");
     }
@@ -2416,12 +2534,12 @@ body{line-height:1.5}
           return;
         }
         var e = excMap(k).get(st.no);
-        var s = e ? e.s : "att";
-        wc[s]++; totals[s]++;
-        var title = dowLabel(k) + " " + mdLabel(k) + " · " + STATUS[s].label + (e && e.reason ? " · " + e.reason : "");
-        cells += '<td class="cell ' + (s === "att" ? "" : s) + '" title="' + esc(title) + '">' +
-          '<span class="lbl"><span class="bdg ' + s + '">' + STATUS[s].short + '</span>' +
-          (e && e.reason ? '<em>' + esc(e.reason) + '</em>' : '') + '</span></td>';
+        var bkt = e ? bucketOf(e.s, e.sub) : "att";
+        wc[bkt]++; totals[bkt]++;
+        var title = dowLabel(k) + " " + mdLabel(k) + " · " + (e ? statusText(e.s, e.sub) : STATUS.att.label) + (e && e.reason ? " · " + e.reason : "");
+        cells += '<td class="cell ' + (bkt === "att" ? "" : bkt) + '" title="' + esc(title) + '">' +
+          '<span class="lbl"><span class="bdg ' + bkt + '">' + STATUS[bkt].short + '</span>' +
+          (e && entryNote(e) ? '<em>' + esc(entryNote(e)) + '</em>' : '') + '</span></td>';
       });
       var sum;
       if(!upTo.length){
@@ -2446,7 +2564,7 @@ body{line-height:1.5}
     days.forEach(function(k){
       if(k > TODAY_KEY){ ft += '<td class="future">–</td>'; return; }
       var ex = excMap(k), here = 0;
-      ROSTER.forEach(function(st){ var e = ex.get(st.no); if(!e || e.s !== "abs") here++; });
+      ROSTER.forEach(function(st){ var e = ex.get(st.no); if(!e || bucketOf(e.s, e.sub) !== "abs") here++; });
       ft += '<td>' + here + '<span class="of"> /' + ROSTER.length + '</span></td>';
     });
     ft += '<td class="c-sum">' + totals.att + ' /' + (ROSTER.length * upTo.length) + '</td></tr>';
@@ -2476,7 +2594,7 @@ body{line-height:1.5}
         return '<div class="daybar"><span class="dy">' + dowLabel(k) + '</span><span class="tr"><i style="width:0%"></i></span><span class="vl">–</span></div>';
       }
       var ex = excMap(k), here = 0;
-      ROSTER.forEach(function(st){ var e = ex.get(st.no); if(!e || e.s !== "abs") here++; });
+      ROSTER.forEach(function(st){ var e = ex.get(st.no); if(!e || bucketOf(e.s, e.sub) !== "abs") here++; });
       var p = pct(here, ROSTER.length);
       return '<div class="daybar"><span class="dy">' + dowLabel(k) + '</span><span class="tr"><i class="' + (p < 99 ? "low" : "") + '" style="width:' + p.toFixed(1) + '%"></i></span><span class="vl">' + here + '</span></div>';
     }).join("");
@@ -2486,7 +2604,7 @@ body{line-height:1.5}
       var clean = true;
       upTo.forEach(function(k){
         var e = excMap(k).get(st.no);
-        if(e){ clean = false; var rk = e.reason || STATUS[e.s].label; reasonMap.set(rk, (reasonMap.get(rk) || 0) + 1); }
+        if(e){ clean = false; var rk = e.sub || e.reason || STATUS[e.s].label; reasonMap.set(rk, (reasonMap.get(rk) || 0) + 1); }
       });
       if(clean && upTo.length) perfect.push(st.name);
     });
@@ -2533,7 +2651,7 @@ body{line-height:1.5}
       if(school && key <= TODAY_KEY){
         var ex = excMap(key);
         var cnt = {att:0,late:0,early:0,abs:0,field:0};
-        ROSTER.forEach(function(st){ var e = ex.get(st.no); cnt[e ? e.s : "att"]++; });
+        ROSTER.forEach(function(st){ var e = ex.get(st.no); cnt[e ? bucketOf(e.s, e.sub) : "att"]++; });
         var marks = ["late","early","abs","field"].filter(function(k){ return cnt[k] > 0; });
         inner += '<div class="dots">';
         if(!marks.length){
@@ -2569,7 +2687,7 @@ body{line-height:1.5}
     }
     var ex = excMap(selectedDay);
     var cnt = {att:0,late:0,early:0,abs:0,field:0};
-    ROSTER.forEach(function(st){ var e = ex.get(st.no); cnt[e ? e.s : "att"]++; });
+    ROSTER.forEach(function(st){ var e = ex.get(st.no); cnt[e ? bucketOf(e.s, e.sub) : "att"]++; });
     var chips = '<div class="dd-chips">' + ["att","late","early","abs","field"].map(function(k){
       return '<span class="dd-chip"><i class="' + k + '" style="background:var(--' + k + '-dot)"></i>' + STATUS[k].label + ' ' + cnt[k] + '</span>';
     }).join("") + '</div>';
@@ -2580,7 +2698,7 @@ body{line-height:1.5}
     } else {
       list = '<ul class="dd-list">' + entries.map(function(en){
         var st = byNo(en[0]), e = en[1];
-        return '<li><b>' + esc(st.name) + '</b> ' + STATUS[e.s].label + (e.reason ? ' <span>· ' + esc(e.reason) + '</span>' : '') + '</li>';
+        return '<li><b>' + esc(st.name) + '</b> ' + statusText(e.s, e.sub) + (e.reason ? ' <span>· ' + esc(e.reason) + '</span>' : '') + '</li>';
       }).join("") + '</ul>';
     }
     var journals = {};
@@ -2589,7 +2707,8 @@ body{line-height:1.5}
     journals[24] = "도서관 이용 교육, 독서 기록장 작성.";
     journals[23] = "학부모 상담 주간 시작. 아침 독서 10분 활동.";
     var j = journals[d.getDate()] ? '<div class="dd-journal">📝 ' + esc(journals[d.getDate()]) + '</div>' : "";
-    $("#dayDetail").innerHTML = head + chips + list + j;
+    var addBtn = '<button class="dd-add" type="button" data-day-add="' + selectedDay + '">✏️ 이 날 출결 추가·수정</button>';
+    $("#dayDetail").innerHTML = head + chips + list + j + addBtn;
   }
 
   function renderMonthStats(){
@@ -2651,7 +2770,7 @@ body{line-height:1.5}
       var latest = null;
       for(var i = days.length-1; i >= 0; i--){
         var e = excMap(days[i]).get(st.no);
-        if(e){ latest = {day:days[i], s:e.s, reason:e.reason}; break; }
+        if(e){ latest = {day:days[i], s:e.s, reason:e.reason, sub:e.sub, bkt:bucketOf(e.s, e.sub)}; break; }
       }
       rows += '<tr>' +
         '<td class="r-no">' + st.no + '</td>' +
@@ -2663,7 +2782,7 @@ body{line-height:1.5}
         '<td class="r-stat field">' + t.field + '</td>' +
         '<td class="r-rate' + (r < 100 ? " low" : "") + '">' + (days.length ? r.toFixed(1) + "%" : "–") + '</td>' +
         '<td>' + (latest
-          ? '<span class="r-last ' + latest.s + '" title="' + esc(mdLabel(latest.day) + " " + STATUS[latest.s].label + (latest.reason ? " · " + latest.reason : "")) + '">' + esc(mdLabel(latest.day)) + ' ' + STATUS[latest.s].label + (latest.reason ? ' · ' + esc(latest.reason) : '') + '</span>'
+          ? '<span class="r-last ' + latest.bkt + '" title="' + esc(mdLabel(latest.day) + " " + statusText(latest.s, latest.sub) + (latest.reason ? " · " + latest.reason : "")) + '">' + esc(mdLabel(latest.day)) + ' ' + esc(statusText(latest.s, latest.sub)) + (latest.reason ? ' · ' + esc(latest.reason) : '') + '</span>'
           : '<span class="r-last"><span class="none">특이사항 없음</span></span>') + '</td>' +
         '<td><input class="r-memo" data-no="' + st.no + '" value="' + esc(MEMOS[st.no] || "") + '" placeholder="메모 없음" aria-label="' + esc(st.name) + ' 최근 메모"></td>' +
       '</tr>';
@@ -2724,7 +2843,7 @@ body{line-height:1.5}
       days.slice().reverse().forEach(function(d){
         if(recent.length >= 3) return;
         var e = excMap(d).get(cFilter);
-        if(e) recent.push(mdLabel(d) + " " + STATUS[e.s].label + (e.reason ? " · " + e.reason : ""));
+        if(e) recent.push(mdLabel(d) + " " + statusText(e.s, e.sub) + (e.reason ? " · " + e.reason : ""));
       });
       var tags = tagList().filter(function(no){ return no === cFilter; });
       var memoText = $("#memoText").value || "";
@@ -2753,13 +2872,13 @@ body{line-height:1.5}
       if(d > TODAY_KEY) return;
       (ATT[d] || []).forEach(function(e){
         if(e[1] === "att") return;
-        weekEx.push({day:d, no:e[0], s:e[1], reason:e[2]});
+        weekEx.push({day:d, no:e[0], s:e[1], reason:e[2], sub:e[3] || ""});
       });
     });
     weekEx.sort(function(a,b){ return a.day < b.day ? 1 : -1; });
     $("#counselWeek").innerHTML = weekEx.slice(0,4).map(function(x){
       return '<button class="watch-row" data-goto="' + x.no + '" type="button"><span class="nm">' + esc(byNo(x.no).name) + '</span>' +
-        '<span class="n">' + STATUS[x.s].label + '</span><span class="rs">' + esc(mdLabel(x.day)) + ' · ' + esc(x.reason || "사유 없음") + '</span></button>';
+        '<span class="n">' + esc(statusText(x.s, x.sub)) + '</span><span class="rs">' + esc(mdLabel(x.day)) + ' · ' + esc(x.reason || "사유 없음") + '</span></button>';
     }).join("") || '<div class="watch-row"><span class="nm">이번 주는 모두 잘 다녔어요</span></div>';
   }
 
@@ -2845,13 +2964,28 @@ body{line-height:1.5}
   function fitCanvas(){
     var r = canvas.getBoundingClientRect();
     if(!r.width || !r.height) return;
+    var prevW = canvas.clientWidth, prevH = canvas.clientHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     [canvas, ruleCanvas].forEach(function(c){
       c.width = Math.round(r.width * dpr);
       c.height = Math.round(r.height * dpr);
     });
+    /* 크게 쓰기 ↔ 원래 크기: 캔버스 비율이 바뀌면 획을 비례 이동 */
+    if(prevW && prevH && (Math.abs(prevW - r.width) > 1 || Math.abs(prevH - r.height) > 1)){
+      rescaleStrokes(prevW, prevH, r.width, r.height);
+    }
     drawRules();
     redraw();
+  }
+  function rescaleStrokes(fromW, fromH, toW, toH){
+    if(!fromW || !fromH) return;
+    var sx = toW / fromW, sy = toH / fromH;
+    (strokes || []).forEach(function(st){
+      st.pts.forEach(function(p){
+        p[0] = p[0] * sx; p[1] = p[1] * sy;
+      });
+      if(st.erase) st.w = Math.max(12, st.w * ((sx + sy) / 2));
+    });
   }
   function drawRules(){
     var w = ruleCanvas.clientWidth, h = ruleCanvas.clientHeight;
@@ -2894,55 +3028,147 @@ body{line-height:1.5}
       ctx.save();
       ctx.globalCompositeOperation = st.erase ? "destination-out" : "source-over";
       ctx.strokeStyle = st.color;
-      ctx.lineWidth = st.w;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(st.pts[0][0], st.pts[0][1]);
-      for(var i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0], st.pts[i][1]);
-      if(st.pts.length === 1) ctx.lineTo(st.pts[0][0]+0.1, st.pts[0][1]+0.1);
-      ctx.stroke();
+      if(st.pts.length === 1){
+        var p0 = st.pts[0];
+        ctx.lineWidth = p0[2] || st.w;
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p0[0] + 0.1, p0[1] + 0.1);
+        ctx.stroke();
+      } else {
+        for(var i = 1; i < st.pts.length; i++){
+          var a = st.pts[i-1], b = st.pts[i];
+          /* S펜 필압이 있으면 점마다 굵기를 달리해 그립니다 */
+          ctx.lineWidth = (b[2] || st.w);
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     });
   }
   var cur = null;
+  var activePenId = null;      /* 지금 캔버스에 닿아 있는 S펜 */
+  var PEN_BASE_W = 2.8;
   function pos(e){
     var r = canvas.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   }
-  canvas.addEventListener("pointerdown", function(e){
-    if(textMode) return;
-    e.preventDefault();
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    cur = {pts:[pos(e)], color:PALETTE[colorIdx], w: tool === "eraser" ? 20 : 2.8, erase: tool === "eraser"};
+  /* S펜 사이드 버튼(button 5 / buttons 32·2) = 지우개 */
+  function penErase(e){
+    if(e.pointerType !== "pen") return false;
+    if(e.button === 5) return true;
+    var b = e.buttons || 0;
+    return (b & 32) === 32 || (b & 2) === 2;
+  }
+  /* 필압 0.6~1.5배 */
+  function penWidth(e){
+    if(e.pointerType === "pen" && e.pressure > 0) return PEN_BASE_W * (0.6 + e.pressure * 0.9);
+    return PEN_BASE_W;
+  }
+  function penOnlyMode(){ return !!(MEMO && MEMO.penOnly); }
+  function renderPenMode(){
+    var b = $("#penOnlyBtn");
+    if(!b) return;
+    var on = penOnlyMode();
+    b.textContent = on ? "🖊️ S펜 전용" : "✋ 손터치 허용";
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+    b.title = on ? "S펜만 그려요 · 눌러서 손터치도 허용" : "손가락도 그려요 · 눌러서 S펜 전용으로";
+  }
+  function startStroke(e, erase){
+    var p = pos(e);
+    if(!erase) p.push(penWidth(e));
+    cur = {pts:[p], color:PALETTE[colorIdx], w: erase ? 20 : PEN_BASE_W, erase: !!erase};
     strokes.push(cur);
     redraw();
+  }
+
+  canvas.addEventListener("pointerdown", function(e){
+    if(textMode) return;
+    if(e.pointerType === "pen"){
+      activePenId = e.pointerId;
+      if(!MEMO.penSeen){
+        MEMO.penSeen = true;
+        if(!MEMO.penOnlyTouched){ MEMO.penOnly = true; renderPenMode(); }
+        toast("🖊️ S펜을 인식했어요 · 손바닥 터치는 그리지 않아요 (✋ 버튼으로 바꿀 수 있어요)");
+      }
+      save();
+    }else if(e.pointerType === "touch" || e.pointerType === "mouse"){
+      if(e.pointerType === "touch" && (penOnlyMode() || activePenId !== null)) return;  /* 팜 리젝션 */
+    }
+    e.preventDefault();
+    try{ canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }catch(err){}
+    startStroke(e, (tool === "eraser") || penErase(e));
   });
   canvas.addEventListener("pointermove", function(e){
     if(!cur) return;
-    cur.pts.push(pos(e));
+    if(e.pointerType === "touch" && (penOnlyMode() || activePenId !== null)) return;
+    var erase = (tool === "eraser") || penErase(e);
+    if(erase !== !!cur.erase){          /* 획 중간에 사이드 버튼을 누르거나 떼면 나눠서 */
+      cur = null;
+      startStroke(e, erase);
+      return;
+    }
+    var p = pos(e);
+    if(!cur.erase) p.push(penWidth(e));
+    cur.pts.push(p);
     redraw();
   });
   function endStroke(){
     if(cur){ cur = null; save(); $("#memoSaved").textContent = "✓ 방금 저장됨"; }
   }
-  canvas.addEventListener("pointerup", endStroke);
-  canvas.addEventListener("pointercancel", endStroke);
+  canvas.addEventListener("pointerup", function(e){
+    if(e.pointerId === activePenId) activePenId = null;
+    endStroke();
+  });
+  canvas.addEventListener("pointercancel", function(e){
+    if(e.pointerId === activePenId) activePenId = null;
+    endStroke();
+  });
   canvas.addEventListener("pointerleave", function(){ if(cur) endStroke(); });
+  window.addEventListener("blur", function(){ activePenId = null; });
 
   function renderColors(){
     $("#colorDots").innerHTML = PALETTE.map(function(c,i){
       return '<button class="cdot' + (i === colorIdx ? " on" : "") + '" data-i="' + i + '" type="button" style="background:' + c + '" aria-label="펜 색 ' + (i+1) + '" aria-pressed="' + (i === colorIdx) + '"></button>';
     }).join("");
   }
+  /* --- 메모 크게 쓰기 --- */
+  var memoZoomed = false;
+  function setMemoZoom(on){
+    memoZoomed = !!on;
+    var card = $(".memo-card");
+    if(!card) return;
+    card.classList.toggle("expanded", memoZoomed);
+    document.body.classList.toggle("memo-zoom", memoZoomed);
+    var b = $("#memoZoom");
+    if(b){
+      b.textContent = memoZoomed ? "↩️ 원래대로" : "🔍 크게 쓰기";
+      b.classList.toggle("on", memoZoomed);
+      b.setAttribute("aria-pressed", String(memoZoomed));
+    }
+    requestAnimationFrame(function(){ fitCanvas(); setTimeout(fitCanvas, 160); });
+  }
+  $("#memoZoom").addEventListener("click", function(){ setMemoZoom(!memoZoomed); });
+  $("#penOnlyBtn").addEventListener("click", function(){
+    MEMO.penOnly = !penOnlyMode();
+    MEMO.penOnlyTouched = true;
+    renderPenMode();
+    save();
+    toast(MEMO.penOnly ? "🖊️ S펜 전용 · 손가락으로는 그리지 않아요" : "✋ 손터치 허용 · 손가락으로도 그려요");
+  });
   function setTool(t){
     tool = t;
     $("#penBtn").classList.toggle("on", t === "pen");
     $("#eraserBtn").classList.toggle("on", t === "eraser");
   }
   function setTextMode(on){
-    textMode = on;
-    $("#textBtn").classList.toggle("on", on);
+    textMode = on;    $("#textBtn").classList.toggle("on", on);
     $("#penBtn").classList.toggle("on", !on && tool === "pen");
     $("#eraserBtn").classList.toggle("on", !on && tool === "eraser");
     $("#memoStage").classList.toggle("text-mode", on);
@@ -2979,19 +3205,22 @@ body{line-height:1.5}
     if(name === "counsel") renderCounsel();
     if(name === "check"){ renderCheck(); renderUpcoming(); }
     if(name === "today"){ renderToday(); setTimeout(fitCanvas, 30); }
+    if(memoZoomed) setMemoZoom(false);
   }
 
   /* ---------------- check-in drawer ---------------- */
-  var ci = {status:"abs", no:null, reason:"", custom:"", search:""};
+  var ci = {status:"abs", no:null, reason:"", custom:"", search:"", sub:"", key:TODAY_KEY};
   var drawer = $("#checkin");
 
-  function openCheckin(no){
+  function openCheckin(no, key){
+    ci.key = (key && /^\d{4}-\d{2}-\d{2}$/.test(key)) ? key : TODAY_KEY;
+    if(ci.key > TODAY_KEY) ci.key = TODAY_KEY;   /* 아직 오지 않은 날은 오늘로 */
     ci.no = (typeof no === "number") ? no : null;
-    ci.status = "abs"; ci.reason = ""; ci.custom = "";
+    ci.status = "abs"; ci.reason = ""; ci.custom = ""; ci.sub = "";
     $("#ciSearch").value = "";
     if(ci.no != null){
-      var e = excMap(TODAY_KEY).get(ci.no);
-      if(e){ ci.status = e.s; ci.reason = e.reason; }
+      var e = excMap(ci.key).get(ci.no);
+      if(e){ ci.status = e.s; ci.reason = e.reason; ci.sub = e.sub || ""; }
     }
     renderCheckin();
     drawer.classList.add("open");
@@ -3007,8 +3236,28 @@ body{line-height:1.5}
       return '<button class="sbtn ' + (ci.status === k ? "on " + k : "") + '" data-s="' + k + '" type="button" aria-pressed="' + (ci.status === k) + '">' + STATUS[k].label + '</button>';
     }).join("");
 
+    /* 대분류를 고르면 그 아래에 세부 구분 칩 */
+    var subs = SUBS[ci.status] || [];
+    var row = $("#ciSubRow");
+    if(row){
+      row.hidden = !subs.length;
+      if(subs.length){
+        row.className = "sub-row " + ci.status;
+        $("#ciSubs").innerHTML = subs.map(function(x){
+          return '<button class="subchip' + (ci.sub === x ? " on" : "") + '" data-sub="' + esc(x) + '" type="button" aria-pressed="' + (ci.sub === x) + '">' + esc(x) + '</button>';
+        }).join("") + '<button class="rclear" data-sub="" type="button">세부 없음</button>';
+      }
+    }
+
     var q = ($("#ciSearch").value || "").trim();
-    var ex = excMap(TODAY_KEY);
+    var key = ci.key || TODAY_KEY;
+    var ex = excMap(key);
+    var dt = $("#ciDate");
+    if(dt){ dt.value = key; dt.max = TODAY_KEY; }
+    $("#ciWhen").textContent = (key === TODAY_KEY ? "오늘" : monthDayText(key) + " (" + dowLabel(key) + ")") +
+      " · 날짜를 바꿔 지난 출결도 기록할 수 있어요";
+    $("#ciToday").classList.toggle("on", key === TODAY_KEY);
+    $("#ciNext").disabled = key >= TODAY_KEY;
     $("#ciStudents").innerHTML = ROSTER.filter(function(st){
       return !q || st.name.indexOf(q) >= 0 || String(st.no) === q;
     }).map(function(st){
@@ -3030,21 +3279,21 @@ body{line-height:1.5}
     $("#ciCustom").value = ci.custom;
     $("#ciCustom").disabled = ci.status === "att";
 
-    var entries = todayList().sort(function(a,b){ return a[0] - b[0]; });
+    var entries = (ATT[key] || []).slice().sort(function(a,b){ return a[0] - b[0]; });
     $("#ciRecCount").textContent = entries.length + "건";
     $("#ciRecords").innerHTML = entries.length ? entries.map(function(e){
       var st = byNo(e[0]);
       return '<div class="ci-rec"><span class="sdot ' + e[1] + '" style="width:6px;height:6px;border-radius:50%;background:var(--' + e[1] + '-dot)"></span>' +
-        '<b>' + esc(st.name) + '</b> ' + STATUS[e[1]].label +
+        '<b>' + esc(st.name) + '</b> ' + statusText(e[1], e[3] || "") +
         '<span class="rs">' + esc(e[2] || "사유 없음") + '</span>' +
-        '<button class="del" data-del="' + e[0] + '" type="button" aria-label="' + esc(st.name) + ' 기록 삭제">✕</button></div>';
-    }).join("") : '<div class="ci-empty">오늘 기록이 없어요 · 기본 전원 출석</div>';
+        '<button class="del" data-del="' + e[0] + '" data-key="' + key + '" type="button" aria-label="' + esc(st.name) + ' 기록 삭제">✕</button></div>';
+    }).join("") : '<div class="ci-empty">' + (key === TODAY_KEY ? "오늘" : "이 날") + ' 기록이 없어요 · 기본 전원 출석</div>';
 
     var picked = ci.no != null ? byNo(ci.no) : null;
     $("#ciPickHint").textContent = picked ? picked.name + " 선택됨" : "이름을 검색하거나 눌러서 고르세요";
     $("#ciSave").disabled = ci.no === null;
     $("#ciFootHint").textContent = picked
-      ? picked.name + " · " + STATUS[ci.status].label + (ci.status !== "att" ? " 로 저장" : " 으로 되돌리기")
+      ? picked.name + " · " + statusText(ci.status, ci.sub) + (ci.status !== "att" ? " 로 저장" : " 으로 되돌리기")
       : "학생을 고르면 저장할 수 있어요";
   }
   function ciEffectiveReason(){
@@ -3055,30 +3304,67 @@ body{line-height:1.5}
     if(ci.no == null) return;
     var st = byNo(ci.no);
     var reason = ci.status === "att" ? "" : ciEffectiveReason();
-    setStatus(ci.no, ci.status, reason);
+    var sub = ci.status === "att" ? "" : ci.sub;
+    var key = ci.key || TODAY_KEY;
+    setStatus(ci.no, ci.status, reason, sub, key);
     save(true);
     renderAll();
+    if(key !== TODAY_KEY) renderCalendar(), renderDayDetail();
     closeCheckin();
     if(ci.status === "att"){
       toast(st.name + " · 출석으로 되돌렸어요. 요약과 주간·월간에 바로 반영됐어요.");
     } else {
-      toast(st.name + " · " + STATUS[ci.status].label + (reason ? "(" + reason + ")" : "") + " 기록했어요. 상단 요약 · 주간 · 월간에 바로 반영됐어요.");
+      toast(st.name + " · " + (key === TODAY_KEY ? "" : mdLabel(key) + " ") + statusText(ci.status, sub) + (reason ? "(" + reason + ")" : "") + " 기록했어요. 주간 · 월간에 바로 반영됐어요.");
     }
   }
 
+  function ciShiftDay(n){
+    var d = addDays(parseYmd(ci.key || TODAY_KEY), n);
+    var k = ymd(d);
+    if(k > TODAY_KEY) k = TODAY_KEY;
+    ci.key = k;
+    var e = ci.no != null ? excMap(k).get(ci.no) : null;
+    ci.status = e ? e.s : "abs";
+    ci.reason = e ? e.reason : "";
+    ci.sub = e ? (e.sub || "") : "";
+    ci.custom = "";
+    renderCheckin();
+  }
+  $("#ciPrev").addEventListener("click", function(){ ciShiftDay(-1); });
+  $("#ciNext").addEventListener("click", function(){ ciShiftDay(1); });
+  $("#ciToday").addEventListener("click", function(){ ciShiftDay(0); });
+  $("#ciDate").addEventListener("change", function(){
+    var v = this.value || TODAY_KEY;
+    if(v > TODAY_KEY){ toast("아직 오지 않은 날이에요 · 오늘까지만 기록할 수 있어요."); v = TODAY_KEY; }
+    ci.key = v;
+    var e = ci.no != null ? excMap(v).get(ci.no) : null;
+    ci.status = e ? e.s : "abs";
+    ci.reason = e ? e.reason : "";
+    ci.sub = e ? (e.sub || "") : "";
+    ci.custom = "";
+    renderCheckin();
+  });
   $("#ciStatus").addEventListener("click", function(e){
     var b = e.target.closest(".sbtn"); if(!b) return;
     ci.status = b.dataset.s;
-    if(ci.status === "att"){ ci.reason = ""; ci.custom = ""; }
-    else if((REASONS[ci.status] || []).indexOf(ci.reason) < 0){ ci.reason = ""; }
+    if(ci.status === "att"){ ci.reason = ""; ci.custom = ""; ci.sub = ""; }
+    else {
+      if((REASONS[ci.status] || []).indexOf(ci.reason) < 0) ci.reason = "";
+      if((SUBS[ci.status] || []).indexOf(ci.sub) < 0) ci.sub = "";
+    }
     renderCheckin();
   });
   $("#ciStudents").addEventListener("click", function(e){
     var b = e.target.closest(".pick"); if(!b) return;
     var no = Number(b.dataset.no);
     ci.no = no;
-    var ex = excMap(TODAY_KEY).get(no);
-    if(ex){ ci.status = ex.s; ci.reason = ex.reason; ci.custom = ""; }
+    var ex = excMap(ci.key || TODAY_KEY).get(no);
+    if(ex){ ci.status = ex.s; ci.reason = ex.reason; ci.custom = ""; ci.sub = ex.sub || ""; }
+    renderCheckin();
+  });
+  $("#ciSubs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-sub]"); if(!b) return;
+    ci.sub = b.getAttribute("data-sub") || "";
     renderCheckin();
   });
   $("#ciReasons").addEventListener("click", function(e){
@@ -3099,9 +3385,10 @@ body{line-height:1.5}
   $("#ciRecords").addEventListener("click", function(e){
     var b = e.target.closest("[data-del]"); if(!b) return;
     var no = Number(b.dataset.del);
-    setStatus(no, "att", "");
+    setStatus(no, "att", "", "", b.getAttribute("data-key") || ci.key || TODAY_KEY);
     save(true);
     renderAll();
+    if((ci.key || TODAY_KEY) !== TODAY_KEY){ renderCalendar(); renderDayDetail(); }
     renderCheckin();
     toast(byNo(no).name + " 기록을 지웠어요. 요약과 주간·월간도 함께 바뀌었어요.");
   });
@@ -3374,8 +3661,8 @@ body{line-height:1.5}
     var days = [];
     allCountedDays().forEach(function(d){
       (ATT[d] || []).forEach(function(e){
-        if((e[2] || "").indexOf(q) >= 0 || byNo(e[0]).name.indexOf(q) >= 0){
-          days.push({day:d, no:e[0], s:e[1], reason:e[2]});
+        if((e[2] || "").indexOf(q) >= 0 || (e[3] || "").indexOf(q) >= 0 || byNo(e[0]).name.indexOf(q) >= 0){
+          days.push({day:d, no:e[0], s:e[1], reason:e[2], sub:e[3] || ""});
         }
       });
     });
@@ -3392,7 +3679,7 @@ body{line-height:1.5}
     }
     if(days.length){
       html += '<div class="sr-group">출결 기록</div>' + days.slice(0,6).map(function(x){
-        return '<button class="sr" data-day="' + x.day + '" type="button"><span class="sdot ' + x.s + '"></span><b>' + esc(byNo(x.no).name) + ' ' + STATUS[x.s].label + '</b><span class="rs">' + esc(mdLabel(x.day)) + ' · ' + esc(x.reason || "사유 없음") + '</span></button>';
+        return '<button class="sr" data-day="' + x.day + '" type="button"><span class="sdot ' + x.s + '"></span><b>' + esc(byNo(x.no).name) + ' ' + esc(statusText(x.s, x.sub)) + '</b><span class="rs">' + esc(mdLabel(x.day)) + ' · ' + esc(x.reason || "사유 없음") + '</span></button>';
       }).join("");
     }
     box.innerHTML = html || '<div class="sr-empty">‘' + esc(q) + '’에 맞는 결과가 없어요.</div>';
@@ -3412,6 +3699,12 @@ body{line-height:1.5}
       var dd = $("#dayDetail");
       if(dd) dd.scrollIntoView({block:"center", behavior:"smooth"});
     }
+  });
+
+  $("#dayDetail").addEventListener("click", function(e){
+    var b = e.target.closest("[data-day-add]");
+    if(!b) return;
+    openCheckin(null, b.getAttribute("data-day-add"));
   });
 
   /* ---------------- calendar day click ---------------- */
@@ -3438,7 +3731,6 @@ body{line-height:1.5}
     $("#calName").value = s.calName || "업무";
     renderCalOptions();
     renderSyncStatus();
-    renderRosterSync();
     renderAutoBackup();
     var dl = $("#driveList");
     if(dl && driveHtml){ dl.innerHTML = driveHtml; }
@@ -3465,36 +3757,19 @@ body{line-height:1.5}
   $("#manageDone").addEventListener("click", closeManage);
   manageModal.addEventListener("click", function(e){ if(e.target === manageModal) closeManage(); });
 
-  /* 명단은 구글 시트(명단 탭)에서만 가져와요 — 관리 모달의 명단 블록 상태 */
-  function renderRosterSync(){
-    var s = syncCfg();
-    var cnt = $("#rosterSyncCount"), st = $("#rosterSyncStatus");
-    if(cnt) cnt.textContent = ROSTER.length + "명";
-    if(!st) return;
-    var sheetN = s.students.length;
-    if(!s.lastAt && !s.url){
-      st.className = "mod-status";
-      st.innerHTML = "아직 시트를 연결하지 않았어요 · <b>⚙️ 구글 시트 · 업무 캘린더</b>에 웹앱 주소를 넣고 <b>지금 동기화</b>를 눌러 주세요.";
-    } else if(!sheetN){
-      st.className = "mod-status";
-      st.innerHTML = "시트에서 이름을 아직 못 가져왔어요 · <b>지금 동기화</b>를 눌러 <b>명단</b> 탭을 확인해 주세요.";
-    } else {
-      st.className = "mod-status";
-      st.innerHTML = "시트 명단 <b>" + sheetN + "명</b>" + (s.lastAt ? " · 마지막 동기화 " + fmtSyncAt(s.lastAt) : "") +
-        (ROSTER.length === sheetN ? " · 명렬표에 반영됨" : " · <b>시트 명단 반영</b>을 누르면 명렬표가 바뀌어요");
-    }
-  }
-
-  $("#saveInfo").addEventListener("click", function(){
-    var cls = $("#setClass").value.trim();
-    var tch = $("#setTeacher").value.trim();
+  /* 반 정보는 입력하는 즉시 저장 — 모달에 따로 저장 버튼을 두지 않아요 */
+  function applyClassInfo(){
+    var cls = ($("#setClass").value || "").trim();
+    var tch = ($("#setTeacher").value || "").trim();
     CONFIG.className = cls || "우리 반";
     CONFIG.teacher = tch;
     save(true);
     renderChrome();
     renderBackupStatus();
-    renderRosterSync();
-    toast("반 정보를 저장했어요 · " + CONFIG.className + (tch ? " · 담임 " + tch : ""));
+  }
+  ["#setClass", "#setTeacher"].forEach(function(sel){
+    $(sel).addEventListener("input", applyClassInfo);
+    $(sel).addEventListener("change", applyClassInfo);
   });
 
   /* --- backup status --- */
@@ -3548,7 +3823,7 @@ body{line-height:1.5}
   }
   function exportCsv(){
     var days = allCountedDays();
-    var rows = [["번호","이름","수업일수","출석","지각","조퇴","결석","체험학습","출석률(%)","상담건수","최근상담일","최근상담요약"]];
+    var rows = [["번호","이름","수업일수","출석","지각","조퇴","결석","체험학습","세부 출결","출석률(%)","상담건수","최근상담일","최근상담요약"]];
     ROSTER.forEach(function(st){
       var t = totalsFor(st.no, days);
       var rate = pct(presentOf(t), days.length);
@@ -3556,6 +3831,7 @@ body{line-height:1.5}
         .sort(function(a,b){ return a.ymd < b.ymd ? 1 : -1; });
       rows.push([
         st.no, st.name, days.length, t.att, t.late, t.early, t.abs, t.field,
+        subSummary(st.no, days),
         days.length ? rate.toFixed(1) : "",
         recs.length,
         recs[0] ? mdLabel(recs[0].ymd) : "",
@@ -3650,7 +3926,6 @@ body{line-height:1.5}
       renderAll();
       renderChrome();
       renderBackupStatus();
-      renderRosterSync();
       if(names.length){
         toast("새 학년으로 초기화했어요 · " + cls + " " + names.length + "명(시트 명단). 오늘 출결부터 기록해 보세요.");
         closeManage();
@@ -3669,7 +3944,6 @@ body{line-height:1.5}
       renderBackupStatus();
       $("#setClass").value = CONFIG.className;
       $("#setTeacher").value = CONFIG.teacher;
-      renderRosterSync();
       toast("예시 데이터로 다시 채웠어요 · 내 반은 시트 명단을 동기화해 주세요.");
       showView("today");
     } else if(pendingKind === "import" && pendingImport){
@@ -3684,7 +3958,6 @@ body{line-height:1.5}
       renderAll();
       renderChrome();
       renderBackupStatus();
-      renderRosterSync();
       renderSyncStatus();
       renderTodayEvents();
       renderUpcoming();
@@ -3693,19 +3966,6 @@ body{line-height:1.5}
       $("#setTeacher").value = CONFIG.teacher;
       toast("백업을 불러왔어요 · " + ROSTER.length + "명 · 상담 " + COUNSEL.length + "건 · 기록 " + Object.keys(restored.att).length + "일");
       closeManage();
-    } else if(pendingKind === "roster"){
-      var names2 = syncCfg().students.map(function(r){ return String(r.name || "").trim(); }).filter(Boolean);
-      if(!names2.length){ hideConfirm(); toast("시트에서 이름을 찾지 못했어요."); return; }
-      ROSTER.length = 0;
-      names2.forEach(function(n,i){ ROSTER.push({no:i+1, name:n}); });
-      state.mode = "mine"; MODE = "mine"; sampleOn = false;
-      save(true);
-      hideConfirm();
-      renderAll();
-      renderChrome();
-      renderBackupStatus();
-      renderRosterSync();
-      toast("시트 명단 " + names2.length + "명을 명렬표에 반영했어요.");
     }
   });
 
@@ -3721,11 +3981,7 @@ body{line-height:1.5}
     save(true);
     renderSyncStatus();
   });
-  $("#sheetRosterBtn").addEventListener("click", applySheetRoster);
-  $("#rosterApply").addEventListener("click", applySheetRoster);
-  $("#rosterSyncNow").addEventListener("click", function(){ syncNow(); });
   $("#rosterEmptySetup").addEventListener("click", function(){ openManage("sync"); });
-  $("#pushSheet").addEventListener("click", pushToSheet);
   $("#calSyncBtn").addEventListener("click", function(){ openManage("sync"); });
 
   /* ---------------- google sync (Apps Script · JSONP / POST) ---------------- */
@@ -3851,13 +4107,13 @@ body{line-height:1.5}
       s.studentCount = s.students.length;
       if(res.calName) s.calName = res.calName;
       save(true);
+      var applied = applySheetRosterSilent();
       renderCalOptions();
       renderSyncStatus();
       renderTodayEvents();
       renderUpcoming();
-      renderRosterSync();
       renderAutoBackup();
-      toast("동기화 완료 · 일정 " + Object.keys(s.events).length + "일 · 명단 " + s.studentCount + "명");
+      toast("동기화 완료 · 시트 명단 " + s.studentCount + "명" + (applied ? " 반영 · " : " · ") + "일정 " + Object.keys(s.events).length + "일");
     }).catch(function(err){
       setSyncBusy(false);
       var msg = (err && err.message === "timeout")
@@ -3867,33 +4123,47 @@ body{line-height:1.5}
       toast(msg);
     });
   }
-  function pushToSheet(){
-    var s = syncCfg();
-    var url = (($("#syncUrl").value || "").trim()) || s.url;
-    if(!url){ toast("먼저 웹앱 주소를 저장해 주세요."); $("#syncUrl").focus(); return; }
-    s.url = url;
+  /* 출결 시트로 보낼 행 — 날짜, 번호, 이름, 상태, 세부, 사유 */
+  function attRows(){
     var rows = [];
     Object.keys(ATT).sort().forEach(function(d){
-      (ATT[d] || []).forEach(function(e){ rows.push({date:d, no:e[0], name:byNo(e[0]).name, status:e[1], reason:e[2] || ""}); });
-    });
-    var payload = {type:"backup", app:"classlog", exportedAt:new Date().toISOString(), attendance:rows, data:state};
-    var btn = $("#pushSheet");
-    btn.disabled = true; btn.textContent = "보내는 중…";
-    fetch(url, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
-      .then(function(){
-        btn.disabled = false; btn.textContent = "📤 지금 기록을 시트로 보내기";
-        s.lastAt = new Date().toISOString();
-        save(true); renderSyncStatus();
-        toast("시트로 보냈어요 · 출결 " + rows.length + "건과 전체 백업을 함께 담았어요.");
-      })
-      .catch(function(){
-        btn.disabled = false; btn.textContent = "📤 지금 기록을 시트로 보내기";
-        toast("보내지 못했어요 · 웹앱 주소와 네트워크를 확인해 주세요.");
+      (ATT[d] || []).forEach(function(e){
+        rows.push({
+          date:d, no:e[0], name:byNo(e[0]).name,
+          status:e[1], statusLabel:STATUS[e[1]] ? STATUS[e[1]].label : e[1],
+          sub:e[3] || "", reason:e[2] || ""
+        });
       });
+    });
+    return rows;
   }
-  function applySheetRoster(){
-    if(!syncCfg().students.length){ toast("먼저 ‘지금 동기화’로 시트 명단을 불러와 주세요."); return; }
-    showConfirm("roster");
+  /* 출결 시트로 보낼 행 — 날짜, 번호, 이름, 상태, 세부, 사유 */
+  function attRows(){
+    var rows = [];
+    Object.keys(ATT).sort().forEach(function(d){
+      (ATT[d] || []).forEach(function(e){
+        rows.push({
+          date:d, no:e[0], name:byNo(e[0]).name,
+          status:e[1], statusLabel:STATUS[e[1]] ? STATUS[e[1]].label : e[1],
+          sub:e[3] || "", reason:e[2] || ""
+        });
+      });
+    });
+    return rows;
+  }
+  /* 동기화 직후: 시트 명단으로 명렬표를 맞춥니다 (바뀐 게 있을 때만) */
+  function applySheetRosterSilent(){
+    var names = (syncCfg().students || []).map(function(r){ return String(r.name || "").trim(); }).filter(Boolean);
+    if(!names.length) return false;
+    var same = names.length === ROSTER.length && names.every(function(nm, i){ return ROSTER[i] && ROSTER[i].name === nm; });
+    if(same) return false;
+    ROSTER.length = 0;
+    names.forEach(function(nm, i){ ROSTER.push({no:i + 1, name:nm}); });
+    state.mode = "mine"; MODE = "mine"; sampleOn = false;
+    save(true);
+    renderAll();
+    renderChrome();
+    return true;
   }
 
   /* ---------------- 자동 백업 (드라이브 · 10초 디바운스) ---------------- */
@@ -3922,12 +4192,17 @@ body{line-height:1.5}
     var typed = (el && el.value || "").trim();
     return typed || (state ? syncCfg().url : "") || "";
   }
+  var lastAttSent = "";
   function autoPayload(){
-    return JSON.stringify({
+    var pack = {
       type:"backup", auto:true, app:"classlog",
       exportedAt:new Date().toISOString(), year:MONTH_YEAR,
       data: state
-    });
+    };
+    /* 출결이 바뀐 뒤 처음 보내는 백업에는 '출결' 시트용 행도 함께 담아요 */
+    var rows = attRows(), stamp = JSON.stringify(rows);
+    if(stamp !== lastAttSent){ pack.attendance = rows; pack.attStamp = stamp.length; }
+    return JSON.stringify(pack);
   }
 
   /* 기록이 바뀔 때마다 저장(save) → 10초 뒤 한 번만 전송 */
@@ -3943,7 +4218,7 @@ body{line-height:1.5}
     var b = $("#autoBackupNow");
     if(!b) return;
     b.disabled = on;
-    b.textContent = on ? "☁️ 보내는 중…" : "☁️ 지금 바로 백업";
+    b.textContent = on ? "보내는 중…" : "지금 백업";
   }
 
   function sendAutoBackup(reason, beacon){
@@ -3961,6 +4236,7 @@ body{line-height:1.5}
       if(ok){
         m.at = new Date().toISOString(); m.ok = true; m.lastErr = "";
         clearQueue(); autoDirty = false;
+        lastAttSent = JSON.stringify(attRows());
       }else{
         m.ok = false; m.lastErr = String(err || "network");
         writeQueue(body);
@@ -4106,7 +4382,7 @@ body{line-height:1.5}
     document.title = CONFIG.className + " 학급일지";
     $("#footClass").innerHTML = "🌼 <b>우리 반 학급일지</b> · " + esc(CONFIG.className) + (CONFIG.teacher ? " · 담임 " + esc(CONFIG.teacher) : "");
     $("#footRight").textContent = fullLabel(TODAY_KEY) + " · v1.0 · 이 기기에 자동 저장";
-    $("#ciWhen").textContent = mdLabel(TODAY_KEY) + " (" + dowLabel(TODAY_KEY) + ") · " + slotShort() + " · 검색해서 두 번이면 저장돼요";
+    if($("#ciWhen") && !$("#ciWhen").textContent) $("#ciWhen").textContent = "날짜를 골라 그날 출결을 기록해요";
     $("#memoStamp").textContent = mdLabel(TODAY_KEY) + " " + dowLabel(TODAY_KEY) + " · " + slotShort();
     $("#memoBadge").textContent = memoBadgeText();
     $("#schedFoot").textContent = periodCount() + "교시";
@@ -4125,6 +4401,7 @@ body{line-height:1.5}
     if(drawer.classList.contains("open")) closeCheckin();
     else if(manageModal.classList.contains("open")) closeManage();
     else if(searchModal.classList.contains("open")) closeSearch();
+    else if(memoZoomed) setMemoZoom(false);
   });
 
   /* ---------------- tabs ---------------- */
@@ -4145,6 +4422,7 @@ body{line-height:1.5}
 
   /* ---------------- boot ---------------- */
   renderColors();
+  renderPenMode();
   renderPeriods();
   renderNotices();
   renderTasks();
