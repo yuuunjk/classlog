@@ -847,6 +847,15 @@ details.code pre{margin:0;padding:9px 11px;background:#3B3427;color:#F6E9C8;font
 }
 
 /* ================= v1.0 additions ================= */
+/* 우리 반 학급일지 기본 글꼴 — 조선굴림(눈누) */
+@font-face{
+  font-family:'JoseonGulim';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/ChosunGu.woff') format('woff');
+  font-weight:normal;
+  font-display:swap;
+}
+body{font-family:'JoseonGulim',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button,input,textarea,select{font-family:inherit}
 .class-badge{cursor:pointer;font-family:inherit}
 .class-badge:hover{background:#FFEFC0}
 .sample-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 11px;padding:8px 12px;border-radius:12px;background:#FFF8E0;border:1px dashed #EBD07A;font-size:11px;font-weight:750;color:#7C6320}
@@ -921,6 +930,471 @@ tfoot td.future{color:#C9BC9F}
   .ev{font-size:9.5px}
   .mod-sec h3{font-size:11px}
 }
+
+/* =====================================================================
+   v1.2 — 갤럭시탭 S10+ (12.4" · 16:10) 가독성 · 비율 레이어
+   build.py 가 mockup-v2.html 의 style 끝(닫는 태그 앞), v1.0 CSS 뒤에 붙입니다.
+   1) 흐린 회색·작은 보조 글자를 한 단계씩 키우고 진하게 (≥561px)
+   2) 행간 · 카드 패딩 · 터치 버튼/입력칸 높이를 S펜·손가락에 맞게
+   3) 1280x800 / 1400x875 가로: 한 화면에 꽉 차는 그리드 비율
+   4) 760~1024 세로: 출결·업무일정 2열 / 시간표·메모 전폭 / 알림장·할 일 2열
+   5) 412x915 모바일은 기존 밀도 유지
+   ===================================================================== */
+
+/* ---------- 1. 글자 명도 대비 (모든 폭 공통) ---------- */
+:root{
+  --ink-2:#5C5240;
+  --ink-3:#82735A;
+  --ink-4:#A2937A;
+  --r:22px;
+}
+body{line-height:1.5}
+
+/* ---------- 2. 태블릿·데스크톱 글자 크기와 여백 ---------- */
+@media (min-width:561px){
+  /* --- 공통 카드 --- */
+  .wrap{max-width:1460px;padding:16px 24px 24px}
+  .card{padding:16px 18px;border-radius:var(--r)}
+  .card-head{gap:12px;margin-bottom:11px}
+  .card-title{font-size:15px;gap:8px}
+  .card-title .ic{width:27px;height:27px;border-radius:9px;font-size:14.5px}
+  .card-title .muted{font-size:12px}
+  .badge-soft{font-size:11px;padding:3px 9px}
+  .save-chip{font-size:10.5px;padding:4px 9px}
+  .head-right{gap:8px}
+  .view{margin-top:14px}
+
+  /* --- 헤더 · 탭 --- */
+  .brand-icon{width:50px;height:50px;border-radius:17px;font-size:24px}
+  .brand h1{font-size:20.5px}
+  .brand p{font-size:12.5px;margin-top:4px}
+  .class-badge{font-size:11.5px;padding:3px 10px}
+  .tabs{padding:5px;border-radius:16px}
+  .tab{font-size:13.5px;padding:10px 15px;border-radius:12px}
+  .btn-soft{font-size:12.5px;padding:10px 14px;border-radius:13px;gap:7px}
+  .btn-mini{font-size:12px;padding:8px 12px;border-radius:11px}
+  .btn-ghost{font-size:12.5px;padding:10px 15px;border-radius:12px}
+  .link-btn{font-size:12px;padding:5px 7px;border-radius:8px}
+
+  /* --- 출결 현황 --- */
+  .att-nums{padding:9px 4px;border-radius:16px}
+  .num{gap:3px}
+  .num b{font-size:29px}
+  .num span{font-size:11.5px}
+  .att-chips{gap:6px;margin-top:8px;min-height:30px}
+  .st-chip{font-size:12px;padding:5px 8px 5px 11px;gap:6px}
+  .st-chip i{width:7px;height:7px}
+  .st-chip em{font-size:10.5px;width:17px;height:17px}
+  .chip-empty{font-size:12px}
+  .add-checkin{margin-top:9px;padding:10px 12px;border-radius:13px;font-size:13px;gap:7px}
+  .add-checkin .sub{font-size:11px}
+  .deadline{font-size:11px}
+
+  /* --- 시간표 --- */
+  .hint-tap{font-size:11px}
+  .periods{gap:4px}
+  .period{grid-template-columns:28px 58px minmax(0,1fr) auto;gap:10px;padding:6px 9px;border-radius:12px;min-height:44px}
+  .period .p-no{width:26px;height:26px;border-radius:9px;font-size:11.5px}
+  .period .p-sub{font-size:13px}
+  .period .p-prog{font-size:12.5px}
+  .period .p-time{font-size:11px;line-height:1.3}
+  .p-edit{font-size:12.5px;padding:5px 8px;border-radius:8px}
+  .lunch{font-size:10.5px;margin:5px 2px}
+  .sched-foot{font-size:11px;margin-top:9px;padding-top:9px}
+  .sched-foot b{font-size:12px}
+
+  /* --- 수업·생활 메모 --- */
+  .memo-tools{gap:8px;margin-bottom:8px}
+  .tool{font-size:12px;padding:7px 11px;border-radius:9px}
+  .cdot{width:19px;height:19px}
+  .memo-hint{font-size:10.5px}
+  .memo-stage{border-radius:15px}
+  .memo-text{font-size:13.5px;padding:10px 14px 10px 46px}
+  .memo-stamp{font-size:10.5px;padding:3px 8px}
+  .tag-strip{gap:7px;margin-top:9px;padding-top:9px;min-height:32px}
+  .tag-lbl{font-size:11px}
+  .mtag{font-size:11.5px;padding:3px 10px}
+  .tag-empty{font-size:11px}
+  .cal-empty{font-size:11.5px}
+  .ev{font-size:11.5px;padding:6px 10px;border-radius:10px;gap:6px}
+  .ev i{font-size:10px}
+
+  /* --- 알림장 · 할 일 --- */
+  .notice-list{gap:5px;margin-bottom:9px}
+  .notice{font-size:12.5px;padding:7px 8px;border-radius:10px;line-height:1.45;gap:7px}
+  .notice i{width:6px;height:6px}
+  .notice .due{font-size:10.5px;padding:2px 8px}
+  .btn-wide{font-size:12px;padding:9px 10px;border-radius:11px}
+  .todo-badge{font-size:11px;padding:3px 9px}
+  .todo-list{gap:4px;margin-bottom:8px}
+  .todo{font-size:12.5px;padding:7px 7px;border-radius:10px;gap:8px}
+  .todo .cb{width:19px;height:19px;border-radius:6px;font-size:11px}
+  .todo .tm{font-size:10.5px;padding:2px 8px}
+  .todo-add input{font-size:12px;padding:9px 11px;border-radius:10px}
+  .todo-add button{font-size:12px;min-height:38px;border-radius:10px;padding:0 12px}
+
+  /* --- 주간 출결표 --- */
+  .legend{font-size:11px;gap:9px}
+  .legend i{width:7px;height:7px}
+  .table-wrap{border-radius:14px}
+  table.week-table{min-width:640px}
+  thead th{font-size:11.5px;padding:8px 4px}
+  thead th small{font-size:10px;margin-top:2px}
+  tbody td{height:28px;font-size:12px}
+  th.c-no,td.c-no{width:32px}
+  th.c-nm,td.c-nm{width:88px;left:32px;padding-left:8px}
+  td.c-no{font-size:10.5px}
+  td.c-nm{font-size:13px}
+  td.cell .lbl{height:22px;gap:4px}
+  td.cell em{font-size:10px;max-width:88px}
+  .bdg{width:22px;height:22px;border-radius:7px;font-size:10px}
+  td.c-sum{font-size:11px;width:104px}
+  tfoot td{height:34px;font-size:11px}
+  tfoot td.c-no,tfoot td.c-nm{font-size:10.5px}
+  tfoot td .of{font-size:9.5px}
+  .week-foot{font-size:11.5px;margin-top:9px;padding-top:9px}
+  .week-head-right{gap:12px}
+  .week-nav b{font-size:11px}
+  .wnav{width:24px;height:24px;font-size:14px}
+
+  /* 주간 요약 */
+  .big{font-size:31px}
+  .big small{font-size:12.5px}
+  .sum-note{font-size:11px;line-height:1.5}
+  .stat-grid{gap:6px}
+  .stat{padding:7px 9px;border-radius:10px}
+  .stat .lb{font-size:11.5px}
+  .stat b{font-size:13.5px}
+  .sec-lbl{font-size:12px;margin:12px 0 7px;gap:6px}
+  .sec-lbl span{font-size:10.5px}
+  .daybars{gap:6px}
+  .daybar .dy{width:15px;font-size:10.5px}
+  .daybar .tr{height:9px}
+  .daybar .vl{font-size:10.5px;width:28px}
+  .perfect-list{gap:4px}
+  .perfect-list span{font-size:10.5px;padding:3px 9px}
+  .perfect-note{font-size:10px;margin-top:8px}
+  .reasons{gap:5px}
+  .reason{font-size:10.5px;padding:3px 9px}
+  .prog-mini{gap:5px}
+  .prog-mini .pm{font-size:11px;gap:6px}
+  .prog-mini .pm i{width:19px;height:19px;border-radius:6px;font-size:10px}
+  .prog-mini .pm b{font-size:11.5px}
+
+  /* --- 월간 달력 · 통계 --- */
+  .month-pill{font-size:11px;padding:4px 10px}
+  .cal{gap:5px}
+  .cal .dow{font-size:10.5px;padding:2px 0 4px}
+  .day{min-height:54px;border-radius:11px;padding:5px}
+  .day .dn{font-size:12px}
+  .day .cnt{font-size:9.5px}
+  .dots{gap:3px}
+  .dots i{width:6px;height:6px}
+  .day-detail{padding:9px 12px;border-radius:14px;min-height:92px}
+  .dd-head b{font-size:13px}
+  .dd-chip{font-size:10px;padding:2px 8px;gap:4px}
+  .dd-list{gap:2px}
+  .dd-list li{font-size:11.5px;line-height:1.45}
+  .dd-journal{font-size:10.5px;line-height:1.55}
+  .ring{width:94px;height:94px}
+  .ring div b{font-size:18.5px}
+  .ring div span{font-size:9.5px}
+  .rate-txt b{font-size:13px;line-height:1.4}
+  .rate-txt p{font-size:10.5px;line-height:1.55}
+  .stat-grid2{gap:5px}
+  .m-stat{padding:6px 8px;border-radius:9px}
+  .m-stat .cd{width:6px;height:6px}
+  .m-stat .lb{font-size:10.5px}
+  .m-stat b{font-size:12px}
+  .watch{gap:5px}
+  .watch-row{padding:6px 9px;border-radius:9px}
+  .watch-row .nm{font-size:11px}
+  .watch-row .rs{font-size:10px;max-width:150px}
+  .watch-row .n{font-size:10px;padding:2px 7px}
+
+  /* --- 명렬표 --- */
+  .roster-tools{gap:9px}
+  .field-search{padding:7px 11px;border-radius:11px}
+  .field-search input{font-size:12px;width:170px}
+  table.roster-table{min-width:800px}
+  .roster-table th:nth-child(1){width:44px}
+  .roster-table th:nth-child(2){width:122px}
+  .roster-table th:nth-child(3),.roster-table th:nth-child(4),.roster-table th:nth-child(5),
+  .roster-table th:nth-child(6),.roster-table th:nth-child(7){width:64px}
+  .roster-table th:nth-child(8){width:82px}
+  .roster-table th:nth-child(9){width:190px}
+  .roster-table tbody td{height:40px;font-size:12px}
+  .roster-table .r-no{font-size:10.5px}
+  .r-name{font-size:13px;padding:4px 6px}
+  .r-memo{font-size:11px;padding:4px 6px}
+  .r-stat{font-size:12.5px}
+  .r-rate{font-size:12px}
+  .r-flag{font-size:10px;padding:2px 7px}
+  .r-last{font-size:10px;padding:3px 8px}
+  .roster-foot{font-size:11px;margin-top:9px;padding-top:9px}
+
+  /* --- 상담기록 --- */
+  .filter-chips{gap:5px;margin-bottom:11px}
+  .fchip{font-size:11px;padding:6px 11px}
+  .c-rec{gap:11px;padding:10px 5px}
+  .c-date{flex:0 0 46px}
+  .c-date b{font-size:12px}
+  .c-date span{font-size:10px}
+  .c-top{gap:6px}
+  .c-type{font-size:10px;padding:2px 8px}
+  .c-top b{font-size:13px}
+  .c-name{font-size:10px;padding:2px 8px}
+  .c-body{font-size:12px;line-height:1.6;margin-top:5px}
+  .c-next{font-size:10.5px;line-height:1.5;margin-top:5px}
+  .c-next span{font-size:9.5px;padding:2px 5px}
+  .c-form{padding:11px;border-radius:14px;gap:8px}
+  .c-form select,.c-form input{font-size:12px;padding:7px 9px;border-radius:9px}
+  .c-form textarea{font-size:12.5px;padding:8px 10px;min-height:66px;line-height:1.6}
+  .c-form .acts button{font-size:12px;padding:7px 12px;border-radius:9px}
+  .stu-head .nm{font-size:15.5px}
+  .stu-head .sub{font-size:11px}
+  .avatar{width:42px;height:42px;border-radius:14px;font-size:16px}
+  .memo-quote{font-size:11.5px;line-height:1.6;padding:7px 10px}
+  .stu-empty{font-size:12px;line-height:1.65}
+
+  /* --- 체크리스트 --- */
+  .check-summary .big{font-size:27px}
+  .check-bar{height:11px}
+  .check-grid{gap:14px;margin-top:14px}
+  .cc-head{margin-bottom:9px}
+  .cc-head .t{font-size:13.5px;gap:7px}
+  .cc-head .t .ic{width:25px;height:25px;border-radius:8px;font-size:13.5px}
+  .cc-prog{font-size:10.5px;padding:3px 9px}
+  .cc-bar{height:8px;margin-bottom:9px}
+  .chk{font-size:12.5px;padding:7px 7px;border-radius:10px;line-height:1.5;gap:8px}
+  .chk .cb{width:19px;height:19px;border-radius:6px;font-size:11px;margin-top:0}
+  .chk-add{gap:5px;margin-top:8px}
+  .chk-add input{font-size:11.5px;padding:8px 10px;border-radius:9px}
+  .chk-add button{font-size:11.5px;min-height:36px;padding:0 11px;border-radius:9px}
+  .check-note{font-size:11px;margin-top:14px}
+  .up-list{gap:8px}
+  .up{padding:9px 11px;border-radius:12px}
+  .up .d b{font-size:12.5px}
+  .up .d span{font-size:10px}
+  .up .t{font-size:11.5px;line-height:1.45}
+  .up .cal-tag{font-size:9.5px}
+  .up-empty{font-size:11.5px}
+
+  /* --- 푸터 --- */
+  .foot{font-size:10.5px;margin-top:18px;padding-top:12px}
+
+  /* --- 출결 드로어 --- */
+  .panel{width:min(492px,100%)}
+  .p-head{padding:18px 18px 13px;gap:11px}
+  .p-icon{width:40px;height:40px;border-radius:13px;font-size:19px}
+  .p-head h2{font-size:16.5px}
+  .p-head p{font-size:11.5px;margin-top:3px}
+  .p-x{width:32px;height:32px;border-radius:10px;font-size:13px}
+  .p-body{padding:14px 18px 18px}
+  .p-step{font-size:11.5px;gap:7px;margin-bottom:7px}
+  .p-step .n{width:20px;height:20px;font-size:10px}
+  .p-step .hint{font-size:10.5px}
+  .status-seg{gap:4px;padding:4px;border-radius:12px;margin-bottom:14px}
+  .sbtn{font-size:12px;padding:10px 0;border-radius:9px}
+  .ci-search{padding:9px 11px;border-radius:11px;margin-bottom:8px}
+  .ci-search input{font-size:12.5px}
+  .ci-grid{gap:5px;max-height:300px;margin-bottom:14px}
+  .pick{padding:8px 8px;border-radius:10px;gap:6px}
+  .pick .pn{font-size:10px;width:18px}
+  .pick .pnm{font-size:12px}
+  .pick .sdot{width:7px;height:7px}
+  .pick .stxt{font-size:9.5px}
+  .rchips{gap:5px}
+  .rchip{font-size:11.5px;padding:7px 12px}
+  .rclear{font-size:11px;padding:7px 11px}
+  .ci-custom{font-size:12px;padding:8px 11px;border-radius:10px}
+  .ci-recs .h{font-size:11px}
+  .ci-rec{font-size:11.5px;padding:6px 7px;border-radius:9px;gap:6px}
+  .ci-rec .rs{font-size:10px;max-width:104px}
+  .ci-rec .del{font-size:11px;width:19px;height:19px}
+  .ci-empty{font-size:11px}
+  .p-foot{padding:13px 18px 17px;gap:10px}
+  .p-foot .hint{font-size:10px}
+  .p-save{font-size:13px;padding:12px 20px;border-radius:12px}
+  .p-cancel{font-size:12px;padding:12px 14px;border-radius:12px}
+
+  /* --- 관리 · 백업 모달 --- */
+  .mcard{width:min(620px,100%);max-height:min(720px,92vh);border-radius:24px}
+  .mcard.wide{width:min(740px,100%)}
+  .mhead{padding:18px 20px 13px;gap:12px}
+  .micon{width:42px;height:42px;border-radius:13px;font-size:19px}
+  .mhead h2{font-size:16.5px}
+  .mhead p{font-size:12px;line-height:1.55}
+  .mx{width:33px;height:33px;border-radius:10px;font-size:13px}
+  .mbody{padding:14px 20px 10px}
+  .mod-sec{padding:15px 0}
+  .mod-sec h3{font-size:13px;margin-bottom:9px;gap:7px}
+  .mod-sec h3 .badge-soft{font-size:10px}
+  .mod-sec p.desc{font-size:11.5px;line-height:1.65;margin-bottom:10px}
+  .row2{gap:9px;margin-bottom:9px}
+  .field{margin-bottom:9px}
+  .field label{font-size:11.5px;margin-bottom:5px}
+  .field > input[type="text"],.field > input[type="url"],.field > select,
+  .field textarea,.input-row input{font-size:12.5px;padding:10px 12px;border-radius:11px}
+  .field textarea{min-height:92px;line-height:1.7}
+  .inline-hint{font-size:10px}
+  .btn-line,.btn-danger{font-size:12px;padding:10px 13px;border-radius:11px;gap:6px}
+  .mod-status{font-size:10.5px;line-height:1.6;margin-top:9px}
+  .sync-status{font-size:11px;line-height:1.6;padding:9px 11px;gap:7px}
+  .confirm-box{padding:12px 13px;border-radius:12px}
+  .confirm-box p{font-size:11.5px;line-height:1.65}
+  .btn-primary{font-size:12.5px;padding:11px 16px;border-radius:12px}
+  .steps{gap:10px;margin-bottom:14px}
+  .step{gap:9px}
+  .step .no{width:22px;height:22px;font-size:10.5px}
+  .step p{font-size:12px;line-height:1.65}
+  .step code{font-size:11px;padding:2px 6px}
+  details.code summary{font-size:11.5px;padding:9px 11px}
+  details.code pre{font-size:10.5px;line-height:1.6}
+  .mnote{font-size:10px;line-height:1.6;margin-top:9px}
+  .mfoot{padding:12px 20px 18px;gap:8px}
+  .search-input{padding:10px 13px;border-radius:12px}
+  .search-input input{font-size:13.5px}
+  .sr{font-size:12px;padding:8px 9px;border-radius:10px}
+  .sr .rs{font-size:10.5px;max-width:180px}
+  .sr-group{font-size:10.5px}
+  .sr-empty{font-size:11.5px}
+  .toast{font-size:12.5px;padding:11px 18px}
+  .sample-bar{font-size:12px;padding:7px 13px;gap:8px;margin-bottom:9px}
+  .sample-bar button{font-size:12px;padding:5px 12px}
+
+  /* --- 명단(시트 연동) 블록 --- */
+  .roster-sync{margin:4px 0 11px;padding:12px 13px;border:1px solid var(--line);background:#FFFCF0;border-radius:14px}
+  .rs-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+  .rs-head b{font-size:12.5px;font-weight:850;color:var(--ink)}
+  .rs-count{font-size:11px;font-weight:850;color:#37744B;background:var(--att-bg);border:1px solid var(--att-line);border-radius:999px;padding:2px 9px}
+  .rs-src{font-size:10px;font-weight:800;color:#7C6320;background:#FFF3CE;border:1px solid #F2DFA2;border-radius:999px;padding:2px 9px}
+  .rs-desc{margin:0 0 9px;font-size:11.5px;font-weight:650;color:var(--ink-2);line-height:1.65}
+  .rs-desc b{font-weight:850;color:var(--ink)}
+}
+
+/* ---------- 자동 백업 · 드라이브 복원 블록 ---------- */
+.auto-backup{margin:2px 0 4px;padding:11px 12px;border:1px solid #DCEBDE;background:#F7FBF7;border-radius:13px}
+.ab-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.ab-head b{font-size:12px;font-weight:850;color:#2F5C3C}
+.ab-state{font-size:11px;font-weight:800;color:#4A7355;background:#fff;border:1px solid #D6E9DC;border-radius:999px;padding:3px 10px;line-height:1.45;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ab-state.on{color:#2F5C3C;background:#EAF6EE;border-color:#CBE5D4}
+.ab-state.off{color:#8A6A15;background:#FFF7E2;border-color:#F0DCAE}
+.ab-state.busy{color:#4A7355;background:#fff;border-color:#D6E9DC}
+.drive-list{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+.dl-head{font-size:10.5px;font-weight:850;color:#4A7355;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dl-head b{color:#2F5C3C}
+.dl-head span{font-size:10px;font-weight:700;color:var(--ink-3)}
+.dl-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+  border:1px solid #DCEBDE;background:#fff;border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--ink-2)}
+.dl-row:hover{background:#F2FAF5;border-color:#BFDCC8}
+.dl-row b{font-size:12px;font-weight:850;color:var(--ink)}
+.dl-row span{font-size:10px;font-weight:750;color:var(--ink-3)}
+.dl-row em{margin-left:auto;font-style:normal;font-size:10px;font-weight:750;color:var(--ink-4)}
+.dl-row i{font-style:normal;font-size:11px;font-weight:850;color:#2F5C3C;white-space:nowrap}
+.dl-state{font-size:11px;font-weight:700;color:#4A7355;background:#fff;border:1px dashed #CBE5D4;border-radius:10px;padding:9px 11px;line-height:1.55}
+.dl-state.err{color:#8E4B44;background:#FDF4F2;border-color:#F2D6D1}
+@media (max-width:560px){
+  .auto-backup{padding:9px 10px}
+  .ab-head{flex-direction:column;align-items:flex-start;gap:5px}
+  .ab-head b{font-size:11px}
+  .ab-state{font-size:10px;padding:3px 8px}
+  .dl-row{font-size:10.5px;padding:7px 8px;gap:6px}
+  .dl-row b{font-size:11px}
+  .dl-row em{display:none}
+  .dl-state{font-size:10px;padding:8px 9px}
+}
+
+/* 명단이 비었을 때 오늘 화면 안내 (시트 동기화로 유도) */
+.roster-empty{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;
+  border-radius:13px;background:var(--field-bg);border:1px dashed var(--field-line);font-size:12px;font-weight:750;color:#2C5C8F;line-height:1.5}
+.roster-empty b{font-weight:850;color:#1F4670}
+.roster-empty button{border:1px solid #BFD6EF;background:#fff;border-radius:999px;padding:5px 12px;
+  font-size:11.5px;font-weight:850;color:#2C5C8F;cursor:pointer;font-family:inherit}
+.roster-empty button:hover{background:#EAF3FE}
+@media (max-width:560px){
+  .roster-empty{font-size:10.5px;padding:8px 10px;gap:7px;margin-bottom:9px}
+  .roster-empty button{font-size:10px;padding:4px 10px}
+}
+
+/* 모바일에서도 명단 블록은 읽히게 (크기만 작게) */
+.roster-sync{margin:4px 0 9px;padding:10px 11px;border:1px solid var(--line);background:#FFFCF0;border-radius:12px}
+.rs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.rs-head b{font-size:11px;font-weight:850;color:var(--ink)}
+.rs-count{font-size:9.5px;font-weight:850;color:#37744B;background:var(--att-bg);border:1px solid var(--att-line);border-radius:999px;padding:1px 7px}
+.rs-src{font-size:8.5px;font-weight:800;color:#7C6320;background:#FFF3CE;border:1px solid #F2DFA2;border-radius:999px;padding:1px 7px}
+.rs-desc{margin:0 0 7px;font-size:10px;font-weight:650;color:var(--ink-2);line-height:1.6}
+.rs-desc b{font-weight:850;color:var(--ink)}
+
+/* ---------- 3. 세로형 760~1024 : 출결·업무일정 2열, 시간표/메모 2열, 알림장·할 일 2열 ---------- */
+@media (min-width:761px) and (max-width:1080px){
+  .today-grid{
+    display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:14px;
+    grid-template-areas:"att cal" "sched memo" "bottom bottom";
+    align-items:stretch;
+  }
+  .col-left,.col-right{display:contents}
+  .att-card{grid-area:att}
+  .cal-card{grid-area:cal}
+  .sched-card{grid-area:sched}
+  .memo-card{grid-area:memo}
+  .today-bottom{grid-area:bottom;grid-template-columns:1fr 1fr;gap:14px}
+  .cal-card{display:flex;flex-direction:column}
+  .cal-events{flex:1;align-content:flex-start}
+  .memo-card{display:flex;flex-direction:column}
+  .memo-stage{height:auto;min-height:220px;flex:1}
+  .sched-card{display:flex;flex-direction:column}
+  .sched-card .periods{flex:1;justify-content:space-evenly}
+  .week-grid{grid-template-columns:minmax(0,1fr)}
+  .week-side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .month-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .counsel-grid{grid-template-columns:minmax(0,1fr)}
+  .counsel-side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+}
+
+/* ---------- 4. 가로형 1081+ : 16:10 한 화면 ---------- */
+@media (min-width:1081px){
+  .wrap{padding:12px 24px 20px}
+  .view{margin-top:10px}
+  .today-grid{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:16px;min-height:calc(100vh - 150px)}
+  .card{padding:15px 18px}
+  .card-head{margin-bottom:8px}
+  .col-left,.col-right{gap:14px}
+  .col-left>.sched-card{flex:1;display:flex;flex-direction:column}
+  .col-left>.sched-card>.periods{flex:1;justify-content:space-evenly}
+  .col-right>.memo-card{flex:1}
+  .col-right>.memo-card>.memo-stage{flex:1;height:auto;min-height:132px}
+  .today-bottom{gap:14px}
+  .notice{padding:6px 8px}
+  .notice-list{gap:4px}
+  .todo-list{gap:3px}
+  .cal-events{gap:5px}
+  .btn-wide{padding:8px 10px}
+  .week-grid{grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+  .month-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+  .counsel-grid{grid-template-columns:minmax(0,1fr) 336px;gap:16px}
+  .check-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .up-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* 아주 넓은 16:10 (1400+)에서는 오른쪽 메모 칸을 조금 더 */
+@media (min-width:1360px){
+  .today-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+}
+
+/* ---------- 5. 모바일 412x915 : 기존 밀도 유지 ---------- */
+@media (max-width:560px){
+  .card{padding:12px 13px;border-radius:16px}
+  .card-title{font-size:13px}
+  .card-title .ic{width:23px;height:23px;font-size:12.5px}
+  .view{margin-top:9px}
+  .today-grid{gap:11px}
+  .col-left,.col-right{gap:11px}
+  .day{min-height:38px;padding:3px}
+  .table-wrap{border-radius:10px}
+  .memo-stage{border-radius:12px}
+  .panel{width:100%}
+}
 </style>
 </head>
 <body>
@@ -955,6 +1429,10 @@ tfoot td.future{color:#C9BC9F}
     <div class="sample-bar" id="sampleBar" hidden>
       <span>🌼 지금은 <b>예시 학급(24명)</b>으로 둘러보는 중이에요.</span>
       <button id="sampleSetup" type="button">내 반으로 시작하기</button>
+    </div>
+    <div class="roster-empty" id="rosterEmpty" hidden>
+      <span>👥 <b>학생 명단이 아직 없어요.</b> 연결된 구글 시트의 <b>명단</b> 탭을 동기화하면 채워져요.</span>
+      <button id="rosterEmptySetup" type="button">시트 연동하기</button>
     </div>
     <div class="today-grid">
       <div class="col-left">
@@ -1337,12 +1815,37 @@ tfoot td.future{color:#C9BC9F}
           <div class="field"><label for="setClass">반 이름</label><input id="setClass" type="text" maxlength="20" placeholder="예: 3학년 2반"></div>
           <div class="field"><label for="setTeacher">담임</label><input id="setTeacher" type="text" maxlength="20" placeholder="예: 김하늘"></div>
         </div>
-        <div class="field">
-          <label for="setRoster">학생 명단 <span class="inline-hint">한 줄에 한 명 · 번호는 위에서부터 1번</span></label>
-          <textarea id="setRoster" rows="4" spellcheck="false" placeholder="김하준&#10;이서연&#10;박도윤"></textarea>
+        <div class="roster-sync">
+          <div class="rs-head">
+            <b>👥 학생 명단</b>
+            <span class="rs-count" id="rosterSyncCount">24명</span>
+            <span class="rs-src">구글 시트 · 명단 탭</span>
+          </div>
+          <p class="rs-desc">반 명단은 여기서 적지 않고, 연결된 구글 시트의 <b>명단</b> 탭에서 불러와요. 시트 한 줄이 학생 한 명(2행부터 이름)이에요.</p>
+          <div class="act-grid">
+            <button class="btn-line" id="rosterSyncNow" type="button">🔄 지금 동기화</button>
+            <button class="btn-line" id="rosterApply" type="button">📋 시트 명단 반영</button>
+          </div>
+          <div class="mod-status" id="rosterSyncStatus"></div>
         </div>
-        <div class="act-grid"><button class="btn-primary" id="saveInfo" type="button">반 정보 · 명단 저장</button></div>
-        <p class="mnote">이름은 명렬표에서 한 줄씩 고쳐도 돼요. 여기서는 순서를 한 번에 바꿀 때 써요.</p>
+        <div class="act-grid"><button class="btn-primary" id="saveInfo" type="button">반 정보 저장</button></div>
+        <p class="mnote">이름은 명렬표에서 한 줄씩 고쳐도 돼요. 시트에서 순서가 바뀌면 <b>시트 명단 반영</b>으로 한 번에 맞춰요.</p>
+      </section>
+
+      <section class="mod-sec">
+        <h3>☁️ 자동 백업 · 드라이브</h3>
+        <p class="desc">기록이 바뀌면 <b>10초 뒤</b> 드라이브의 오늘 날짜 파일(<b>classlog-backup-YYYY-MM-DD.json</b>)에 자동으로 저장해요. 창을 닫거나 백그라운드로 갈 때도 한 번 더 보내고, 최근 30일치만 남겨요.</p>
+        <div class="auto-backup">
+          <div class="ab-head">
+            <b>☁️ 자동 백업</b>
+            <span class="ab-state" id="autoBackupState">꺼짐 · 시트 연동 주소를 넣으면 켜져요</span>
+          </div>
+          <div class="act-grid">
+            <button class="btn-line" id="autoBackupNow" type="button">☁️ 지금 바로 백업</button>
+            <button class="btn-line" id="driveRestore" type="button">📥 드라이브에서 복원</button>
+          </div>
+          <div class="drive-list" id="driveList" hidden></div>
+        </div>
       </section>
 
       <section class="mod-sec">
@@ -1392,7 +1895,7 @@ tfoot td.future{color:#C9BC9F}
 
       <section class="mod-sec">
         <h3>🌱 새 학년 준비</h3>
-        <p class="desc">3월에 새 반으로 시작할 때 써요. 출결 · 메모 · 상담 · 할 일 · 알림장이 비워지고, 위에 적은 반 정보와 명단으로 새로 시작해요.</p>
+        <p class="desc">3월에 새 반으로 시작할 때 써요. 출결 · 메모 · 상담 · 할 일 · 알림장이 비워지고, 위의 반 정보와 <b>연결된 시트의 명단</b>으로 새로 시작해요. 시트를 아직 동기화하지 않았다면 명단은 비워 두고, 동기화한 뒤 <b>시트 명단 반영</b>을 누르면 돼요.</p>
         <div class="act-grid">
           <button class="btn-danger" id="resetBtn" type="button">🔄 새 학년 초기화</button>
           <button class="link-btn" id="sampleBtn" type="button">예시 데이터 다시 채우기</button>
@@ -1693,6 +2196,7 @@ tfoot td.future{color:#C9BC9F}
         state.savedAt = new Date().toISOString();
         localStorage.setItem(STORE_KEY, JSON.stringify(state));
       }catch(e){}
+      queueAutoBackup();
     };
     if(immediate) run(); else saveTimer = setTimeout(run, 300);
   }
@@ -2930,11 +3434,14 @@ tfoot td.future{color:#C9BC9F}
     var s = syncCfg();
     $("#setClass").value = CONFIG.className;
     $("#setTeacher").value = CONFIG.teacher || "";
-    $("#setRoster").value = ROSTER.map(function(x){ return x.name; }).join("\n");
     $("#syncUrl").value = s.url || "";
     $("#calName").value = s.calName || "업무";
     renderCalOptions();
     renderSyncStatus();
+    renderRosterSync();
+    renderAutoBackup();
+    var dl = $("#driveList");
+    if(dl && driveHtml){ dl.innerHTML = driveHtml; }
     hideConfirm();
     renderBackupStatus();
     manageModal.classList.add("open");
@@ -2958,26 +3465,36 @@ tfoot td.future{color:#C9BC9F}
   $("#manageDone").addEventListener("click", closeManage);
   manageModal.addEventListener("click", function(e){ if(e.target === manageModal) closeManage(); });
 
-  function rosterNames(text){
-    return String(text || "").split(/\r?\n/).map(function(s){
-      return s.replace(/^\s*\d+[.)]\s*/, "").trim();
-    }).filter(function(s){ return !!s; }).slice(0, 60);
+  /* 명단은 구글 시트(명단 탭)에서만 가져와요 — 관리 모달의 명단 블록 상태 */
+  function renderRosterSync(){
+    var s = syncCfg();
+    var cnt = $("#rosterSyncCount"), st = $("#rosterSyncStatus");
+    if(cnt) cnt.textContent = ROSTER.length + "명";
+    if(!st) return;
+    var sheetN = s.students.length;
+    if(!s.lastAt && !s.url){
+      st.className = "mod-status";
+      st.innerHTML = "아직 시트를 연결하지 않았어요 · <b>⚙️ 구글 시트 · 업무 캘린더</b>에 웹앱 주소를 넣고 <b>지금 동기화</b>를 눌러 주세요.";
+    } else if(!sheetN){
+      st.className = "mod-status";
+      st.innerHTML = "시트에서 이름을 아직 못 가져왔어요 · <b>지금 동기화</b>를 눌러 <b>명단</b> 탭을 확인해 주세요.";
+    } else {
+      st.className = "mod-status";
+      st.innerHTML = "시트 명단 <b>" + sheetN + "명</b>" + (s.lastAt ? " · 마지막 동기화 " + fmtSyncAt(s.lastAt) : "") +
+        (ROSTER.length === sheetN ? " · 명렬표에 반영됨" : " · <b>시트 명단 반영</b>을 누르면 명렬표가 바뀌어요");
+    }
   }
 
   $("#saveInfo").addEventListener("click", function(){
     var cls = $("#setClass").value.trim();
     var tch = $("#setTeacher").value.trim();
-    var names = rosterNames($("#setRoster").value);
-    if(!names.length){ toast("학생 이름을 한 줄에 한 명씩 적어 주세요."); $("#setRoster").focus(); return; }
     CONFIG.className = cls || "우리 반";
     CONFIG.teacher = tch;
-    ROSTER.length = 0;
-    names.forEach(function(n,i){ ROSTER.push({no:i+1, name:n}); });
     save(true);
-    renderAll();
     renderChrome();
     renderBackupStatus();
-    toast("반 정보를 저장했어요 · " + esc(CONFIG.className) + " " + names.length + "명");
+    renderRosterSync();
+    toast("반 정보를 저장했어요 · " + CONFIG.className + (tch ? " · 담임 " + tch : ""));
   });
 
   /* --- backup status --- */
@@ -3080,9 +3597,11 @@ tfoot td.future{color:#C9BC9F}
   var pendingKind = null;
   function showConfirm(kind){
     pendingKind = kind;
+    var box = $("#confirmBox");
+    if(box) setTimeout(function(){ box.scrollIntoView({block:"center", behavior:"smooth"}); }, 30);
     if(kind === "reset"){
       $("#confirmTitle").textContent = "초기화 전 1년치 백업 파일을 먼저 저장하셨나요?";
-      $("#confirmBody").textContent = "출결·메모·상담·할 일·알림장이 이 기기에서 지워지고, 위에 적은 반 정보와 명단으로 새로 시작해요. 되돌릴 수 없어요.";
+      $("#confirmBody").textContent = "출결·메모·상담·할 일·알림장이 이 기기에서 지워지고, 위의 반 정보와 연결된 구글 시트 명단으로 새로 시작해요. 되돌릴 수 없어요.";
       $("#confirmGo").textContent = "모두 지우고 새로 시작";
       $("#confirmGo").className = "btn-danger";
     } else if(kind === "sample"){
@@ -3121,8 +3640,7 @@ tfoot td.future{color:#C9BC9F}
   });
   $("#confirmGo").addEventListener("click", function(){
     if(pendingKind === "reset"){
-      var names = rosterNames($("#setRoster").value);
-      if(!names.length){ toast("새 반 학생 이름을 먼저 적어 주세요."); $("#setRoster").focus(); return; }
+      var names = syncCfg().students.map(function(r){ return String(r.name || "").trim(); }).filter(Boolean);
       var cls = $("#setClass").value.trim() || "우리 반";
       var tch = $("#setTeacher").value.trim();
       state = blankState(names, cls, tch);
@@ -3132,8 +3650,14 @@ tfoot td.future{color:#C9BC9F}
       renderAll();
       renderChrome();
       renderBackupStatus();
-      toast("새 학년으로 초기화했어요 · " + cls + " " + names.length + "명. 오늘 출결부터 기록해 보세요.");
-      closeManage();
+      renderRosterSync();
+      if(names.length){
+        toast("새 학년으로 초기화했어요 · " + cls + " " + names.length + "명(시트 명단). 오늘 출결부터 기록해 보세요.");
+        closeManage();
+      } else {
+        toast("새 학년으로 초기화했어요 · 시트 명단을 동기화하면 학생이 채워져요.");
+        openManage("sync");
+      }
       showView("today");
     } else if(pendingKind === "sample"){
       state = sampleState();
@@ -3145,11 +3669,14 @@ tfoot td.future{color:#C9BC9F}
       renderBackupStatus();
       $("#setClass").value = CONFIG.className;
       $("#setTeacher").value = CONFIG.teacher;
-      $("#setRoster").value = ROSTER.map(function(x){ return x.name; }).join("\n");
-      toast("예시 데이터로 다시 채웠어요 · 내 반으로 바꾸려면 반 정보를 고쳐 주세요.");
+      renderRosterSync();
+      toast("예시 데이터로 다시 채웠어요 · 내 반은 시트 명단을 동기화해 주세요.");
       showView("today");
     } else if(pendingKind === "import" && pendingImport){
+      var keepSync = state.sync;
       state = pendingImport;
+      /* 연동 설정(웹앱 주소·캘린더·시트 명단 캐시)은 이 기기 것을 그대로 둡니다 */
+      state.sync = (keepSync && keepSync.url) ? keepSync : (state.sync || keepSync);
       var restored = state;
       bindState();
       save(true);
@@ -3157,9 +3684,13 @@ tfoot td.future{color:#C9BC9F}
       renderAll();
       renderChrome();
       renderBackupStatus();
+      renderRosterSync();
+      renderSyncStatus();
+      renderTodayEvents();
+      renderUpcoming();
+      renderAutoBackup();
       $("#setClass").value = CONFIG.className;
       $("#setTeacher").value = CONFIG.teacher;
-      $("#setRoster").value = ROSTER.map(function(x){ return x.name; }).join("\n");
       toast("백업을 불러왔어요 · " + ROSTER.length + "명 · 상담 " + COUNSEL.length + "건 · 기록 " + Object.keys(restored.att).length + "일");
       closeManage();
     } else if(pendingKind === "roster"){
@@ -3173,7 +3704,7 @@ tfoot td.future{color:#C9BC9F}
       renderAll();
       renderChrome();
       renderBackupStatus();
-      $("#setRoster").value = names2.join("\n");
+      renderRosterSync();
       toast("시트 명단 " + names2.length + "명을 명렬표에 반영했어요.");
     }
   });
@@ -3191,6 +3722,9 @@ tfoot td.future{color:#C9BC9F}
     renderSyncStatus();
   });
   $("#sheetRosterBtn").addEventListener("click", applySheetRoster);
+  $("#rosterApply").addEventListener("click", applySheetRoster);
+  $("#rosterSyncNow").addEventListener("click", function(){ syncNow(); });
+  $("#rosterEmptySetup").addEventListener("click", function(){ openManage("sync"); });
   $("#pushSheet").addEventListener("click", pushToSheet);
   $("#calSyncBtn").addEventListener("click", function(){ openManage("sync"); });
 
@@ -3321,6 +3855,8 @@ tfoot td.future{color:#C9BC9F}
       renderSyncStatus();
       renderTodayEvents();
       renderUpcoming();
+      renderRosterSync();
+      renderAutoBackup();
       toast("동기화 완료 · 일정 " + Object.keys(s.events).length + "일 · 명단 " + s.studentCount + "명");
     }).catch(function(err){
       setSyncBusy(false);
@@ -3360,6 +3896,208 @@ tfoot td.future{color:#C9BC9F}
     showConfirm("roster");
   }
 
+  /* ---------------- 자동 백업 (드라이브 · 10초 디바운스) ---------------- */
+  var AUTO_KEY = "classlog.autobackup";
+  var AUTO_QUEUE_KEY = "classlog.autobackup.queue";
+  var AUTO_DELAY = 10000;
+  var autoTimer = null, autoRetryTimer = null, autoSending = false, autoAgain = false, autoDirty = false;
+  var driveHtml = "";
+
+  function autoMeta(){
+    var m = null;
+    try{ m = JSON.parse(localStorage.getItem(AUTO_KEY) || "null"); }catch(e){}
+    if(!m || typeof m !== "object") m = {};
+    if(typeof m.at !== "string") m.at = "";
+    if(typeof m.ok !== "boolean") m.ok = false;
+    if(typeof m.lastErr !== "string") m.lastErr = "";
+    return m;
+  }
+  function saveAutoMeta(m){ try{ localStorage.setItem(AUTO_KEY, JSON.stringify(m)); }catch(e){} }
+  function hasQueue(){ try{ return !!localStorage.getItem(AUTO_QUEUE_KEY); }catch(e){ return false; } }
+  function writeQueue(body){ try{ localStorage.setItem(AUTO_QUEUE_KEY, body); }catch(e){} }
+  function readQueue(){ try{ return localStorage.getItem(AUTO_QUEUE_KEY) || ""; }catch(e){ return ""; } }
+  function clearQueue(){ try{ localStorage.removeItem(AUTO_QUEUE_KEY); }catch(e){} }
+  function autoUrl(){
+    var el = $("#syncUrl");
+    var typed = (el && el.value || "").trim();
+    return typed || (state ? syncCfg().url : "") || "";
+  }
+  function autoPayload(){
+    return JSON.stringify({
+      type:"backup", auto:true, app:"classlog",
+      exportedAt:new Date().toISOString(), year:MONTH_YEAR,
+      data: state
+    });
+  }
+
+  /* 기록이 바뀔 때마다 저장(save) → 10초 뒤 한 번만 전송 */
+  function queueAutoBackup(){
+    if(!state || !syncCfg().url) return;
+    autoDirty = true;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function(){ autoTimer = null; sendAutoBackup("변경"); }, AUTO_DELAY);
+    renderAutoBackup();
+  }
+
+  function setAutoBusy(on){
+    var b = $("#autoBackupNow");
+    if(!b) return;
+    b.disabled = on;
+    b.textContent = on ? "☁️ 보내는 중…" : "☁️ 지금 바로 백업";
+  }
+
+  function sendAutoBackup(reason, beacon){
+    var url = autoUrl();
+    if(!url || !state) return;
+    if(autoSending){ autoAgain = true; return; }
+    var body = hasQueue() ? readQueue() : autoPayload();
+    if(!body) return;
+    autoSending = true;
+    setAutoBusy(true);
+    renderAutoBackup("☁️ 보내는 중…");
+    var done = function(ok, err){
+      autoSending = false;
+      var m = autoMeta();
+      if(ok){
+        m.at = new Date().toISOString(); m.ok = true; m.lastErr = "";
+        clearQueue(); autoDirty = false;
+      }else{
+        m.ok = false; m.lastErr = String(err || "network");
+        writeQueue(body);
+      }
+      saveAutoMeta(m);
+      setAutoBusy(false);
+      renderAutoBackup();
+      if(!ok){
+        clearTimeout(autoRetryTimer);
+        autoRetryTimer = setTimeout(function(){ if(hasQueue()) sendAutoBackup("재시도"); }, 45000);
+      }
+      if(autoAgain){ autoAgain = false; if(autoDirty || hasQueue()) sendAutoBackup("다시"); }
+    };
+    try{
+      if(beacon && navigator.sendBeacon){
+        var sent = navigator.sendBeacon(url, new Blob([body], {type:"text/plain;charset=utf-8"}));
+        done(!!sent, sent ? "" : "beacon");
+        return;
+      }
+      fetch(url, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body, keepalive:true})
+        .then(function(){ done(true); })
+        .catch(function(e){ done(false, (e && e.message) || "network"); });
+    }catch(e){
+      done(false, (e && e.message) || "error");
+    }
+  }
+
+  function renderAutoBackup(msg){
+    var el = $("#autoBackupState");
+    if(!el) return;
+    var s = syncCfg();
+    var m = autoMeta();
+    if(msg){ el.className = "ab-state busy"; el.textContent = msg; return; }
+    if(!s.url){
+      el.className = "ab-state off";
+      el.textContent = "꺼짐 · 시트 연동 주소를 넣으면 켜져요";
+    } else if(autoSending){
+      el.className = "ab-state busy";
+      el.textContent = "☁️ 보내는 중…";
+    } else if(hasQueue()){
+      el.className = "ab-state off";
+      el.textContent = "오프라인 · 연결되면 다시 보냅니다";
+    } else if(m.at){
+      el.className = "ab-state on";
+      el.textContent = "☁️ 켜짐 · 마지막 " + fmtSyncAt(m.at);
+    } else {
+      el.className = "ab-state on";
+      el.textContent = "☁️ 켜짐 · 다음 변경을 기다려요";
+    }
+  }
+
+  /* --- 드라이브 백업 목록 · 복원 --- */
+  function fmtFileDay(name){
+    var d = String(name || "").replace(/^classlog-backup-/, "").replace(/\.json$/, "");
+    var p = d.split("-");
+    if(p.length !== 3) return d || name || "백업";
+    try{
+      var dt = new Date(+p[0], (+p[1]) - 1, +p[2]);
+      return (+p[1]) + "월 " + (+p[2]) + "일 (" + dowLabel(d) + ")";
+    }catch(e){ return d; }
+  }
+  function fmtSize(n){
+    n = Number(n) || 0;
+    return n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + "MB" : (n >= 1024 ? Math.round(n / 1024) + "KB" : n + "B");
+  }
+  function showDriveList(){
+    var box = $("#driveList");
+    if(!box) return;
+    var url = autoUrl();
+    if(!url){ toast("먼저 구글 시트 · 업무 캘린더에 웹앱 주소를 넣어 주세요."); if($("#syncUrl")) $("#syncUrl").focus(); return; }
+    box.hidden = false;
+    driveHtml = '<div class="dl-state">☁️ 드라이브에서 백업 목록을 불러오는 중…</div>';
+    box.innerHTML = driveHtml;
+    jsonpCall(url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=backupList", 15000).then(function(res){
+      if(!res || res.ok === false) throw new Error((res && (res.error || res.message)) || "응답 오류");
+      var files = res.files || [];
+      if(!files.length){
+        driveHtml = '<div class="dl-state">드라이브에 아직 백업 파일이 없어요 · 기록이 바뀌면 자동으로 만들어져요.</div>';
+      }else{
+        driveHtml = '<div class="dl-head">☁️ 최근 백업 <b>' + files.length + '개</b> <span>누르면 그날 기록으로 복원해요</span></div>' +
+          files.map(function(f){
+            return '<button class="dl-row" type="button" data-id="' + esc(f.id) + '" data-name="' + esc(f.name) + '">' +
+              '<b>' + esc(fmtFileDay(f.name)) + '</b>' +
+              '<span>' + esc(fmtSize(f.size)) + '</span>' +
+              '<em>' + esc(String(f.updated || "").slice(11)) + ' 저장</em>' +
+              '<i>복원 ›</i></button>';
+          }).join("");
+      }
+      box.innerHTML = driveHtml;
+    }).catch(function(err){
+      var msg = (err && err.message === "timeout") ? "응답이 없어요 · 웹앱 배포와 액세스를 확인해 주세요." : "목록을 불러오지 못했어요 · 웹앱 주소를 확인해 주세요.";
+      driveHtml = '<div class="dl-state err">' + esc(msg) + '</div>';
+      box.innerHTML = driveHtml;
+    });
+  }
+  function restoreDriveBackup(id, name){
+    var url = autoUrl();
+    var box = $("#driveList");
+    if(!url || !box) return;
+    box.innerHTML = '<div class="dl-state">☁️ ' + esc(name || "백업") + ' 불러오는 중…</div>';
+    jsonpCall(url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=backupGet&id=" + encodeURIComponent(id), 20000).then(function(res){
+      if(!res || res.ok === false) throw new Error((res && (res.error || res.message)) || "응답 오류");
+      var s = normalize(res.data && res.data.data ? res.data.data : (res.data || res));
+      if(!s) throw new Error("bad");
+      box.innerHTML = driveHtml;
+      pendingImport = s;
+      pendingImportName = res.name || name || "드라이브 백업";
+      showConfirm("import");
+    }).catch(function(err){
+      box.innerHTML = '<div class="dl-state err">복원하지 못했어요 · ' + esc((err && err.message) || "응답 오류") + '</div>';
+    });
+  }
+  $("#autoBackupNow").addEventListener("click", function(){
+    if(!autoUrl()){ toast("먼저 구글 시트 · 업무 캘린더에 웹앱 주소를 넣어 주세요."); $("#syncUrl").focus(); return; }
+    clearTimeout(autoTimer); autoTimer = null;
+    sendAutoBackup("수동");
+    toast("☁️ 드라이브에 오늘 날짜 백업을 보내고 있어요.");
+  });
+  $("#driveRestore").addEventListener("click", showDriveList);
+  $("#driveList").addEventListener("click", function(e){
+    var b = e.target.closest(".dl-row");
+    if(!b) return;
+    restoreDriveBackup(b.getAttribute("data-id"), b.getAttribute("data-name"));
+  });
+  /* 창을 닫거나 백그라운드로 갈 때, 다시 연결될 때 한 번 더 */
+  function flushAutoBackup(reason, beacon){
+    if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+    if(!syncCfg().url) return;
+    if(autoDirty || hasQueue()) sendAutoBackup(reason, beacon);
+  }
+  window.addEventListener("pagehide", function(){ flushAutoBackup("종료", true); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") flushAutoBackup("백그라운드", true);
+  });
+  window.addEventListener("online", function(){ if(hasQueue() || autoDirty) sendAutoBackup("온라인"); });
+  if(hasQueue()) setTimeout(function(){ if(hasQueue()) sendAutoBackup("재시도"); }, 5000);
+
   /* ---------------- chrome ---------------- */
   function renderChrome(){
     $("#headDate").textContent = fullLabel(TODAY_KEY);
@@ -3377,6 +4115,7 @@ tfoot td.future{color:#C9BC9F}
     $("#monthRange").textContent = MONTH_NO + "월 1일 ~ " + MONTH_NO + "월 " + NOW.getDate() + "일";
     $("#rosterSaved").textContent = "이 기기에 저장됨";
     $("#sampleBar").hidden = MODE !== "sample";
+    $("#rosterEmpty").hidden = ROSTER.length > 0;
     renderTags();
   }
 
