@@ -1595,15 +1595,16 @@ body, .card, .btn, .chip, .fchip, .pill, td, th, .adm-row, .c-item, .notice, .ta
   overflow-wrap: break-word;
 }
 #topSub { white-space: nowrap; overflow: visible !important; text-overflow: clip !important; }
+.period .p-prog {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.period { align-items: start !important; padding-top: 8px; padding-bottom: 8px; }
 @media (max-width: 640px) {
   #topSub { white-space: normal; line-height: 1.35; }
-  .period .p-prog {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    line-height: 1.4;
-    word-break: keep-all;
-  }
 }
 
 .tool-size{display:inline-flex;gap:3px;align-items:center;}
