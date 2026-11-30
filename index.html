@@ -1566,6 +1566,9 @@ table.stu-table{min-width:1420px !important;}
 .wz-f-days{width:50px !important;}
 .wz-f-acc{margin-left:auto !important;}
 
+/* v2.3.2: 출결등록 드로어 폭 확대 */
+#wizard .panel{width:min(600px, 96vw) !important;max-width:600px !important;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2300,12 +2303,19 @@ td,td.tl{font-size:16px}
           <input class="ci-custom" id="wzSubCustom" type="text" maxlength="12" placeholder="세부 직접 입력 (선택사항)" aria-label="세부 직접 입력">
         </div>
         <div class="wz-field-box" id="wzFieldBox" hidden>
+          <div class="wz-f-row" style="margin-bottom:10px">
+            <span class="wz-f-lbl">구분</span>
+            <div class="sub-grid" id="wzFieldKind" style="margin:0;flex:1">
+              <button class="subchip on" data-fkind="전일체험" type="button">전일체험</button>
+              <button class="subchip" data-fkind="반일체험" type="button">반일체험</button>
+            </div>
+          </div>
           <div class="wz-f-row">
             <span class="wz-f-lbl">기간</span>
             <input class="ci-custom wz-f-date" id="wzFieldStart" type="text" maxlength="10" placeholder="26.11.30." aria-label="체험학습 시작일">
             <span>~</span>
             <input class="ci-custom wz-f-date" id="wzFieldEnd" type="text" maxlength="10" placeholder="26.12.02." aria-label="체험학습 종료일">
-            <input class="ci-custom wz-f-days" id="wzFieldDays" type="number" min="1" max="60" placeholder="일수" aria-label="체험학습 일수">
+            <input class="ci-custom wz-f-days" id="wzFieldDays" type="number" min="0.5" step="0.5" max="60" placeholder="일수" aria-label="체험학습 일수">
             <span class="wz-f-unit">일간</span>
             <span class="wz-f-acc" id="wzFieldAcc">학년도 누적 0일</span>
           </div>
@@ -2523,7 +2533,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.3.1</span>
+          <span class="hd-chip blue">v2.3.2</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -2687,9 +2697,9 @@ td,td.tl{font-size:16px}
   var SORDER = ["att","late","early","abs","field"];
   var SUBS = {
     att:[],
-    abs:["병결","체험학습","경조사","미인정"],
+    abs:["병결","경조사","미인정"],
     late:["병지각","경조사","미인정"],
-    early:["병조퇴","반일체험","경조사","미인정"],
+    early:["병조퇴","경조사","미인정"],
     field:["가족여행","현장체험","문화체험","개인 사정"]
   };
   var REASONS = {
@@ -4988,7 +4998,7 @@ td,td.tl{font-size:16px}
     $("#wzPickHint").textContent = wz.nos.length ? wz.nos.length + "명 선택됨" : "여러 명을 한 번에 골라도 돼요";
 
     /* ② 출결 + 바로 아래 세부/체험학습 */
-    $("#wzStatus").innerHTML = SORDER.map(function(k){
+    $("#wzStatus").innerHTML = SORDER.filter(function(k){ return k !== "att"; }).map(function(k){
       return '<button class="sbtn ' + (wz.status === k ? "on " + k : "") + '" data-s="' + k + '" type="button" aria-pressed="' + (wz.status === k) + '">' + STATUS[k].label + '</button>';
     }).join("");
 
@@ -5003,6 +5013,7 @@ td,td.tl{font-size:16px}
     $("#wzSubCustom").value = wz.subCustom;
     $("#wzSubCustom").disabled = !subs.length;
     if(isField){
+      $$("#wzFieldKind .subchip").forEach(function(b){ b.classList.toggle("on", b.dataset.fkind === (wz.fieldKind || "전일체험")); });
       var dDef = (wz.date || TODAY_ISO).slice(2).replace(/-/g,".") + ".";
       if(!wz.fieldStart) wz.fieldStart = dDef;
       if(!wz.fieldEnd) wz.fieldEnd = dDef;
@@ -5030,7 +5041,7 @@ td,td.tl{font-size:16px}
     if(wz.status === "field"){
       var fD = Math.max(0, Number(wz.fieldDays) || 0);
       var fBase = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
-      subTxt = (wz.fieldStart || "") + " ~ " + (wz.fieldEnd || "") + " (" + fD + "일간 · 누적 " + (fBase + fD) + "일)" + (wz.fieldDest ? " · " + wz.fieldDest : "");
+      subTxt = (wz.fieldKind || "전일체험") + " · " + (wz.fieldStart || "") + " ~ " + (wz.fieldEnd || "") + " (" + fD + "일간 · 누적 " + (fBase + fD) + "일)" + (wz.fieldDest ? " · " + wz.fieldDest : "");
     }
     var reaTxt = wz.reasonCustom || wz.reason || "—";
     $("#wzSummary").innerHTML =
@@ -5065,14 +5076,14 @@ td,td.tl{font-size:16px}
     var reason = wz.reasonCustom || wz.reason || "";
     var extra = null;
     if(wz.status === "field"){
-      var fD = Math.max(1, Number(wz.fieldDays) || 1);
-      extra = { fieldStart: wz.fieldStart, fieldEnd: wz.fieldEnd, fieldDays: fD, fieldDest: wz.fieldDest };
+      var fD = Math.max(0.5, Number(wz.fieldDays) || 1);
+      extra = { fieldKind: wz.fieldKind || "전일체험", fieldStart: wz.fieldStart, fieldEnd: wz.fieldEnd, fieldDays: fD, fieldDest: wz.fieldDest };
     }
     wz.nos.forEach(function(no){
       var sSub = sub;
       if(wz.status === "field"){
         var acc = calcFieldAccDays(no, wz.date, wz.date) + extra.fieldDays;
-        sSub = (extra.fieldStart || "") + "~" + (extra.fieldEnd || "") + " (" + extra.fieldDays + "일간 · 누적 " + acc + "일)" + (extra.fieldDest ? " · " + extra.fieldDest : "");
+        sSub = extra.fieldKind + " · " + (extra.fieldStart || "") + "~" + (extra.fieldEnd || "") + " (" + extra.fieldDays + "일간 · 누적 " + acc + "일)" + (extra.fieldDest ? " · " + extra.fieldDest : "");
       }
       setAttendance(wz.date, no, wz.status, sSub, reason, extra);
     });
@@ -6251,6 +6262,13 @@ td,td.tl{font-size:16px}
       renderWizard();
     });
     $("#wzSubCustom").addEventListener("input", function(){ wz.subCustom = this.value.trim(); });
+    $("#wzFieldKind").addEventListener("click", function(e){
+      var b = e.target.closest("[data-fkind]"); if(!b) return;
+      wz.fieldKind = b.dataset.fkind;
+      if(wz.fieldKind === "반일체험" && wz.fieldDays === "1") wz.fieldDays = "0.5";
+      if(wz.fieldKind === "전일체험" && wz.fieldDays === "0.5") wz.fieldDays = "1";
+      renderWizard();
+    });
     $("#wzFieldStart").addEventListener("input", function(){ wz.fieldStart = this.value.trim(); });
     $("#wzFieldEnd").addEventListener("input", function(){ wz.fieldEnd = this.value.trim(); });
     $("#wzFieldDays").addEventListener("input", function(){
