@@ -6230,13 +6230,13 @@ td,td.tl{font-size:16px}
             var data = {
               birth: iBirth >= 0 ? (r[iBirth] || "") : "",
               addr: iAddr >= 0 ? (r[iAddr] || "") : "",
-              phone: iPh >= 0 ? (r[iPh] || "") : "",
-              father: iFa >= 0 ? (r[iFa] || "") : "",
-              fPhone: iFaP >= 0 ? (r[iFaP] || "") : "",
-              mother: iMo >= 0 ? (r[iMo] || "") : "",
-              mPhone: iMoP >= 0 ? (r[iMoP] || "") : "",
-              siblings: iSib >= 0 ? (r[iSib] || "") : "",
-              note: iNote >= 0 ? (r[iNote] || "") : ""
+              selfPhone: iPh >= 0 ? (r[iPh] || "") : "",
+              fatherName: iFa >= 0 ? (r[iFa] || "") : "",
+              fatherPhone: iFaP >= 0 ? (r[iFaP] || "") : "",
+              motherName: iMo >= 0 ? (r[iMo] || "") : "",
+              motherPhone: iMoP >= 0 ? (r[iMoP] || "") : "",
+              sibling: iSib >= 0 ? (r[iSib] || "") : "",
+              memo: iNote >= 0 ? (r[iNote] || "") : ""
             };
             lmap[stuLocalKey(existing)] = data;
             lmap["no::" + existing.no] = data;
