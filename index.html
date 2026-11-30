@@ -1589,6 +1589,23 @@ table.stu-table{min-width:1420px !important;}
 .att-sub-meta{font-size:14px;color:var(--ink-3);}
 .att-hol-dot{font-style:normal;font-size:13px;font-weight:800;margin-left:3px;color:#C55347;}
 
+/* v2.4.2: 전반적 가독성 & 한글 어색한 줄바꿈 방지 */
+body, .card, .btn, .chip, .fchip, .pill, td, th, .adm-row, .c-item, .notice, .task {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+#topSub { white-space: nowrap; overflow: visible !important; text-overflow: clip !important; }
+@media (max-width: 640px) {
+  #topSub { white-space: normal; line-height: 1.35; }
+  .period .p-prog {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2551,7 +2568,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.4.1</span>
+          <span class="hd-chip blue">v2.4.2</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
