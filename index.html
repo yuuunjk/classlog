@@ -1543,6 +1543,10 @@ table.stu-table{min-width:1420px !important;}
 #attDayModal[hidden]{display:none !important;}
 #attDayModal > .modal{position:static !important;display:block !important;opacity:1 !important;pointer-events:auto !important;background:#FFFCF3;border:1px solid var(--line);border-radius:18px;padding:16px 18px;width:100%;max-width:620px;box-shadow:0 20px 50px rgba(45,35,10,.22);}
 
+/* v2.2.0: 헤더와 일지 본문 사이 간격 확보 */
+.top{margin-bottom:14px !important;}
+.view{margin-top:8px !important;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2493,7 +2497,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.1.0</span>
+          <span class="hd-chip blue">v2.2.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3082,10 +3086,81 @@ td,td.tl{font-size:16px}
     return (list || []).map(normPeriod);
   }
 
-  function save(){
+  var cloudSyncTimer = null, cloudBusy = false;
+  function queueCloudSync(){
+    if(!sheetUrl()) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(function(){ pushCloudState(true); }, 3500);
+  }
+  function pushCloudState(silent){
+    var url = sheetUrl();
+    if(!url || cloudBusy) return Promise.resolve(false);
+    cloudBusy = true;
+    DB.settings.lastBackup = Date.now();
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type: "backup", auto: !!silent, data: DB })
+    }).then(function(r){ return r.json(); }).then(function(res){
+      cloudBusy = false;
+      renderBackupLabels();
+      if(res && res.ok){
+        var t = new Date();
+        $("#saveState").textContent = "드라이브 동기화됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+        if(!silent) toast("☁️ 드라이브에 저장했어요");
+        return true;
+      }
+      return false;
+    }).catch(function(){
+      cloudBusy = false;
+      return false;
+    });
+  }
+  function pullCloudState(silent){
+    var url = sheetUrl();
+    if(!url) return Promise.resolve(false);
+    return new Promise(function(resolve){
+      var cb1 = "__clb_" + (++sheetSeq);
+      var sep1 = url.indexOf("?") >= 0 ? "&" : "?";
+      jsonpGet(url + sep1 + "action=backupList&callback=" + cb1, cb1, function(res1){
+        if(!res1 || !res1.ok || !res1.files || !res1.files.length){ resolve(false); return; }
+        var f = res1.files[0];
+        var cb2 = "__clg_" + (++sheetSeq);
+        jsonpGet(url + sep1 + "action=backupGet&id=" + encodeURIComponent(f.id) + "&callback=" + cb2, cb2, function(res2){
+          if(!res2 || !res2.ok || !res2.data){ resolve(false); return; }
+          var rem = res2.data;
+          var rRev = (rem.meta && Number(rem.meta.syncRev)) || 0;
+          var lRev = (DB.meta && Number(DB.meta.syncRev)) || 0;
+          if(rRev > lRev){
+            if(rem.days) DB.days = rem.days;
+            if(Array.isArray(rem.counsel)) DB.counsel = rem.counsel;
+            if(Array.isArray(rem.checks)) DB.checks = rem.checks;
+            if(rem.info && Array.isArray(rem.info.roomTable)) DB.info.roomTable = rem.info.roomTable;
+            if(rem.className) DB.className = rem.className;
+            DB.meta.syncRev = rRev;
+            save({ noSync: true });
+            renderAll();
+            if(!silent) toast("☁️ 다른 기기 기록을 불러왔어요");
+            resolve(true);
+          } else if(lRev > rRev){
+            pushCloudState(true).then(function(){ resolve(true); });
+          } else {
+            resolve(true);
+          }
+        });
+      });
+    });
+  }
+  function save(opts){
+    if(!(opts && opts.noSync)){
+      DB.meta = DB.meta || {};
+      DB.meta.syncRev = Date.now();
+    }
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
     var t = new Date();
     $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+    if(!(opts && opts.noSync)) queueCloudSync();
   }
 
   /* ---------------- 공통 조회 ---------------- */
@@ -3132,7 +3207,7 @@ td,td.tl{font-size:16px}
       rec.attendance.push({no:no, s:s, sub:sub||"", reason:reason||""});
     }
     rec.attendance.sort(function(a,b){ return a.no-b.no; });
-    save();
+    save({ noSync: true });
   }
   function schoolDaysOfMonth(y, m){
     var out = [], d = new Date(y, m, 1);
@@ -5220,50 +5295,11 @@ td,td.tl{font-size:16px}
           (r.added ? " · 준비물·안내 " + r.added + "건을 오늘 알림장에 넣었어요" : "") + ".");
   }
 
-  var backupSending = false, backupQueued = false;
-
-  function backupPayload(){
-    return JSON.stringify({
-      type:"backup", auto:true, app:"classlog", version:2,
-      exportedAt:new Date().toISOString(), year:NOW_D.getFullYear(), data:DB
-    });
-  }
-
-  /* 드라이브 백업 — Apps Script doPost 로 기록 전체를 보냅니다 */
-  function sendBackup(manual){
-    var url = sheetUrl();
-    if(!url){
-      if(manual) toast("⚙️ 설정에서 웹앱 주소를 넣으면 드라이브에 백업해요.");
-      return false;
-    }
-    if(DB.mode !== "mine"){
-      if(manual) toast("예시 학급 상태에서는 백업하지 않아요 · ‘내 반으로 시작하기’ 뒤부터 백업돼요.");
-      return false;
-    }
-    if(backupSending){ backupQueued = true; return false; }
-    var body = backupPayload();
-    backupSending = true;
-    var finish = function(ok){
-      backupSending = false;
-      if(ok){
-        DB.settings.lastBackup = Date.now();
-        save(); renderBackupLabels(); renderSettingsSummary();
-        if(manual) toast("☁️ 드라이브에 백업했어요 · classlog-backup-" + TODAY_ISO + ".json");
-      } else if(manual){
-        toast("백업을 보내지 못했어요 · 연결을 확인하면 다음 자동 백업 때 다시 보내요.");
-      }
-      if(backupQueued){ backupQueued = false; if(manual) setTimeout(function(){ sendBackup(true); }, 500); }
-    };
-    try{
-      fetch(url, {method:"POST", mode:"no-cors", keepalive:true,
-                  headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body})
-        .then(function(){ finish(true); }, function(){ finish(false); });
-    }catch(e){ finish(false); }
-    return true;
-  }
-
   function backupNow(manual){
-    if(!sendBackup(manual)) renderBackupLabels();
+    DB.settings.lastBackup = Date.now();
+    save({ noSync: true });
+    renderBackupLabels();
+    pushCloudState(!manual);
   }
 
   function renderBackupLabels(){
@@ -6422,7 +6458,7 @@ td,td.tl{font-size:16px}
 
     /* 웹앱 주소가 이미 있으면 열 때 한 번 조용히 동기화 — 오늘 일정이 바로 떠요
        같은 때 .hwpx 주간학습안내로 오늘 시간표·진도·알림장도 저절로 채웁니다 */
-    if(sheetUrl()) setTimeout(function(){ syncNow({ tabs:"all", silent:true }); autoTimetable({ silent:true }); }, 350);
+    if(sheetUrl()) setTimeout(function(){ syncNow({ tabs:"all", silent:true }); pullCloudState(true); autoTimetable({ silent:true }); }, 350);
 
     setInterval(function(){
       if(iso(new Date()) !== TODAY_ISO){ location.reload(); return; }   /* 자정이 지나면 오늘 날짜로 다시 */
@@ -6446,7 +6482,7 @@ td,td.tl{font-size:16px}
       syncSheet:pullSheet, syncPayload:applySheetPayload, syncNow:syncNow, openSettings:openSettingsGuard,
       webReload:reloadWebApp, autoTimetable:autoTimetable, applyTimetable:applyAutoTimetable,
       parseTimetable:parseTimetable, stuSelect:setStuSel,
-      backupMs:function(){ return DB.settings.backupMs; }
+      pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; }
     };
   }
 
@@ -6456,7 +6492,7 @@ td,td.tl{font-size:16px}
   /* 창을 닫을 때 — 마지막 백업에서 10분 넘게 지났으면 한 번 더 */
   window.addEventListener("pagehide", function(){
     try{
-      if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup > 600000) sendBackup(false);
+      if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup > 600000) pushCloudState(true);
     }catch(e){}
   });
 
