@@ -1445,6 +1445,19 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 a.ev-link{text-decoration:none;color:inherit;cursor:pointer;transition:transform .12s, box-shadow .12s, background .12s;}
 a.ev-link:hover{background:#FFF4D6;border-color:#E5C66B;transform:translateY(-1px);}
 
+/* v2.0.8: 주간일지 글자 크기 확대 + 과목 칸 슬림하게 축소 */
+.wday{padding:11px 12px !important;gap:8px !important;}
+.wd-head .d{font-size:17px !important;}
+.wd-head .d small{font-size:13.5px !important;}
+.wd-head .today-b{font-size:13px !important;padding:2px 7px !important;}
+.wd-lbl{font-size:13.5px !important;margin-bottom:3px !important;}
+.wd-subj{display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:3px !important;}
+.wd-subj span{display:inline-block !important;width:auto !important;max-width:100% !important;font-size:13.5px !important;line-height:1.3 !important;padding:2px 7px !important;border-radius:6px !important;}
+.wd-prog,.wd-memo{font-size:14px !important;line-height:1.45 !important;padding:4px 5px !important;}
+.wd-att .a{font-size:13px !important;padding:2px 7px !important;}
+.wd-foot{font-size:13.5px !important;padding-top:6px !important;}
+.week-nav2 b{font-size:14px !important;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2372,7 +2385,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.0.7</span>
+          <span class="hd-chip blue">v2.0.8</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
