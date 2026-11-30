@@ -1210,7 +1210,7 @@ table.stu-table{min-width:720px;table-layout:fixed}
 #roomTable td:last-child,#jeondamTable td:last-child{background:#fff}
 
 /* =====================================================================
-   v2.1 2차 시안 — 7가지 수정
+   v2.0 — 7탭 레이아웃 · 잠금 · 체크리스트 · 메모 툴바
    ① 정보 탭의 보안·백업 → ⚙️ 설정 모달  ② 설정 잠금  ③ 체크리스트 가로 번호
    ④ 메모 툴바 한 줄  ⑤ 체크리스트 설명 제거  ⑥⑦ 시트 학생기초자료·정보 탭
    ===================================================================== */
@@ -1984,7 +1984,7 @@ button,input,textarea,select{font-family:inherit}
   "use strict";
 
   /* ============================================================
-     우리 반 학급일지 v2.0 시안 — 7탭
+     우리 반 학급일지 v2.0 — 7탭
      ① 오늘 일지 ② 주간·월간 일지 ③ 출결 기록 ④ 학생기초자료
      ⑤ 상담 ⑥ 정보 ⑦ 체크리스트
      - 기록은 이 기기(localStorage)에 저장, 드라이브 백업은 1시간 단위
@@ -4758,6 +4758,13 @@ button,input,textarea,select{font-family:inherit}
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* 오프라인에서도 열리도록 서비스 워커 등록 */
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load", function(){
+      try{ navigator.serviceWorker.register("./sw.js").catch(function(){}); }catch(e){}
+    });
+  }
 
 })();
 </script>
