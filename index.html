@@ -2164,7 +2164,10 @@ td,td.tl{font-size:16px}
           <div class="card-title"><span class="ic">🧒</span>학생기초자료 <span class="muted" id="stuCount">24명</span></div>
           <div class="head-right">
             <span class="hd-chip green" id="stuLockChip">🔓 잠금 해제 · 5분</span>
-            <button class="btn-mini ghost" id="stuSync" type="button">🔄 시트에서 불러오기</button>
+            <input type="file" id="stuCsvInput" accept=".csv,text/csv" hidden>
+            <button class="btn-mini primary" id="stuCsvBtn" type="button">📥 기기 전용 CSV 불러오기</button>
+            <button class="btn-mini ghost" id="stuClearLocal" type="button">🗑️ 연락처 지우기</button>
+            <button class="btn-mini ghost" id="stuSync" type="button">🔄 번호·이름 불러오기</button>
             
             <button class="btn-mini danger" id="stuRelock" type="button">🔒 잠금</button>
           </div>
@@ -3163,6 +3166,39 @@ td,td.tl{font-size:16px}
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(function(){ pushCloudState(true); }, 3500);
   }
+
+  var LOCAL_STU_KEY = "classlog.localStudents.v1";
+  function loadLocalStuMap(){
+    try{ return JSON.parse(localStorage.getItem(LOCAL_STU_KEY) || "{}") || {}; }catch(e){ return {}; }
+  }
+  function saveLocalStuMap(m){
+    try{ localStorage.setItem(LOCAL_STU_KEY, JSON.stringify(m)); }catch(e){}
+  }
+  function stuLocalKey(s){ return String(s.no || "") + "::" + String(s.name || ""); }
+  function parseCsvRows(txt){
+    var rows = [], row = [], cur = "", inQ = false;
+    for(var i=0;i<txt.length;i++){
+      var ch = txt[i];
+      if(inQ){
+        if(ch === '"' && txt[i+1] === '"'){ cur += '"'; i++; }
+        else if(ch === '"'){ inQ = false; }
+        else { cur += ch; }
+      } else {
+        if(ch === '"'){ inQ = true; }
+        else if(ch === ','){ row.push(cur.trim()); cur = ""; }
+        else if(ch === '\n' || ch === '\r'){
+          if(ch === '\r' && txt[i+1] === '\n') i++;
+          row.push(cur.trim());
+          if(row.some(Boolean)) rows.push(row);
+          row = []; cur = "";
+        } else { cur += ch; }
+      }
+    }
+    row.push(cur.trim());
+    if(row.some(Boolean)) rows.push(row);
+    return rows;
+  }
+
   function pushCloudState(silent){
     var url = sheetUrl();
     if(!url || cloudBusy) return Promise.resolve(false);
@@ -3172,7 +3208,15 @@ td,td.tl{font-size:16px}
     return fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ type: "backup", auto: !!silent, data: DB })
+      body: JSON.stringify({ type: "backup", auto: !!silent, data: (function(){
+        var copy = JSON.parse(JSON.stringify(DB));
+        if(Array.isArray(copy.students)){
+          copy.students = copy.students.map(function(s){
+            return { no: s.no, name: s.name, gender: s.gender || "" };
+          });
+        }
+        return copy;
+      })() })
     }).then(function(r){ return r.json(); }).then(function(res){
       cloudBusy = false;
       renderBackupLabels();
@@ -4257,7 +4301,10 @@ td,td.tl{font-size:16px}
     if(!st) return;
     askConfirm("학생 삭제", st.name + "(" + no + "번)을 명단에서 지웁니다. 출결·체크리스트 표시도 함께 정리돼요.", function(){
       DB.students = DB.students.filter(function(s){ return s.no !== no; });
-      DB.students.forEach(function(s){ if(s.no > no) s.no--; });
+      var localMap = loadLocalStuMap();
+    DB.students.forEach(function(rawS){
+      var loc = localMap[stuLocalKey(rawS)] || localMap["no::" + rawS.no] || {};
+      var s = Object.assign({}, rawS, loc); if(s.no > no) s.no--; });
       Object.keys(DB.days).forEach(function(k){
         var rec = DB.days[k];
         rec.attendance = (rec.attendance || []).filter(function(a){ return a.no !== no; });
@@ -6134,6 +6181,81 @@ td,td.tl{font-size:16px}
       });
     });
     $("#lockPw").addEventListener("keydown", function(e){ if(e.key === "Enter") unlockStudents(this.value); });
+    if($("#stuCsvBtn") && $("#stuCsvInput")){
+      $("#stuCsvBtn").addEventListener("click", function(){ $("#stuCsvInput").click(); });
+      $("#stuCsvInput").addEventListener("change", function(e){
+        var file = e.target.files && e.target.files[0];
+        if(!file) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          var buf = reader.result;
+          var txt = new TextDecoder("utf-8").decode(buf);
+          if(txt.indexOf("\uFFFD") >= 0){
+            try{ txt = new TextDecoder("euc-kr").decode(buf); }catch(ex){}
+          }
+          var rows = parseCsvRows(txt);
+          if(rows.length < 2){ toast("CSV에 학생 자료가 없어요"); return; }
+          var head = rows[0].map(function(h){ return h.replace(/\s+/g, ""); });
+          function col(){
+            var args = Array.prototype.slice.call(arguments);
+            for(var i=0;i<args.length;i++){
+              var key = args[i];
+              var idx = head.findIndex(function(h){ return h.indexOf(key) >= 0; });
+              if(idx >= 0) return idx;
+            }
+            return -1;
+          }
+          var iNo = col("번호"), iName = col("이름","성명"), iGen = col("성별"), iBirth = col("생년월일"),
+              iAddr = col("도로명주소","주소"), iPh = col("본인연락처","학생연락처","연락처"),
+              iFa = col("부이름","부성명"), iFaP = col("부연락처"),
+              iMo = col("모이름","모성명"), iMoP = col("모연락처"),
+              iSib = col("형제자매"), iNote = col("비고");
+          var lmap = loadLocalStuMap();
+          var cnt = 0;
+          rows.slice(1).forEach(function(r){
+            var no = iNo >= 0 ? parseInt(r[iNo], 10) : 0;
+            var name = iName >= 0 ? (r[iName] || "") : "";
+            if(!name && !no) return;
+            var existing = DB.students.find(function(x){ return (no && x.no === no) || (name && x.name === name); });
+            if(!existing){
+              existing = { no: no || (DB.students.length + 1), name: name, gender: iGen >= 0 ? (r[iGen] || "") : "" };
+              DB.students.push(existing);
+            } else {
+              if(name) existing.name = name;
+              if(iGen >= 0 && r[iGen]) existing.gender = r[iGen];
+            }
+            var data = {
+              birth: iBirth >= 0 ? (r[iBirth] || "") : "",
+              addr: iAddr >= 0 ? (r[iAddr] || "") : "",
+              phone: iPh >= 0 ? (r[iPh] || "") : "",
+              father: iFa >= 0 ? (r[iFa] || "") : "",
+              fPhone: iFaP >= 0 ? (r[iFaP] || "") : "",
+              mother: iMo >= 0 ? (r[iMo] || "") : "",
+              mPhone: iMoP >= 0 ? (r[iMoP] || "") : "",
+              siblings: iSib >= 0 ? (r[iSib] || "") : "",
+              note: iNote >= 0 ? (r[iNote] || "") : ""
+            };
+            lmap[stuLocalKey(existing)] = data;
+            lmap["no::" + existing.no] = data;
+            cnt++;
+          });
+          saveLocalStuMap(lmap);
+          save(); renderStudents();
+          toast("🔒 이 기기에만 " + cnt + "명 연락처를 저장했어요");
+          $("#stuCsvInput").value = "";
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+    if($("#stuClearLocal")){
+      $("#stuClearLocal").addEventListener("click", function(){
+        localStorage.removeItem(LOCAL_STU_KEY);
+        DB.students = DB.students.map(function(s){ return { no: s.no, name: s.name, gender: s.gender || "" }; });
+        save(); renderStudents();
+        toast("🗑️ 이 기기의 연락처·개인정보를 지웠어요");
+      });
+    }
+
     $("#stuRelock").addEventListener("click", function(){ lockStudents(false); });
     $("#stuSync").addEventListener("click", function(){ pullSheet("roster"); });
     $("#stuBody").addEventListener("change", function(e){
