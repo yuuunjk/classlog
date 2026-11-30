@@ -990,20 +990,20 @@ table.edit-table{min-width:520px}
 @media (max-width:560px){ .pop{width:min(238px,calc(100vw - 20px))} }
 
 /* students table — 12칸(번호·이름·성별·생년월일·도로명주소·본인연락처·부이름·부연락처·모이름·모연락처·본교형제자매·비고) + 관리 */
-table.stu-table{min-width:1212px;table-layout:fixed}
+table.stu-table{min-width:1208px;table-layout:fixed}
 .stu-table th{background:#FFFBEF}
 .stu-table th:nth-child(1){width:44px}
 .stu-table th:nth-child(2){width:96px;text-align:left;padding-left:10px}
 .stu-table th:nth-child(3){width:52px}
 .stu-table th:nth-child(4){width:92px}
-.stu-table th:nth-child(5){width:190px;text-align:left;padding-left:10px}
-.stu-table th:nth-child(6){width:122px}
-.stu-table th:nth-child(7){width:68px}
-.stu-table th:nth-child(8){width:122px}
-.stu-table th:nth-child(9){width:68px}
-.stu-table th:nth-child(10){width:122px}
-.stu-table th:nth-child(11){width:100px}
-.stu-table th:nth-child(12){width:92px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(5){width:180px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(6){width:128px}
+.stu-table th:nth-child(7){width:66px}
+.stu-table th:nth-child(8){width:128px}
+.stu-table th:nth-child(9){width:66px}
+.stu-table th:nth-child(10){width:128px}
+.stu-table th:nth-child(11){width:96px}
+.stu-table th:nth-child(12){width:88px;text-align:left;padding-left:10px}
 .stu-table th:nth-child(13){width:44px}
 /* 번호·이름 칸은 가로로 밀어도 왼쪽에 고정 */
 .stu-table th:nth-child(1),.stu-table td:nth-child(1),
@@ -1577,6 +1577,10 @@ td,td.tl{font-size:16px}
 .demo-bar{font-size:13.5px}
 .card-title .muted{font-weight:800}
 .ck-title{font-size:17px}
+.stu-table input{font-size:14.5px}
+.stu-table .nm-in{font-size:15.5px}
+.stu-table .stu-bday{font-size:14px}
+.stu-table tbody td{font-size:15px}
 .ck-foot b{font-size:14px}
 .ck-foot span{font-size:13px}
 .ck-num .lbl{font-size:13px}
@@ -3575,7 +3579,7 @@ td,td.tl{font-size:16px}
         '<td class="tl nm-cell" title="이름을 누르면 이 줄에 음영"><input class="nm-in" data-k="name" type="text" value="' + esc(st.name) + '" aria-label="' + st.no + '번 이름"></td>' +
         STU_COLS.slice(1).map(function(c){
           return '<td' + (c.cls === "wide" ? ' class="tl"' : '') + '><input' + (c.cls ? ' class="' + c.cls + '"' : '') +
-            ' data-k="' + c.k + '" type="text" value="' + esc(st[c.k]) + '" placeholder="' + c.ph + '" aria-label="' + st.no + '번 ' + STU_LABELS[c.k] + '"></td>';
+            ' data-k="' + c.k + '" type="text" value="' + esc(st[c.k]) + '" placeholder="' + c.ph + '" title="' + esc(st[c.k]) + '" aria-label="' + st.no + '번 ' + STU_LABELS[c.k] + '"></td>';
         }).join("") +
         '<td><button class="rowx" data-sdel="' + st.no + '" type="button" aria-label="' + esc(st.name) + ' 삭제">✕</button></td>' +
       '</tr>';
