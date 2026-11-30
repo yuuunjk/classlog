@@ -4967,9 +4967,10 @@ td,td.tl{font-size:16px}
   }
 
   function renderWizard(){
-    var steps = ["학생","출결(세부)","사유","확인"];
+    var steps = wz.status === "field" ? ["학생","출결(세부)",null,"확인"] : ["학생","출결(세부)","사유","확인"];
     $("#wzSteps").innerHTML = steps.map(function(t, i){
       var n = i+1;
+      if(!t) return "";
       return (i ? '<span class="wz-step-sep"></span>' : '') +
         '<button class="wz-step' + (wz.step === n ? " on" : "") + (wz.step > n ? " done" : "") + '" data-step="' + n + '" type="button"><span class="n">' + (wz.step > n ? "✓" : n) + '</span>' + t + '</button>';
     }).join("");
@@ -6284,8 +6285,8 @@ td,td.tl{font-size:16px}
       wz.nos = []; renderWizard();
     });
     $("#wzTodayBtn").addEventListener("click", function(){ wz.date = TODAY_ISO; wz.nos = []; renderWizard(); });
-    $("#wzBack").addEventListener("click", function(){ if(wz.step > 1){ wz.step--; renderWizard(); } });
-    $("#wzNext").addEventListener("click", function(){ if(wz.step < 5){ wz.step++; renderWizard(); } });
+    $("#wzBack").addEventListener("click", function(){ if(wz.step > 1){ wz.step = (wz.status === "field" && wz.step === 4) ? 2 : (wz.step - 1); renderWizard(); } });
+    $("#wzNext").addEventListener("click", function(){ if(wz.step < 4){ wz.step = (wz.status === "field" && wz.step === 2) ? 4 : (wz.step + 1); renderWizard(); } });
     $("#wzRegister").addEventListener("click", wizardRegister);
 
     /* 설정·백업 — ⚙️ 설정은 숫자 비밀번호로 잠겨 있어요 */
