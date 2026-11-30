@@ -3730,12 +3730,51 @@ td,td.tl{font-size:16px}
   function allAttendance(){
     var out = [];
     Object.keys(DB.days).forEach(function(k){
-      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, no:a.no, s:a.s, sub:a.sub, reason:a.reason}); });
+      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}}); });
     });
     out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
     return out;
   }
 
+  function docKindOf(r){
+    var b = bucketOf(r.s, r.sub);
+    if(b === "abs") return "abs";
+    if(b === "field") return "field";
+    return "other";
+  }
+  function isDocMissing(r){
+    var d = r.docs || {};
+    var k = docKindOf(r);
+    if(k === "abs") return !d.paper || !d.proof || d.proof === "none";
+    if(k === "field") return !d.apply || !d.report;
+    return !d.paper;
+  }
+  function renderDocCell(r){
+    var d = r.docs || {};
+    var k = docKindOf(r);
+    var key = r.date + "|" + r.no;
+    if(k === "abs"){
+      var pOk = !!d.paper;
+      var pf = d.proof || "none";
+      var pfLbl = pf === "done" ? "증빙 완료" : pf === "parent" ? "학부모확인서" : pf === "skip" ? "증빙 불필요" : "증빙 미제출";
+      var pfCls = pf === "done" ? "ok" : pf === "parent" ? "alt" : pf === "skip" ? "skip" : "miss";
+      return '<div class="doc-pills">' +
+        '<button class="doc-pill ' + (pOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">서류 ' + (pOk ? "✓" : "○") + '</button>' +
+        '<button class="doc-pill ' + pfCls + '" data-doc="' + key + '|proof" type="button" title="눌러서 변경: 미제출→증빙완료→학부모확인서→불필요">' + pfLbl + '</button>' +
+      '</div>';
+    }
+    if(k === "field"){
+      var aOk = !!d.apply, rOk = !!d.report;
+      return '<div class="doc-pills">' +
+        '<button class="doc-pill ' + (aOk ? "ok" : "miss") + '" data-doc="' + key + '|apply" type="button">신청서 ' + (aOk ? "✓" : "○") + '</button>' +
+        '<button class="doc-pill ' + (rOk ? "ok" : "miss") + '" data-doc="' + key + '|report" type="button">보고서 ' + (rOk ? "✓" : "○") + '</button>' +
+      '</div>';
+    }
+    var oOk = !!d.paper;
+    return '<div class="doc-pills">' +
+      '<button class="doc-pill ' + (oOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">확인서 ' + (oOk ? "✓" : "○") + '</button>' +
+    '</div>';
+  }
   function renderAtt(){
     var ym = attMonth.y + "-" + pad(attMonth.m + 1);
     var ymKo = attMonth.y + "년 " + (attMonth.m + 1) + "월";
@@ -3743,14 +3782,15 @@ td,td.tl{font-size:16px}
     var rows = allAttendance();
     var thisMonth = rows.filter(function(r){ return r.date.slice(0,7) === ym; });
     $("#attMonthLabel").textContent = ymKo + " · " + thisMonth.length + "건";
-    $("#attFilters").innerHTML = [["all","전체"],["abs","결석"],["late","지각"],["early","조퇴"],["field","체험학습"]]
+    $("#attFilters").innerHTML = [["all","전체"],["abs","결석"],["late","지각"],["early","조퇴"],["field","체험학습"],["nodoc","📄 서류 미제출"]]
       .map(function(f){
-        var n = f[0] === "all" ? thisMonth.length : thisMonth.filter(function(r){ return bucketOf(r.s, r.sub) === f[0]; }).length;
+        var n = f[0] === "all" ? thisMonth.length : f[0] === "nodoc" ? thisMonth.filter(isDocMissing).length : thisMonth.filter(function(r){ return bucketOf(r.s, r.sub) === f[0]; }).length;
         return '<button class="fchip' + (attFilter === f[0] ? " on" : "") + '" data-f="' + f[0] + '" type="button">' + f[1] + ' ' + n + '</button>';
       }).join("");
 
     var list = thisMonth.filter(function(r){
-      if(attFilter !== "all" && bucketOf(r.s, r.sub) !== attFilter) return false;
+      if(attFilter === "nodoc"){ if(!isDocMissing(r)) return false; }
+      else if(attFilter !== "all" && bucketOf(r.s, r.sub) !== attFilter) return false;
       if(attQuery && String(r.no) !== attQuery && nameOf(r.no).indexOf(attQuery) < 0) return false;
       return true;
     });
@@ -3763,10 +3803,11 @@ td,td.tl{font-size:16px}
         '<td><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></td>' +
         '<td>' + esc(r.sub || "—") + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
+        '<td>' + renderDocCell(r) + '</td>' +
         '<td><button class="icon-btn" data-aedit="' + r.date + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
         '<button class="icon-btn" data-adel="' + r.date + '|' + r.no + '" type="button" title="삭제" aria-label="삭제">✕</button></td>' +
       '</tr>';
-    }).join("") : '<tr><td colspan="7" style="padding:16px;font-size:10px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
+    }).join("") : '<tr><td colspan="8" style="padding:16px;font-size:10px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
 
     var t = monthTotals(attMonth.y, attMonth.m);
     var total = t.att + t.late + t.early + t.abs + t.field;
@@ -5442,6 +5483,13 @@ td,td.tl{font-size:16px}
     });
 
     /* 메모 */
+    if($("#memoZoomBtn")) $("#memoZoomBtn").addEventListener("click", function(){
+      var card = document.querySelector(".memo-card");
+      if(!card) return;
+      var z = card.classList.toggle("zoomed");
+      this.textContent = z ? "✕ 닫기" : "🔍 크게 보기";
+      setTimeout(function(){ if(typeof sizeCanvases === "function") sizeCanvases(); }, 40);
+    });
     $("#memoSave").addEventListener("click", function(){
       var rec = ensureDay(TODAY_ISO);
       rec.memo = $("#memoText").value;
@@ -5586,6 +5634,26 @@ td,td.tl{font-size:16px}
     });
     $("#attAddBtn").addEventListener("click", function(){ openWizard({}); });
     $("#attBody").addEventListener("click", function(e){
+      var dc = e.target.closest("[data-doc]");
+      if(dc){
+        var parts = dc.dataset.doc.split("|");
+        var rec = dayOf(parts[0]);
+        var no = Number(parts[1]), field = parts[2];
+        if(rec && rec.attendance){
+          var item = rec.attendance.filter(function(a){ return a.no === no; })[0];
+          if(item){
+            item.docs = item.docs || {};
+            if(field === "proof"){
+              var ord = ["none","done","parent","skip"];
+              item.docs.proof = ord[(ord.indexOf(item.docs.proof || "none") + 1) % ord.length];
+            } else {
+              item.docs[field] = !item.docs[field];
+            }
+            save(); renderAtt();
+          }
+        }
+        return;
+      }
       var ed = e.target.closest("[data-aedit]");
       if(ed){
         var p = ed.dataset.aedit.split("|");
