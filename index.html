@@ -2597,7 +2597,9 @@ button,input,textarea,select{font-family:inherit}
   function renderMemo(){
     var rec = memoRecord();
     var ta = $("#memoText");
-    if(rec && rec.memo && ta.value !== rec.memo) ta.value = rec.memo;
+    var val = rec ? (rec.memo || "") : "";
+    if(document.activeElement !== ta && ta.value !== val) ta.value = val;
+    if(typeof redrawStrokes === "function") redrawStrokes();
     $("#memoPeriodBadge").textContent = "3교시";
     $("#memoStamp").textContent = mdLabel(TODAY_ISO) + " " + DOW[parseISO(TODAY_ISO).getDay()] + " · 3교시";
     renderTags();
