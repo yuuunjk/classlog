@@ -1558,6 +1558,14 @@ table.stu-table{min-width:1420px !important;}
 .wz-f-acc{background:#EAF3FC;border:1px solid #BBD6F0;color:#1D4F7A;font-size:14px;font-weight:800;padding:5px 10px;border-radius:10px;white-space:nowrap;}
 .wz-f-dest{flex:1;min-width:170px;margin-top:0 !important;}
 
+/* v2.3.1: 오늘의 시간표 1안 연한 실선 구분 + 체험학습 한 줄 */
+.periods .period{border-bottom:1px solid #EDE3CE !important;border-radius:10px !important;}
+.periods .period:last-child{border-bottom:none !important;}
+.wz-f-row{flex-wrap:nowrap !important;}
+.wz-f-date{width:92px !important;}
+.wz-f-days{width:50px !important;}
+.wz-f-acc{margin-left:auto !important;}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -2315,7 +2323,7 @@ td,td.tl{font-size:16px}
       <section class="wz-panel" data-step="3">
         <div class="p-step"><span class="n">3</span>사유 작성 <span class="hint">자주 쓰는 사유는 눌러서</span></div>
         <div class="rchips" id="wzReasons"></div>
-        <input class="ci-custom" id="wzReasonInput" type="text" maxlength="30" placeholder="사유를 적어 주세요 (예: 감기 · 병원)" aria-label="사유">
+        <input class="ci-custom" id="wzReasonInput" type="text" maxlength="30" placeholder="없으면 직접 입력 (예: 두통 · 안과)" aria-label="사유">
         <p class="wz-note">사유는 주간·월간 일지와 시트 ‘출결’ 탭에 그대로 남아요.</p>
       </section>
 
@@ -2518,7 +2526,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.3.0</span>
+          <span class="hd-chip blue">v2.3.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -2682,7 +2690,7 @@ td,td.tl{font-size:16px}
   var SORDER = ["att","late","early","abs","field"];
   var SUBS = {
     att:[],
-    abs:["병결","체험학습","경조사","미인정"],
+    abs:["고열","감기","기침","복통","장염","몸살","독감"],
     late:["병지각","경조사","미인정"],
     early:["병조퇴","반일체험","경조사","미인정"],
     field:["가족여행","현장체험","문화체험","개인 사정"]
@@ -5008,7 +5016,7 @@ td,td.tl{font-size:16px}
       $("#wzFieldDest").value = wz.fieldDest || "";
       var curD = Math.max(0, Number(wz.fieldDays) || 0);
       var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
-      $("#wzFieldAcc").textContent = "학년도 누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
+      $("#wzFieldAcc").textContent = "누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
     }
 
     /* ④ */
@@ -6252,7 +6260,7 @@ td,td.tl{font-size:16px}
       wz.fieldDays = this.value;
       var curD = Math.max(0, Number(wz.fieldDays) || 0);
       var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
-      $("#wzFieldAcc").textContent = "학년도 누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
+      $("#wzFieldAcc").textContent = "누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
     });
     $("#wzFieldDest").addEventListener("input", function(){ wz.fieldDest = this.value.trim(); });
     $("#wzReasons").addEventListener("click", function(e){
