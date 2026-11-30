@@ -3793,8 +3793,6 @@ td,td.tl{font-size:16px}
     }).join("") : '<div class="dm-empty">시간표가 비어 있어요</div>';
     h += '</div>';
 
-    h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea></div>';
-
     h += '<div class="dm-sec"><h3>📢 알림장 <span class="badge-soft">' + r.notices.length + '건</span></h3>' +
       r.notices.map(function(n, i){
         return '<div class="dm-item" data-ni="' + i + '"><input type="text" value="' + esc(n.t) + '" placeholder="알림장" aria-label="알림장">' +
@@ -3816,6 +3814,8 @@ td,td.tl{font-size:16px}
         return '<span class="st-chip ' + a.s + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
           '<em data-dma="' + i + '" role="button" aria-label="출결 삭제">✕</em></span>';
       }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
+
+    h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea></div>';
 
     $("#dmBody").innerHTML = h;
   }
