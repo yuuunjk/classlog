@@ -2185,10 +2185,7 @@ td,td.tl{font-size:16px}
           <div class="card-head" style="margin-bottom:7px"><div class="card-title"><span class="ic">🔖</span>메모에서 태그된 학생</div></div>
           <div class="reasons" id="counselTags"></div>
         </section>
-        <section class="card">
-          <div class="card-head" style="margin-bottom:7px"><div class="card-title"><span class="ic">📌</span>이번 주 출결 연락</div></div>
-          <div class="watch" id="counselWeek"></div>
-        </section>
+
       </aside>
     </div>
   </section>
@@ -4253,7 +4250,7 @@ td,td.tl{font-size:16px}
       (dayOf(k) ? dayOf(k).attendance : []).forEach(function(a){ wlist.push({date:k, no:a.no, s:a.s, reason:a.reason}); });
     });
     wlist.sort(function(a,b){ return b.date < a.date ? -1 : 1; });
-    $("#counselWeek").innerHTML = wlist.slice(0,4).map(function(x){
+    if($("#counselWeek")) $("#counselWeek").innerHTML = wlist.slice(0,4).map(function(x){
       return '<button class="watch-row" data-goto="' + x.no + '" type="button"><span class="nm">' + esc(nameOf(x.no)) + '</span><span class="n">' + STATUS[x.s].label + '</span><span class="rs">' + esc(mdLabel(x.date) + " · " + (x.reason || "사유 없음")) + '</span></button>';
     }).join("") || '<div class="watch-row"><span class="nm">이번 주는 모두 잘 다녔어요</span></div>';
   }
