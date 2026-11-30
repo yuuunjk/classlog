@@ -1495,7 +1495,7 @@ table.stu-table{min-width:1320px !important;}
 .doc-pill.miss{background:#FFF0ED;border-color:#F0B5AA;color:#B53A2D;}
 
 /* v2.1.0: 주간·월간 일지 아래 월간 일지 + 이번 달 출결 가로 1:1 균등 배치 */
-.month-grid{display:grid !important;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) !important;gap:14px !important;align-items:stretch !important;}
+.month-grid{display:grid !important;grid-template-columns:1fr !important;gap:14px !important;}
 .month-grid > .card,.month-grid > .week-side{min-width:0;height:100%;}
 .month-grid > .week-side{display:flex !important;flex-direction:column !important;gap:14px !important;}
 .month-grid > .week-side > .card{flex:1 1 auto;}
@@ -1991,25 +1991,7 @@ td,td.tl{font-size:16px}
         </div>
       </section>
 
-      <aside class="week-side" style="display:flex">
-        <section class="card">
-          <div class="sum-top">
-            <div class="big" id="rateBig">98.5<small>%</small></div>
-            <div class="sum-note">이번 달 출석률<br><b id="monthDays">수업일 20일</b> · 재적 <span id="monthRoster">24</span>명</div>
-          </div>
-          <div class="stat-grid" id="monthStats"></div>
-          <div class="sec-lbl">요일별 출석 <span>이번 달</span></div>
-          <div class="daybars" id="monthDaybars"></div>
-        </section>
-        <section class="card">
-          <div class="card-head" style="margin-bottom:7px">
-            <div class="card-title"><span class="ic">🔎</span>이번 달 살펴볼 학생</div>
-          </div>
-          <div class="watch" id="monthWatch"></div>
-          <div class="sec-lbl">사유 모음 <span>이번 달</span></div>
-          <div class="reasons" id="monthReasons"></div>
-        </section>
-      </aside>
+
     </div>
   </section>
 
