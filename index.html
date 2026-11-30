@@ -3947,11 +3947,50 @@ button,input,textarea,select{font-family:inherit}
     toast("시간표 " + rec.periods.length + "교시를 채웠어요. 진도는 눌러서 적을 수 있어요.");
   }
 
-    function backupNow(manual){
-    DB.settings.lastBackup = Date.now();
-    save();
-    renderBackupLabels();
-    if(manual) toast("☁️ 드라이브에 백업했어요 · classlog-backup-" + TODAY_ISO + ".json");
+    var backupSending = false, backupQueued = false;
+
+  function backupPayload(){
+    return JSON.stringify({
+      type:"backup", auto:true, app:"classlog", version:2,
+      exportedAt:new Date().toISOString(), year:NOW_D.getFullYear(), data:DB
+    });
+  }
+
+  /* 드라이브 백업 — Apps Script doPost 로 기록 전체를 보냅니다 */
+  function sendBackup(manual){
+    var url = sheetUrl();
+    if(!url){
+      if(manual) toast("⚙️ 설정에서 웹앱 주소를 넣으면 드라이브에 백업해요.");
+      return false;
+    }
+    if(DB.mode !== "mine"){
+      if(manual) toast("예시 학급 상태에서는 백업하지 않아요 · ‘내 반으로 시작하기’ 뒤부터 백업돼요.");
+      return false;
+    }
+    if(backupSending){ backupQueued = true; return false; }
+    var body = backupPayload();
+    backupSending = true;
+    var finish = function(ok){
+      backupSending = false;
+      if(ok){
+        DB.settings.lastBackup = Date.now();
+        save(); renderBackupLabels(); renderSettingsSummary();
+        if(manual) toast("☁️ 드라이브에 백업했어요 · classlog-backup-" + TODAY_ISO + ".json");
+      } else if(manual){
+        toast("백업을 보내지 못했어요 · 연결을 확인하면 다음 자동 백업 때 다시 보내요.");
+      }
+      if(backupQueued){ backupQueued = false; if(manual) setTimeout(function(){ sendBackup(true); }, 500); }
+    };
+    try{
+      fetch(url, {method:"POST", mode:"no-cors", keepalive:true,
+                  headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body})
+        .then(function(){ finish(true); }, function(){ finish(false); });
+    }catch(e){ finish(false); }
+    return true;
+  }
+
+  function backupNow(manual){
+    if(!sendBackup(manual)) renderBackupLabels();
   }
 
   function renderBackupLabels(){
@@ -4740,7 +4779,12 @@ button,input,textarea,select{font-family:inherit}
     setInterval(function(){
       if(iso(new Date()) !== TODAY_ISO){ location.reload(); return; }   /* 자정이 지나면 오늘 날짜로 다시 */
       updateClockLabel();
-      if(Date.now() - DB.settings.lastBackup >= DB.settings.backupMs){ backupNow(true); }
+      if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup >= DB.settings.backupMs &&
+         Date.now() - (window.__lastBackupTry || 0) > 300000){
+        window.__lastBackupTry = Date.now();
+        window.__lastBackupTryAt = Date.now();
+        backupNow(false);
+      }
       renderBackupLabels();
       if(stuUnlocked){
         var left = Math.max(1, Math.ceil((DB.settings.lockMin*60000 - (Date.now() - (window.__unlockAt || Date.now())))/60000));
@@ -4758,6 +4802,13 @@ button,input,textarea,select{font-family:inherit}
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* 창을 닫을 때 — 마지막 백업에서 10분 넘게 지났으면 한 번 더 */
+  window.addEventListener("pagehide", function(){
+    try{
+      if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup > 600000) sendBackup(false);
+    }catch(e){}
+  });
 
   /* 오프라인에서도 열리도록 서비스 워커 등록 */
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
