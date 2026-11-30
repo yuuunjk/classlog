@@ -1861,7 +1861,7 @@ td,td.tl{font-size:16px}
           <h1>학급일지</h1>
           <span class="class-badge" id="classBadge" title="반 이름 바꾸기">6학년 2반</span>
         </div>
-        <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span> · <span class="live"><i></i><span id="saveState">기기에 저장됨</span></span></p>
+        <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
     <nav class="tabs tabs7" role="tablist" aria-label="보기 전환">
@@ -3178,7 +3178,7 @@ td,td.tl{font-size:16px}
       renderBackupLabels();
       if(res && res.ok){
         var t = new Date();
-        $("#saveState").textContent = "드라이브 동기화됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+        if($("#saveState")) $("#saveState").textContent = "드라이브 동기화됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
         if(!silent) toast("☁️ 드라이브에 저장했어요");
         return true;
       }
