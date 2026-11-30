@@ -5686,6 +5686,16 @@ td,td.tl{font-size:16px}
 
     $("#dmClose").addEventListener("click", closeDayModal);
     $("#dmCancel").addEventListener("click", closeDayModal);
+    if($("#dmBody")) $("#dmBody").addEventListener("keydown", function(e){
+      if(e.key !== "Enter" || e.isComposing) return;
+      if(e.target && e.target.id === "dmNoticeNew"){
+        e.preventDefault();
+        var b1 = $("#dmBody").querySelector('[data-dm="addn"]'); if(b1) b1.click();
+      } else if(e.target && e.target.id === "dmTaskNew"){
+        e.preventDefault();
+        var b2 = $("#dmBody").querySelector('[data-dm="addt"]'); if(b2) b2.click();
+      }
+    });
     $("#dmSave").addEventListener("click", saveDayModal);
     $("#dmDelete").addEventListener("click", deleteDay);
     $("#dmBody").addEventListener("click", function(e){
