@@ -1438,6 +1438,13 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 .seg-ctl button.on{background:#fff;color:#2D261C;box-shadow:0 1px 5px rgba(0,0,0,.08);}
 .pat-step-lbl{font-size:17px;font-weight:800;color:#574D3E;margin-bottom:12px;}
 
+/* v2.0.7: compact header lock button & clickable calendar event links */
+#appLockBtn{padding:7px 10px !important;}
+.top-right{gap:5px !important;}
+.tabs7 .tab{padding:6px 8px !important;}
+a.ev-link{text-decoration:none;color:inherit;cursor:pointer;transition:transform .12s, box-shadow .12s, background .12s;}
+a.ev-link:hover{background:#FFF4D6;border-color:#E5C66B;transform:translateY(-1px);}
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
@@ -1708,7 +1715,7 @@ td,td.tl{font-size:16px}
     <div class="top-right">
       <button class="btn-soft" id="backupBtn" type="button" title="자동 백업 주기 바꾸기 · 지금 백업" aria-haspopup="true" aria-expanded="false" aria-controls="backupPop">☁️ <span class="lbl" id="backupLbl">자동 백업 1시간</span></button>
       <button class="btn-soft" id="syncBtn" type="button" title="구글 시트·업무 캘린더·시간표를 지금 불러오기" aria-label="시트 불러오기">🔄 <span class="lbl">시트 불러오기</span></button>
-      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒 <span class="lbl">잠그기</span></button>
+      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒</button>
       <button class="btn-soft" id="settingsBtn" type="button" aria-label="설정">⚙️ <span class="lbl">설정</span></button>
     </div>
   </header>
@@ -2365,7 +2372,7 @@ td,td.tl{font-size:16px}
       <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.0.6</span>
+          <span class="hd-chip blue">v2.0.7</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3153,8 +3160,9 @@ td,td.tl{font-size:16px}
       return;
     }
     $("#todayEvents").innerHTML = evs.map(function(e){
-      return '<span class="ev" title="' + esc(e.title + " · " + e.calName) + '">' +
-        (e.time ? '<b>' + e.time + '</b>' : '<i>📌</i>') + esc(e.title) + '</span>';
+      var href = e.url || ("https://calendar.google.com/calendar/r/search?q=" + encodeURIComponent(e.title || ""));
+      return '<a class="ev ev-link" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(e.title + " · 구글 캘린더에서 보기") + '">' +
+        (e.time ? '<b>' + e.time + '</b>' : '<i>📌</i>') + esc(e.title) + '</a>';
     }).join("");
   }
 
