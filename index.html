@@ -1494,6 +1494,13 @@ table.stu-table{min-width:1320px !important;}
 .doc-pill.skip{background:#F5F2EB;border-color:#DCD4C2;color:#7D7463;}
 .doc-pill.miss{background:#FFF0ED;border-color:#F0B5AA;color:#B53A2D;}
 
+/* v2.1.0: 주간·월간 일지 아래 월간 일지 + 이번 달 출결 가로 1:1 균등 배치 */
+.month-grid{display:grid !important;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) !important;gap:14px !important;align-items:stretch !important;}
+.month-grid > .card,.month-grid > .week-side{min-width:0;height:100%;}
+.month-grid > .week-side{display:flex !important;flex-direction:column !important;gap:14px !important;}
+.month-grid > .week-side > .card{flex:1 1 auto;}
+@media (max-width:900px){ .month-grid{grid-template-columns:1fr !important;} }
+
 
 /* ================= v2.0 라이브 레이어 ================= */
 /* 우리 반 학급일지 기본 글꼴 — 학교안심 바른보드마커(눈누) */
