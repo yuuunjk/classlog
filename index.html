@@ -3917,20 +3917,20 @@ td,td.tl{font-size:16px}
       var pfLbl = pf === "done" ? "증빙 완료" : pf === "parent" ? "학부모확인서" : pf === "skip" ? "증빙 불필요" : "증빙 미제출";
       var pfCls = pf === "done" ? "ok" : pf === "parent" ? "alt" : pf === "skip" ? "skip" : "miss";
       return '<div class="doc-pills">' +
-        '<button class="doc-pill ' + (pOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">서류 ' + (pOk ? "✓" : "○") + '</button>' +
+        '<button class="doc-pill ' + (pOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">' + (pOk ? "서류 제출 ✓" : "서류 미제출") + '</button>' +
         '<button class="doc-pill ' + pfCls + '" data-doc="' + key + '|proof" type="button" title="눌러서 변경: 미제출→증빙완료→학부모확인서→불필요">' + pfLbl + '</button>' +
       '</div>';
     }
     if(k === "field"){
       var aOk = !!d.apply, rOk = !!d.report;
       return '<div class="doc-pills">' +
-        '<button class="doc-pill ' + (aOk ? "ok" : "miss") + '" data-doc="' + key + '|apply" type="button">신청서 ' + (aOk ? "✓" : "○") + '</button>' +
-        '<button class="doc-pill ' + (rOk ? "ok" : "miss") + '" data-doc="' + key + '|report" type="button">보고서 ' + (rOk ? "✓" : "○") + '</button>' +
+        '<button class="doc-pill ' + (aOk ? "ok" : "miss") + '" data-doc="' + key + '|apply" type="button">' + (aOk ? "신청서 제출 ✓" : "신청서 미제출") + '</button>' +
+        '<button class="doc-pill ' + (rOk ? "ok" : "miss") + '" data-doc="' + key + '|report" type="button">' + (rOk ? "보고서 제출 ✓" : "보고서 미제출") + '</button>' +
       '</div>';
     }
     var oOk = !!d.paper;
     return '<div class="doc-pills">' +
-      '<button class="doc-pill ' + (oOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">확인서 ' + (oOk ? "✓" : "○") + '</button>' +
+      '<button class="doc-pill ' + (oOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button">' + (oOk ? "확인서 제출 ✓" : "확인서 미제출") + '</button>' +
     '</div>';
   }
   var admDate = TODAY_ISO;
