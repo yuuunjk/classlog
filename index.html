@@ -990,21 +990,21 @@ table.edit-table{min-width:520px}
 @media (max-width:560px){ .pop{width:min(238px,calc(100vw - 20px))} }
 
 /* students table — 12칸(번호·이름·성별·생년월일·도로명주소·본인연락처·부이름·부연락처·모이름·모연락처·본교형제자매·비고) + 관리 */
-table.stu-table{min-width:1214px;table-layout:fixed}
+table.stu-table{min-width:1212px;table-layout:fixed}
 .stu-table th{background:#FFFBEF}
 .stu-table th:nth-child(1){width:44px}
-.stu-table th:nth-child(2){width:88px;text-align:left;padding-left:10px}
-.stu-table th:nth-child(3){width:54px}
-.stu-table th:nth-child(4){width:96px}
-.stu-table th:nth-child(5){width:200px;text-align:left;padding-left:10px}
-.stu-table th:nth-child(6){width:110px}
-.stu-table th:nth-child(7){width:74px}
-.stu-table th:nth-child(8){width:110px}
-.stu-table th:nth-child(9){width:74px}
-.stu-table th:nth-child(10){width:110px}
-.stu-table th:nth-child(11){width:104px}
-.stu-table th:nth-child(12){width:104px;text-align:left;padding-left:10px}
-.stu-table th:nth-child(13){width:46px}
+.stu-table th:nth-child(2){width:96px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(3){width:52px}
+.stu-table th:nth-child(4){width:92px}
+.stu-table th:nth-child(5){width:190px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(6){width:122px}
+.stu-table th:nth-child(7){width:68px}
+.stu-table th:nth-child(8){width:122px}
+.stu-table th:nth-child(9){width:68px}
+.stu-table th:nth-child(10){width:122px}
+.stu-table th:nth-child(11){width:100px}
+.stu-table th:nth-child(12){width:92px;text-align:left;padding-left:10px}
+.stu-table th:nth-child(13){width:44px}
 /* 번호·이름 칸은 가로로 밀어도 왼쪽에 고정 */
 .stu-table th:nth-child(1),.stu-table td:nth-child(1),
 .stu-table th:nth-child(2),.stu-table td:nth-child(2){position:sticky;z-index:3;background:#FFFDF6}
@@ -1019,6 +1019,9 @@ table.stu-table{min-width:1214px;table-layout:fixed}
 .stu-table input.narrow{text-align:center;padding-left:2px;padding-right:2px}
 .stu-table input.wide{text-align:left}
 .stu-table .nm-cell{cursor:pointer}
+.stu-table .nm-cell,.stu-table .nm-cell input{text-align:left}
+.stu-table input{text-align:center}
+.stu-table input.wide,.stu-table td.tl input{text-align:left}
 .stu-table .nm-in{font-weight:800;font-size:13.5px;letter-spacing:-.02em}
 .stu-table .rowx{border:0;background:transparent;color:var(--ink-4);font-size:13.5px;cursor:pointer;width:22px;height:22px;border-radius:7px}
 .stu-table .rowx:hover{background:#FBE3DF;color:#99352E}
