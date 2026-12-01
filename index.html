@@ -1743,8 +1743,8 @@ body{color:var(--ink)}
 .ev{font-size:13.5px;font-weight:600}
 .ev b{font-size:13.5px}
 .ev.none{font-size:13.5px;color:var(--ink-3)}
-.cal-day.tom .ev{background:#FAFCFE;border-color:#E4EDF5;color:#54708A}
-.cal-day.tom .ev b{color:#4A6B88}
+.cal-day.tom .ev{background:transparent;border:0;color:#2E261B}
+.cal-day.tom .ev b{color:#355A82}
 .cal-day.tom .ev.none{background:#FFFBEF;border-color:var(--line-soft);color:var(--ink-4);opacity:.9}
 .cal-dlbl{font-size:12.5px}
 .cal-card .hd-chip{font-size:13px}
@@ -2532,11 +2532,13 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 /* 비밀번호·아이디가 길어도 잘리지 않게 — 보이는 대로 여러 줄로 넘어가요 */
 .cred-line .v{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-all;line-height:1.35}
 .cred-line .v.pw{letter-spacing:.06em;word-break:break-all}
-/* 긴 비밀번호를 보여 줄 때는 값이 카드 폭 전체를 쓰도록 한 줄 내려서 펼쳐요 */
+/* 긴 비밀번호를 보여 줄 때는 값이 카드 폭 전체를 쓰도록 한 줄 내려서 펼쳐요 (휴대폰 폭에서만) */
+@media (max-width:520px){
 .cred-line.long{flex-wrap:wrap;row-gap:3px}
 .cred-line.long .k{order:1}
 .cred-line.long .acts{order:2;margin-left:auto}
 .cred-line.long .v{order:3;flex:1 1 100%;padding-left:2px}
+}
 .cred-line .v{flex:1;min-width:0}
 .cred-line .acts{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
 .cred-btn{height:28px;min-width:28px;padding:0 8px;border:1px solid #E8DAB9;background:#FFFDF7;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:600;color:#4B4030;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}
@@ -2589,6 +2591,70 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .att3-pill.late{border:1.5px solid #E0B052;color:#8A5A05}
 .att3-pill.field{border:1.5px solid #8CC29B;color:#2C6B3F}
 .att3-pill:hover{background:#FFFCF3;filter:none}
+
+/* ============================================================
+   v2.7.6 — 정보 1줄 전체 폭 · 업무 캘린더 가독성 · 주간일지 비율 통일
+   ============================================================ */
+
+/* ① 정보 탭 — 계정·특별실 비밀번호를 카드 폭 전체로 한 줄씩 (잘림·줄바꿈 없음) */
+.cred-grid{grid-template-columns:1fr;gap:9px}
+.cred{padding:10px 12px}
+.cred-top{gap:8px;margin-bottom:6px;min-width:0}
+.cred-top .cred-memo{font-size:12.5px;font-weight:600;color:#8A7A60;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cred-kv{display:flex;flex-wrap:wrap;align-items:center;gap:5px 20px}
+.cred-kv .cred-line{flex:0 1 auto;margin-top:0}
+.cred-kv .cred-line .v{flex:0 1 auto;max-width:100%;white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:ellipsis}
+.cred-kv .cred-line .acts{margin-left:2px}
+/* 휴대폰(≤520px) — 카드 폭이 좁을 때만 아이디·비번을 다음 줄로 넘기고 값은 여러 줄로 */
+@media (max-width:520px){
+  .cred-kv{flex-direction:column;align-items:stretch;gap:6px}
+  .cred-kv .cred-line{flex:1 1 auto;flex-wrap:wrap;row-gap:4px}
+  .cred-kv .cred-line .v{flex:1 1 auto;white-space:normal;word-break:break-all;overflow:visible}
+  .cred-kv .cred-line .acts{margin-left:auto}
+}
+
+/* ② 업무 캘린더 — 우측 정렬 캘린더명 · 오늘/내일 두 줄 색 구분 */
+.cal-head-right{gap:8px}
+.cal-id-chip{display:inline-flex;align-items:center;max-width:100%;font-size:12px;font-weight:700;color:#4B5E75;background:#EEF4FB;border:1px solid #D3E1F0;border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-id-chip.demo{color:#7C6320;background:#FFF5D8;border-color:#F4E4B6}
+.cal-id-chip.warn{color:#8A4A16;background:#FFF1E2;border-color:#F4D9BC}
+.cal-head .btn-mini{white-space:nowrap}
+@media (max-width:560px){
+  .cal-head{align-items:flex-start;row-gap:6px}
+  .cal-head-right{margin-left:auto;flex-wrap:nowrap;gap:6px;max-width:100%}
+  .cal-id-chip{font-size:11.5px;padding:2px 8px}
+  .cal-head .btn-mini{font-size:12px;padding:0 8px}
+}
+.cal-days{gap:7px;margin-top:5px}
+.cal-day{gap:12px;padding:8px 11px;border-radius:11px;border:1px solid #EAD18A;border-left:4px solid #E2A919;background:#FFF7DD;align-items:center}
+.cal-day.tom{border:1px solid #E7DEC8;border-left:4px solid #8EB1D6;background:#FFFDF7}
+.cal-dlbl,.cal-day.tom .cal-dlbl{flex:0 0 auto;min-width:96px;height:auto;padding:0;border:0;background:transparent;border-radius:0;color:#7A5300;font-size:12.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-day.tom .cal-dlbl{color:#355A82}
+.cal-events{gap:5px 12px;margin-top:0;align-items:center}
+.cal-card .ev{border:0;background:transparent;padding:0;color:#2E261B;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;max-width:none;gap:6px}
+.cal-card .ev b,.ev-tm{flex:0 0 auto;font-size:11.5px;font-weight:700;line-height:1.5;padding:1px 6px;border-radius:6px;background:#FFF;border:1px solid #E5D4A0;color:#805700;font-variant-numeric:tabular-nums;letter-spacing:0}
+.cal-card .ev b.ev-all,.cal-card .ev .ev-all{border-color:#E5D4A0;background:#FFF;color:#8A6A15}
+.cal-day.tom .ev b,.cal-day.tom .ev-tm{border-color:#C9DAEC;color:#355A82}
+.cal-card .ev.none{background:transparent;border:0;padding:0;color:#8A7A60;font-size:12.5px;font-weight:600}
+.cal-day.tom .ev.none{background:transparent;border:0;color:#8A7A60;opacity:1}
+.cal-card a.ev-link:hover{background:transparent;border-color:transparent;transform:none;text-decoration:underline;text-decoration-color:#D8B65E;text-underline-offset:3px}
+@media (max-width:560px){
+  .cal-day{flex-direction:column;align-items:stretch;gap:4px;padding:7px 9px}
+  .cal-dlbl,.cal-day.tom .cal-dlbl{min-width:0;height:auto;padding:0;border:0;background:transparent;font-size:12px;border-radius:0}
+  .cal-events{gap:5px 10px}
+  .cal-card .ev{font-size:12.5px}
+}
+
+/* ③ 주간일지 — 출결·시간표·알림장/할 일·메모 세로 위치를 월~금 같은 비율로 */
+.wday{justify-content:flex-start}
+.wd-sec{display:flex;flex-direction:column;min-width:0}
+.wd-sec-subj{flex:1 1 auto}
+.wd-sec-subj .wd-subj{flex:1 1 auto;align-content:flex-start}
+.wd-sec-att .wd-att{min-height:32px;align-content:flex-start}
+.wd-foot{margin-top:auto}
+@media (max-width:480px){
+  .wd-sec-att .wd-att{min-height:26px}
+}
 
 </style>
 </head>
@@ -2680,11 +2746,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         </section>
 
         <section class="card cal-card">
-          <div class="card-head" style="margin-bottom:4px">
-            <div class="card-title"><span class="ic">🗓️</span>업무 캘린더 <span class="hd-chip blue" id="calNameChip">2026학년도 6학년</span></div>
-            <div class="head-right">
-              <span class="hd-chip green" id="calSyncChip">✓ 이름·ID 모두 인식</span>
-              <button class="btn-mini ghost" id="calRefreshBtn" type="button">🔄</button>
+          <div class="card-head cal-head" style="margin-bottom:4px">
+            <div class="card-title"><span class="ic">🗓️</span>업무 캘린더</div>
+            <div class="head-right cal-head-right">
+              <span class="cal-id-chip" id="calIdChip">delightk14@goedu.kr</span>
+              <button class="btn-mini ghost" id="calRefreshBtn" type="button" aria-label="업무 캘린더 새로고침">↻ 새로고침</button>
             </div>
           </div>
           <div class="cal-days">
@@ -3420,7 +3486,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.5</span>
+          <span class="hd-chip blue">v2.7.6</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4626,8 +4692,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   }
   function evChip(e){
     var href = e.url || ("https://calendar.google.com/calendar/r/search?q=" + encodeURIComponent(e.title || ""));
+    /* v2.7.6 — 시간(종일)은 또렷한 딱지로, 일정 이름은 그 옆에 그대로 */
+    var t = e.time || "종일";
     return '<a class="ev ev-link" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(e.title + " · 구글 캘린더에서 보기") + '">' +
-      (e.time ? '<b>' + e.time + '</b>' : '<i>📌</i>') + esc(e.title) + '</a>';
+      '<b class="ev-tm' + (e.time ? "" : " ev-all") + '">' + esc(t) + '</b>' + esc(e.title) + '</a>';
   }
 
   function renderTodayEvents(){
@@ -5143,10 +5211,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var doneN = (rec.tasks || []).filter(function(t){ return t.done; }).length;
 
       return h +
-        '<div class="wd-sec"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
-        '<div class="wd-sec"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
+        '<div class="wd-sec wd-sec-att"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
+        '<div class="wd-sec wd-sec-subj"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
         '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · 🔔 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
-        '<div class="wd-sec"><div class="wd-lbl">메모</div>' +
+        '<div class="wd-sec wd-sec-memo"><div class="wd-lbl">메모</div>' +
           '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="메모 없음" aria-label="' + koDate(key) + ' 메모">' +
           (rec.strokes && rec.strokes.length ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
         '</div>' +
@@ -6252,16 +6320,19 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   function credCard(c, cat){
     var open = !!revealed[c.id];
     return '<article class="cred" data-cid="' + c.id + '">' +
-      '<div class="cred-top"><b>' + esc(c.label) + '</b><span class="acts">' +
+      '<div class="cred-top"><b>' + esc(c.label) + '</b>' +
+        (c.memo ? '<span class="cred-memo">' + esc(c.memo) + '</span>' : '') +
+        '<span class="acts">' +
         '<button class="icon-btn" data-credit="' + cat + '|' + c.id + '" type="button" title="수정" aria-label="수정">✏️</button>' +
         '<button class="icon-btn" data-creddel="' + cat + '|' + c.id + '" type="button" title="삭제" aria-label="삭제">✕</button>' +
       '</span></div>' +
+      '<div class="cred-kv">' +
       (c.idv ? '<div class="cred-line"><span class="k">아이디</span><span class="v">' + esc(c.idv) + '</span>' +
         '<span class="acts"><button class="cred-btn" data-copy="' + cat + '|' + c.id + '|idv" type="button" title="아이디 복사" aria-label="아이디 복사">⧉ 복사</button></span></div>' : '') +
-      '<div class="cred-line' + (open && String(c.pw || "").length > 14 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
+      '<div class="cred-line' + (open && String(c.pw || "").length > 24 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
         '<span class="acts"><button class="cred-btn' + (open ? " on" : "") + '" data-eye="' + c.id + '" type="button" aria-pressed="' + open + '" title="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '" aria-label="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '">' + (open ? "🕶 숨김" : "👀 보기") + '</button>' +
         '<button class="cred-btn" data-copy="' + cat + '|' + c.id + '|pw" type="button" title="비밀번호 복사" aria-label="비밀번호 복사">⧉ 복사</button></span></div>' +
-      (c.memo ? '<div class="memo">' + esc(c.memo) + '</div>' : '') +
+      '</div>' +
     '</article>';
   }
 
@@ -6570,20 +6641,19 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     return "마지막 " + (DB.meta.lastSync || "—") + " · 일정 " + n + "건(오늘 " + today + ")";
   }
 
+  function calIdLabel(){
+    if(!sheetUrl()) return "연결 전 · 예시 일정";
+    if(DB.meta.calFound === false) return "⚠ 캘린더 이름 확인 필요";
+    return DB.meta.calId || DB.meta.calName || "업무 캘린더";
+  }
+
   function renderCalState(){
-    var nameEl = $("#calNameChip");
-    if(nameEl) nameEl.textContent = DB.meta.calName || "업무 캘린더";
-    var chip = $("#calSyncChip");
-    if(chip){
-      var n = (DB.events || []).length;
-      if(!sheetUrl()){ chip.textContent = "연결 전 · 예시 일정"; chip.className = "hd-chip"; }
-      else if(DB.meta.calFound === false){ chip.textContent = "⚠ 이름 확인 필요"; chip.className = "hd-chip warn"; }
-      else {
-        var via = DB.meta.calVia || "";
-        var how = DB.meta.calRetried ? "ID로 읽음" : (via === "id" ? "ID 기준" : "이름 인식");
-        chip.textContent = "✓ " + how + " · " + n + "건";
-        chip.className = "hd-chip green";
-      }
+    var idEl = $("#calIdChip");
+    if(idEl){
+      var txt = calIdLabel();
+      idEl.textContent = txt;
+      idEl.className = "cal-id-chip" + (!sheetUrl() ? " demo" : (DB.meta.calFound === false ? " warn" : ""));
+      idEl.title = sheetUrl() ? ("업무 캘린더 · " + txt) : "구글 시트를 연결하면 업무 캘린더 이름이 여기 보여요";
     }
     var sc = $("#syncStateChip");
     if(sc) sc.textContent = syncStateLabel();
@@ -6611,7 +6681,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var b2 = $("#stSyncSheet");
     if(b2) b2.disabled = !!on;
     var t = $("#calRefreshBtn");
-    if(t){ t.disabled = !!on; t.textContent = on ? "⏳" : "🔄"; }
+    if(t){ t.disabled = !!on; t.textContent = on ? "⏳ 동기화 중…" : "↻ 새로고침"; }
     var sc = $("#syncStateChip");
     if(sc && on) sc.textContent = "⏳ 읽는 중…";
   }
@@ -6620,8 +6690,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     syncing = false; setSyncBusy(false);
     var sc = $("#syncStateChip");
     if(sc) sc.textContent = "동기화 실패 · " + msg;
-    var chip = $("#calSyncChip");
-    if(chip && sheetUrl()){ chip.textContent = "⚠ 동기화 실패"; chip.className = "hd-chip warn"; }
+    var chip = $("#calIdChip");
+    if(chip && sheetUrl()){ chip.textContent = "⚠ 동기화 실패"; chip.className = "cal-id-chip warn"; }
     if(!(opts && opts.silent)) toast("동기화하지 못했어요 · " + msg);
   }
 
