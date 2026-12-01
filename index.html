@@ -2320,6 +2320,20 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 /* 달력 칸이 좁아지면 이름만 — 사유는 눌러서 보거나 마우스를 올리면 나와요 */
 @media (max-width:860px){ .att-cal-tag .t-sub{display:none;} }
 
+/* v2.7.1 — 월별 출결 달력: 그 날 출결의 증빙서류가 모두 끝났으면 날짜 줄 오른쪽에 🗂️ */
+.att-doc-done{
+  margin-left:auto;flex:0 0 auto;font-size:13.5px;line-height:1;
+  padding-left:2px;opacity:.95;font-style:normal;
+}
+@media (max-width:720px){ .att-doc-done{font-size:11px;padding-left:1px;} }
+@media (max-width:430px){ .att-doc-done{font-size:10px;padding-left:0;} }
+/* 달력 카드 머리말의 🗂️ 안내는 좁은 화면에서 줄을 바꿔 넘치지 않게 */
+.att-doc-legend{font-style:normal;font-size:13px;line-height:1;}
+@media (max-width:720px){
+  .att-cal-card .card-title{flex-wrap:wrap;row-gap:2px;}
+  .att-cal-card .card-title .muted{white-space:normal;line-height:1.3;}
+}
+
 /* 전담수업 · 특별실 사용 시간표 — 칸 경계가 모호해 열이 붙어 보이지 않도록 격자 넣기 */
 #jeondamTable,#roomTable{border-collapse:collapse;width:100%}
 #jeondamTable th,#jeondamTable td,
@@ -2789,7 +2803,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   <section class="view" id="view-att">
     <section class="card att-cal-card" style="margin-bottom:14px">
       <div class="card-head">
-        <div class="card-title"><span class="ic">🗓️</span>월별 출결 달력 <span class="muted">날짜를 누르면 그 날 출결이 자세히 열려요</span></div>
+        <div class="card-title"><span class="ic">🗓️</span>월별 출결 달력 <span class="muted">날짜를 누르면 그 날 출결이 자세히 열려요 · <em class="att-doc-legend">🗂️</em> 서류까지 끝난 날</span></div>
         <div class="head-right">
           <div class="week-nav2" aria-label="달력 월 이동">
             <button class="icon-btn" id="attCalPrev" type="button" aria-label="이전 달">‹</button>
@@ -3369,7 +3383,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.0</span>
+          <span class="hd-chip blue">v2.7.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5390,6 +5404,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var hol = !!KR_HOLIDAYS[iso];
       var atts = attEntriesForDate(iso);
       var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + ((dow===0 || hol) ? " sun wknd" : dow===6 ? " sat wknd" : "");
+      /* v2.7.1 — 그 날 모든 출결 기록의 증빙서류(서류·신청서·보고서)가 끝났는지 */
+      var docsDone = atts.length > 0 && !atts.some(function(a){ return isDocMissing(a); });
       var tags = atts.slice(0, 3).map(function(a){
         var nm = nameOf(a.no);
         var shortSub = (a.sub || STATUS[a.s].label).split(/\s+/)[0];
@@ -5397,7 +5413,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       }).join("");
       if(atts.length > 3) tags += '<span class="att-cal-more">+' + (atts.length - 3) + '명</span>';
       html += '<button class="' + cls + '" data-attdate="' + iso + '" type="button">' +
-        '<div class="att-cal-top"><span>' + d.getDate() + '</span>' + (hol ? '<em class="att-hol-dot">공휴일</em>' : '') + '</div>' +
+        '<div class="att-cal-top"><span>' + d.getDate() + '</span>' + (hol ? '<em class="att-hol-dot">공휴일</em>' : '') +
+          (docsDone ? '<em class="att-doc-done" title="증빙서류 모두 완료" aria-label="증빙서류 모두 완료">🗂️</em>' : '') + '</div>' +
         '<div class="att-cal-items">' + tags + '</div>' +
       '</button>';
     }
