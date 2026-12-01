@@ -2537,7 +2537,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     <nav class="tabs tabs7" role="tablist" aria-label="보기 전환">
       <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button">오늘</button>
       <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결 기록</span><span class="t-short">출결</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결</span><span class="t-short">출결</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
       <button class="tab" role="tab" aria-selected="false" data-view="info" type="button">정보</button>
@@ -5083,6 +5083,17 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     openModal("#dayModal");
   }
   function closeDayModal(){ closeModal("#dayModal"); dm.key = null; dm.rec = null; }
+
+  /* 주간·월간 날짜 팝업 — 알림장 · 할 일 칸에서 Enter 를 치면 바로 추가 (엔터 한 번) */
+  function addFromDayInput(el){
+    if(!el || !el.id) return;
+    var kind = el.id === "dmNoticeNew" ? "addn" : (el.id === "dmTaskNew" ? "addt" : "");
+    if(!kind) return;
+    if(!String(el.value || "").trim()) return;
+    var btn = $("#dmBody") ? $("#dmBody").querySelector('[data-dm="' + kind + '"]') : null;
+    if(btn) btn.click();
+    setTimeout(function(){ var again = $("#" + el.id); if(again) again.focus(); }, 40);
+  }
 
   function renderDayModal(){
     var r = dm.rec;
@@ -7844,14 +7855,14 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     $("#dmClose").addEventListener("click", closeDayModal);
     $("#dmCancel").addEventListener("click", closeDayModal);
     if($("#dmBody")) $("#dmBody").addEventListener("keydown", function(e){
-      if(e.key !== "Enter" || e.isComposing) return;
-      if(e.target && e.target.id === "dmNoticeNew"){
-        e.preventDefault();
-        var b1 = $("#dmBody").querySelector('[data-dm="addn"]'); if(b1) b1.click();
-      } else if(e.target && e.target.id === "dmTaskNew"){
-        e.preventDefault();
-        var b2 = $("#dmBody").querySelector('[data-dm="addt"]'); if(b2) b2.click();
-      }
+      var t = e.target;
+      if(!t || (t.id !== "dmNoticeNew" && t.id !== "dmTaskNew")) return;
+      var isEnter = (e.key === "Enter" || e.keyCode === 13 || e.which === 13);
+      if(!isEnter) return;
+      e.preventDefault();
+      /* 한글 조합 중이면 조합이 끝난 뒤 같은 Enter 로 추가되게 한 박자 미룹니다 */
+      var target = t;
+      setTimeout(function(){ addFromDayInput(target); }, 30);
     });
     $("#dmSave").addEventListener("click", saveDayModal);
     $("#dmDelete").addEventListener("click", deleteDay);
