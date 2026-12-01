@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="학급일지">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>우리 반 학급일지</title>
@@ -21,11 +21,25 @@
   src:url("assets/PretendardVariable.woff2") format("woff2-variations");
   font-weight:100 900;font-style:normal;font-display:swap;
 }
-/* 본문·화면 글꼴 — 조선굴림체(눈누) */
+/* 본문·화면 글꼴 — 부산단디고딕(눈누) v2.6.4 · L/M/B 세 가지 굵기 */
 @font-face{
-  font-family:'ChosunGu';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/ChosunGu.woff') format('woff');
-  font-weight:normal;
+  font-family:'BusanDandiGothic';
+  src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95L.woff2') format('woff2');
+  font-weight:300;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'BusanDandiGothic';
+  src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95M.woff2') format('woff2');
+  font-weight:500;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'BusanDandiGothic';
+  src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95B.woff2') format('woff2');
+  font-weight:700;
   font-style:normal;
   font-display:swap;
 }
@@ -61,7 +75,7 @@
 [hidden]{display:none !important}
 html,body{margin:0;padding:0}
 body{
-  font-family:'ChosunGu',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-family:'BusanDandiGothic',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   color:var(--ink);
   background:
     radial-gradient(1100px 620px at 92% -18%, #FFF1C8 0%, rgba(255,241,200,0) 62%),
@@ -69,7 +83,7 @@ body{
     var(--bg);
   background-attachment:fixed;
   -webkit-font-smoothing:antialiased;
-  letter-spacing:-.014em;
+  letter-spacing:-.03em;   /* v2.6.4 — 부산단디고딕 기준 자간(읽히는 한도에서 좁게) */
   word-break:keep-all;
   min-height:100vh;
 }
@@ -84,7 +98,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:16px 22px 28px}
 
 /* ---------------- header ---------------- */
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto max-content;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-icon{
   width:46px;height:46px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;font-size:24.5px;
@@ -1631,7 +1645,7 @@ body, .card, .btn, .chip, .fchip, .pill, td, th, .adm-row, .c-item, .notice, .ta
   font-weight:normal;
   font-display:swap;
 }
-body{font-family:'ChosunGu','SchoolSafeBoardMarker',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{font-family:'BusanDandiGothic','SchoolSafeBoardMarker',"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 button,input,textarea,select{font-family:inherit}
 
 /* 예시 학급 안내 */
@@ -2237,10 +2251,10 @@ thead th,tfoot td,td,.p-time,.p-no,.p-sub,.p-pages,.st-tab,.sum-note,
 mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 
 /* =================================================================
-   v2.6.3 — 본문·화면 글자를 조선굴림체(ChosunGu)로, 제목은 마커체 유지
-   · 본문·버튼·탭·입력·표·칩 = ChosunGu
-   · 앱 이름 · 카드/모달 제목 = 학교안심 바른보드마커 (그대로)
-   · ChosunGu 는 보통 굵기 한 가지라, 본문 굵기는 v2.6.2 대로 400 유지
+   v2.6.4 — 본문·화면 글자를 부산단디고딕으로, 자간은 읽히는 한도에서 좁게
+   · 본문·버튼·탭·입력·표·칩 = BusanDandiGothic (L 300 · M 500 · B 700)
+   · 앱 이름 · 카드/모달 제목 = 학교안심 바른보드마커 (v2.6.3 그대로)
+   · 자간: 본문 -0.03em / 좁은 표·칩 -0.03em / 큰 숫자·제목은 기존 값 유지
    ================================================================= */
 .brand h1,
 .card-title,
@@ -2256,6 +2270,47 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 @media (max-width:560px){
   .tabs7 .tab{font-size:12.5px;padding:8px 2px;letter-spacing:-.04em}
 }
+
+/* =================================================================
+   v2.6.4 — 상단 줄 정리: 7탭이 오른쪽 버튼(자동 백업·시트·설정)에 가려지지 않게
+   · 오른쪽 버튼 묶음은 필요한 만큼만 차지하고(3번째 칸 = max-content),
+     남는 폭은 앱 이름 칸이 가져갑니다.
+   · 1181~1400px 은 탭 간격만 살짝 좁혀서 한 줄에 다 들어가게 하고,
+   · 1180px 이하는 v2.6.0 의 두 줄 배치(브랜드 줄 + 탭 줄)를 그대로 씁니다.
+   ================================================================= */
+@media (min-width:1181px) and (max-width:1400px){
+  .tabs7 .tab{padding:8px 9px;font-size:13.5px}
+}
+@media (min-width:1081px) and (max-width:1180px){
+  .top{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .tabs{grid-column:1 / -1;justify-self:stretch;overflow-x:auto}
+  .tab{flex:1;text-align:center;padding:8px 6px}
+  .top-right{grid-column:2;grid-row:1}
+}
+
+/* =================================================================
+   v2.6.4 — 체크리스트 세 단계: 빈칸 → O(완료) → X(제외) → 빈칸
+   · O : 번호에 초록 동그라미 (v2.6.3 그대로)
+   · X : 연분홍 바탕 + 장미색 번호 + 살짝 비치는 X 자국 → 번호는 그대로 읽혀요
+   · 카드 아래 요약도 O 개수 · X 개수를 같이 보여 줍니다
+   ================================================================= */
+.ck-num.ex{background:#FDE8E8;color:#B4332B}
+.ck-num.ex .lbl{color:#B4332B;text-shadow:0 0 2.5px #FDE8E8,0 0 2.5px #FDE8E8,0 0 2.5px #FDE8E8}
+.ck-num.ex::before,.ck-num.ex::after{
+  content:"";position:absolute;left:50%;top:50%;width:min(26px,90%);height:2.5px;
+  background:#CF564B;border-radius:2px;opacity:.8;pointer-events:none;
+}
+.ck-num.ex::before{transform:translate(-50%,-50%) rotate(45deg)}
+.ck-num.ex::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.ck-foot .ck-o{color:#37744B;font-weight:700;font-size:13.5px}
+.ck-foot .ck-ex{color:#B4332B;font-weight:700;font-size:13.5px}
+.ck-foot .ck-pc{color:var(--ink-3);font-weight:700;white-space:nowrap}
+.ck-top .ck-legend{margin-left:2px;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.ck-top .ck-legend span{gap:2px}
+.ck-top .ck-legend b{font-size:13.5px;font-weight:700;line-height:1}
+.ck-top .ck-legend .lg-o{color:#3FA45B}
+.ck-top .ck-legend .lg-x{color:#C53030}
+@media (max-width:900px){ .ck-top .ck-legend{display:none} }
 
 /* 전담수업 · 특별실 사용 시간표 — 칸 경계가 모호해 열이 붙어 보이지 않도록 격자 넣기 */
 #jeondamTable,#roomTable{border-collapse:collapse;width:100%}
@@ -2747,6 +2802,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     <div class="ck-top">
       <div class="card-title" style="font-size:14px"><span class="ic">✅</span>체크리스트</div>
       <span class="hd-chip" id="checkTotalChip">6개 항목 · 24명</span>
+      <span class="ck-legend" aria-hidden="true"><span><b class="lg-o">O</b>완료</span><span><b class="lg-x">X</b>제외</span></span>
       <div class="ck-search" id="ckSearchWrap">
         <span class="ck-search-ic">🔍</span>
         <input id="ckSearch" type="text" maxlength="30" placeholder="체크리스트 제목 검색..." aria-label="체크리스트 제목 검색">
@@ -3051,7 +3107,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.6.3</span>
+          <span class="hd-chip blue">v2.6.4</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3511,7 +3567,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     out.days = {};
     out.counsel = [];
     out.events = [];
-    out.checks = CHECK_SEED.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[]}; });
+    out.checks = CHECK_SEED.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[]}; });
     Object.keys(s.att || {}).forEach(function(key){
       var list = s.att[key] || [];
       if(!list.length) return;
@@ -3742,7 +3798,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if(rem.days && Object.keys(rem.days).length) return true;
     if(Array.isArray(rem.counsel) && rem.counsel.length) return true;
     var marks = false;
-    (rem.checks || []).forEach(function(c){ if(c && c.marks && c.marks.length) marks = true; });
+    (rem.checks || []).forEach(function(c){ if(c && ((c.marks && c.marks.length) || (c.excludes && c.excludes.length))) marks = true; });
     if(marks) return true;
     if(Array.isArray(rem.students) && rem.students.length) return true;
     if(rem.info && (((rem.info.school || []).length) || ((rem.info.rooms || []).length))) return true;
@@ -3836,7 +3892,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(!cur){
         var add = {id: rc.id || ("c" + Date.now() + "_" + DB.checks.length),
                    title: rc.title || "", color: rc.color || "",
-                   marks: Array.isArray(rc.marks) ? rc.marks.slice() : []};
+                   marks: Array.isArray(rc.marks) ? rc.marks.slice() : [],
+                   excludes: Array.isArray(rc.excludes) ? rc.excludes.slice() : []};
         DB.checks.push(add);
         if(add.id) byId[add.id] = add;
         return;
@@ -3847,6 +3904,12 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         var m = (cur.marks || []).slice();
         rc.marks.forEach(function(q){ if(m.indexOf(q) < 0) m.push(q); });
         cur.marks = m;
+      }
+      /* v2.6.4 — X(제외) 표시도 백업에서 함께 합칩니다 */
+      if(Array.isArray(rc.excludes) && rc.excludes.length){
+        var xe = (cur.excludes || []).slice();
+        rc.excludes.forEach(function(q){ if(xe.indexOf(q) < 0) xe.push(q); });
+        cur.excludes = xe;
       }
     });
   }
@@ -5250,6 +5313,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         var marks = [];
         c.marks.forEach(function(n){ if(n === no) return; marks.push(n > no ? n-1 : n); });
         c.marks = marks;
+        if(Array.isArray(c.excludes)){
+          var exs = [];
+          c.excludes.forEach(function(n){ if(n === no) return; exs.push(n > no ? n-1 : n); });
+          c.excludes = exs;
+        }
       });
       save(); renderAll();
       toast(st.name + "을 명단에서 지웠어요.");
@@ -5755,7 +5823,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; clearTimetableMarks();
         /* v2.6.2 — 예시 체크 표시도 함께 지워요. 남겨 두면 새 기기가 “기록이 있다”고 착각해
            드라이브의 진짜 백업을 빈 상태로 덮어씁니다. */
-        (DB.checks || []).forEach(function(c){ if(c) c.marks = []; });
+        (DB.checks || []).forEach(function(c){ if(c){ c.marks = []; c.excludes = []; } });
       }
       DB.students = payload.students.map(normStudent).filter(function(s){ return s.name; });
       n = DB.students.length;
@@ -6255,24 +6323,33 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if(clearBtn) clearBtn.hidden = !q;
     var html = shown.map(function(card){
       var marks = card.marks || [];
+      var exs = card.excludes || [];
       var nums = "";
+      var done = 0, ex = 0;
       DB.students.forEach(function(st, i){
-        var on = marks.indexOf(st.no) >= 0;
+        var isO = marks.indexOf(st.no) >= 0;
+        var isX = !isO && exs.indexOf(st.no) >= 0;
+        if(isO) done++; else if(isX) ex++;
         var rot = ((st.no * 7) % 11) - 5;
-        nums += '<button class="ck-num' + (on ? " on" : "") + '" data-card="' + card.id + '" data-no="' + st.no + '" type="button" ' +
-          'style="--c:' + CK_GREEN + '" title="' + st.no + '번 ' + esc(st.name) + (on ? " · 완료" : "") + '" aria-pressed="' + on + '" aria-label="' + st.no + '번 ' + esc(st.name) + '">' +
-          (on ? '<span class="ring" style="transform:rotate(' + rot + 'deg)"></span>' : '') +
+        var tip = st.no + "번 " + st.name + (isO ? " · O 완료 (누르면 X 제외)" : isX ? " · X 제외 (누르면 빈칸)" : " (누르면 O)");
+        nums += '<button class="ck-num' + (isO ? " on" : isX ? " ex" : "") + '" data-card="' + card.id + '" data-no="' + st.no + '" type="button" ' +
+          'style="--c:' + CK_GREEN + '" title="' + esc(tip) + '" aria-pressed="' + (isO || isX) + '" aria-label="' + esc(tip) + '">' +
+          (isO ? '<span class="ring" style="transform:rotate(' + rot + 'deg)"></span>' : '') +
           '<span class="lbl">' + st.no + '</span></button>';
       });
-      var done = marks.length;
-      var p = pct(done, DB.students.length);
+      /* v2.6.4 — X(제외) 는 오늘 몫에서 빼고 계산해요 (결석생은 완료 대상이 아니니까) */
+      var denom = Math.max(0, DB.students.length - ex);
+      var p = pct(done, denom);
+      var tail = denom === 0 ? "—" : (done >= denom ? "완료 🎉" : Math.round(p) + "%");
       return '<article class="ck-card" data-card="' + card.id + '">' +
         '<div class="ck-card-top">' +
           '<input class="ck-title" data-title="' + card.id + '" type="text" value="' + esc(card.title) + '" placeholder="항목 제목" aria-label="체크리스트 제목">' +
           '<button class="ck-x" data-carddel="' + card.id + '" type="button" title="카드 삭제" aria-label="카드 삭제">✕</button>' +
         '</div>' +
         '<div class="ck-nums">' + nums + '</div>' +
-        '<div class="ck-foot"><b>' + done + '/' + DB.students.length + '</b><span class="ck-bar"><i style="width:' + p.toFixed(1) + '%"></i></span><span>' + (p >= 100 ? "완료 🎉" : Math.round(p) + "%") + '</span></div>' +
+        '<div class="ck-foot"><span class="ck-o">O ' + done + '</span>' +
+          '<span class="ck-ex">X ' + ex + '</span>' +
+          '<span class="ck-bar"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="ck-pc">' + tail + '</span></div>' +
       '</article>';
     }).join("");
     if(q && !shown.length){
@@ -7811,7 +7888,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     /* 체크리스트 */
     function addCheckCard(){
       /* 새 카드는 맨 앞(왼쪽 위) — 최신순으로 보여요 */
-      var card = {id:"c" + Date.now(), title:"", color:"red", marks:[], createdAt:Date.now()};
+      var card = {id:"c" + Date.now(), title:"", color:"red", marks:[], excludes:[], createdAt:Date.now()};
       DB.checks.unshift(card);
       save(); renderCheck();
       var inp = $('.ck-title[data-title="' + card.id + '"]');
@@ -7851,11 +7928,25 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         var card2 = DB.checks.filter(function(x){ return x.id === num.dataset.card; })[0];
         var no = Number(num.dataset.no);
         if(!card2) return;
-        var i = card2.marks.indexOf(no);
-        if(i >= 0) card2.marks.splice(i, 1); else card2.marks.push(no);
+        if(!Array.isArray(card2.marks)) card2.marks = [];
+        if(!Array.isArray(card2.excludes)) card2.excludes = [];
+        var mi = card2.marks.indexOf(no), xi = card2.excludes.indexOf(no);
+        var stateMsg;
+        if(mi >= 0){                 /* ① O → ② X(제외) */
+          card2.marks.splice(mi, 1);
+          if(xi < 0) card2.excludes.push(no);
+          stateMsg = " · X 제외";
+        } else if(xi >= 0){          /* ② X(제외) → ③ 빈칸 */
+          card2.excludes.splice(xi, 1);
+          stateMsg = " · 빈칸";
+        } else {                     /* ③ 빈칸 → ① O */
+          card2.marks.push(no);
+          stateMsg = " · O 완료";
+        }
         card2.marks.sort(function(a,b){ return a-b; });
+        card2.excludes.sort(function(a,b){ return a-b; });
         save(); renderCheck();
-        toast(no + "번 " + nameOf(no) + " · " + card2.title + (i >= 0 ? " 동그라미를 지웠어요." : " 완료 ○"));
+        toast(no + "번 " + nameOf(no) + stateMsg);
       }
     });
     $("#checkGrid").addEventListener("change", function(e){
@@ -7957,7 +8048,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           clearTimetableMarks();
           DB.counsel = [];
           DB.events = [];
-          DB.checks = DB.checks.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[]}; });
+          DB.checks = DB.checks.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[]}; });
           save(); renderAll(); renderDemoBar();
           toast("예시를 지웠어요 · ⚙️ 설정에서 웹앱 주소를 넣고 시트에서 불러와 주세요.");
         }, "지우기");
