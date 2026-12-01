@@ -923,7 +923,18 @@ table.edit-table{min-width:520px}
 
 /* ---------------- today: 업무 캘린더 ---------------- */
 .cal-card{padding:11px 14px}
-.cal-events{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+/* v2.7.5 — 오늘 · 내일 두 줄: 왼쪽에 날짜 딱지, 오른쪽에 일정 칩 */
+.cal-days{display:flex;flex-direction:column;gap:5px;margin-top:2px;min-width:0}
+.cal-day{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cal-dlbl{flex:0 0 auto;display:inline-flex;align-items:center;height:23px;padding:0 8px;border-radius:7px;border:1px solid #F2E1B0;background:#FFF6DA;color:#8A6A15;font-size:12px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal-day.tom .cal-dlbl{border-color:#DFEAF3;background:#F4F9FD;color:#5F7C93;font-weight:600}
+.cal-events{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;min-width:0;flex:1 1 auto}
+/* 휴대폰(≤560px) — 날짜 딱지를 위에 두고 일정 칩이 카드 폭을 다 쓰게 */
+@media (max-width:560px){
+  .cal-day{flex-direction:column;gap:3px;align-items:stretch}
+  .cal-day .cal-dlbl{align-self:flex-start;height:20px;font-size:12px;padding:0 7px;border-radius:6px}
+  .cal-days{gap:4px}
+}
 .ev{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid #DCE8F7;background:#F6FAFF;border-radius:9px;padding:4px 8px;font-size:12.5px;font-weight:600;color:#33507A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev i{font-style:normal;font-size:12.5px}
 .ev b{font-weight:700;color:#2C5C8F;font-variant-numeric:tabular-nums}
@@ -1731,6 +1742,10 @@ body{color:var(--ink)}
 .ev{font-size:13.5px;font-weight:600}
 .ev b{font-size:13.5px}
 .ev.none{font-size:13.5px;color:var(--ink-3)}
+.cal-day.tom .ev{background:#FAFCFE;border-color:#E4EDF5;color:#54708A}
+.cal-day.tom .ev b{color:#4A6B88}
+.cal-day.tom .ev.none{background:#FFFBEF;border-color:var(--line-soft);color:var(--ink-4);opacity:.9}
+.cal-dlbl{font-size:12.5px}
 .cal-card .hd-chip{font-size:13px}
 .hd-chip.warn{color:#8A3B12;background:#FFEEDF;border-color:#F0C69C}
 
@@ -2671,7 +2686,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
               <button class="btn-mini ghost" id="calRefreshBtn" type="button">🔄</button>
             </div>
           </div>
-          <div class="cal-events" id="todayEvents"></div>
+          <div class="cal-days">
+            <div class="cal-day">
+              <div class="cal-dlbl" id="calTodayLbl">오늘</div>
+              <div class="cal-events" id="todayEvents"></div>
+            </div>
+            <div class="cal-day tom">
+              <div class="cal-dlbl" id="calTomLbl">내일</div>
+              <div class="cal-events" id="tomorrowEvents"></div>
+            </div>
+          </div>
         </section>
 
       </div>
@@ -3395,7 +3419,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.4</span>
+          <span class="hd-chip blue">v2.7.5</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3789,6 +3813,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       {date:TODAY_ISO, time:"", title:"12월 급식 신청 마감", calName:"2026학년도 6학년"}
     ];
     var d = parseISO(TODAY_ISO);
+    /* v2.7.5 — 업무 캘린더 ‘내일’ 줄에서 보이는 예시 일정 */
+    var t = parseISO(TODAY_ISO);
+    t.setDate(t.getDate() + 1);
+    out.push({date:iso(t), time:"10:40", title:"수업 나눔 협의", calName:"2026학년도 6학년"});
+    out.push({date:iso(t), time:"", title:"현장학습 신청서 마감", calName:"2026학년도 6학년"});
     var add = (8 - d.getDay()) % 7 || 7;              /* 다음 월요일 */
     d.setDate(d.getDate() + add);
     out.push({date:iso(d), time:"09:00", title:"월중 학급 운영 회의", calName:"2026학년도 6학년"});
@@ -4580,17 +4609,41 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     $("#periods").innerHTML = html;
   }
 
+  /* v2.7.5 — 업무 캘린더에 내일까지 미리보기
+     오늘 · 12/2 (수)  /  내일 · 12/3 (목) 두 줄로 같은 카드 안에 보여 줍니다.
+     Apps Script 는 앞뒤 30일 일정(EVENT_WINDOW_DAYS)을 이미 읽어 오므로
+     서버 쪽을 고칠 필요 없이 여기서 내일 날짜로 걸러 내기만 합니다. */
+  function tomorrowIso(){
+    var d = parseISO(TODAY_ISO);
+    d.setDate(d.getDate() + 1);
+    return iso(d);
+  }
+  function evSort(a, b){
+    var x = a.allDay ? "00:00" : (a.time || "00:00");
+    var y = b.allDay ? "00:00" : (b.time || "00:00");
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+  function evChip(e){
+    var href = e.url || ("https://calendar.google.com/calendar/r/search?q=" + encodeURIComponent(e.title || ""));
+    return '<a class="ev ev-link" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(e.title + " · 구글 캘린더에서 보기") + '">' +
+      (e.time ? '<b>' + e.time + '</b>' : '<i>📌</i>') + esc(e.title) + '</a>';
+  }
+
   function renderTodayEvents(){
-    var evs = DB.events.filter(function(e){ return e.date === TODAY_ISO; });
-    if(!evs.length){
-      $("#todayEvents").innerHTML = '<span class="ev none">오늘은 업무 일정이 없어요</span>';
-      return;
-    }
-    $("#todayEvents").innerHTML = evs.map(function(e){
-      var href = e.url || ("https://calendar.google.com/calendar/r/search?q=" + encodeURIComponent(e.title || ""));
-      return '<a class="ev ev-link" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(e.title + " · 구글 캘린더에서 보기") + '">' +
-        (e.time ? '<b>' + e.time + '</b>' : '<i>📌</i>') + esc(e.title) + '</a>';
-    }).join("");
+    var tom = tomorrowIso();
+    var tomD = parseISO(tom);
+    if($("#calTodayLbl")) $("#calTodayLbl").textContent = "오늘 · " + mdLabel(TODAY_ISO) + " (" + DOW[NOW_D.getDay()] + ")";
+    if($("#calTomLbl")) $("#calTomLbl").textContent = "내일 · " + mdLabel(tom) + " (" + DOW[tomD.getDay()] + ")";
+
+    var evs = DB.events.filter(function(e){ return e.date === TODAY_ISO; }).sort(evSort);
+    $("#todayEvents").innerHTML = evs.length
+      ? evs.map(evChip).join("")
+      : '<span class="ev none">오늘은 업무 일정이 없어요</span>';
+
+    var toms = DB.events.filter(function(e){ return e.date === tom; }).sort(evSort);
+    $("#tomorrowEvents").innerHTML = toms.length
+      ? toms.map(evChip).join("")
+      : '<span class="ev none">내일 일정 없음</span>';
   }
 
   function renderNotices(){
@@ -4813,13 +4866,19 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 
   /* S펜 옆면 버튼(지우개)
      v2.6.1 — 갤럭시탭 S10+ / 삼성 인터넷에서 옆면 버튼이 우클릭 비트(buttons 2, button 2)로
-     들어오는 경우까지 지우개로 인식. pointerType "eraser", buttons 32(5번 버튼), button 5 유지. */
+     들어오는 경우까지 지우개로 인식. pointerType "eraser", buttons 32(5번 버튼), button 5 유지.
+     v2.7.5 — 그래도 펜으로만 써진다는 제보(12/2)로, 펜 입력은 **주 버튼(비트 1)만 아니면**
+     전부 지우개로 봅니다. buttons 2·4·8·16·32·64… 어느 비트로 들어와도 걸리고,
+     buttons 가 비어 있어도 button 이 0보다 크면(옆면 버튼) 지우개예요. */
   function isEraseInput(e){
     if(!e) return false;
     if(e.pointerType === "eraser") return true;
     if((e.buttons & 32) === 32) return true;
     if(e.button === 5) return true;
-    if(e.pointerType === "pen" && ((e.buttons & 2) === 2 || e.button === 2)) return true;
+    if(e.pointerType === "pen"){
+      if(((e.buttons | 0) & ~1) !== 0) return true;
+      if((e.button | 0) > 0) return true;
+    }
     return false;
   }
 
