@@ -2511,6 +2511,35 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .cred-btn.del{color:#B84A39;border-color:#F2D4CE;background:#FFF8F6}
 .cred-btn.del:hover{background:#FDEAE6}
 
+/* ⑨ 상담 주제 배지 · 체크리스트 O/X 기호 */
+.c-tag.t-topic{color:#7A4A8E;background:#F6EDFA;border-color:#E2CDEC}
+.ck-foot .ck-o,.ck-foot .ck-ex{font-size:13px;font-weight:700;gap:4px;display:inline-flex;align-items:center}
+.ck-foot .ck-o{color:#37744B}
+.ck-foot .ck-ex{color:#C4274B}
+.ck-foot .ck-x-mark,.ck-legend .ck-x-mark{color:#E11D48;font-weight:700;font-size:13px;line-height:1;margin-right:3px}
+.ck-foot .ck-o-ring,.ck-legend .ck-o-ring{width:11px;height:11px;border-radius:50%;border:2.4px solid #3FA45B;display:inline-block;flex:0 0 auto;margin-right:4px}
+.ck-top .ck-legend .ck-o-ring{width:12px;height:12px}
+
+/* ⑧ 출결 기록 쪽수 넘기기 — 1~10 / 28건 · ‹ 1 2 3 › */
+.att-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line-soft);flex-wrap:wrap}
+.att-pager .pg-info{font-size:12.5px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.att-pager .pg-nums{display:flex;align-items:center;gap:4px}
+.att-pager .pg-nums:empty{display:none}
+.att-pager button{min-width:27px;height:27px;padding:0 7px;border:1px solid var(--line);background:#FFFDF7;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:600;color:#5E503B;cursor:pointer;line-height:1}
+.att-pager button:hover{background:#FFF5D8;border-color:#EBD070;color:#8A6A15}
+.att-pager button.on{background:#3B3324;border-color:#3B3324;color:#FFF6DC}
+.att-pager button:disabled{opacity:.35;cursor:default;background:#FFFDF7}
+
+/* ⑩ 이날 출결 상세 — 닫기 X 없이 제목 + ‘이날 출결 추가’ 한 줄 */
+#attDayModal .m-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;text-align:left;margin-bottom:8px;width:100%}
+#attDayModal .m-head>div:last-child{margin-left:auto;display:flex;gap:8px;align-items:center}
+#attDayModal #admBody{width:100%;text-align:left}
+#attDayModal > .modal{text-align:left}
+
+/* ⑪ 삭제 확인 팝업은 늘 맨 위 — 출결 상세(2100)·날짜 일지(62)·출결 등록(66) 위에 떠요 */
+#confirmModal{z-index:9500}
+.app-lock-overlay{z-index:9600}
+
 /* ⑦ 탭·날짜 카드를 누를 때 생기는 파란 박스(모바일 탭 하이라이트) 없애기 */
 *{-webkit-tap-highlight-color:transparent}
 .wday:focus:not(:focus-visible),
@@ -2783,6 +2812,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
             </div>
             <button class="btn-mini" id="attAddBtn" type="button">＋ 출결 등록</button>
             <button class="btn-mini ghost" id="attCsvBtn" type="button">📥 CSV</button>
+            <button class="btn-mini ghost" id="attPageSizeBtn" type="button" title="한 쪽에 보여 줄 기록 수">10건씩 보기</button>
           </div>
         </div>
         <div class="filter-chips" id="attFilters"></div>
@@ -2797,6 +2827,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
             </thead>
             <tbody id="attBody"></tbody>
           </table>
+        </div>
+        <div class="att-pager" id="attPager">
+          <span class="pg-info" id="attPageInfo">—</span>
+          <span class="pg-nums" id="attPageNums"></span>
         </div>
         <div class="tbl-foot"><span id="attSyncNote">마지막 동기화 —</span></div>
       </section>
@@ -2925,9 +2959,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
             </select></label>
           </div>
           <div class="row">
-            <label class="cn-fld"><span>종류</span><select id="cType" aria-label="상담 종류">
-              <option>학생 면담</option><option>학부모 통화</option><option>출결 연락</option><option>생활 지도</option><option>기타</option>
+            <label class="cn-fld"><span>종류</span><select id="cMethod" aria-label="상담 종류(방법)">
+              <option>면담</option><option>전화</option><option>메시지</option><option>기타</option>
             </select></label>
+            <label class="cn-fld"><span>주제</span><select id="cTopic" aria-label="상담 주제">
+              <option value="">— 고르기 —</option>
+              <option>교우관계</option><option>학습</option><option>생활습관</option><option>정서·마음</option>
+              <option>진로·진학</option><option>건강·출결</option><option>가정·돌봄</option><option>학교폭력·사안</option><option>기타</option>
+            </select></label>
+          </div>
+          <div class="row">
             <label class="cn-fld"><span>날짜</span><input id="cDate" type="date" aria-label="날짜"></label>
           </div>
           <textarea id="cBody" placeholder="나눈 이야기와 다음에 할 일을 적어 주세요" aria-label="상담 내용"></textarea>
@@ -3003,7 +3044,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     <div class="ck-top">
       <div class="card-title" style="font-size:13.5px"><span class="ic">✅</span>체크리스트</div>
       <span class="hd-chip" id="checkTotalChip">6개 항목 · 24명</span>
-      <span class="ck-legend" aria-hidden="true"><span><b class="lg-o">O</b>완료</span><span><b class="lg-x">X</b>제외</span></span>
+      <span class="ck-legend" aria-hidden="true"><span><i class="ck-o-ring lg-o-ring"></i>완료</span><span><b class="ck-x-mark">✕</b>제외</span></span>
       <div class="ck-search" id="ckSearchWrap">
         <span class="ck-search-ic">🔍</span>
         <input id="ckSearch" type="text" maxlength="30" placeholder="체크리스트 제목 검색..." aria-label="체크리스트 제목 검색">
@@ -3124,7 +3165,6 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       <div><h3 id="admTitle">11월 30일 (월) 출결 상세</h3><p id="admSub" style="margin:2px 0 0;font-size:10.5px;color:var(--ink-3)">특이사항이 있는 학생만 모여 있어요</p></div>
       <div style="display:flex;gap:6px;align-items:center">
         <button class="btn-mini" id="admAddBtn" type="button">＋ 이 날 출결 추가</button>
-        <button class="m-close" id="admClose" type="button" aria-label="닫기">✕</button>
       </div>
     </div>
     <div id="admBody" class="adm-body"></div>
@@ -3282,7 +3322,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         </div>
       </div>
       <div class="set-row">
-        <div class="lb">시트에서 읽는 탭<small>학생 명단·기초자료와 학교 계정·특별실 비밀번호·잠금 비번</small></div>
+        <div class="lb">시트에서 읽는 탭<small>학생 명단·기초자료, 학교 계정·특별실 정보, 전담·특별실 시간표</small></div>
         <div class="right">
           <span class="hd-chip" id="sheetTabsChip">학생기초자료 · 정보 · 전담·특별실</span>
           <span class="hd-chip" id="sheetStateChip">미연결</span>
@@ -5207,6 +5247,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
      ③ 출결 기록
      ============================================================ */
   var attFilter = "all", attQuery = "", attMonth = { y: Number(TODAY_ISO.slice(0,4)), m: Number(TODAY_ISO.slice(5,7)) - 1 };
+  /* v2.7.0 — 출결 기록 쪽수 넘기기 (기본 10줄씩 · 전체 보기로 바꿀 수 있어요) */
+  var attPage = 1, attPageSize = 10;
 
   function allAttendance(){
     var out = [];
@@ -5390,6 +5432,27 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     }).join("") : '<div class="dm-empty" style="padding:20px 0">등록된 출결 특이사항이 없어요. 위 버튼으로 바로 추가할 수 있어요.</div>';
     modal.hidden = false;
   }
+  /* 출결 기록 쪽수 넘기기 — 1~10 / 28건 · ‹ 1 2 3 › */
+  function renderAttPager(total, shownCount){
+    var info = $("#attPageInfo"), nums = $("#attPageNums");
+    if(!info || !nums) return;
+    if(!total){ info.textContent = "0건"; nums.innerHTML = ""; return; }
+    var size = attPageSize > 0 ? attPageSize : total;
+    var from = (attPage - 1) * size + 1;
+    var to = from + Math.max(0, shownCount) - 1;
+    info.textContent = from + "~" + to + " / " + total + "건";
+    var pages = attPageSize > 0 ? Math.max(1, Math.ceil(total / attPageSize)) : 1;
+    if(pages <= 1){ nums.innerHTML = ""; return; }
+    var start = Math.max(1, Math.min(attPage - 2, pages - 4));
+    var end = Math.min(pages, start + 4);
+    var html = '<button data-pg="' + (attPage - 1) + '" type="button" aria-label="이전 쪽"' + (attPage <= 1 ? " disabled" : "") + '>‹</button>';
+    for(var i = start; i <= end; i++){
+      html += '<button data-pg="' + i + '" class="' + (i === attPage ? "on" : "") + '" type="button"' + (i === attPage ? ' aria-current="page"' : "") + '>' + i + '</button>';
+    }
+    html += '<button data-pg="' + (attPage + 1) + '" type="button" aria-label="다음 쪽"' + (attPage >= pages ? " disabled" : "") + '>›</button>';
+    nums.innerHTML = html;
+  }
+
   function renderAtt(){
     renderAttCal();
     var ym = attMonth.y + "-" + pad(attMonth.m + 1);
@@ -5411,7 +5474,12 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       return true;
     });
     $("#attCountNote").textContent = "총 " + list.length + "건";
-    $("#attBody").innerHTML = list.length ? list.map(function(r, i){
+    var pageCount = attPageSize > 0 ? Math.max(1, Math.ceil(list.length / attPageSize)) : 1;
+    if(attPage > pageCount) attPage = pageCount;
+    if(attPage < 1) attPage = 1;
+    var pageFrom = attPageSize > 0 ? (attPage - 1) * attPageSize : 0;
+    var shown = attPageSize > 0 ? list.slice(pageFrom, pageFrom + attPageSize) : list;
+    $("#attBody").innerHTML = shown.length ? shown.map(function(r, i){
       return '<tr data-ai="' + i + '">' +
         '<td class="ro">' + mdLabel(r.date) + '</td>' +
         '<td class="ro">' + r.no + '</td>' +
@@ -5424,6 +5492,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         '<button class="icon-btn" data-adel="' + r.date + '|' + r.no + '" type="button" title="삭제" aria-label="삭제">✕</button></span></td>' +
       '</tr>';
     }).join("") : '<tr><td colspan="8" style="padding:16px;font-size:9.5px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
+    renderAttPager(list.length, shown.length);
+    if($("#attPageSizeBtn")) $("#attPageSizeBtn").textContent = attPageSize > 0 ? (attPageSize + "건씩 보기") : "전체 보기";
 
     var t = monthTotals(attMonth.y, attMonth.m);
     var total = t.att + t.late + t.early + t.abs + t.field;
@@ -5575,6 +5645,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
      ============================================================ */
   var cFilter = null, cTargetFilter = "all", cEditId = null, cSearchQ = "";
   var C_TYPES = ["학생 면담", "학부모 통화", "출결 연락", "생활 지도", "기타"];
+  /* v2.7.0 — 상담은 ‘종류(방법)’와 ‘주제’로 나눠 적어요 (예전 기록의 type 은 그대로 읽습니다) */
+  var C_METHODS = ["면담", "전화", "메시지", "기타"];
+  var C_TOPICS = ["교우관계", "학습", "생활습관", "정서·마음", "진로·진학", "건강·출결", "가정·돌봄", "학교폭력·사안", "기타"];
+  function counselMethodOf(r){
+    if(!r) return "기타";
+    if(r.method) return String(r.method);
+    return r.type ? String(r.type) : "기타";
+  }
+  function counselTopicOf(r){ return (r && r.topic) ? String(r.topic) : ""; }
   function targetOfCounsel(r){ if(r && (r.target === "student" || r.target === "parent")) return r.target; return /학부모|보호자|어머니|아버지|출결 연락/.test((r && r.type) || "") ? "parent" : "student"; }
   function isFollow(r){ return !!(r && r.followup); }
 
@@ -5609,6 +5688,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     return String(nameOf(r.no) || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.body || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.title || "").toLowerCase().indexOf(cSearchQ) >= 0
+        || String(counselMethodOf(r) || "").toLowerCase().indexOf(cSearchQ) >= 0
+        || String(counselTopicOf(r) || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.type || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.date || "").indexOf(cSearchQ) >= 0;
   }
@@ -5620,7 +5701,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     return '<article class="c-rec' + (fu ? " pinned" : "") + '" data-cid="' + r.id + '">' +
       '<div class="c-rec-meta">' +
         '<span class="c-tag ' + (isPar ? "t-parent" : "t-student") + '">' + (isPar ? "👨‍👩‍👧 학부모" : "🧒 학생") + '</span>' +
-        '<span class="c-tag t-type">' + esc(r.type) + '</span>' +
+        '<span class="c-tag t-type">' + esc(counselMethodOf(r)) + '</span>' +
+        (counselTopicOf(r) ? '<span class="c-tag t-topic">' + esc(counselTopicOf(r)) + '</span>' : '') +
         '<span class="c-rec-date">' + counselDateLabel(r) + '</span>' +
         (fu ? '<span class="c-pin-badge">📌 고정</span>' : '') +
         '<span class="c-rec-acts">' +
@@ -5671,7 +5753,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
               '<button class="fu-open" type="button" data-fu-goto="' + r.no + '" title="' + esc(nameOf(r.no)) + ' 기록으로 이동">' +
                 '<b>' + esc(nameOf(r.no)) + '</b>' +
                 '<span class="c-tag ' + (isPar ? "t-parent" : "t-student") + '">' + (isPar ? "👨‍👩‍👧 학부모" : "🧒 학생") + '</span>' +
-                '<span class="fu-sum">' + esc(sum || r.type) + '</span>' +
+                '<span class="fu-sum">' + esc(sum || counselMethodOf(r)) + '</span>' +
                 '<span class="fu-date">' + counselDateLabel(r) + '</span>' +
               '</button>' +
               '<button class="fu-done" type="button" data-fu-done="' + r.id + '">✓ 완료 처리</button>' +
@@ -5844,13 +5926,25 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     rows.push(["학부모", parN]);
     rows.push([""]);
 
-    /* 유형별 */
-    var byType = {};
-    list.forEach(function(r){ var t = String(r.type || "기타"); byType[t] = (byType[t] || 0) + 1; });
-    rows.push(["[유형별 건수]"]);
-    rows.push(["유형", "건수"]);
+    /* 종류(방법)별 · 주제별 — 예전 기록은 type 값을 종류로 셉니다 */
+    var byType = {}, byTopic = {};
+    list.forEach(function(r){
+      var m = String(counselMethodOf(r) || "기타");
+      byType[m] = (byType[m] || 0) + 1;
+      var tp = counselTopicOf(r);
+      if(tp) byTopic[tp] = (byTopic[tp] || 0) + 1;
+    });
+    rows.push(["[상담 종류(방법)별 건수]"]);
+    rows.push(["종류", "건수"]);
     Object.keys(byType).sort(function(a, b){ return byType[b] - byType[a] || (a < b ? -1 : 1); })
       .forEach(function(t){ rows.push([t, byType[t]]); });
+    rows.push([""]);
+
+    rows.push(["[상담 주제별 건수]"]);
+    rows.push(["주제", "건수"]);
+    Object.keys(byTopic).sort(function(a, b){ return byTopic[b] - byTopic[a] || (a < b ? -1 : 1); })
+      .forEach(function(t){ rows.push([t, byTopic[t]]); });
+    if(!Object.keys(byTopic).length) rows.push(["—", 0]);
     rows.push([""]);
 
     /* 학생별 횟수 — 이름 가리기 */
@@ -5864,14 +5958,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 
     /* 상세 내역 — 최근 날짜부터 */
     rows.push(["[상담 상세 내역]"]);
-    rows.push(["날짜", "번호", "이름", "대상", "유형", "제목", "내용", "후속조치", "완료여부"]);
+    rows.push(["날짜", "번호", "이름", "대상", "종류", "주제", "제목", "내용", "후속조치", "완료여부"]);
     list.forEach(function(r){
       rows.push([
         counselISO(r) || String(r.date || ""),
         r.no,
         maskName(nameOf(r.no)),
         targetOfCounsel(r) === "parent" ? "학부모" : "학생",
-        r.type || "",
+        counselMethodOf(r),
+        counselTopicOf(r) || "—",
         r.title || "",
         String(r.body || "").replace(/\r?\n/g, " "),
         r.next || "",
@@ -5911,15 +6006,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     $("#cNo").innerHTML = DB.students.map(function(st){
       return '<option value="' + st.no + '">' + st.no + '. ' + esc(st.name) + '</option>';
     }).join("");
-    var typeSel = $("#cType");
-    var opts = C_TYPES.slice();
-    if(rec && rec.type && opts.indexOf(rec.type) < 0) opts.unshift(rec.type);   /* 예전 기록의 종류도 그대로 */
+    var typeSel = $("#cMethod");
+    var opts = C_METHODS.slice();
+    if(rec && rec.type && opts.indexOf(rec.type) < 0 && !rec.method) opts.unshift(rec.type);   /* 예전 기록의 종류도 그대로 */
     typeSel.innerHTML = opts.map(function(t){ return '<option>' + esc(t) + '</option>'; }).join("");
     if(rec){
       cEditId = rec.id;
       $("#cNo").value = String(rec.no);
       if($("#cTarget")) $("#cTarget").value = targetOfCounsel(rec);
-      typeSel.value = rec.type;
+      typeSel.value = counselMethodOf(rec);
+      if($("#cTopic")) $("#cTopic").value = counselTopicOf(rec);
       $("#cDate").value = counselISO(rec) || TODAY_ISO;
       $("#cBody").value = rec.body;
       if($("#cFollow")) $("#cFollow").checked = isFollow(rec);
@@ -5927,7 +6023,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       cEditId = null;
       $("#cNo").value = String(cFilter || (DB.students[0] ? DB.students[0].no : ""));
       if($("#cTarget")) $("#cTarget").value = (cTargetFilter === "parent" ? "parent" : "student");
-      typeSel.value = (cTargetFilter === "parent" ? "학부모 통화" : "학생 면담");
+      typeSel.value = (cTargetFilter === "parent" ? "전화" : "면담");
+      if($("#cTopic")) $("#cTopic").value = "";
       $("#cDate").value = TODAY_ISO;
       $("#cBody").value = "";
       if($("#cFollow")) $("#cFollow").checked = false;
@@ -6181,8 +6278,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var schN = 0;
     schN += applySchedRows(payload.jeondam, "jeondam");
     schN += applySchedRows(payload.rooms, "rooms");
-    var lock = String(payload.lockPw || "").replace(/\D/g, "").slice(0, 8);
-    if(lock) DB.settings.pw = lock;
+    /* v2.7.0 — 잠금 비밀번호는 이 앱 설정에서만 바꿉니다. 시트의 lockPw 는 더 이상 덮어쓰지 않아요.
+       (정보 탭의 학교 계정·특별실 비밀번호는 그대로 시트에서 읽습니다) */
     if(payload.rosterSheet) DB.meta.rosterSheet = payload.rosterSheet;
     if(payload.infoSheet) DB.meta.infoSheet = payload.infoSheet;
     if(payload.specialSheet) DB.meta.specialSheet = payload.specialSheet;
@@ -6688,8 +6785,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           '<button class="ck-x" data-carddel="' + card.id + '" type="button" title="카드 삭제" aria-label="카드 삭제">✕</button>' +
         '</div>' +
         '<div class="ck-nums">' + nums + '</div>' +
-        '<div class="ck-foot"><span class="ck-o">O ' + done + '</span>' +
-          '<span class="ck-ex">X ' + ex + '</span>' +
+        '<div class="ck-foot"><span class="ck-o"><i class="ck-o-ring"></i>' + done + '</span>' +
+          '<span class="ck-ex"><b class="ck-x-mark">✕</b>' + ex + '</span>' +
           '<span class="ck-bar"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="ck-pc">' + tail + '</span></div>' +
       '</article>';
     }).join("");
@@ -7952,6 +8049,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         if($("#confirmModal").classList.contains("open")){ closeModal("#confirmModal"); return; }
         if($("#dayModal").classList.contains("open")){ closeDayModal(); return; }
         if($("#wizard").classList.contains("open")){ closeWizard(); return; }
+        if($("#attDayModal") && !$("#attDayModal").hidden){ $("#attDayModal").hidden = true; return; }
         $$(".modal.open").forEach(function(m){ closeModal("#" + m.id); });
       }
     });
@@ -7959,21 +8057,22 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     /* 출결 기록 */
     $("#attFilters").addEventListener("click", function(e){
       var b = e.target.closest("[data-f]"); if(!b) return;
-      attFilter = b.dataset.f; renderAtt();
+      attFilter = b.dataset.f; attPage = 1; renderAtt();
     });
-    $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); renderAtt(); });
+    $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); attPage = 1; renderAtt(); });
     if($("#attCalPrev")) $("#attCalPrev").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      renderAtt();
+      attPage = 1; renderAtt();
     });
     if($("#attCalNext")) $("#attCalNext").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
-      renderAtt();
+      attPage = 1; renderAtt();
     });
     if($("#attCalGrid")) $("#attCalGrid").addEventListener("click", function(e){
       var c = e.target.closest("[data-attdate]"); if(!c) return;
       openAttDayModal(c.dataset.attdate);
     });
+    /* 닫기 버튼 없이 팝업 바깥을 누르거나 ESC 로 닫아요 */
     if($("#admClose")) $("#admClose").addEventListener("click", function(){ $("#attDayModal").hidden = true; });
     if($("#attDayModal")) $("#attDayModal").addEventListener("click", function(e){ if(e.target === this) this.hidden = true; });
     if($("#admAddBtn")) $("#admAddBtn").addEventListener("click", function(){
@@ -8035,11 +8134,23 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     });
     if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      renderAtt();
+      attPage = 1; renderAtt();
     });
     if($("#attNextM")) $("#attNextM").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
+      attPage = 1; renderAtt();
+    });
+    if($("#attPager")) $("#attPager").addEventListener("click", function(e){
+      var b = e.target.closest("[data-pg]");
+      if(!b || b.disabled) return;
+      attPage = Number(b.dataset.pg) || 1;
       renderAtt();
+    });
+    if($("#attPageSizeBtn")) $("#attPageSizeBtn").addEventListener("click", function(){
+      attPageSize = attPageSize > 0 ? 0 : 10;
+      attPage = 1;
+      renderAtt();
+      toast(attPageSize > 0 ? "한 쪽에 " + attPageSize + "건씩 보여 드려요." : "한 쪽에 전체 기록을 보여 드려요.");
     });
     $("#attAddBtn").addEventListener("click", function(){ openWizard({}); });
     $("#attBody").addEventListener("click", function(e){
@@ -8272,9 +8383,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         }, 60);
       }
     });
-    if($("#cType")) $("#cType").addEventListener("change", function(){
-      if($("#cTarget")) $("#cTarget").value = /학부모|출결 연락/.test(this.value) ? "parent" : "student";
-    });
+    /* 종류(방법)를 바꿔도 대상(학생/학부모)은 직접 고른 값을 그대로 둡니다 */
     if($("#counselNew")) $("#counselNew").addEventListener("click", function(){ openCounselForm(null); });
     if($("#counselAddHere")) $("#counselAddHere").addEventListener("click", function(){ openCounselForm(null); });
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
@@ -8286,14 +8395,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(!/^\d{4}-\d{2}-\d{2}$/.test(dISO)) dISO = TODAY_ISO;
       var dObj = parseISO(dISO);
       var targetVal = $("#cTarget") ? $("#cTarget").value : "student";
-      var typeVal = $("#cType").value;
+      var typeVal = ($("#cMethod") && $("#cMethod").value) || "면담";
+      var topicVal = ($("#cTopic") && $("#cTopic").value) || "";
       var followVal = !!($("#cFollow") && $("#cFollow").checked);
       var titleVal = body.split(/[.\n]/)[0].slice(0, 34);
       var saved = null;
       if(cEditId){
         var rec = DB.counsel.filter(function(r){ return r.id === cEditId; })[0];
         if(rec){
-          rec.no = no; rec.target = targetVal; rec.type = typeVal;
+          rec.no = no; rec.target = targetVal; rec.method = typeVal; rec.topic = topicVal;
+          if(!rec.type) rec.type = typeVal;
           rec.date = mdLabel(dISO); rec.dow = DOW[dObj.getDay()];
           rec.dateISO = dISO; rec.ymd = dISO;
           rec.title = titleVal; rec.body = body; rec.followup = followVal;
@@ -8301,7 +8412,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         }
       } else {
         saved = {id:Date.now(), date:mdLabel(dISO), dow:DOW[dObj.getDay()], dateISO:dISO, ymd:dISO,
-                 no:no, target:targetVal, type:typeVal, title:titleVal, body:body, followup:followVal};
+                 no:no, target:targetVal, method:typeVal, topic:topicVal, type:typeVal,
+                 title:titleVal, body:body, followup:followVal};
         DB.counsel.unshift(saved);
       }
       cEditId = null;
