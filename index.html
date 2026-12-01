@@ -951,6 +951,8 @@ table.edit-table{min-width:520px}
 /* month calendar summary text */
 .day .dsum{font-size:13px;font-weight:800;color:#5a4f36;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .day .dmem{font-size:13px;font-weight:750;color:#6b5b3e;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v2.6.1 — 날짜 칸 📌 완료/전체 배지 */
+.day .dtask{display:inline-block;max-width:100%;font-size:12.5px;font-weight:800;color:#8A6A15;background:#FFF3C4;border:1px solid #F3DF9C;border-radius:6px;padding:0 4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .day.month-other{opacity:.45}
 .day .cnt{display:block}
 
@@ -1983,6 +1985,36 @@ td,td.tl{font-size:16px}
 /* =================================================================
    v2.6.0 — 메모 되돌리기·저장함 · 주간 손글씨 미리보기 · 팝업 폭
    ================================================================= */
+
+/* =================================================================
+   v2.6.1 — S펜 옆면 지우개 버튼 보완 (우클릭 비트 인식 · 우클릭 메뉴 차단 · pointercancel 마무리)
+   ================================================================= */
+
+/* v2.6.1 — 시트에서 온 굵은 글씨(**...**)를 노란 하이라이트 + 굵게 */
+.hl-cell .hl-view{
+  display:block;padding:4px 6px;font-size:13px;font-weight:650;line-height:1.25;color:var(--ink);
+  border:1px solid transparent;border-radius:7px;text-align:center;word-break:keep-all;cursor:text;
+}
+.hl-cell.tl .hl-view{text-align:left;font-weight:800}
+.hl-cell .hl-view:hover{background:#FFFCF0;border-color:#F5E8C5}
+.hl-cell .hl-view mark.hl-bold{
+  background:#FFE69A;color:var(--ink);font-weight:800;border-radius:4px;padding:0 2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.hl-cell input{display:none}
+.hl-cell.editing .hl-view{display:none}
+.hl-cell.editing input{display:block}/* 여러 줄 칸(시트에서 줄바꿈된 셀) — 모양은 입력칸과 같게 */
+#roomTable textarea[data-raw],#jeondamTable textarea[data-raw]{
+  width:100%;min-width:0;border:1px solid transparent;background:transparent;border-radius:7px;
+  padding:4px 6px;font-size:13px;font-weight:650;color:var(--ink);font-family:inherit;line-height:1.3;
+  resize:none;overflow:hidden;text-align:center;min-height:24px;display:block;
+}
+#roomTable td.tl textarea[data-raw],#jeondamTable td.tl textarea[data-raw]{text-align:left}
+#roomTable textarea[data-raw]:hover,#jeondamTable textarea[data-raw]:hover{background:#FFFCF0;border-color:#F5E8C5}
+#roomTable textarea[data-raw]:focus,#jeondamTable textarea[data-raw]:focus{outline:none;background:#fff;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+#roomTable .hl-cell textarea[data-raw],#jeondamTable .hl-cell textarea[data-raw],
+#roomTable tr td.hl-cell:not(.editing) textarea[data-raw],#jeondamTable tr td.hl-cell:not(.editing) textarea[data-raw]{display:none}
+#roomTable td.hl-cell.editing textarea[data-raw],#jeondamTable td.hl-cell.editing textarea[data-raw]{display:block}
 .tool:disabled{opacity:.4;cursor:default}
 .wd-thumb{width:100%;margin-top:4px;border:1px solid var(--line-soft);border-radius:8px;background:#fff;display:block}
 .dm-thumb{width:100%;margin-top:7px;border:1px solid var(--line-soft);border-radius:10px;background:#fff;display:block}
@@ -2301,7 +2333,7 @@ td.c-sum{font-weight:700}
 
           <section class="card todo-card">
             <div class="card-head" style="margin-bottom:6px">
-              <div class="card-title"><span class="ic">📌</span>오늘 할 일</div>
+              <div class="card-title"><span class="ic">🔔</span>오늘 할 일</div>
               <span class="todo-badge" id="taskCount">1 / 3</span>
             </div>
             <div class="todo-list" id="taskList"></div>
@@ -2633,7 +2665,7 @@ td.c-sum{font-weight:700}
           <tbody id="jeondamBody"></tbody>
         </table>
       </div>
-      <div class="tbl-foot"><span id="jeonNote">6교시</span></div>
+      <div class="tbl-foot"><span id="jeonNote">6교시</span><span class="muted"> · 굵은 글씨는 노란색으로 보여요</span></div>
     </section>
 
     <section class="card" style="margin-top:14px">
@@ -2647,7 +2679,7 @@ td.c-sum{font-weight:700}
           <tbody id="roomBody"></tbody>
         </table>
       </div>
-      <div class="tbl-foot"><span id="roomNote">3개 특별실</span></div>
+      <div class="tbl-foot"><span id="roomNote">3개 특별실</span><span class="muted"> · 굵은 글씨는 노란색으로 보여요</span></div>
     </section>
 
   </section>
@@ -2916,7 +2948,7 @@ td.c-sum{font-weight:700}
       <div class="set-row">
         <div class="lb">시트에서 읽는 탭<small>학생 명단·기초자료와 학교 계정·특별실 비밀번호·잠금 비번</small></div>
         <div class="right">
-          <span class="hd-chip" id="sheetTabsChip">학생기초자료 · 정보</span>
+          <span class="hd-chip" id="sheetTabsChip">학생기초자료 · 정보 · 전담·특별실</span>
           <span class="hd-chip" id="sheetStateChip">미연결</span>
         </div>
       </div>
@@ -2961,7 +2993,7 @@ td.c-sum{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.6.0</span>
+          <span class="hd-chip blue">v2.6.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4107,12 +4139,15 @@ td.c-sum{font-weight:700}
     return base;
   }
 
-  /* S펜 옆면 버튼(지우개) — buttons 32(5번 버튼) 또는 pointerType "eraser" */
+  /* S펜 옆면 버튼(지우개)
+     v2.6.1 — 갤럭시탭 S10+ / 삼성 인터넷에서 옆면 버튼이 우클릭 비트(buttons 2, button 2)로
+     들어오는 경우까지 지우개로 인식. pointerType "eraser", buttons 32(5번 버튼), button 5 유지. */
   function isEraseInput(e){
     if(!e) return false;
     if(e.pointerType === "eraser") return true;
     if((e.buttons & 32) === 32) return true;
     if(e.button === 5) return true;
+    if(e.pointerType === "pen" && ((e.buttons & 2) === 2 || e.button === 2)) return true;
     return false;
   }
 
@@ -4181,8 +4216,18 @@ td.c-sum{font-weight:700}
     cv.addEventListener("pointerdown", onDown);
     cv.addEventListener("pointermove", onMove);
     cv.addEventListener("pointerup", onUp);
-    cv.addEventListener("pointercancel", onUp);
+    cv.addEventListener("pointercancel", onCancel);
     cv.addEventListener("pointerleave", onUp);
+    /* v2.6.1 — S펜 옆면 버튼을 누른 채 그릴 때 브라우저 우클릭 메뉴가 뜨지 않도록 */
+    cv.addEventListener("contextmenu", function(e){ e.preventDefault(); }, {passive:false});
+  }
+
+  /* v2.6.1 — pointercancel로 끊긴 획도 안전하게 마무리 (꼬인 획 정리) */
+  function onCancel(e){
+    try{
+      if(e && e.pointerId != null && cv && cv.hasPointerCapture && cv.hasPointerCapture(e.pointerId)) cv.releasePointerCapture(e.pointerId);
+    }catch(err){}
+    onUp();
   }
 
   function clearMemo(){
@@ -4342,7 +4387,7 @@ td.c-sum{font-weight:700}
       return h +
         '<div class="wd-sec"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
         '<div class="wd-sec"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
-        '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · ✓ 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
+        '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · 🔔 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec"><div class="wd-lbl">메모</div>' +
           '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="메모 없음" aria-label="' + koDate(key) + ' 메모">' +
           (rec.strokes && rec.strokes.length ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
@@ -4376,6 +4421,9 @@ td.c-sum{font-weight:700}
       var rec = dayOf(key);
       var isSchool = wd !== 0 && wd !== 6;
       var inner = '<span class="dn">' + dt.getDate() + '</span>';
+      /* v2.6.1 — 그 날 할 일이 있으면 📌 완료/전체 배지 */
+      var taskBadge = (rec && rec.tasks && rec.tasks.length)
+        ? '🔔 ' + rec.tasks.filter(function(t){ return t.done; }).length + '/' + rec.tasks.length : '';
       if(isSchool && rec){
         var c = attCounts(key);
         var marks = ["late","early","abs","field"].filter(function(k){ return c[k] > 0; });
@@ -4394,6 +4442,7 @@ td.c-sum{font-weight:700}
       } else {
         inner += '<span class="dsum">휴일</span>';
       }
+      if(taskBadge) inner += '<span class="dtask">' + taskBadge + '</span>';
       return '<div class="' + cls + '" data-day="' + key + '" role="button" tabindex="0" aria-label="' + koDate(key) + ' 일지 열기">' + inner + '</div>';
     }).join("");
     $("#monthCal").innerHTML = html;
@@ -4485,7 +4534,7 @@ td.c-sum{font-weight:700}
       }).join("") +
       '<div class="dm-add"><input id="dmNoticeNew" type="text" maxlength="40" placeholder="알림장 추가" aria-label="알림장 추가"><button data-dm="addn" type="button">추가</button></div></div>';
 
-    h += '<div class="dm-sec"><h3>✓ 할 일 <span class="badge-soft">' + r.tasks.filter(function(t){ return t.done; }).length + '/' + r.tasks.length + '</span></h3>' +
+    h += '<div class="dm-sec"><h3>🔔 할 일 <span class="badge-soft">' + r.tasks.filter(function(t){ return t.done; }).length + '/' + r.tasks.length + '</span></h3>' +
       r.tasks.map(function(t, i){
         return '<div class="dm-item" data-ti="' + i + '"><button class="cb' + (t.done ? " on" : "") + '" data-dmt="' + i + '" type="button" style="width:15px;height:15px;border-radius:5px;border:1.5px solid ' + (t.done ? "#7CC091" : "#DCCB9E") + ';background:' + (t.done ? "#7CC091" : "#fff") + ';color:#fff;font-size:8px;line-height:1;padding:0;cursor:pointer" aria-pressed="' + t.done + '">' + (t.done ? "✓" : "") + '</button>' +
           '<input type="text" value="' + esc(t.t) + '" placeholder="할 일" aria-label="할 일">' +
@@ -5217,27 +5266,145 @@ td.c-sum{font-weight:700}
       ? DB.info.rooms.map(function(c){ return credCard(c, "room"); }).join("")
       : '<div class="dm-empty" style="padding:18px 0">등록된 비밀번호가 없어요. 오른쪽 위 <b>+ 비밀번호 추가</b>로 넣을 수 있어요.</div>';
 
-    $("#roomBody").innerHTML = DB.info.roomTable.map(function(r, i){
-      return '<tr data-ri="' + i + '"><td class="tl"><input data-k="name" type="text" value="' + esc(r.name) + '" placeholder="특별실" aria-label="특별실 이름"></td>' +
-        r.days.map(function(v, di){
-          return '<td><input data-k="d' + di + '" type="text" value="' + esc(v) + '" placeholder="—" aria-label="' + DOW[di+1] + '요일"></td>';
-        }).join("") +
-        '<td><button class="rowx" data-rrowdel="' + i + '" type="button" aria-label="행 삭제">✕</button></td></tr>';
-    }).join("");
-    $("#roomNote").textContent = DB.info.roomTable.length + "개 특별실";
-
-    $("#jeondamBody").innerHTML = DB.info.jeonTable.map(function(r, i){
-      return '<tr data-ji="' + i + '"><td class="tl"><input data-k="name" type="text" value="' + esc(r.name) + '" placeholder="교시" aria-label="교시"></td>' +
-        r.days.map(function(v, di){
-          return '<td><input data-k="d' + di + '" type="text" value="' + esc(v) + '" placeholder="—" aria-label="' + DOW[di+1] + '요일 전담"></td>';
-        }).join("") +
-        '<td><button class="rowx" data-jrowdel="' + i + '" type="button" aria-label="행 삭제">✕</button></td></tr>';
-    }).join("");
-    $("#jeonNote").textContent = DB.info.jeonTable.length + "교시";
+    renderRooms();
+    renderJeondam();
 
     $("#backupEveryChip") && ($("#backupEveryChip").textContent = backupIntervalLabel());
     $("#backupLastChip") && ($("#backupLastChip").textContent = "마지막 " + timeLabel(DB.settings.lastBackup));
     renderSyncNotes();
+  }
+
+  /* ============================================================
+     전담 · 특별실 시간표 (v2.6.1)
+     · 시트 '전담 및 특별실' 탭에서 받은 jeondam / rooms 를 표로 그립니다.
+     · 굵은 글씨는 **...** 로 오고, 노란 하이라이트 + 굵게 보여 줍니다.
+       칸을 누르면 그대로(마커 포함) 고칠 수 있어요.
+     ============================================================ */
+  function boldMarksHtml(v){
+    return String(v == null ? "" : v).split("**").map(function(part, i){
+      if(!part) return "";
+      var t = esc(part).replace(/\n/g, "<br>");
+      return (i % 2 === 1) ? '<mark class="hl-bold">' + t + '</mark>' : t;
+    }).join("");
+  }
+  function schedCellHtml(v, attrs, tdClass, ph){
+    var raw = String(v == null ? "" : v);
+    var multi = raw.indexOf("\n") >= 0;
+    var field = multi
+      ? '<textarea ' + attrs + ' rows="1" data-raw="' + esc(raw) + '" placeholder="' + esc(ph || "—") + '"></textarea>'
+      : '<input ' + attrs + ' type="text" value="' + esc(raw) + '" placeholder="' + esc(ph || "—") + '">';
+    var cls = tdClass || "";
+    if(raw.indexOf("**") < 0) return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + field + '</td>';
+    return '<td class="hl-cell' + (cls ? ' ' + cls : '') + '"><div class="hl-view">' + boldMarksHtml(raw) + '</div>' + field + '</td>';
+  }
+  /* 여러 줄 칸은 높이를 글자에 맞춤 (입력할 때도) */
+  function autoGrowSched(root){
+    if(!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("textarea[data-raw]"), function(ta){
+      if(!ta.dataset.init){ ta.value = ta.dataset.raw || ""; ta.dataset.init = "1"; }
+      ta.style.height = "auto";
+      ta.style.height = (ta.scrollHeight || 24) + "px";
+    });
+  }
+  function renderRooms(){
+    var body = $("#roomBody"); if(!body) return;
+    var rows = DB.info.roomTable || [];
+    body.innerHTML = rows.map(function(r, i){
+      return '<tr data-ri="' + i + '">' +
+        schedCellHtml(r.name, 'data-k="name" aria-label="특별실 이름"', "tl", "특별실") +
+        (r.days || []).map(function(v, di){
+          return schedCellHtml(v, 'data-k="d' + di + '" aria-label="' + DOW[di+1] + '요일"', "", "—");
+        }).join("") +
+        '<td><button class="rowx" data-rrowdel="' + i + '" type="button" aria-label="행 삭제">✕</button></td></tr>';
+    }).join("");
+    var note = $("#roomNote");
+    if(note) note.textContent = rows.length + "개 특별실";
+    autoGrowSched(body);
+  }
+  function renderJeondam(){
+    var body = $("#jeondamBody"); if(!body) return;
+    var rows = DB.info.jeonTable || [];
+    body.innerHTML = rows.map(function(r, i){
+      return '<tr data-ji="' + i + '">' +
+        schedCellHtml(r.name, 'data-k="name" aria-label="교시"', "tl", "교시") +
+        (r.days || []).map(function(v, di){
+          return schedCellHtml(v, 'data-k="d' + di + '" aria-label="' + DOW[di+1] + '요일 전담"', "", "—");
+        }).join("") +
+        '<td><button class="rowx" data-jrowdel="' + i + '" type="button" aria-label="행 삭제">✕</button></td></tr>';
+    }).join("");
+    var note = $("#jeonNote");
+    if(note) note.textContent = rows.length + "교시";
+    autoGrowSched(body);
+  }
+
+  /* 굵게 칸 — 누르면 입력칸으로 바뀌고, 벗어나면 다시 하이라이트로 */
+  function refreshHlCell(td){
+    if(!td || !td.classList || !td.classList.contains("hl-cell")) return;
+    var inp = td.querySelector("input,textarea");
+    if(!inp) return;
+    var raw = inp.value;
+    if(raw.indexOf("**") < 0){
+      td.classList.remove("hl-cell", "editing");
+      var vOld = td.querySelector(".hl-view"); if(vOld) vOld.remove();
+      return;
+    }
+    var view = td.querySelector(".hl-view");
+    if(!view){ view = document.createElement("div"); view.className = "hl-view"; td.insertBefore(view, inp); }
+    view.innerHTML = boldMarksHtml(raw);
+  }
+  function bindSchedHighlight(tbody){
+    if(!tbody || tbody.__hlBound) return;
+    tbody.__hlBound = true;
+    tbody.addEventListener("click", function(e){
+      var td = e.target.closest ? e.target.closest("td.hl-cell") : null;
+      if(!td) return;
+      var inp = td.querySelector("input,textarea"); if(!inp) return;
+      td.classList.add("editing");
+      inp.focus();
+      try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(err){}
+    });
+    tbody.addEventListener("focusin", function(e){
+      var td = e.target.closest ? e.target.closest("td.hl-cell") : null;
+      if(td) td.classList.add("editing");
+    });
+    tbody.addEventListener("focusout", function(e){
+      var td = e.target.closest ? e.target.closest("td.hl-cell") : null;
+      if(!td) return;
+      td.classList.remove("editing");
+      refreshHlCell(td);
+    });
+    tbody.addEventListener("input", function(e){
+      var inp = e.target.closest ? e.target.closest("[data-k]") : null;
+      if(!inp) return;
+      if(inp.tagName === "TEXTAREA") autoGrowSched(inp.parentNode);
+      var tr = inp.closest("tr"); if(!tr) return;
+      var isRoom = tr.hasAttribute("data-ri");
+      var idx = Number(isRoom ? tr.dataset.ri : tr.dataset.ji);
+      var rows = isRoom ? (DB.info.roomTable || []) : (DB.info.jeonTable || []);
+      var row = rows[idx]; if(!row) return;
+      var k = inp.dataset.k;
+      if(k === "name") row.name = inp.value.trim();
+      else { row.days = row.days || []; row.days[Number(k.slice(1))] = inp.value.trim(); }
+      save();
+    });
+  }
+
+  /* 시트 응답 → DB.info.jeonTable / DB.info.roomTable */
+  function applySchedRows(rows, kind){
+    if(Object.prototype.toString.call(rows) !== "[object Array]" || !rows.length) return 0;
+    var out = [], n = 0;
+    rows.forEach(function(r){
+      if(!r) return;
+      var name = String(kind === "rooms" ? (r.room || r.name || "") : (r.p || r.name || "")).trim();
+      var days = [r.mon, r.tue, r.wed, r.thu, r.fri].map(function(v){ return String(v == null ? "" : v).trim(); });
+      var any = days.filter(function(v){ return v; }).length;
+      if(!name && !any) return;
+      out.push({name:name, days:days});
+      n += any;
+    });
+    if(!out.length) return 0;
+    if(kind === "rooms") DB.info.roomTable = out; else DB.info.jeonTable = out;
+    return n;
   }
 
   function renderSyncNotes(){
@@ -5304,10 +5471,15 @@ td.c-sum{font-weight:700}
       if(window.__classlog) window.__classlog.students = DB.students;
     }
     var infoN = applyInfoRows(payload.info || payload.sheetInfo);
+    /* v2.6.1 — 시트 '전담 및 특별실' 탭의 두 시간표 */
+    var schN = 0;
+    schN += applySchedRows(payload.jeondam, "jeondam");
+    schN += applySchedRows(payload.rooms, "rooms");
     var lock = String(payload.lockPw || "").replace(/\D/g, "").slice(0, 8);
     if(lock) DB.settings.pw = lock;
     if(payload.rosterSheet) DB.meta.rosterSheet = payload.rosterSheet;
     if(payload.infoSheet) DB.meta.infoSheet = payload.infoSheet;
+    if(payload.specialSheet) DB.meta.specialSheet = payload.specialSheet;
 
     /* ---- 업무 캘린더 일정 ---- */
     var evN = 0, todayN = 0;
@@ -5341,7 +5513,7 @@ td.c-sum{font-weight:700}
       toast("(시안 미리보기) " + (DB.meta.rosterSheet || SHEET_ROSTER) + " " + n + "명 · " +
             (DB.meta.infoSheet || SHEET_INFO) + " " + infoN + "항목" + (lock ? " · 잠금 비번 반영" : ""));
     }
-    return { students:n, info:infoN, events:evN, today:todayN, found:DB.meta.calFound !== false };
+    return { students:n, info:infoN, events:evN, today:todayN, sched:schN, found:DB.meta.calFound !== false };
   }
 
   function jsonpGet(url, cb, done){
@@ -5489,6 +5661,7 @@ td.c-sum{font-weight:700}
     var parts = [];
     if(r.students) parts.push("학생 " + r.students + "명");
     if(r.info) parts.push("정보 " + r.info + "항목");
+    if(r.sched) parts.push("전담·특별실 " + r.sched + "칸");
     parts.push("업무 일정 " + (r.events || 0) + "건");
     var msg = "🔄 동기화 완료 · " + parts.join(" · ");
     if(r.today) msg += " · 오늘 " + r.today + "건";
@@ -7252,9 +7425,12 @@ td.c-sum{font-weight:700}
     $("#cmCancel").addEventListener("click", function(){ closeModal("#credModal"); });
     $("#cmSave").addEventListener("click", saveCred);
     $("#infoSync").addEventListener("click", function(){ pullSheet("info"); });
+    /* v2.6.1 — 굵게(**) 칸: 누르면 편집, 벗어나면 노란 하이라이트로 */
+    bindSchedHighlight($("#roomBody"));
+    bindSchedHighlight($("#jeondamBody"));
 
     $("#roomBody").addEventListener("change", function(e){
-      var inp = e.target.closest("input[data-k]"); if(!inp) return;
+      var inp = e.target.closest("input[data-k],textarea[data-k]"); if(!inp) return;
       var i = Number(inp.closest("tr").dataset.ri), k = inp.dataset.k;
       var row = DB.info.roomTable[i]; if(!row) return;
       if(k === "name") row.name = inp.value.trim();
@@ -7271,7 +7447,7 @@ td.c-sum{font-weight:700}
       save(); renderInfo(); toast("특별실 줄을 추가했어요.");
     });
     $("#jeondamBody").addEventListener("change", function(e){
-      var inp = e.target.closest("input[data-k]"); if(!inp) return;
+      var inp = e.target.closest("input[data-k],textarea[data-k]"); if(!inp) return;
       var i = Number(inp.closest("tr").dataset.ji), k = inp.dataset.k;
       var row = DB.info.jeonTable[i]; if(!row) return;
       if(k === "name") row.name = inp.value.trim();
