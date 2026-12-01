@@ -1546,9 +1546,10 @@ table.stu-table{min-width:1420px !important;}
 .att-cal-cell.sat .att-cal-top{color:#4975B8;}
 .att-cal-items{display:flex;flex-direction:column;gap:2.5px;min-width:0;}
 .att-cal-tag{
-  display:block;font-size:12.5px;font-weight:700;line-height:1.25;
-  padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;line-height:1.25;
+  padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;
 }
+.att-cal-tag .t-name{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;}
 .att-cal-tag.abs{background:var(--abs-bg);color:var(--abs-ink);}
 .att-cal-tag.late{background:var(--late-bg);color:var(--late-ink);}
 .att-cal-tag.early{background:var(--early-bg);color:var(--early-ink);}
@@ -1936,6 +1937,7 @@ td,td.tl{font-size:15.5px}
 /* 오른쪽 — 선택한 학생 타임라인 */
 .cn-main{padding:12px 14px 14px}
 .cn-main-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cn-head-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cn-main-title{display:flex;align-items:baseline;gap:6px;min-width:0}
 .cn-main-title b{font-size:16.5px;font-weight:700;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cn-main-title .muted{font-size:12.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
@@ -2315,18 +2317,21 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 }
 @media (max-width:430px){
   .att-hol-dot{font-size:8.5px;}
-  .att-cal-tag{font-size:11px;padding:1px 2px;}
+  /* v2.7.2 — 이름 오른쪽 🗂️ 자리를 비우려고 칸 여백을 조금 줄입니다(넘침 없이 이름이 다 보이게) */
+  .att-cal-grid{gap:3px;}
+  .att-cal-cell{padding:4px 1px;}
+  .att-cal-tag{font-size:10.5px;padding:1px 0;gap:1px;}
 }
 /* 달력 칸이 좁아지면 이름만 — 사유는 눌러서 보거나 마우스를 올리면 나와요 */
 @media (max-width:860px){ .att-cal-tag .t-sub{display:none;} }
 
-/* v2.7.1 — 월별 출결 달력: 그 날 출결의 증빙서류가 모두 끝났으면 날짜 줄 오른쪽에 🗂️ */
+/* v2.7.2 — 월별 출결 달력: 증빙서류까지 끝난 출결 건은 그 학생 이름 오른쪽에 🗂️ (건건이) */
 .att-doc-done{
-  margin-left:auto;flex:0 0 auto;font-size:13.5px;line-height:1;
+  margin-left:auto;flex:0 0 auto;font-size:11.5px;line-height:1;
   padding-left:2px;opacity:.95;font-style:normal;
 }
-@media (max-width:720px){ .att-doc-done{font-size:11px;padding-left:1px;} }
-@media (max-width:430px){ .att-doc-done{font-size:10px;padding-left:0;} }
+@media (max-width:720px){ .att-doc-done{font-size:10px;padding-left:1px;} }
+@media (max-width:430px){ .att-doc-done{font-size:8.5px;padding-left:0;margin-right:-1px;} }
 /* 달력 카드 머리말의 🗂️ 안내는 좁은 화면에서 줄을 바꿔 넘치지 않게 */
 .att-doc-legend{font-style:normal;font-size:13px;line-height:1;}
 @media (max-width:720px){
@@ -2803,7 +2808,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   <section class="view" id="view-att">
     <section class="card att-cal-card" style="margin-bottom:14px">
       <div class="card-head">
-        <div class="card-title"><span class="ic">🗓️</span>월별 출결 달력 <span class="muted">날짜를 누르면 그 날 출결이 자세히 열려요 · <em class="att-doc-legend">🗂️</em> 서류까지 끝난 날</span></div>
+        <div class="card-title"><span class="ic">🗓️</span>월별 출결 달력 <span class="muted">날짜를 누르면 그 날 출결이 자세히 열려요 · <em class="att-doc-legend">🗂️</em> 서류까지 끝난 건</span></div>
         <div class="head-right">
           <div class="week-nav2" aria-label="달력 월 이동">
             <button class="icon-btn" id="attCalPrev" type="button" aria-label="이전 달">‹</button>
@@ -2958,7 +2963,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       <section class="card cn-main">
         <div class="cn-main-head">
           <div class="cn-main-title"><b id="counselTitle">📋 전체 최근 기록</b><span class="muted" id="counselCount">0건</span></div>
-          <button class="btn-mini" id="counselAddHere" type="button">＋ 기록 추가</button>
+          <span class="cn-head-btns">
+            <button class="btn-mini ghost" id="counselPageSizeBtn" type="button" title="한 쪽에 보여 줄 기록 수">10건씩 보기</button>
+            <button class="btn-mini" id="counselAddHere" type="button">＋ 기록 추가</button>
+          </span>
         </div>
         <div class="cn-mobile-pick">
           <select id="counselStuSelect" aria-label="학생 선택"></select>
@@ -2995,6 +3003,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           </div>
         </div>
         <div id="counselList" class="cn-list"></div>
+        <div class="att-pager" id="counselPager">
+          <span class="pg-info" id="counselPageInfo">—</span>
+          <span class="pg-nums" id="counselPageNums"></span>
+        </div>
       </section>
     </div>
   </section>
@@ -3383,7 +3395,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.1</span>
+          <span class="hd-chip blue">v2.7.2</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5404,17 +5416,19 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var hol = !!KR_HOLIDAYS[iso];
       var atts = attEntriesForDate(iso);
       var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + ((dow===0 || hol) ? " sun wknd" : dow===6 ? " sat wknd" : "");
-      /* v2.7.1 — 그 날 모든 출결 기록의 증빙서류(서류·신청서·보고서)가 끝났는지 */
-      var docsDone = atts.length > 0 && !atts.some(function(a){ return isDocMissing(a); });
+      /* v2.7.2 — 증빙서류(서류·신청서·보고서)까지 끝난 건은 그 학생 이름 오른쪽에 🗂️ */
       var tags = atts.slice(0, 3).map(function(a){
         var nm = nameOf(a.no);
         var shortSub = (a.sub || STATUS[a.s].label).split(/\s+/)[0];
-        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + (a.sub || STATUS[a.s].label) + ")" + (a.reason ? " · " + a.reason : "")) + '">' + esc(nm) + '<span class="t-sub">(' + esc(shortSub) + ')</span></span>';
+        var docOk = !isDocMissing(a);
+        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + (a.sub || STATUS[a.s].label) + ")" + (a.reason ? " · " + a.reason : "") + (docOk ? " · 서류까지 끝남" : "")) + '">' +
+          '<span class="t-name">' + esc(nm) + '<span class="t-sub">(' + esc(shortSub) + ')</span></span>' +
+          (docOk ? '<em class="att-doc-done" title="증빙서류까지 끝남" aria-label="증빙서류까지 끝남">🗂️</em>' : '') +
+        '</span>';
       }).join("");
       if(atts.length > 3) tags += '<span class="att-cal-more">+' + (atts.length - 3) + '명</span>';
       html += '<button class="' + cls + '" data-attdate="' + iso + '" type="button">' +
-        '<div class="att-cal-top"><span>' + d.getDate() + '</span>' + (hol ? '<em class="att-hol-dot">공휴일</em>' : '') +
-          (docsDone ? '<em class="att-doc-done" title="증빙서류 모두 완료" aria-label="증빙서류 모두 완료">🗂️</em>' : '') + '</div>' +
+        '<div class="att-cal-top"><span>' + d.getDate() + '</span>' + (hol ? '<em class="att-hol-dot">공휴일</em>' : '') + '</div>' +
         '<div class="att-cal-items">' + tags + '</div>' +
       '</button>';
     }
@@ -5449,25 +5463,28 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     }).join("") : '<div class="dm-empty" style="padding:20px 0">등록된 출결 특이사항이 없어요. 위 버튼으로 바로 추가할 수 있어요.</div>';
     modal.hidden = false;
   }
-  /* 출결 기록 쪽수 넘기기 — 1~10 / 28건 · ‹ 1 2 3 › */
-  function renderAttPager(total, shownCount){
-    var info = $("#attPageInfo"), nums = $("#attPageNums");
+  /* 쪽수 넘기기 — 1~10 / 28건 · ‹ 1 2 3 › (출결 기록·상담 공통) */
+  function renderPager(infoSel, numSel, page, pageSize, total, shownCount){
+    var info = $(infoSel), nums = $(numSel);
     if(!info || !nums) return;
     if(!total){ info.textContent = "0건"; nums.innerHTML = ""; return; }
-    var size = attPageSize > 0 ? attPageSize : total;
-    var from = (attPage - 1) * size + 1;
+    var size = pageSize > 0 ? pageSize : total;
+    var from = (page - 1) * size + 1;
     var to = from + Math.max(0, shownCount) - 1;
     info.textContent = from + "~" + to + " / " + total + "건";
-    var pages = attPageSize > 0 ? Math.max(1, Math.ceil(total / attPageSize)) : 1;
+    var pages = pageSize > 0 ? Math.max(1, Math.ceil(total / pageSize)) : 1;
     if(pages <= 1){ nums.innerHTML = ""; return; }
-    var start = Math.max(1, Math.min(attPage - 2, pages - 4));
+    var start = Math.max(1, Math.min(page - 2, pages - 4));
     var end = Math.min(pages, start + 4);
-    var html = '<button data-pg="' + (attPage - 1) + '" type="button" aria-label="이전 쪽"' + (attPage <= 1 ? " disabled" : "") + '>‹</button>';
+    var html = '<button data-pg="' + (page - 1) + '" type="button" aria-label="이전 쪽"' + (page <= 1 ? " disabled" : "") + '>‹</button>';
     for(var i = start; i <= end; i++){
-      html += '<button data-pg="' + i + '" class="' + (i === attPage ? "on" : "") + '" type="button"' + (i === attPage ? ' aria-current="page"' : "") + '>' + i + '</button>';
+      html += '<button data-pg="' + i + '" class="' + (i === page ? "on" : "") + '" type="button"' + (i === page ? ' aria-current="page"' : "") + '>' + i + '</button>';
     }
-    html += '<button data-pg="' + (attPage + 1) + '" type="button" aria-label="다음 쪽"' + (attPage >= pages ? " disabled" : "") + '>›</button>';
+    html += '<button data-pg="' + (page + 1) + '" type="button" aria-label="다음 쪽"' + (page >= pages ? " disabled" : "") + '>›</button>';
     nums.innerHTML = html;
+  }
+  function renderAttPager(total, shownCount){
+    renderPager("#attPageInfo", "#attPageNums", attPage, attPageSize, total, shownCount);
   }
 
   function renderAtt(){
@@ -5661,6 +5678,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
      ⑤ 상담
      ============================================================ */
   var cFilter = null, cTargetFilter = "all", cEditId = null, cSearchQ = "";
+  /* v2.7.2 — 상담 최근 기록도 한 쪽에 10건씩 (쪽수 넘기기) */
+  var cPage = 1, cPageSize = 10;
   var C_TYPES = ["학생 면담", "학부모 통화", "출결 연락", "생활 지도", "기타"];
   /* v2.7.0 — 상담은 ‘종류(방법)’와 ‘주제’로 나눠 적어요 (예전 기록의 type 은 그대로 읽습니다) */
   var C_METHODS = ["면담", "전화", "메시지", "기타"];
@@ -5782,7 +5801,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       }
     }
 
-    /* 왼쪽 학생 목록 (기록 있는 학생 우선) */
+    /* 왼쪽 학생 목록 — v2.7.2: 상담을 넣고 지워도 줄이 움직이지 않게 늘 번호 순서 */
     var byStu = {};
     all.forEach(function(r){ (byStu[r.no] = byStu[r.no] || []).push(r); });
     var host = $("#counselStudents");
@@ -5792,17 +5811,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         if(String(s.name).toLowerCase().indexOf(cSearchQ) >= 0) return true;
         return hit.some(function(r){ return r.no === s.no; });
       });
-      list.sort(function(a, b){
-        var ra = byStu[a.no] || [], rb = byStu[b.no] || [];
-        if(ra.length && !rb.length) return -1;
-        if(!ra.length && rb.length) return 1;
-        if(ra.length && rb.length){
-          var ka = counselISO(ra[0]) || "", kb = counselISO(rb[0]) || "";
-          if(ka !== kb) return ka < kb ? 1 : -1;
-          if(ra.length !== rb.length) return rb.length - ra.length;
-        }
-        return a.no - b.no;
-      });
+      list.sort(function(a, b){ return a.no - b.no; });
       host.innerHTML =
         '<button class="cn-stu' + (cFilter === null ? " on" : "") + '" data-cno="all" type="button">' +
           '<span class="cn-av all">📋</span>' +
@@ -5875,12 +5884,20 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     });
     var countEl = $("#counselCount");
     if(countEl) countEl.textContent = vis.length + "건";
+    /* v2.7.2 — 한 쪽에 10건씩 넘겨 보기 (고정한 후속 기록은 위 박스에 그대로) */
+    var pageCount = cPageSize > 0 ? Math.max(1, Math.ceil(vis.length / cPageSize)) : 1;
+    if(cPage > pageCount) cPage = pageCount;
+    if(cPage < 1) cPage = 1;
+    var pageFrom = cPageSize > 0 ? (cPage - 1) * cPageSize : 0;
+    var shownVis = cPageSize > 0 ? vis.slice(pageFrom, pageFrom + cPageSize) : vis;
     var empty;
     if(cFilter !== null) empty = "이 학생의 기록이 아직 없어요.<br>＋ " + esc(nameOf(cFilter)) + " 기록 추가로 남겨 보세요.";
     else if(DB.counsel.length) empty = "조건에 맞는 기록이 없어요.<br>검색어나 필터를 바꿔 보세요.";
     else empty = "아직 상담 기록이 없어요.<br>＋ 새 상담으로 첫 기록을 남겨 보세요.";
-    $("#counselList").innerHTML = vis.length ? vis.map(counselCard).join("")
+    $("#counselList").innerHTML = shownVis.length ? shownVis.map(counselCard).join("")
       : '<div class="stu-empty"><span class="big-ic">💬</span>' + empty + '</div>';
+    renderPager("#counselPageInfo", "#counselPageNums", cPage, cPageSize, vis.length, shownVis.length);
+    if($("#counselPageSizeBtn")) $("#counselPageSizeBtn").textContent = cPageSize > 0 ? (cPageSize + "건씩 보기") : "전체 보기";
 
     /* 오늘 메모에 태그된 학생 */
     var tags2 = [];
@@ -5895,9 +5912,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     }).join("") || '<span class="tag-empty">오늘 메모에 태그가 없어요</span>';
   }
 
-  /* 상담 내역 엑셀(CSV) 통계 — 다면평가·학교폭력 실적 제출용 (v2.7.0)
+  /* 상담 내역 엑셀(CSV) 통계 — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v2.7.2)
      · 지금 보고 있는 목록(학생 선택·대상·검색)을 그대로 내보냅니다
-     · 이름은 강○준처럼 가운데를 가리고, 맨 위에 통계 요약을 붙여요 */
+     · 이름은 강○준처럼 가운데를 가리고, 맨 위에 통계 요약을 붙여요
+     · v2.7.2 — 상담 내용(본문)과 본문에서 자동으로 만든 제목·후속 메모는 빼고
+       날짜·번호·이름·대상·종류·주제·완료여부만 내보냅니다 (내용이 파일에 남지 않게) */
   function maskName(name){
     var s = String(name == null ? "" : name).trim();
     if(s.length <= 1) return s;
@@ -5973,9 +5992,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       .forEach(function(no){ rows.push([no, maskName(nameOf(no)), byStu[no]]); });
     rows.push([""]);
 
-    /* 상세 내역 — 최근 날짜부터 */
+    /* 상세 내역 — 최근 날짜부터 · v2.7.2: 상담 내용·제목·후속 메모 문장은 넣지 않습니다 */
     rows.push(["[상담 상세 내역]"]);
-    rows.push(["날짜", "번호", "이름", "대상", "종류", "주제", "제목", "내용", "후속조치", "완료여부"]);
+    rows.push(["날짜", "번호", "이름", "대상", "종류", "주제", "완료여부"]);
     list.forEach(function(r){
       rows.push([
         counselISO(r) || String(r.date || ""),
@@ -5984,9 +6003,6 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         targetOfCounsel(r) === "parent" ? "학부모" : "학생",
         counselMethodOf(r),
         counselTopicOf(r) || "—",
-        r.title || "",
-        String(r.body || "").replace(/\r?\n/g, " "),
-        r.next || "",
         isFollow(r) ? "미완료(후속 필요)" : "완료"
       ]);
     });
@@ -6003,7 +6019,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       a.download = "상담통계_" + TODAY_ISO + ".csv";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
-      toast("상담 통계 " + list.length + "건을 엑셀(CSV)로 내보냈어요.");
+      toast("상담 통계 " + list.length + "건을 엑셀(CSV)로 내보냈어요. (상담 내용은 빼고)");
     }catch(e){
       toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
     }
@@ -6013,6 +6029,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     cFilter = (no === null || no === undefined) ? null : Number(no);
     cTargetFilter = "all";
     cSearchQ = "";
+    cPage = 1;
     if($("#cSearch")) $("#cSearch").value = "";
     showView("counsel");
     renderCounsel();
@@ -8359,23 +8376,40 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if($("#counselCsv")) $("#counselCsv").addEventListener("click", exportCounselCsv);
     if($("#cSearch")) $("#cSearch").addEventListener("input", function(){
       cSearchQ = String(this.value || "").trim().toLowerCase();
+      cPage = 1;
       renderCounsel();
     });
     if($("#counselTargetTabs")) $("#counselTargetTabs").addEventListener("click", function(e){
       var b = e.target.closest("[data-ct]"); if(!b) return;
-      cTargetFilter = b.dataset.ct; renderCounsel();
+      cTargetFilter = b.dataset.ct; cPage = 1; renderCounsel();
+    });
+    if($("#counselPager")) $("#counselPager").addEventListener("click", function(e){
+      var b = e.target.closest("[data-pg]");
+      if(!b || b.disabled) return;
+      cPage = Number(b.dataset.pg) || 1;
+      renderCounsel();
+      var l = $("#counselList");
+      if(l){ try{ l.scrollIntoView({ block: "start", behavior: "smooth" }); }catch(err){ l.scrollIntoView(); } }
+    });
+    if($("#counselPageSizeBtn")) $("#counselPageSizeBtn").addEventListener("click", function(){
+      cPageSize = cPageSize > 0 ? 0 : 10;
+      cPage = 1;
+      renderCounsel();
+      toast(cPageSize > 0 ? "한 쪽에 " + cPageSize + "건씩 보여 드려요." : "한 쪽에 전체 기록을 보여 드려요.");
     });
     if($("#counselStudents")) $("#counselStudents").addEventListener("click", function(e){
       var b = e.target.closest("[data-cno]"); if(!b) return;
       cFilter = b.dataset.cno === "all" ? null : Number(b.dataset.cno);
+      cPage = 1;
       renderCounsel();
     });
     if($("#counselStuSelect")) $("#counselStuSelect").addEventListener("change", function(){
       cFilter = this.value === "all" ? null : Number(this.value);
+      cPage = 1;
       renderCounsel();
     });
     if($("#counselStuBanner")) $("#counselStuBanner").addEventListener("click", function(e){
-      if(e.target.closest("#counselBackAll")){ cFilter = null; renderCounsel(); }
+      if(e.target.closest("#counselBackAll")){ cFilter = null; cPage = 1; renderCounsel(); }
     });
     if($("#counselFollowup")) $("#counselFollowup").addEventListener("click", function(e){
       var dn = e.target.closest("[data-fu-done]");
@@ -8388,6 +8422,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var go = e.target.closest("[data-fu-goto]");
       if(go){
         cFilter = Number(go.dataset.fuGoto); cTargetFilter = "all"; cSearchQ = "";
+        cPage = 1;
         if($("#cSearch")) $("#cSearch").value = "";
         showView("counsel");
         renderCounsel();
@@ -8443,6 +8478,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           cFilter = saved.no; cTargetFilter = "all"; cSearchQ = "";
           if($("#cSearch")) $("#cSearch").value = "";
         }
+        cPage = 1;
       }
       save(); renderCounsel();
       toast(nameOf(no) + " 상담 기록을 저장했어요.");
@@ -8459,7 +8495,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         return;
       }
       var cn = e.target.closest("[data-cno]");
-      if(cn){ cFilter = Number(cn.dataset.cno); renderCounsel(); return; }
+      if(cn){ cFilter = Number(cn.dataset.cno); cPage = 1; renderCounsel(); return; }
       var ed = e.target.closest("[data-cedit]");
       if(ed){
         var rec = DB.counsel.filter(function(r){ return r.id === Number(ed.dataset.cedit); })[0];
