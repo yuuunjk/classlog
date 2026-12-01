@@ -3486,7 +3486,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.6</span>
+          <span class="hd-chip blue">v2.7.7</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4873,15 +4873,41 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     });
     g.globalCompositeOperation = "source-over";
   }
-  /* 주간일지·저장함 미리보기용 그림 (없으면 "") */
+  /* v2.7.7 — 지운 손글씨 판별
+     지우개 획만 남았거나, 남은 잉크가 지우개에 다 덮여 실제로 보이는 획이 없으면 false.
+     잉크 획과 지우개 획이 섞여 있으면 작은 캔버스에 그려 남은 픽셀이 있는지 봅니다. */
+  function hasVisibleStrokes(strokes, W, H){
+    if(!strokes || !strokes.length) return false;
+    var ink = 0, er = 0;
+    for(var i = 0; i < strokes.length; i++){
+      var st = strokes[i];
+      if(!st || !st.pts || !st.pts.length) continue;
+      if(st.erase) er++; else ink++;
+    }
+    if(!ink) return false;          /* 지우개 획뿐 → 보이는 글씨 없음 */
+    if(!er) return true;            /* 잉크만 → 그대로 보임 */
+    try{                            /* 섞여 있으면 실제로 남은 픽셀 확인 */
+      var w = W || 200, h = H || 80;
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var g = c.getContext("2d", {willReadFrequently:true});
+      if(!g) return true;
+      paintStrokes(g, strokes, w, h);
+      var data = g.getImageData(0, 0, w, h).data;
+      for(var k = 3; k < data.length; k += 4){ if(data[k] > 10) return true; }
+      return false;
+    }catch(e){ return true; }
+  }
+  /* 주간일지·저장함 미리보기용 그림 (보이는 획이 없으면 "") */
   function strokesThumb(strokes, W, H){
-    if(!strokes || !strokes.length) return "";
+    var w = W || 220, h = H || 92;
+    if(!hasVisibleStrokes(strokes, w, h)) return "";
     try{
       var c = document.createElement("canvas");
-      c.width = W || 220; c.height = H || 92;
+      c.width = w; c.height = h;
       var g = c.getContext("2d");
-      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, c.width, c.height);
-      paintStrokes(g, strokes, c.width, c.height);
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
+      paintStrokes(g, strokes, w, h);
       return c.toDataURL("image/png");
     }catch(e){ return ""; }
   }
@@ -5209,14 +5235,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         return '<span class="a ' + b + '">' + esc(nameOf(a.no)) + ' ' + STATUS[a.s].short + '</span>';
       }).join("") : '<span class="a none">전원 출석 🌿</span>';
       var doneN = (rec.tasks || []).filter(function(t){ return t.done; }).length;
+      /* v2.7.7 — 지운 손글씨는 빈 썸네일·‘메모 없음’을 남기지 않습니다 */
+      var wdInk = hasVisibleStrokes(rec.strokes);
 
       return h +
         '<div class="wd-sec wd-sec-att"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
         '<div class="wd-sec wd-sec-subj"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
         '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · 🔔 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec wd-sec-memo"><div class="wd-lbl">메모</div>' +
-          '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="메모 없음" aria-label="' + koDate(key) + ' 메모">' +
-          (rec.strokes && rec.strokes.length ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
+          '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="' + ((rec.memo || "").trim() || wdInk ? "" : "메모 없음") + '" aria-label="' + koDate(key) + ' 메모">' +
+          (wdInk ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
         '</div>' +
       '</article>';
     }).join("");
@@ -5260,7 +5288,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         var p0 = (rec.periods || [])[0];
         var nP = (rec.periods || []).length;
         inner += '<span class="dsum">' + (nP ? nP + "교시" : "일지") + '</span>';
-        if(rec.memo || (rec.strokes && rec.strokes.length)) inner += '<span class="dmem">📝 메모</span>';
+        if((rec.memo || "").trim() || hasVisibleStrokes(rec.strokes)) inner += '<span class="dmem">📝 메모</span>';
       } else if(isSchool && key > TODAY_ISO){
         inner += '<span class="dsum">예정</span>';
       } else if(isSchool){
@@ -5408,7 +5436,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       '<form class="dm-add" data-dmform="addt" autocomplete="off"><input id="dmTaskNew" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가"><button type="submit">추가</button></form></div>';
 
     h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea>' +
-      (r.strokes && r.strokes.length ? '<img class="dm-thumb" src="' + strokesThumb(r.strokes, 560, 210) + '" alt="이 날 손글씨 메모">' : '') + '</div>';
+      (hasVisibleStrokes(r.strokes, 560, 210) ? '<img class="dm-thumb" src="' + strokesThumb(r.strokes, 560, 210) + '" alt="이 날 손글씨 메모">' : '') + '</div>';
 
     $("#dmBody").innerHTML = h;
   }
