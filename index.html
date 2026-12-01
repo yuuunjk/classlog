@@ -3575,6 +3575,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var r = DB.days[k]; if(r) r.periods = normPeriods(r.periods);
   });
 
+  /* v2.6.2 — 이 세션을 시작할 때 이 기기에 있던 실제 기록 수.
+     앱을 켜자마자 도는 시트·.hwpx 자동 채우기 전에 재어 두고, “새 기기인지” 판단에 씁니다. */
+  var BOOT_RECORDS = localRecordCount();
+
   /* ============================================================
      교시 한 칸 — 교시 / 과목 / 쪽수 / 내용(p.prog) / 시작·끝 시각
      v2.0.2 까지는 ‘진도’ 에 내용과 ‘p.58-76’ 이 붙어 있었어요 → 쪽수·내용으로 나눕니다
@@ -3704,23 +3708,18 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if(rem.info && (((rem.info.school || []).length) || ((rem.info.rooms || []).length))) return true;
     return false;
   }
-  /* 이 기기에 실제 기록이 얼마나 있는지 — 명단만 있는 빈 반은 0 이에요 */
+  /* 이 기기에 “사람이 남긴” 기록이 얼마나 있는지.
+     교시·알림장·할 일은 시트·.hwpx 자동 채우기로도 생기니 세지 않아요 —
+     세면 시트만 한 번 불러온 새 기기가 “기록이 있다”고 착각해 드라이브 백업을 덮어씁니다.
+     (출결·필기·메모·일기·상담만 사람이 만드는 기록) */
   function localRecordCount(){
     var n = 0;
     Object.keys(DB.days || {}).forEach(function(k){
       var r = DB.days[k]; if(!r) return;
-      if((r.attendance || []).length || (r.periods || []).length || (r.strokes || []).length ||
-         (r.notices || []).length || (r.tasks || []).length ||
+      if((r.attendance || []).length || (r.strokes || []).length ||
          String(r.memo || "").trim() || String(r.journal || "").trim()) n++;
     });
     n += (DB.counsel || []).length;
-    /* 예시 학급의 체크 표시는 기록으로 세지 않아요 — 실제 학생 번호에만 남은 표시만 */
-    var nos = {};
-    (DB.students || []).forEach(function(s){ nos[Number(s.no)] = true; });
-    (DB.checks || []).forEach(function(c){
-      if(!c || !c.marks) return;
-      c.marks.forEach(function(no){ if(nos[Number(no)]) n++; });
-    });
     return n;
   }
   function mergeCloudStudents(remStudents, fresh){
@@ -3878,7 +3877,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if(rem.className) DB.className = String(rem.className);
     mergeCloudStudents(rem.students, fresh);
     var days = {};
-    if(!fresh && DB.days) Object.keys(DB.days).forEach(function(k){ days[k] = DB.days[k]; });
+    /* 예시 학급 기록은 버리고, 실제 기기(내 반)의 기록은 합쳐요 */
+    if(!(fresh && wasDemo) && DB.days) Object.keys(DB.days).forEach(function(k){ days[k] = DB.days[k]; });
     Object.keys(rem.days || {}).forEach(function(k){
       days[k] = mergeCloudDay(days[k] || null, rem.days[k]);
     });
@@ -3916,8 +3916,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           var rem = res2.data;
           var rRev = (rem.meta && Number(rem.meta.syncRev)) || 0;
           var lRev = (DB.meta && Number(DB.meta.syncRev)) || 0;
-          /* v2.6.2 — 예시 모드이거나 기록이 비어 있는 새 기기는 rev 비교 없이 백업을 먼저 받아요 */
-          var fresh = (DB.mode !== "mine") || localRecordCount() === 0;
+          /* v2.6.2 — 예시 모드이거나 기록이 비어 있는 새 기기는 rev 비교 없이 백업을 먼저 받아요
+             (이 세션을 시작할 때 기록이 없던 기기도 포함 — 시트·시간표만 받아 둔 PC) */
+          var fresh = (DB.mode !== "mine") || BOOT_RECORDS === 0 || localRecordCount() === 0;
           if(fresh && cloudHasData(rem)){
             restoreCloudBackup(rem, rRev, silent, true);
             resolve(true);
@@ -3931,7 +3932,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           if(lRev > rRev){
             /* v2.6.2 — 이 기기에 실제 기록이 있을 때만 올려요.
                빈 기기가 드라이브의 진짜 백업을 빈 상태로 덮어쓰면 안 됩니다. */
-            if(DB.mode === "mine" && localRecordCount() > 0){
+            if(DB.mode === "mine" && BOOT_RECORDS > 0){
               pushCloudState(true).then(function(){ resolve(true); });
               return;
             }
