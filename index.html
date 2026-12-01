@@ -3395,7 +3395,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.3</span>
+          <span class="hd-chip blue">v2.7.4</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4823,10 +4823,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     return false;
   }
 
+  /* v2.7.4 — 갤럭시탭·삼성 인터넷에서 pointerdown 뒤 buttons 가 1로 돌아와도
+     지우개로 든 획을 그대로 유지하기 위한 표시들 */
+  var lastHoverEraseAt = 0;
+
   function stroke(a, b, e){
     if(!ctx) return;
     var W = cv.clientWidth;
-    var erase = memo.tool === "eraser" || isEraseInput(e);
+    /* 이미 지우개로 시작한 획이면, 도중에 buttons 가 1로 돌아와도 계속 지우개 */
+    var erase = memo.tool === "eraser" || (curStroke && curStroke.erase) || isEraseInput(e);
     var wPx = erase ? 16 : penWidthPx(e);
     ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : memo.color;
@@ -4845,6 +4850,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   function onDown(e){
     if(memo.textMode) return;
     var sPenErase = isEraseInput(e);
+    /* v2.7.4 — 버튼 누른 채 살짝 떤 뒤 닿으면(안드로이드가 buttons 를 잃는 경우) 지우개로 */
+    if(!sPenErase && e && e.pointerType === "pen" && lastHoverEraseAt && (Date.now() - lastHoverEraseAt) <= 250) sPenErase = true;
     if(memo.penOnly && !sPenErase && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
     drawing = true;
     var p = pointFrom(e);
@@ -4860,9 +4867,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     e.preventDefault();
   }
   function onMove(e){
-    if(!drawing) return;
-    if(memo.penOnly && isEraseInput(e) && curStroke && !curStroke.erase){
-      /* 옆면 지우개로 바뀌면 그 획부터는 지우개로 */
+    if(!drawing){
+      /* 그리기 전 펜을 떤 상태(옆면 버튼)를 기억해 둡니다 — 버튼 32(5번 버튼)·33(1+32) 모두 */
+      if(e && (isEraseInput(e) || (e.buttons & 33) === 33 || (e.pointerType === "pen" && (e.button === 2 || (e.buttons & 32) === 32)))){
+        lastHoverEraseAt = Date.now();
+      }
+      return;
+    }
+    /* v2.7.4 — 옆면 지우개로 바뀌면 그 획부터는 지우개로(penOnly 와 상관 없이) */
+    if(isEraseInput(e) && curStroke && !curStroke.erase){
       curStroke.erase = true; curStroke.color = "#000000";
     }
     var p = pointFrom(e);
@@ -5192,15 +5205,42 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   }
   function closeDayModal(){ closeModal("#dayModal"); dm.key = null; dm.rec = null; }
 
-  /* 주간·월간 날짜 팝업 — 알림장 · 할 일 칸에서 Enter 를 치면 바로 추가 (엔터 한 번) */
-  function addFromDayInput(el){
-    if(!el || !el.id) return;
-    var kind = el.id === "dmNoticeNew" ? "addn" : (el.id === "dmTaskNew" ? "addt" : "");
-    if(!kind) return;
-    if(!String(el.value || "").trim()) return;
-    var btn = $("#dmBody") ? $("#dmBody").querySelector('[data-dm="' + kind + '"]') : null;
-    if(btn) btn.click();
-    setTimeout(function(){ var again = $("#" + el.id); if(again) again.focus(); }, 40);
+  /* 알림장 · 할 일 입력을 ‘내용 / 기한(또는 시간·장소)’ 으로 나누기 — 오늘 탭과 주간 팝업이 함께 씁니다 */
+  function splitSlashTag(raw){
+    var idx = raw.lastIndexOf("/");
+    if(idx > 0 && idx < raw.length - 1){
+      var left = raw.slice(0, idx).trim();
+      var right = raw.slice(idx + 1).trim();
+      if(left && right) return {t:left, tag:right};
+    }
+    return {t:raw.trim(), tag:""};
+  }
+  /* 주간·월간 날짜 팝업 — 알림장 · 할 일 칸에서 Enter 를 치면 바로 추가 (v2.7.4)
+     · 오늘 탭과 같은 ‘내용 / 기한(시간·장소)’ 적는 방식을 그대로
+     · 갤럭시탭 가상 키보드의 Enter 는 keydown 이 안 올 수도 있어서
+       form submit · keydown · beforeinput 세 길로 받아요 */
+  function dmAddFormOf(el){
+    return (el && el.closest) ? el.closest("#dmBody [data-dmform]") : null;
+  }
+  var dmAddAt = 0;
+  function dmAddSubmit(form){
+    if(!form || !dm.rec) return;
+    var kind = form.getAttribute("data-dmform");
+    var inp = form.querySelector("input");
+    var v = inp ? String(inp.value || "").trim() : "";
+    if(!v) return;
+    var now = Date.now();
+    if(now - dmAddAt < 200) return;   /* 같은 Enter 가 submit·keydown·beforeinput 로 여러 번 와도 한 번만 */
+    dmAddAt = now;
+    collectDayModal();
+    var sp = splitSlashTag(v);
+    if(kind === "addn") dm.rec.notices.push({t:sp.t, due:sp.tag});
+    else dm.rec.tasks.push({t:sp.t, tm:sp.tag, done:false});
+    renderDayModal();
+    setTimeout(function(){
+      var again = $("#" + (kind === "addn" ? "dmNoticeNew" : "dmTaskNew"));
+      if(again) again.focus();
+    }, 40);
   }
 
   function renderDayModal(){
@@ -5228,15 +5268,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           '<input class="due-in" type="text" value="' + esc(n.due || "") + '" placeholder="기한" aria-label="기한">' +
           '<button class="rowx" data-dmn="' + i + '" type="button" aria-label="알림장 삭제">✕</button></div>';
       }).join("") +
-      '<div class="dm-add"><input id="dmNoticeNew" type="text" maxlength="40" placeholder="알림장 추가" aria-label="알림장 추가"><button data-dm="addn" type="button">추가</button></div></div>';
+      '<form class="dm-add" data-dmform="addn" autocomplete="off"><input id="dmNoticeNew" type="text" maxlength="40" enterkeyhint="done" placeholder="알림장 / 기한 입력 후 Enter" aria-label="알림장 추가"><button type="submit">추가</button></form></div>';
 
     h += '<div class="dm-sec"><h3>🔔 할 일 <span class="badge-soft">' + r.tasks.filter(function(t){ return t.done; }).length + '/' + r.tasks.length + '</span></h3>' +
       r.tasks.map(function(t, i){
         return '<div class="dm-item" data-ti="' + i + '"><button class="cb' + (t.done ? " on" : "") + '" data-dmt="' + i + '" type="button" style="width:15px;height:15px;border-radius:5px;border:1.5px solid ' + (t.done ? "#7CC091" : "#DCCB9E") + ';background:' + (t.done ? "#7CC091" : "#fff") + ';color:#fff;font-size:7.5px;line-height:1;padding:0;cursor:pointer" aria-pressed="' + t.done + '">' + (t.done ? "✓" : "") + '</button>' +
           '<input type="text" value="' + esc(t.t) + '" placeholder="할 일" aria-label="할 일">' +
+          '<input class="due-in' + " tm-in" + '" type="text" value="' + esc(t.tm || "") + '" placeholder="시간·장소" aria-label="할 일 시간·장소">' +
           '<button class="rowx" data-dmtx="' + i + '" type="button" aria-label="할 일 삭제">✕</button></div>';
       }).join("") +
-      '<div class="dm-add"><input id="dmTaskNew" type="text" maxlength="30" placeholder="할 일 추가" aria-label="할 일 추가"><button data-dm="addt" type="button">추가</button></div></div>';
+      '<form class="dm-add" data-dmform="addt" autocomplete="off"><input id="dmTaskNew" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가"><button type="submit">추가</button></form></div>';
 
     h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea>' +
       (r.strokes && r.strokes.length ? '<img class="dm-thumb" src="' + strokesThumb(r.strokes, 560, 210) + '" alt="이 날 손글씨 메모">' : '') + '</div>';
@@ -5262,9 +5303,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       dm.rec.notices[i].due = ins[1].value.trim();
     });
     $$("#dmBody .dm-item[data-ti]").forEach(function(row){
-      var i = Number(row.dataset.ti), inp = row.querySelector("input");
+      var i = Number(row.dataset.ti), ins = row.querySelectorAll("input");
       if(!dm.rec.tasks[i]) return;
-      dm.rec.tasks[i].t = inp.value.trim();
+      dm.rec.tasks[i].t = ins[0].value.trim();
+      if(ins[1]) dm.rec.tasks[i].tm = ins[1].value.trim();
     });
   }
 
@@ -7904,15 +7946,6 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(b) loadAutoFile(Number(b.dataset.file));
     });
 
-    function splitSlashTag(raw){
-      var idx = raw.lastIndexOf("/");
-      if(idx > 0 && idx < raw.length - 1){
-        var left = raw.slice(0, idx).trim();
-        var right = raw.slice(idx + 1).trim();
-        if(left && right) return {t:left, tag:right};
-      }
-      return {t:raw.trim(), tag:""};
-    }
     /* 오늘: 알림장·할 일 */
     function addNotice(){
       var v = $("#noticeInput").value.trim();
@@ -8088,15 +8121,30 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 
     $("#dmClose").addEventListener("click", closeDayModal);
     $("#dmCancel").addEventListener("click", closeDayModal);
+    if($("#dmBody")) $("#dmBody").addEventListener("submit", function(e){
+      var f = e.target.closest("[data-dmform]");
+      if(!f) return;
+      e.preventDefault();
+      dmAddSubmit(f);
+    });
     if($("#dmBody")) $("#dmBody").addEventListener("keydown", function(e){
       var t = e.target;
       if(!t || (t.id !== "dmNoticeNew" && t.id !== "dmTaskNew")) return;
+      /* 한글 조합 중(229)에는 건너뛰고, 조합이 끝난 Enter 로 추가해요 */
+      if(e.isComposing || e.keyCode === 229) return;
       var isEnter = (e.key === "Enter" || e.keyCode === 13 || e.which === 13);
       if(!isEnter) return;
       e.preventDefault();
-      /* 한글 조합 중이면 조합이 끝난 뒤 같은 Enter 로 추가되게 한 박자 미룹니다 */
-      var target = t;
-      setTimeout(function(){ addFromDayInput(target); }, 30);
+      dmAddSubmit(dmAddFormOf(t));
+    });
+    /* 안드로이드 가상 키보드는 keydown 대신 beforeinput(insertLineBreak)만 보낼 때가 있어요 */
+    if($("#dmBody")) $("#dmBody").addEventListener("beforeinput", function(e){
+      var t = e.target;
+      if(!t || (t.id !== "dmNoticeNew" && t.id !== "dmTaskNew")) return;
+      var it = e.inputType || "";
+      if(it !== "insertLineBreak" && it !== "insertParagraph") return;
+      e.preventDefault();
+      dmAddSubmit(dmAddFormOf(t));
     });
     $("#dmSave").addEventListener("click", saveDayModal);
     $("#dmDelete").addEventListener("click", deleteDay);
@@ -8159,6 +8207,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           var spt = splitSlashTag(t2);
           dm.rec.tasks.push({t:spt.t, tm:spt.tag, done:false});
         }
+
         if(act === "wizard"){ var wk = dm.key; closeDayModal(); openWizard({date:wk}); return; }
         renderDayModal();
         return;
