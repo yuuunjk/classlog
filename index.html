@@ -2492,8 +2492,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .att-cal-nav{gap:6px}
 
 /* ⑤ 정보 탭 계정 카드 — 👀 보기 / 🕶 숨김 · ⧉ 복사 */
-.cred-line{gap:6px}
+.cred-line{gap:6px;align-items:center}
 .cred-line .k{width:38px !important;flex:0 0 38px;white-space:nowrap}
+/* 비밀번호·아이디가 길어도 잘리지 않게 — 보이는 대로 여러 줄로 넘어가요 */
+.cred-line .v{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-all;line-height:1.35}
+.cred-line .v.pw{letter-spacing:.06em;word-break:break-all}
+/* 긴 비밀번호를 보여 줄 때는 값이 카드 폭 전체를 쓰도록 한 줄 내려서 펼쳐요 */
+.cred-line.long{flex-wrap:wrap;row-gap:3px}
+.cred-line.long .k{order:1}
+.cred-line.long .acts{order:2;margin-left:auto}
+.cred-line.long .v{order:3;flex:1 1 100%;padding-left:2px}
 .cred-line .v{flex:1;min-width:0}
 .cred-line .acts{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
 .cred-btn{height:28px;min-width:28px;padding:0 8px;border:1px solid #E8DAB9;background:#FFFDF7;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:600;color:#4B4030;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}
@@ -2943,7 +2951,6 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         <div class="card-head">
           <div class="card-title"><span class="ic">🏫</span>학교 계정</div>
           <div class="head-right">
-            <span class="hd-chip lock">🔒 마스킹 · 👀 보기로 확인</span>
             <button class="btn-mini ghost" id="infoSync" type="button" title="구글 시트 정보 탭에서 읽기">🔄 시트에서 불러오기</button>
             <button class="btn-mini" id="credAddSchool" type="button">＋ 계정 추가</button>
           </div>
@@ -5945,7 +5952,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       '</span></div>' +
       (c.idv ? '<div class="cred-line"><span class="k">아이디</span><span class="v">' + esc(c.idv) + '</span>' +
         '<span class="acts"><button class="cred-btn" data-copy="' + cat + '|' + c.id + '|idv" type="button" title="아이디 복사" aria-label="아이디 복사">⧉ 복사</button></span></div>' : '') +
-      '<div class="cred-line"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
+      '<div class="cred-line' + (open && String(c.pw || "").length > 14 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
         '<span class="acts"><button class="cred-btn' + (open ? " on" : "") + '" data-eye="' + c.id + '" type="button" aria-pressed="' + open + '" title="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '" aria-label="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '">' + (open ? "🕶 숨김" : "👀 보기") + '</button>' +
         '<button class="cred-btn" data-copy="' + cat + '|' + c.id + '|pw" type="button" title="비밀번호 복사" aria-label="비밀번호 복사">⧉ 복사</button></span></div>' +
       (c.memo ? '<div class="memo">' + esc(c.memo) + '</div>' : '') +
