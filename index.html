@@ -3395,7 +3395,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.2</span>
+          <span class="hd-chip blue">v2.7.3</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3958,6 +3958,28 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   if(DB.days) Object.keys(DB.days).forEach(function(k){
     var r = DB.days[k]; if(r) r.periods = normPeriods(r.periods);
   });
+
+  /* v2.7.3 — 체험학습 기록의 날짜와 기간이 어긋나 저장된 경우(예: 6일 날짜 · 8일 기간)를
+     기간 첫날로 옮깁니다. 같은 기록이 두 날에 겹겉 보이고 하나를 지우면 둘 다 사라지던 원인이라
+     엽 때마다 한 번 조용히 바로잡아요(이미 맞는 기록은 그대로). */
+  (function fixFieldAnchors(){
+    Object.keys(DB.days || {}).forEach(function(k){
+      var day = DB.days[k];
+      if(!day || !Array.isArray(day.attendance)) return;
+      for(var i = day.attendance.length - 1; i >= 0; i--){
+        var a = day.attendance[i];
+        if(!a || a.s !== "field") continue;
+        var sp = attSpanOf(a);
+        if(!sp || sp.start === k) continue;
+        if(k >= sp.start && k <= sp.end) continue;   /* 기간 안의 날짜면 그대로 둠 */
+        day.attendance.splice(i, 1);
+        var to = ensureDay(sp.start);
+        to.attendance = (to.attendance || []).filter(function(x){ return x.no !== a.no; });
+        to.attendance.push(a);
+        to.attendance.sort(function(x, y){ return x.no - y.no; });
+      }
+    });
+  })();
 
   /* v2.6.2 — 이 세션을 시작할 때 이 기기에 있던 실제 기록 수.
      앱을 켜자마자 도는 시트·.hwpx 자동 채우기 전에 재어 두고, “새 기기인지” 판단에 씁니다. */
@@ -4988,6 +5010,19 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
      ============================================================ */
   var weekOffset = 0;
   var monthY = NOW_D.getFullYear(), monthM = NOW_D.getMonth();
+  /* v2.7.3 — 주간·월간 달력도 새로고침 뒤에 보던 달 그대로 */
+  (function restoreMonthCursor(){
+    try{
+      var raw = sessionStorage.getItem("classlog.mon");
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      var y = Number(o && o.y), m = Number(o && o.m);
+      if(y && !isNaN(m) && y >= 2000 && y <= 2100 && m >= 0 && m <= 11){ monthY = y; monthM = m; }
+    }catch(e){}
+  })();
+  function saveMonthCursor(){
+    try{ sessionStorage.setItem("classlog.mon", JSON.stringify({y: monthY, m: monthM})); }catch(e){}
+  }
 
   function mondayOf(d){
     var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -5272,7 +5307,23 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   /* ============================================================
      ③ 출결 기록
      ============================================================ */
-  var attFilter = "all", attQuery = "", attMonth = { y: Number(TODAY_ISO.slice(0,4)), m: Number(TODAY_ISO.slice(5,7)) - 1 };
+  var attFilter = "all", attQuery = "", attMonth = initialAttMonth();
+  /* v2.7.3 — 새로고침해도 보던 달 그대로: 월별 출결 달력·월간 달력의 달을 기기(세션)에 기억 */
+  function initialAttMonth(){
+    var nowY = Number(TODAY_ISO.slice(0, 4)), nowM = Number(TODAY_ISO.slice(5, 7)) - 1;
+    var fallback = {y: nowY, m: nowM};
+    try{
+      var raw = sessionStorage.getItem("classlog.cal");
+      if(!raw) return fallback;
+      var o = JSON.parse(raw);
+      var y = Number(o && o.y), m = Number(o && o.m);
+      if(!y || isNaN(m) || y < 2000 || y > 2100 || m < 0 || m > 11) return fallback;
+      return {y: y, m: m};
+    }catch(e){ return fallback; }
+  }
+  function saveCalMonth(){
+    try{ sessionStorage.setItem("classlog.cal", JSON.stringify({y: attMonth.y, m: attMonth.m})); }catch(e){}
+  }
   /* v2.7.0 — 출결 기록 쪽수 넘기기 (기본 10줄씩 · 전체 보기로 바꿀 수 있어요) */
   var attPage = 1, attPageSize = 10;
 
@@ -5356,11 +5407,33 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     if(!sIso || !eIso || eIso < sIso) return null;
     return {start: sIso, end: eIso};
   }
+  /* v2.7.3 — 체험학습 기간: 기록에 적힌 fieldStart·fieldEnd 를 먼저 보고,
+     없으면 세부 문구의 ‘26.12.08.~26.12.08.’ 을 읽어요 */
+  function fieldSpanOf(a){
+    if(!a) return null;
+    var s = parseShortDateToken(String(a.fieldStart || "").trim());
+    var e = parseShortDateToken(String(a.fieldEnd || "").trim()) || s;
+    if(s && e && e >= s) return {start: s, end: e};
+    return null;
+  }
+  function attSpanOf(a){
+    if(a && a.s === "field"){
+      var f = fieldSpanOf(a);
+      if(f) return f;
+    }
+    return parseAttRange(a);
+  }
   function attEntriesForDate(iso){
     var rec = dayOf(iso);
-    var direct = (rec && rec.attendance) ? rec.attendance.map(function(a){
-      return Object.assign({}, a, {_srcDate: iso, _isSpan: false});
-    }) : [];
+    var direct = [];
+    ((rec && rec.attendance) || []).forEach(function(a){
+      /* v2.7.3 — 체험학습 기간이 적힌 기록은 그 기간 안에서만 보입니다.
+         날짜(6일)와 기간(8일)이 어긋나 저장된 기록이 두 날에 겹쳐 보이고,
+         하나를 지우면 둘 다 사라지던 문제를 막아요 */
+      var sp = (a && a.s === "field") ? attSpanOf(a) : null;
+      if(sp && (iso < sp.start || iso > sp.end)) return;
+      direct.push(Object.assign({}, a, {_srcDate: iso, _isSpan: false}));
+    });
     var seen = {};
     direct.forEach(function(a){ seen[a.no] = true; });
     if(isHolidayOrWeekend(iso)) return direct;
@@ -5370,7 +5443,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(!day || !day.attendance) return;
       day.attendance.forEach(function(a){
         if(seen[a.no]) return;
-        var rng = parseAttRange(a);
+        var rng = attSpanOf(a);
         if(!rng || iso < rng.start || iso > rng.end) return;
         if(a.excludedDates && a.excludedDates.indexOf(iso) >= 0) return;
         seen[a.no] = true;
@@ -7123,6 +7196,12 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var perTxt = (wz.seq && dates.length > 1)
       ? (mmddDow(wz.date) + " ~ " + mmddDow(wz.end) + " · " + dates.length + "일")
       : mmddDow(wz.date);
+    /* v2.7.3 — 체험학습은 적어 둔 기간을 보여 줍니다(날짜 칸과 기간이 다를 수 없게) */
+    if(wz.status === "field"){
+      var pfS = parseShortDateToken(String(wz.fieldStart || "").trim());
+      var pfE = parseShortDateToken(String(wz.fieldEnd || "").trim()) || pfS;
+      if(pfS && pfE) perTxt = mmddDow(pfS) + (pfE !== pfS ? " ~ " + mmddDow(pfE) : "");
+    }
     var subTxt = wz.sub || "";
     if(wz.status === "field"){
       var fD = Math.max(0.5, Number(wz.fieldDays) || 1);
@@ -7166,6 +7245,22 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   }
 
   function wizardRegister(){
+    /* v2.7.3 — 체험학습은 적어 둔 기간의 첫날에 기록을 남깁니다.
+       날짜 칸(6일)과 기간(8일)이 어긋나면 같은 기록이 두 날에 겹쳐 보이고,
+       한쪽에서 지우면 둘 다 사라지기 때문에 저장 전에 날짜를 기간 첫날로 맞춰요 */
+    if(wz.status === "field"){
+      var fS = parseShortDateToken(String(wz.fieldStart || "").trim());
+      var fE = parseShortDateToken(String(wz.fieldEnd || "").trim()) || fS;
+      if(fS){
+        if(!fE || fE < fS) fE = fS;
+        wz.fieldStart = fS.slice(2).replace(/-/g, ".") + ".";
+        wz.fieldEnd = fE.slice(2).replace(/-/g, ".") + ".";
+        wz.date = fS; wz.end = fS;
+        if($("#wzDate")) $("#wzDate").value = fS;
+        if($("#wzFieldStart")) $("#wzFieldStart").value = wz.fieldStart;
+        if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+      }
+    }
     var dates = wzDates();
     if(!wz.nos.length){ toast("학생을 먼저 골라 주세요."); return; }
     if(!dates.length){ toast("주말뿐인 기간이라 등록할 날이 없어요."); return; }
@@ -7729,6 +7824,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var b = e.target.closest("[data-attf]"); if(!b) return;
       attFilter = b.dataset.attf;
       attMonth = { y: Number(TODAY_ISO.slice(0,4)), m: Number(TODAY_ISO.slice(5,7)) - 1 };
+      saveCalMonth();
       showView("att");
     });
     $("#attChips").addEventListener("click", function(e){
@@ -7960,8 +8056,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     /* 주간·월간 */
     $("#weekPrev").addEventListener("click", function(){ weekOffset--; renderWeek(); });
     $("#weekNext").addEventListener("click", function(){ weekOffset++; renderWeek(); });
-    $("#monPrev").addEventListener("click", function(){ monthM--; if(monthM < 0){ monthM = 11; monthY--; } renderMonth(); });
-    $("#monNext").addEventListener("click", function(){ monthM++; if(monthM > 11){ monthM = 0; monthY++; } renderMonth(); });
+    $("#monPrev").addEventListener("click", function(){ monthM--; if(monthM < 0){ monthM = 11; monthY--; } saveMonthCursor(); renderMonth(); });
+    $("#monNext").addEventListener("click", function(){ monthM++; if(monthM > 11){ monthM = 0; monthY++; } saveMonthCursor(); renderMonth(); });
 
     $("#weekDays").addEventListener("click", function(e){
       if(e.target.closest("input,button")){
@@ -8096,11 +8192,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); attPage = 1; renderAtt(); });
     if($("#attCalPrev")) $("#attCalPrev").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      attPage = 1; renderAtt();
+      attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attCalNext")) $("#attCalNext").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
-      attPage = 1; renderAtt();
+      attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attCalGrid")) $("#attCalGrid").addEventListener("click", function(e){
       var c = e.target.closest("[data-attdate]"); if(!c) return;
@@ -8168,11 +8264,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     });
     if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      attPage = 1; renderAtt();
+      attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attNextM")) $("#attNextM").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
-      attPage = 1; renderAtt();
+      attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attPager")) $("#attPager").addEventListener("click", function(e){
       var b = e.target.closest("[data-pg]");
@@ -8708,8 +8804,28 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(wz.fieldKind === "전일체험" && Number(wz.fieldDays) < 1) wz.fieldDays = "1";
       renderWizard();
     });
-    $("#wzFieldStart").addEventListener("input", function(){ wz.fieldStart = this.value.trim(); renderWzSummary(); });
-    $("#wzFieldEnd").addEventListener("input", function(){ wz.fieldEnd = this.value.trim(); renderWzSummary(); });
+    $("#wzFieldStart").addEventListener("input", function(){
+      wz.fieldStart = this.value.trim();
+      /* v2.7.3 — 기간 첫날을 적으면 날짜 칸도 그 날로 맞춥니다(끝날이 더 이릅면 같이 당겨요) */
+      var iso = parseShortDateToken(wz.fieldStart);
+      if(iso){
+        wz.date = iso; wz.end = iso;
+        if($("#wzDate")) $("#wzDate").value = iso;
+        var eIso = parseShortDateToken(String(wz.fieldEnd || "").trim());
+        if(!eIso || eIso < iso){
+          wz.fieldEnd = iso.slice(2).replace(/-/g, ".") + ".";
+          if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+        }
+      }
+      renderWzSummary();
+    });
+    $("#wzFieldEnd").addEventListener("input", function(){
+      wz.fieldEnd = this.value.trim();
+      var sIso = parseShortDateToken(String(wz.fieldStart || "").trim());
+      var eIso = parseShortDateToken(wz.fieldEnd);
+      if(sIso && eIso && eIso < sIso){ wz.fieldEnd = wz.fieldStart; if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd; }
+      renderWzSummary();
+    });
     $("#wzFieldDays").addEventListener("input", function(){ wz.fieldDays = this.value; wzFieldAccText(); renderWzSummary(); });
     $("#wzFieldDest").addEventListener("input", function(){ wz.fieldDest = this.value.trim(); renderWzSummary(); });
     $("#wzReasons").addEventListener("click", function(e){
@@ -8743,9 +8859,27 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       wz.docState = b.dataset.docst;
       renderWzSummary();
     });
+    $("#wzDate").addEventListener("input", function(){
+      if(!this.value) return;
+      wz.date = this.value;
+      if(!wz.end || wz.end < wz.date) wz.end = wz.date;
+      /* v2.7.3 — 체험학습이면 기간도 그 날로 맞춰 둡니다 */
+      if(wz.status === "field"){
+        var dDef2 = wz.date.slice(2).replace(/-/g, ".") + ".";
+        wz.fieldStart = dDef2; wz.fieldEnd = dDef2;
+        if($("#wzFieldStart")) $("#wzFieldStart").value = dDef2;
+        if($("#wzFieldEnd")) $("#wzFieldEnd").value = dDef2;
+      }
+      renderWzSummary();
+    });
     $("#wzDate").addEventListener("change", function(){
       wz.date = this.value || TODAY_ISO;
       if(!wz.end || wz.end < wz.date) wz.end = wz.date;
+      /* v2.7.3 — 체험학습은 날짜 = 기간 첫날이어야 해서 기간도 그 날로 맞춥니다 */
+      if(wz.status === "field"){
+        var dDef = (wz.date || TODAY_ISO).slice(2).replace(/-/g, ".") + ".";
+        wz.fieldStart = dDef; wz.fieldEnd = dDef;
+      }
       if(wz.editing){
         wz.nos = [];
         wz.status = "abs"; wz.sub = ""; wz.reason = ""; wz.reasonCustom = ""; wz.docState = "none";
