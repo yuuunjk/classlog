@@ -3811,15 +3811,34 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       }
     });
   }
+  /* 백업의 정보 표는 모양이 조금 달라도(시트에서 온 {room,p,mon..} / 앱 내부 {name,days}) 읽을 수 있게 맞춰요 */
+  function normCloudSchedRows(list){
+    return (list || []).map(function(r){
+      if(!r) return null;
+      if(Array.isArray(r.days)) return {name:String(r.name == null ? "" : r.name).trim(),
+        days:[0,1,2,3,4].map(function(i){ var v = r.days[i]; return v == null ? "" : String(v); })};
+      var name = String(r.name || r.room || r.p || "").trim();
+      return {name:name, days:[r.mon, r.tue, r.wed, r.thu, r.fri].map(function(v){ return v == null ? "" : String(v).trim(); })};
+    }).filter(function(r){ return r && (r.name || r.days.some(function(v){ return v; })); });
+  }
+  function normCloudCredRows(list){
+    return (list || []).map(function(r, i){
+      if(!r) return null;
+      return {id: r.id || ("k" + i), label: String(r.label || r.title || "").trim(),
+              idv: String(r.idv || r.account || "").trim(), pw: String(r.pw || "").trim(),
+              memo: String(r.memo || "").trim()};
+    }).filter(function(r){ return r && r.label; });
+  }
   function mergeCloudInfo(remInfo){
     DB.info = DB.info || {};
     ["school", "rooms", "roomTable", "jeonTable"].forEach(function(k){
       if(!Array.isArray(DB.info[k])) DB.info[k] = [];
     });
     if(!remInfo || typeof remInfo !== "object") return;
-    ["school", "rooms", "roomTable", "jeonTable"].forEach(function(k){
-      if(Array.isArray(remInfo[k]) && remInfo[k].length) DB.info[k] = remInfo[k];
-    });
+    if(Array.isArray(remInfo.school) && remInfo.school.length) DB.info.school = normCloudCredRows(remInfo.school);
+    if(Array.isArray(remInfo.rooms) && remInfo.rooms.length) DB.info.rooms = normCloudCredRows(remInfo.rooms);
+    if(Array.isArray(remInfo.roomTable) && remInfo.roomTable.length) DB.info.roomTable = normCloudSchedRows(remInfo.roomTable);
+    if(Array.isArray(remInfo.jeonTable) && remInfo.jeonTable.length) DB.info.jeonTable = normCloudSchedRows(remInfo.jeonTable);
   }
   function mergeCloudSettings(remSettings){
     if(!remSettings || typeof remSettings !== "object") return;
