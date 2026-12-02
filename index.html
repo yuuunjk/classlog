@@ -3169,6 +3169,172 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   .lm-air-card .v{font-size:17px}
   .lm-foot-note{display:none}
 }
+
+/* =====================================================================
+   v2.8.2 — ⑨ 기록(학생별 누가기록) · 평가 미실시자 모아보기 · 수행평가 재시험(🔁)
+   ===================================================================== */
+
+/* ---------- 9 tabs ---------- */
+.tabs9{gap:0}
+.tabs9 .tab{padding:8px 9px;font-size:13px}
+@media (min-width:1181px) and (max-width:1400px){ .tabs9 .tab{padding:8px 7px;font-size:12.5px;letter-spacing:-.04em} }
+@media (max-width:1180px){ .tabs9 .tab{padding:8px 6px;font-size:12.5px} }
+@media (max-width:760px){ .tabs9 .tab{font-size:12px;padding:7px 2px !important} }
+@media (max-width:560px){ .tabs9 .tab{font-size:11.5px;padding:6px 1px !important;letter-spacing:-.05em} }
+@media (max-width:430px){ .tabs9 .tab{font-size:11px;padding:5px 0 !important} }
+
+/* ---------- 기록 탭 ---------- */
+.rc-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFFDF6;border:1px solid var(--line);
+  border-radius:16px;padding:8px 11px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.rc-tool-t{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.rc-tool-t .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--butter-soft)}
+.rc-tool-t .muted{font-size:12px;color:var(--ink-3);font-weight:600}
+.rc-tool-r{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc-grid{display:grid;grid-template-columns:minmax(212px,266px) minmax(0,1fr);gap:12px;align-items:start}
+.rc-side{padding:12px 12px 10px}
+.rc-side-head{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:8px}
+.rc-side-head .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--butter-soft)}
+.rc-side-head .muted{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600}
+.rc-search{display:flex;align-items:center;gap:5px;width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;margin-bottom:7px}
+.rc-search input{border:0;background:transparent;font-size:12.5px;font-weight:400;color:var(--ink);width:100%;min-width:0}
+.rc-search input:focus{outline:none}
+.rc-search input::placeholder{color:var(--ink-4)}
+.rc-stu-list{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 268px);overflow:auto;padding-right:2px;
+  scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.rc-stu-list::-webkit-scrollbar{width:7px}
+.rc-stu-list::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.rc-stu{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;
+  border:1px solid var(--line-soft);background:#FFFDF7;border-radius:10px;padding:6px 8px;
+  font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:.12s}
+.rc-stu:hover{border-color:#EFDCAB;background:#FFFCF0}
+.rc-stu.on{background:#3B3324;color:#FFF6DC;border-color:#3B3324}
+.rc-stu .n{font-variant-numeric:tabular-nums;color:var(--ink-4);font-weight:600;margin-right:5px}
+.rc-stu.on .n{color:#E4D3A8}
+.rc-pill{font-size:10.5px;padding:1px 6px;border-radius:999px;background:#FAF2DA;color:#6E5B32;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-pill.zero{background:#F7F3E8;color:#B9AC94}
+.rc-stu.on .rc-pill{background:rgba(255,255,255,.2);color:#FFF3BF}
+.rc-stu-none{font-size:12px;color:var(--ink-4);font-weight:600;padding:8px 4px}
+
+.rc-main{padding:14px 16px 12px;min-height:430px}
+.rc-empty{display:grid;place-items:center;gap:7px;padding:52px 12px;color:var(--ink-4);font-size:13px;text-align:center;line-height:1.6}
+.rc-empty .big{font-size:30px}
+.rc-dhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.rc-dname{display:flex;align-items:baseline;gap:7px;min-width:0}
+.rc-dname b{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.rc-dname .muted{font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.rc-dacts{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.rc-chips{margin-bottom:9px}
+.rc-chips .fchip b{font-weight:700;font-size:11px;margin-left:3px;opacity:.85;font-variant-numeric:tabular-nums}
+
+.rc-form{border:1px solid var(--line);background:#FFFCF3;border-radius:13px;padding:8px 9px;margin-bottom:9px}
+.rc-form-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc-fld{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.rc-fld input,.rc-fld select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;
+  font-family:inherit;font-size:12.5px;font-weight:400;color:var(--ink)}
+.rc-fld input:focus,.rc-fld select:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.rc-fld.date input{font-variant-numeric:tabular-nums}
+.rc-fld.text{flex:1 1 200px;min-width:0}
+.rc-fld.text input{width:100%}
+.rc-save{border:0;background:#3B3324;color:#FFF6DC;border-radius:10px;padding:7px 14px;font-family:inherit;
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 3px 8px rgba(59,51,36,.16)}
+.rc-save:hover{background:#4A412E}
+.rc-cancel{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:10px;padding:6px 11px;
+  font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rc-form-note{margin:6px 2px 0;font-size:11.5px;font-weight:600;color:#8A6A15}
+
+.rc-import{margin-bottom:10px}
+.rc-import-head{display:flex;align-items:center;gap:6px;width:100%;border:1px dashed #E7D2A0;background:#FFFBEC;
+  border-radius:11px;padding:7px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:#7A5309;cursor:pointer;text-align:left}
+.rc-import-head:hover{background:#FFF6D8;border-color:#DDBF74}
+.rc-import-head b{font-size:11px;font-weight:700;background:#FFF0BC;border:1px solid #E8CE7C;border-radius:999px;padding:0 6px;color:#7A5309;font-variant-numeric:tabular-nums}
+.rc-import-head i{margin-left:auto;font-style:normal;font-size:11px;transition:transform .16s}
+.rc-import-head[aria-expanded="true"]{border-radius:11px 11px 0 0;border-bottom-color:transparent}
+.rc-import-head[aria-expanded="true"] i{transform:rotate(180deg)}
+.rc-import-body{border:1px solid #F0DFB4;border-top:0;border-radius:0 0 11px 11px;background:#FFFDF8;padding:8px 10px 9px}
+.rc-import-note{margin:0 0 6px;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5}
+.rc-import-note b{color:#8A6A15}
+.rc-import-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--line-soft)}
+.rc-import-item:first-child{border-top:0}
+.rc-import-meta{flex:0 0 auto;font-size:11px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;min-width:52px;padding-top:2px}
+.rc-import-txt{flex:1 1 auto;min-width:0;font-size:12px;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+.rc-import-item.done .rc-import-txt{color:var(--ink-4)}
+.rc-import-btn{flex:0 0 auto;border:1px solid #E8CE7C;background:#FFF3C8;color:#7A5309;border-radius:8px;
+  padding:2px 8px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rc-import-btn:hover{background:#FFE9A8}
+.rc-import-btn.done{border-color:#E3DCCA;background:#F7F3E8;color:#A99C84;cursor:default}
+.rc-import-foot{margin-top:7px;display:flex;justify-content:flex-end}
+
+.rc-list{display:flex;flex-direction:column;gap:7px}
+.rc-rec{background:#fff;border:1px solid #ECE1C2;border-radius:11px;padding:9px 11px}
+.rc-rec:hover{border-color:#E7D6AC}
+.rc-rec-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.rc-badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid transparent;white-space:nowrap}
+.rc-badge.b-char{background:#EBF3FF;color:#1E5494;border-color:#CFE2F8}
+.rc-badge.b-study{background:#FFF3BF;color:#7A5800;border-color:#F0DFA0}
+.rc-badge.b-peer{background:#E8F6EE;color:#1F6E43;border-color:#C9E6D3}
+.rc-badge.b-talent{background:#F7ECFB;color:#7A3E9B;border-color:#E6CDEF}
+.rc-badge.b-guide{background:#FFF0E6;color:#B84200;border-color:#F7D2B8}
+.rc-rec-src{font-size:10.5px;color:#8C7F60;font-weight:600}
+.rc-rec-date{margin-left:auto;font-size:11px;color:#8C7F60;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-rec-acts{display:flex;gap:2px}
+.rc-rec-acts button{width:22px;height:22px;display:grid;place-items:center;border:1px solid transparent;background:transparent;
+  border-radius:6px;font-size:11px;cursor:pointer;color:#A0917A;padding:0;line-height:1}
+.rc-rec-acts button:hover{background:#FFF3D6;border-color:#EFDCAB;color:#7A5309}
+.rc-rec-txt{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
+.rc-none{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
+
+@media (max-width:900px){
+  .rc-grid{grid-template-columns:minmax(0,1fr)}
+  .rc-stu-list{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:4px}
+  .rc-main{min-height:0}
+}
+@media (max-width:560px){
+  .rc-tool-r{margin-left:0;width:100%}
+  .rc-tool-r .btn-mini{flex:1 1 auto;justify-content:center}
+  .rc-dacts{margin-left:0}
+  .rc-fld.text{flex:1 1 100%}
+  .rc-save,.rc-cancel{flex:1 1 auto}
+}
+
+/* ---------- 평가 · 미실시/재시험 필터 ---------- */
+.ev-filters{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.ev-filters .fchip b{font-weight:700;font-size:11px;margin-left:3px;opacity:.85;font-variant-numeric:tabular-nums}
+.ev-filters .fchip.miss{color:#B84200}
+.ev-filters .fchip.miss.on{background:#B84200;border-color:#B84200;color:#FFF3EA}
+.ev-filters .fchip.ret{color:#99352E}
+.ev-filters .fchip.ret.on{background:#99352E;border-color:#99352E;color:#FFF3F1}
+.ev-row.has-rt{grid-template-columns:20px minmax(40px,1fr) auto 24px 44px}
+.ev-rt{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
+  font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
+.ev-rt:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
+.ev-rt.on{filter:none;opacity:1;background:#FFF0E6;border-color:#F0B68A;box-shadow:0 0 0 2px #FCE7D8}
+.ev-row.rt{background:#FFF9F1}
+.ev-miss-none{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
+
+/* 미실시자 모아보기 팝업 */
+.ev-miss-list{display:flex;flex-direction:column;gap:7px;max-height:56vh;overflow:auto;margin-top:9px;padding-right:2px;
+  scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.ev-miss-list::-webkit-scrollbar{width:7px}
+.ev-miss-list::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.ev-miss-row{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line-soft);background:#FFFDF8;border-radius:11px;padding:8px 10px}
+.ev-miss-stu{flex:0 0 auto;min-width:88px;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.5}
+.ev-miss-stu .n{font-variant-numeric:tabular-nums;color:var(--ink-4);margin-right:3px}
+.ev-miss-cnt{display:block;font-size:10.5px;font-weight:700;color:#B84200;background:#FFF0E6;border-radius:999px;padding:0 6px;margin-top:3px;width:fit-content}
+.ev-miss-tests{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0}
+.ev-miss-chip{border:1px solid #E2D5B0;background:#fff;border-radius:8px;padding:3px 8px;font-family:inherit;font-size:11.5px;
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-align:left;line-height:1.4}
+.ev-miss-chip:hover{background:#FFF6DC;border-color:#EBD070}
+.ev-miss-chip .tp{font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;flex:0 0 auto}
+.ev-miss-chip .tp.unit{background:#E9F2FC;color:#1E5E9E;border:1px solid #C9DDF3}
+.ev-miss-chip .tp.perf{background:#E9F6EE;color:#37744B;border:1px solid #C9E6D3}
+.ev-miss-chip .go{font-size:10.5px;font-weight:700;color:#8A6100;white-space:nowrap}
+.ev-miss-seg{display:inline-flex;background:#F7EDD3;border:1px solid #F0E2BE;border-radius:11px;padding:2px;gap:2px}
+.ev-miss-seg button{border:0;background:transparent;border-radius:9px;padding:5px 11px;font-family:inherit;font-size:12.5px;
+  font-weight:600;color:#6B5B39;cursor:pointer;white-space:nowrap}
+.ev-miss-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
+.ev-miss-seg button b{font-size:11px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
+.ev-miss-hint{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:8px 0 0;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -3185,12 +3351,13 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
-    <nav class="tabs tabs7 tabs8" role="tablist" aria-label="보기 전환">
+    <nav class="tabs tabs7 tabs8 tabs9" role="tablist" aria-label="보기 전환">
       <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button">오늘</button>
       <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결</span><span class="t-short">출결</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="record" type="button">기록</button>
       <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button">평가</button>
       <button class="tab" role="tab" aria-selected="false" data-view="info" type="button">정보</button>
       <button class="tab" role="tab" aria-selected="false" data-view="check" type="button">체크리스트</button>
@@ -3387,6 +3554,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             <span class="tag-lbl">🔖 학생 태그</span>
             <span id="memoTags" style="display:flex;gap:4px;flex-wrap:wrap"></span>
             <button class="link-btn" id="tagToCounsel" type="button">상담기록에서 보기 ›</button>
+            <button class="link-btn" id="tagToRecord" type="button">누가기록에서 보기 ›</button>
           </div>
         </section>
       </div>
@@ -3645,7 +3813,76 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     </div>
   </section>
 
-  <!-- ================= 6. 평가 (v2.8.0) ================= -->
+  <!-- ================= 6. 기록 — 학생별 누가기록 (v2.8.2) ================= -->
+  <section class="view" id="view-record">
+    <div class="rc-toolbar">
+      <div class="rc-tool-t"><span class="ic">📒</span>학생별 누가기록 <span class="muted" id="rcTotalNote">0건</span></div>
+      <span class="rc-tool-r">
+        <button class="btn-mini ghost" id="rcCsvAll" type="button" title="우리 반 전체 누가기록을 엑셀(CSV)로 내려받아요">📥 전체 누가기록 엑셀</button>
+        <button class="btn-mini primary" id="rcAddBtn" type="button">＋ 누가기록 추가</button>
+      </span>
+    </div>
+
+    <div class="rc-grid">
+      <aside class="card rc-side">
+        <div class="rc-side-head"><span class="ic">🧒</span>학생<span class="muted" id="rcStuCount">0명</span></div>
+        <label class="rc-search">🔍<input id="rcStuSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="학생 이름·번호 검색" autocomplete="off"></label>
+        <div class="rc-stu-list" id="rcStuList"></div>
+      </aside>
+
+      <section class="card rc-main">
+        <div class="rc-empty" id="rcEmpty">
+          <span class="big">📒</span>
+          <b>왼쪽에서 학생을 고르면 누가기록이 열려요</b>
+          <span>수업·생활에서 본 모습을 한 줄씩 쌓아 두면<br>행동특성·종합의견 쓸 때 그대로 꺼내 쓸 수 있어요.</span>
+        </div>
+
+        <div id="rcDetail" hidden>
+          <div class="rc-dhead">
+            <div class="rc-dname"><b id="rcName">—</b><span class="muted" id="rcCnt">0건</span></div>
+            <span class="rc-dacts">
+              <button class="btn-mini ghost" id="rcCopy" type="button" title="이 학생 누가기록을 글로 복사해요">📋 행발 참고용 복사</button>
+              <button class="btn-mini ghost" id="rcCsv" type="button" title="이 학생 누가기록을 엑셀(CSV)로 내려받아요">📥 이 학생 엑셀</button>
+            </span>
+          </div>
+
+          <div class="filter-chips rc-chips" id="rcCats"></div>
+
+          <form class="rc-form" id="rcForm" autocomplete="off">
+            <div class="rc-form-row">
+              <label class="rc-fld date"><span>날짜</span><input id="rcDate" type="date" aria-label="누가기록 날짜"></label>
+              <label class="rc-fld cat"><span>구분</span><select id="rcCat" aria-label="누가기록 구분">
+                <option value="char">인성·생활</option>
+                <option value="study">학습·수업</option>
+                <option value="peer">교우관계</option>
+                <option value="talent">특기·칭찬</option>
+                <option value="guide">지도·유의</option>
+              </select></label>
+              <label class="rc-fld text"><span>내용</span><input id="rcText" type="text" maxlength="300" enterkeyhint="done" placeholder="오늘 본 모습을 한 줄로 적고 Enter" aria-label="누가기록 내용"></label>
+              <button class="rc-save" id="rcSave" type="submit">기록</button>
+              <button class="rc-cancel" id="rcCancel" type="button" hidden>취소</button>
+            </div>
+            <p class="rc-form-note" id="rcFormNote" hidden>✏️ 수정 중 — 기록을 고쳐 주고 <b>저장</b>을 누르면 그대로 바뀌어요</p>
+          </form>
+
+          <div class="rc-import">
+            <button class="rc-import-head" id="rcImportToggle" type="button" aria-expanded="false" aria-controls="rcImportBody">
+              <span>📝 생활 메모에서 가져오기</span><b id="rcImportCnt">0</b><i>▾</i>
+            </button>
+            <div class="rc-import-body" id="rcImportBody" hidden>
+              <p class="rc-import-note">오늘 → <b>📝 생활 메모</b>에 <b>#학생이름</b>으로 적은 줄을 이 학생 누가기록으로 옮겨요. 이미 가져온 줄은 다시 나오지 않아요.</p>
+              <div id="rcImportList"></div>
+              <div class="rc-import-foot" id="rcImportFoot"><button class="btn-mini" id="rcImportAll" type="button">＋ 이 학생 것 모두 가져오기</button></div>
+            </div>
+          </div>
+
+          <div class="rc-list" id="rcList"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= 7. 평가 (v2.8.0) ================= -->
   <section class="view" id="view-eval">
     <div class="ev-toolbar">
       <div class="ev-seg" id="evSemSeg" role="group" aria-label="학기">
@@ -3659,6 +3896,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       </div>
       <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
       <span class="ev-toolright">
+        <button class="btn-mini ghost" id="evMissBtn" type="button" title="이 학기에서 아직 채점하지 않은 평가를 학생별로 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
         <button class="btn-mini ghost" id="evSubjManage" type="button">＋ 과목 추가</button>
         <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
       </span>
@@ -3701,10 +3939,16 @@ table.stu-table{width:100% !important;min-width:1210px !important}
           </div>
 
           <div class="ev-rostwrap">
+            <div class="ev-filters" id="evFilters">
+              <button class="fchip on" data-emf="all" type="button">전체 <b id="evFAll">0</b></button>
+              <button class="fchip miss" data-emf="miss" type="button">⏳ 미실시 <b id="evFMiss">0</b></button>
+              <button class="fchip ret" data-emf="retest" type="button" id="evFRetestChip" hidden>🔁 재시험 <b id="evFRetest">0</b></button>
+            </div>
             <div class="ev-rost-head">
               <span>번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
                 <span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span>
+                <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
                 <span>· 점수 칸에서 <b>Enter / Tab</b> → 다음 학생</span>
               </span>
             </div>
@@ -3715,7 +3959,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     </div>
   </section>
 
-  <!-- ================= 7. 정보 ================= -->
+  <!-- ================= 8. 정보 ================= -->
   <section class="view" id="view-info">
     <div class="info-grid">
       <section class="card">
@@ -4167,7 +4411,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.8.1</span>
+          <span class="hd-chip blue">v2.8.2</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4329,6 +4573,26 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       <p class="ev-note">과목을 지워도 이미 등록한 평가는 그대로 남아요. 평가 등록할 때 과목 목록에서만 빠집니다.</p>
     </div>
     <div class="mfoot"><button class="btn-primary" id="evsDone" type="button">확인</button></div>
+  </div>
+</div>
+
+<!-- ================= 평가 미실시자·재시험 모아보기 (v2.8.2) ================= -->
+<div class="modal" id="evMissModal" aria-hidden="true">
+  <div class="mcard" style="width:min(680px,100%)" role="dialog" aria-modal="true" aria-labelledby="evmissTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FFEEDC,#F8D9B8)">⏳</div>
+      <div><h2 id="evmissTitle">미실시자 모아보기</h2><p id="evMissSub">1학기 · 아직 채점하지 않은 평가를 학생별로 모았어요</p></div>
+      <button class="mx" id="evMissClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="ev-miss-seg" id="evMissSeg">
+        <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
+        <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
+      </div>
+      <div class="ev-miss-list" id="evMissList"></div>
+      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 미실시(또는 재시험) 학생만 보이게 걸러 줍니다.</p>
+    </div>
+    <div class="mfoot"><button class="btn-primary" id="evMissDone" type="button">확인</button></div>
   </div>
 </div>
 
@@ -4785,6 +5049,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   /* v2.8.0 — 평가 탭 */
   if(!Array.isArray(DB.evals)) DB.evals = [];
   if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
+  /* v2.8.2 — 기록(학생별 누가기록) */
+  if(!Array.isArray(DB.records)) DB.records = [];
 
   /* ============================================================
      v2.8.0 — 건강(알레르기) 메모
@@ -5078,6 +5344,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     (rem.checks || []).forEach(function(c){ if(c && ((c.marks && c.marks.length) || (c.excludes && c.excludes.length))) marks = true; });
     if(marks) return true;
     if(Array.isArray(rem.students) && rem.students.length) return true;
+    if(Array.isArray(rem.records) && rem.records.length) return true;
     if(rem.info && (((rem.info.school || []).length) || ((rem.info.rooms || []).length))) return true;
     return false;
   }
@@ -5093,6 +5360,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
          String(r.memo || "").trim() || String(r.journal || "").trim()) n++;
     });
     n += (DB.counsel || []).length;
+    n += (DB.records || []).length;
     return n;
   }
   function mergeCloudStudents(remStudents, fresh){
@@ -5177,7 +5445,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       if(!cur){
         DB.evals.push({id:rr.id, sem:String(rr.sem || "1"), type:(rr.type === "perf" ? "perf" : "unit"),
           subject:String(rr.subject || ""), title:String(rr.title || ""), date:String(rr.date || ""),
-          grades:(rr.grades || {}), scores:(rr.scores || {})});
+          grades:(rr.grades || {}), scores:(rr.scores || {}), retest:(rr.retest || {})});
         return;
       }
       if(rr.title) cur.title = rr.title;
@@ -5187,6 +5455,22 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       if(rr.sem) cur.sem = String(rr.sem);
       if(rr.grades && Object.keys(rr.grades).length) cur.grades = rr.grades;
       if(rr.scores && Object.keys(rr.scores).length) cur.scores = rr.scores;
+      if(rr.retest && Object.keys(rr.retest).length) cur.retest = rr.retest;
+    });
+  }
+  /* v2.8.2 — 누가기록도 기기끼리 합칩니다 (id 기준, 이 기기에 없는 것만 더해요) */
+  function mergeCloudRecords(remList){
+    if(!Array.isArray(remList) || !remList.length) return;
+    DB.records = DB.records || [];
+    var ids = {};
+    DB.records.forEach(function(r){ if(r && r.id != null) ids[String(r.id)] = true; });
+    remList.forEach(function(r){
+      if(!r || r.id == null || !String(r.text || "").trim()) return;
+      if(ids[String(r.id)]) return;
+      DB.records.push({id:String(r.id), no:Number(r.no) || 0, date:String(r.date || ""),
+        cat:recCatOf(r.cat).k, text:String(r.text || ""), src:(r.src === "memo" ? "memo" : "manual"),
+        key:(r.key || ""), madeAt:Number(r.madeAt) || 0});
+      ids[String(r.id)] = true;
     });
   }
   function mergeCloudChecks(remChecks){
@@ -5300,6 +5584,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     mergeCloudCounsel(rem.counsel, fresh);
     mergeCloudChecks(rem.checks);
     mergeCloudEvals(rem.evals, rem.evalSubjects);
+    mergeCloudRecords(rem.records);
     mergeCloudInfo(rem.info);
     mergeCloudSettings(rem.settings);
     mergeCloudMeta(rem.meta);
@@ -5496,6 +5781,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(name === "check") renderCheck();
     if(name === "info") renderInfo();
     if(name === "counsel") renderCounsel();
+    if(name === "record") renderRecord();
     if(name === "eval") renderEval();
     if(name === "today"){ updateScrollHints(); requestAnimationFrame(updateScrollHints); }
     window.scrollTo({top:0, behavior:"auto"});
@@ -7954,7 +8240,295 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
 
   /* ============================================================
-     ⑥ 평가 (v2.8.0)
+     ⑥ 기록 — 학생별 누가기록 (v2.8.2)
+     ------------------------------------------------------------
+     · 왼쪽: 우리 반 명단 (+ 학생별 누적 건수), 오른쪽: 고른 학생의 누가기록
+     · 구분 칩 · 한 줄 입력(날짜·구분·내용) · 기록 카드(수정/삭제)
+     · 오늘 → 📝 생활 메모의 #학생이름 줄을 그대로 가져올 수 있고,
+       같은 날 같은 줄을 두 번 가져오지 않도록 줄마다 열쇠(key)를 남깁니다.
+     · 행동특성·종합의견을 쓸 때 참고하도록 글로 복사 · 엑셀(CSV)로 내려받기
+     ============================================================ */
+  var REC_CATS = [
+    {k:"char",   label:"인성·생활"},
+    {k:"study",  label:"학습·수업"},
+    {k:"peer",   label:"교우관계"},
+    {k:"talent", label:"특기·칭찬"},
+    {k:"guide",  label:"지도·유의"}
+  ];
+  var recSelNo = null, recCat = "all", recQ = "", rcEditId = null, rcImportOpen = false, recImportCache = [];
+
+  function records(){
+    if(!Array.isArray(DB.records)) DB.records = [];
+    return DB.records;
+  }
+  function recCatOf(k){
+    for(var i = 0; i < REC_CATS.length; i++){ if(REC_CATS[i].k === k) return REC_CATS[i]; }
+    return REC_CATS[0];
+  }
+  function recHash(s){
+    var h = 5381, t = String(s);
+    for(var i = 0; i < t.length; i++){ h = ((h << 5) + h + t.charCodeAt(i)) | 0; }
+    return (h >>> 0).toString(36);
+  }
+  function recMemoKey(date, no, text){ return "m|" + date + "|" + no + "|" + recHash(text); }
+  function recId(){ return "rc" + Date.now() + Math.random().toString(36).slice(2, 6); }
+  function recOf(no){ return records().filter(function(r){ return r && Number(r.no) === Number(no); }); }
+  function recSorted(list){
+    return list.slice().sort(function(a, b){
+      var d = String(b.date || "").localeCompare(String(a.date || ""));
+      if(d) return d;
+      return (Number(b.madeAt) || 0) - (Number(a.madeAt) || 0);
+    });
+  }
+  function recDateLabel(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return "날짜 없음";
+    return mdLabel(k) + "(" + DOW[parseISO(k).getDay()] + ")";
+  }
+  /* 생활 메모 줄에 붙은 #학생이름 태그만 떼어 냅니다 */
+  function recPlain(text){ return String(text || "").replace(/#[가-힣]{2,4}/g, " ").replace(/\s+/g, " ").trim(); }
+
+  /* 이 학생 이름으로 단 생활 메모 줄 — 이미 가져온 줄은 done 으로 표시 */
+  function memoTagItems(no){
+    var st = byNo(Number(no));
+    if(!st) return [];
+    var used = {};
+    records().forEach(function(r){ if(r && r.key) used[r.key] = true; });
+    var out = [];
+    Object.keys(DB.days || {}).sort().reverse().forEach(function(day){
+      var rec = DB.days[day];
+      if(!rec || typeof rec.memo !== "string" || !rec.memo) return;
+      String(rec.memo).split(/\r?\n/).forEach(function(line){
+        var t = String(line).replace(/\s+$/, "").replace(/^\s+/, "");
+        if(!t) return;
+        var tags = t.match(/#[가-힣]{2,4}/g) || [];
+        var hit = false;
+        tags.forEach(function(x){ if(x.slice(1) === st.name) hit = true; });
+        if(!hit) return;
+        var key = recMemoKey(day, st.no, t);
+        out.push({date:day, text:t, key:key, done:!!used[key]});
+      });
+    });
+    return out;
+  }
+
+  function renderRecord(){
+    if(!$("#rcStuList")) return;
+    var counts = {};
+    records().forEach(function(r){ if(r) counts[Number(r.no)] = (counts[Number(r.no)] || 0) + 1; });
+    var all = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+    var q = String(recQ || "").trim();
+    var list = q ? all.filter(function(st){
+      return String(st.no) === q || String(st.name).indexOf(q) >= 0;
+    }) : all;
+    if($("#rcTotalNote")) $("#rcTotalNote").textContent = records().length + "건";
+    if($("#rcStuCount")) $("#rcStuCount").textContent = all.length + "명";
+    if(recSelNo == null || !all.some(function(s){ return Number(s.no) === Number(recSelNo); })){
+      recSelNo = all.length ? all[0].no : null;
+    }
+    $("#rcStuList").innerHTML = list.length ? list.map(function(st){
+      var n = counts[st.no] || 0;
+      return '<button type="button" class="rc-stu' + (Number(recSelNo) === st.no ? " on" : "") + '" data-rcno="' + st.no + '">' +
+        '<span><span class="n">' + st.no + '</span>' + esc(st.name) + '</span>' +
+        '<span class="rc-pill' + (n ? "" : " zero") + '">' + n + '건</span></button>';
+    }).join("") : '<div class="rc-stu-none">찾는 학생이 없어요.</div>';
+    renderRecDetail();
+  }
+
+  function renderRecDetail(){
+    var st = (recSelNo == null) ? null : byNo(Number(recSelNo));
+    var box = $("#rcDetail"), empty = $("#rcEmpty");
+    if(!st){
+      if(empty) empty.hidden = false;
+      if(box) box.hidden = true;
+      return;
+    }
+    if(empty) empty.hidden = true;
+    if(box) box.hidden = false;
+    if($("#rcName")) $("#rcName").textContent = st.no + "번 " + st.name;
+    var all = recSorted(recOf(st.no));
+    if($("#rcCnt")) $("#rcCnt").textContent = "누가기록 " + all.length + "건";
+    if($("#rcCats")){
+      var chips = [{k:"all", label:"전체", n:all.length}].concat(REC_CATS.map(function(c){
+        return {k:c.k, label:c.label, n:all.filter(function(r){ return r.cat === c.k; }).length};
+      }));
+      $("#rcCats").innerHTML = chips.map(function(c){
+        return '<button class="fchip' + (recCat === c.k ? " on" : "") + '" data-rccat="' + c.k + '" type="button">' +
+          c.label + ' <b>' + c.n + '</b></button>';
+      }).join("");
+    }
+    var list = (recCat === "all") ? all : all.filter(function(r){ return r.cat === recCat; });
+    if($("#rcList")){
+      $("#rcList").innerHTML = list.length ? list.map(recCardHtml).join("") :
+        '<div class="rc-none">' + (all.length
+          ? "이 구분에는 아직 기록이 없어요."
+          : "아직 누가기록이 없어요.<br>위 칸에 한 줄 적고 <b>기록</b>을 누르면 여기에 쌓여요.") + '</div>';
+    }
+    if($("#rcDate") && !$("#rcDate").value) $("#rcDate").value = TODAY_ISO;
+    renderRecImport(st.no);
+    updateRecFormState();
+  }
+
+  function recCardHtml(r){
+    var c = recCatOf(r.cat);
+    return '<article class="rc-rec" data-rcrec="' + esc(String(r.id)) + '">' +
+      '<div class="rc-rec-top">' +
+        '<span class="rc-badge b-' + c.k + '">' + esc(c.label) + '</span>' +
+        '<span class="rc-rec-src">' + (r.src === "memo" ? "📝 생활 메모에서 가져옴" : "직접 입력") + '</span>' +
+        '<span class="rc-rec-date">' + esc(recDateLabel(r.date)) + '</span>' +
+        '<span class="rc-rec-acts">' +
+          '<button type="button" data-rcedit="' + esc(String(r.id)) + '" title="수정" aria-label="수정">✏️</button>' +
+          '<button type="button" data-rcdel="' + esc(String(r.id)) + '" title="삭제" aria-label="삭제">✕</button>' +
+        '</span>' +
+      '</div>' +
+      '<p class="rc-rec-txt">' + esc(r.text || "") + '</p>' +
+    '</article>';
+  }
+
+  function renderRecImport(no){
+    var items = memoTagItems(no);
+    recImportCache = items;
+    var todo = items.filter(function(x){ return !x.done; }).length;
+    if($("#rcImportCnt")) $("#rcImportCnt").textContent = todo;
+    if($("#rcImportToggle")) $("#rcImportToggle").setAttribute("aria-expanded", rcImportOpen ? "true" : "false");
+    if($("#rcImportBody")) $("#rcImportBody").hidden = !rcImportOpen;
+    if($("#rcImportAll")){
+      $("#rcImportAll").disabled = !todo;
+      $("#rcImportAll").textContent = todo ? ("＋ 이 학생 것 모두 가져오기 (" + todo + ")") : "가져올 생활 메모가 없어요";
+    }
+    if($("#rcImportFoot")) $("#rcImportFoot").hidden = !todo;
+    if(!$("#rcImportList")) return;
+    if(!items.length){
+      $("#rcImportList").innerHTML = '<p class="rc-import-note">아직 이 학생 이름으로 단 생활 메모가 없어요. 오늘 → 📝 생활 메모에 <b>#' +
+        esc(nameOf(no)) + '</b> 처럼 적어 두면 여기에 모여요.</p>';
+      return;
+    }
+    $("#rcImportList").innerHTML = items.map(function(x, i){
+      return '<div class="rc-import-item' + (x.done ? " done" : "") + '">' +
+        '<span class="rc-import-meta">' + esc(recDateLabel(x.date)) + '</span>' +
+        '<span class="rc-import-txt">' + esc(recPlain(x.text)) + '</span>' +
+        (x.done ? '<span class="rc-import-btn done">가져옴 ✓</span>'
+                : '<button class="rc-import-btn" type="button" data-rcimp="' + i + '">＋ 가져오기</button>') +
+      '</div>';
+    }).join("");
+  }
+
+  function importMemoItem(no, item){
+    if(!item || item.done) return false;
+    var text = recPlain(item.text);
+    if(!text) return false;
+    records().push({id:recId(), no:Number(no), date:item.date, cat:"char", text:text,
+                    src:"memo", key:item.key, madeAt:Date.now()});
+    return true;
+  }
+
+  function updateRecFormState(){
+    var on = !!rcEditId;
+    if($("#rcFormNote")) $("#rcFormNote").hidden = !on;
+    if($("#rcCancel")) $("#rcCancel").hidden = !on;
+    if($("#rcSave")) $("#rcSave").textContent = on ? "수정" : "기록";
+  }
+
+  function saveRecFromForm(){
+    var st = (recSelNo == null) ? null : byNo(Number(recSelNo));
+    if(!st){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
+    var txt = String(($("#rcText") && $("#rcText").value) || "").replace(/\s+/g, " ").trim();
+    if(!txt){ toast("내용을 한 줄 적어 주세요."); if($("#rcText")) $("#rcText").focus(); return; }
+    var date = String(($("#rcDate") && $("#rcDate").value) || TODAY_ISO);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = TODAY_ISO;
+    var cat = ($("#rcCat") && $("#rcCat").value) || "char";
+    var editing = !!rcEditId;
+    if(editing){
+      var r = records().filter(function(x){ return String(x.id) === String(rcEditId); })[0];
+      if(r){ r.date = date; r.cat = cat; r.text = txt; }
+      rcEditId = null;
+    } else {
+      records().push({id:recId(), no:st.no, date:date, cat:cat, text:txt, src:"manual", madeAt:Date.now()});
+    }
+    save();
+    if($("#rcText")) $("#rcText").value = "";
+    renderRecord();
+    updateRecFormState();
+    if(!editing && $("#rcText")) $("#rcText").focus();
+    toast(editing ? "✏️ 누가기록을 고쳤어요" : "📒 " + st.name + " 누가기록에 한 줄 더했어요");
+  }
+
+  function startRecEdit(id){
+    var r = records().filter(function(x){ return String(x.id) === String(id); })[0];
+    if(!r) return;
+    recSelNo = Number(r.no);
+    rcEditId = r.id;
+    if($("#rcDate")) $("#rcDate").value = r.date || TODAY_ISO;
+    if($("#rcCat")) $("#rcCat").value = r.cat || "char";
+    if($("#rcText")) $("#rcText").value = r.text || "";
+    renderRecord();
+    if($("#rcText")){ $("#rcText").focus(); try{ $("#rcText").select(); }catch(e){} }
+  }
+
+  function cancelRecEdit(){
+    rcEditId = null;
+    if($("#rcText")) $("#rcText").value = "";
+    updateRecFormState();
+    if($("#rcText")) $("#rcText").focus();
+  }
+
+  function deleteRec(id){
+    var r = records().filter(function(x){ return String(x.id) === String(id); })[0];
+    if(!r) return;
+    var brief = String(r.text || "").slice(0, 34) + (String(r.text || "").length > 34 ? "…" : "");
+    askConfirm("누가기록 삭제", recDateLabel(r.date) + " · " + recCatOf(r.cat).label + " — ‘" + brief + "’ 기록을 지웁니다.", function(){
+      DB.records = records().filter(function(x){ return String(x.id) !== String(id); });
+      if(String(rcEditId) === String(id)) cancelRecEdit();
+      save();
+      renderRecord();
+      toast("누가기록을 지웠어요");
+    }, "지우기");
+  }
+
+  function recCopyText(no){
+    var st = byNo(Number(no));
+    if(!st) return "";
+    return recSorted(recOf(no)).map(function(r){
+      return recDateLabel(r.date) + " · " + recCatOf(r.cat).label + " · " + String(r.text || "").replace(/\s+/g, " ");
+    }).join("\n");
+  }
+
+  /* 오늘 생활 메모의 태그 줄에서 ‘누가기록에서 보기’ — 그 학생을 골라 기록 탭을 엽니다 */
+  function gotoRecord(no){
+    recCat = "all";
+    if(no != null && no !== "") recSelNo = Number(no);
+    rcEditId = null;
+    if($("#rcText")) $("#rcText").value = "";
+    showView("record");
+    renderRecord();
+  }
+
+  function exportRecCsv(no){
+    var studs = (no == null) ? DB.students.slice().sort(function(a, b){ return a.no - b.no; })
+                             : [byNo(Number(no))];
+    var rows = [["번호", "이름", "날짜", "구분", "누가기록"]];
+    studs.forEach(function(st){
+      if(!st) return;
+      recSorted(recOf(st.no)).forEach(function(r){
+        rows.push([st.no, st.name, r.date || "", recCatOf(r.cat).label, String(r.text || "")]);
+      });
+    });
+    if(rows.length < 2){ toast("내려받을 누가기록이 아직 없어요."); return; }
+    try{
+      var csv = rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+      var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
+      var a = document.createElement("a");
+      var d = new Date();
+      a.href = URL.createObjectURL(blob);
+      a.download = "누가기록_" + (no == null ? "전체" : byNo(Number(no)).name) + "_" +
+        d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
+      toast("📥 누가기록 " + (rows.length - 1) + "건을 엑셀(CSV)로 내려받았어요");
+    }catch(e){ toast("이 브라우저에서는 내보내기를 지원하지 않아요."); }
+  }
+
+  /* ============================================================
+     ⑦ 평가 (v2.8.0)
      ------------------------------------------------------------
      · 1·2학기 · 단원/수행 · 과목으로 나눠 평가를 등록하고
        왼쪽 목록에서 고르면 오른쪽에 채점표가 열립니다.
@@ -7972,6 +8546,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   ];
   var evSem = "1", evType = "all", evSubjFilter = "all", evSelId = null;
   var evModal = {sem:"1", type:"unit", subject:""};
+  /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
+  var evMissFilter = "all", evMissKind = "miss";
 
   function evalSubjects(){
     if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = EVAL_DEFAULT_SUBJECTS.slice();
@@ -7990,6 +8566,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var v = (r && r.scores) ? r.scores[no] : null;
     return (v == null || v === "") ? null : Number(v);
   }
+  /* v2.8.2 — 채점했는지(등급이나 점수 중 하나라도 있으면 실시) · 재시험 대상인지 */
+  function evDone(r, no){ return !!(evGradeOf(r, no) || evScoreOf(r, no) != null); }
+  function evRetestOf(r, no){ return !!(r && r.retest && r.retest[no]); }
+  function evIsPerf(r){ return (r && r.type) === "perf"; }
   function evDateLabel(k){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return "날짜 없음";
     return mdLabel(k) + " (" + DOW[parseISO(k).getDay()] + ")";
@@ -8050,7 +8630,11 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var list = evFiltered();
     if($("#evListCount")) $("#evListCount").textContent = list.length + "개";
     var keep = evSelId && list.some(function(r){ return String(r.id) === String(evSelId); });
+    var prevSel = evSelId;
     if(!keep) evSelId = list.length ? list[0].id : null;
+    /* 다른 평가로 넘어가면 채점표 거르기를 ‘전체’로 돌려둡니다 */
+    if(String(prevSel) !== String(evSelId)) evMissFilter = "all";
+    if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss").length;
     if($("#evCards")){
       $("#evCards").innerHTML = list.length ? list.map(evCardHtml).join("")
         : '<div class="ev-empty-cards">이 학기에 등록한 평가가 없어요.<br>＋ 새 평가 등록으로 더해 보세요.</div>';
@@ -8099,10 +8683,34 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
     if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
     updateEvAnalysis(r);
+    renderEvFilters(r);
+    var rosters = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+    if(evMissFilter === "miss") rosters = rosters.filter(function(st){ return !evDone(r, st.no); });
+    else if(evMissFilter === "retest") rosters = rosters.filter(function(st){ return evRetestOf(r, st.no); });
     if($("#evRost")){
-      $("#evRost").innerHTML = DB.students.map(function(st){ return evRowHtml(r, st); }).join("") ||
-        '<div class="ev-empty-cards">학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.</div>';
+      $("#evRost").innerHTML = rosters.length
+        ? rosters.map(function(st){ return evRowHtml(r, st); }).join("")
+        : '<div class="ev-miss-none">' + (evMissFilter === "miss" ? "🎉 미실시한 학생이 없어요 — 모두 채점했어요."
+            : evMissFilter === "retest" ? "🔁 재시험 대상으로 표시한 학생이 없어요."
+            : "학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.") + '</div>';
     }
+  }
+
+  /* 채점표 위 거르기 — 전체 / 미실시 N / 재시험 N (재시험은 수행평가에만) */
+  function renderEvFilters(r){
+    if(!r || !$("#evFilters")) return;
+    var total = DB.students.length, miss = 0, ret = 0;
+    DB.students.forEach(function(st){
+      if(!evDone(r, st.no)) miss++;
+      if(evRetestOf(r, st.no)) ret++;
+    });
+    if(!evIsPerf(r) && evMissFilter === "retest") evMissFilter = "all";
+    if($("#evFAll")) $("#evFAll").textContent = total;
+    if($("#evFMiss")) $("#evFMiss").textContent = miss;
+    if($("#evFRetest")) $("#evFRetest").textContent = ret;
+    if($("#evFRetestChip")) $("#evFRetestChip").hidden = !evIsPerf(r);
+    if($("#evLegendRt")) $("#evLegendRt").hidden = !evIsPerf(r);
+    $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
   function updateEvAnalysis(r){
@@ -8131,13 +8739,16 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
   function evRowHtml(r, st){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
-    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + '">' +
+    var perf = evIsPerf(r), rt = evRetestOf(r, st.no);
+    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + (perf ? " has-rt" : "") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
       '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
         return '<button type="button" class="ev-g' + (g === G.k ? " on" : "") + '" data-g="' + G.k + '" data-no="' + st.no +
           '" aria-pressed="' + (g === G.k) + '" aria-label="' + esc(st.name + " " + G.label) + '" title="' + G.label + '">' + G.mark + '</button>';
       }).join("") + '</span>' +
+      (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
+        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
         (s == null ? "" : s) + '" placeholder="점" aria-label="' + esc(st.name) + ' 점수">' +
     '</div>';
@@ -8147,8 +8758,24 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var r = evalById(evSelId);
     if(!r) return;
     r.grades = r.grades || {};
-    if(r.grades[no] === g) delete r.grades[no];
+    var was = r.grades[no];
+    if(was === g) delete r.grades[no];
     else r.grades[no] = g;
+    /* v2.8.2 — 수행평가에서 ✕ 노력요함을 고르면 재시험 대상(🔁)이 저절로 켜져요.
+       그 뒤 🔁 을 눌러 직접 끄고 켜는 것이 우선입니다 (재시험을 봤거나 안 보기로 한 경우). */
+    if(g === "low" && was !== "low" && evIsPerf(r)){
+      r.retest = r.retest || {};
+      r.retest[no] = true;
+    }
+    save();
+    renderEval();
+  }
+  function evToggleRetest(no){
+    var r = evalById(evSelId);
+    if(!r) return;
+    r.retest = r.retest || {};
+    if(r.retest[no]) delete r.retest[no];
+    else r.retest[no] = true;
     save();
     renderEval();
   }
@@ -8230,6 +8857,73 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       return '<span class="ev-subj-del">' + esc(x) + '<button type="button" data-subdel="' + i + '" aria-label="' + esc(x) + ' 과목 지우기">✕</button></span>';
     }).join("") : '<span class="ev-note">등록된 과목이 없어요 · 아래에 더해 주세요.</span>';
   }
+  /* v2.8.2 — 학기 전체에서 미실시·재시험(🔁) 대상을 학생별로 모아 봅니다 */
+  function evSemesterEvals(){
+    return evals().filter(function(r){ return r && String(r.sem || "1") === evSem; });
+  }
+  function evMissingGroups(kind){
+    var out = [];
+    DB.students.slice().sort(function(a, b){ return a.no - b.no; }).forEach(function(st){
+      var items = [];
+      evSemesterEvals().forEach(function(r){
+        if(kind === "retest"){
+          if(evIsPerf(r) && evRetestOf(r, st.no)) items.push(r);
+        } else if(!evDone(r, st.no)) items.push(r);
+      });
+      if(items.length) out.push({st:st, items:items});
+    });
+    return out;
+  }
+  function openEvMissing(kind){
+    evMissKind = (kind === "retest") ? "retest" : "miss";
+    renderEvMissing();
+    openModal("#evMissModal");
+  }
+  function renderEvMissing(){
+    var groups = evMissingGroups(evMissKind);
+    if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss").length;
+    if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest").length;
+    if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · " + (evMissKind === "retest"
+      ? "수행평가 재시험 대상(🔁)을 학생별로 모았어요"
+      : "아직 채점하지 않은 평가를 학생별로 모았어요");
+    $$("#evMissSeg [data-emv]").forEach(function(b){
+      var on = b.dataset.emv === evMissKind;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(!$("#evMissList")) return;
+    if(!groups.length){
+      $("#evMissList").innerHTML = '<div class="ev-miss-none">' + (evMissKind === "retest"
+        ? "🔁 재시험 대상으로 표시한 학생이 없어요."
+        : "🎉 이 학기 평가를 모두 채점했어요 — 미실시한 학생이 없어요.") + '</div>';
+      return;
+    }
+    $("#evMissList").innerHTML = groups.map(function(g){
+      return '<div class="ev-miss-row">' +
+        '<div class="ev-miss-stu"><span class="n">' + g.st.no + '</span>' + esc(g.st.name) +
+          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : "건 미실시") + '</span></div>' +
+        '<div class="ev-miss-tests">' + g.items.map(function(r){
+          var t = evIsPerf(r);
+          return '<button type="button" class="ev-miss-chip" data-evjump="' + esc(String(r.id)) + '">' +
+            '<span class="tp ' + (t ? "perf" : "unit") + '">' + (t ? "수행" : "단원") + '</span>' +
+            esc(r.subject || "") + ' · ' + esc(r.title || "") +
+            '<span class="go">' + (evMissKind === "retest" ? "채점 →" : "입력 →") + '</span></button>';
+        }).join("") + '</div></div>';
+    }).join("");
+  }
+  function evJumpToEval(id, kind){
+    var r = evalById(id);
+    if(!r) return;
+    evSem = String(r.sem || "1");
+    evType = "all"; evSubjFilter = "all"; evSelId = r.id;
+    evMissFilter = (kind === "retest") ? "retest" : "miss";
+    closeModal("#evMissModal");
+    renderEval();
+    var w = $("#evRost");
+    if(w){ try{ w.scrollIntoView({block:"nearest"}); }catch(e){} }
+    toast((kind === "retest" ? "🔁 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
+  }
+
   function exportEvalCsv(){
     var r = evalById(evSelId);
     if(!r){ toast("평가를 먼저 골라 주세요."); return; }
@@ -10466,6 +11160,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       var b = e.target.closest("[data-goto]"); if(b) gotoCounsel(Number(b.dataset.goto));
     });
     $("#tagToCounsel").addEventListener("click", function(){ gotoCounsel(null); });
+    if($("#tagToRecord")) $("#tagToRecord").addEventListener("click", function(){
+      var tags = $$("#memoTags [data-goto]");
+      gotoRecord(tags.length === 1 ? Number(tags[0].dataset.goto) : null);
+    });
 
     /* 주간·월간 */
     $("#weekPrev").addEventListener("click", function(){ weekOffset--; renderWeek(); });
@@ -10990,7 +11688,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     /* 평가 (v2.8.0) */
     if($("#evSemSeg")) $("#evSemSeg").addEventListener("click", function(e){
       var b = e.target.closest("[data-sem]"); if(!b) return;
-      evSem = b.dataset.sem; evSelId = null; renderEval();
+      evSem = b.dataset.sem; evSelId = null; evMissFilter = "all"; renderEval();
     });
     if($("#evTypeChips")) $("#evTypeChips").addEventListener("click", function(e){
       var b = e.target.closest("[data-et]"); if(!b) return;
@@ -11007,6 +11705,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     });
     if($("#evRost")){
       $("#evRost").addEventListener("click", function(e){
+        var rt = e.target.closest("[data-rt]");
+        if(rt){ evToggleRetest(Number(rt.dataset.rt)); return; }
         var b = e.target.closest("[data-g]"); if(!b) return;
         evSetGrade(Number(b.dataset.no), b.dataset.g);
       });
@@ -11017,6 +11717,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         if(r){
           updateEvAnalysis(r);
           refreshEvCard(r);
+          renderEvFilters(r);
           var row = inp.closest(".ev-row");
           if(row) row.classList.toggle("graded", !!evGradeOf(r, Number(inp.dataset.no)) || evScoreOf(r, Number(inp.dataset.no)) != null);
         }
@@ -11037,11 +11738,30 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         DB.students.forEach(function(st){ r.grades[st.no] = "very"; });
         delete r.scores;
         r.scores = {};
+        r.retest = {};
         save(); renderEval();
         toast("📊 " + DB.students.length + "명을 ◎ 로 채웠어요");
       }, "채우기");
     });
     if($("#evCsv")) $("#evCsv").addEventListener("click", exportEvalCsv);
+    /* v2.8.2 — 채점표 거르기 · 미실시자/재시험 모아보기 */
+    if($("#evFilters")) $("#evFilters").addEventListener("click", function(e){
+      var b = e.target.closest("[data-emf]"); if(!b) return;
+      evMissFilter = b.dataset.emf;
+      renderEvalDetail();
+    });
+    if($("#evMissBtn")) $("#evMissBtn").addEventListener("click", function(){ openEvMissing("miss"); });
+    if($("#evMissSeg")) $("#evMissSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-emv]"); if(!b) return;
+      evMissKind = b.dataset.emv;
+      renderEvMissing();
+    });
+    if($("#evMissList")) $("#evMissList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-evjump]"); if(!b) return;
+      evJumpToEval(b.dataset.evjump, evMissKind);
+    });
+    if($("#evMissClose")) $("#evMissClose").addEventListener("click", function(){ closeModal("#evMissModal"); });
+    if($("#evMissDone")) $("#evMissDone").addEventListener("click", function(){ closeModal("#evMissModal"); });
     if($("#evDelBtn")) $("#evDelBtn").addEventListener("click", function(){
       var r = evalById(evSelId); if(!r) return;
       askConfirm("평가 삭제", "‘" + (r.title || "이름 없는 평가") + "’ 평가와 채점을 지웁니다.", function(){
@@ -11093,6 +11813,77 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     });
     if($("#evSubjNew")) $("#evSubjNew").addEventListener("keydown", function(e){
       if(e.key === "Enter"){ e.preventDefault(); if($("#evSubjAdd")) $("#evSubjAdd").click(); }
+    });
+
+    /* 기록 — 학생별 누가기록 (v2.8.2) */
+    if($("#rcStuList")) $("#rcStuList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-rcno]"); if(!b) return;
+      if(rcEditId) cancelRecEdit();
+      recSelNo = Number(b.dataset.rcno);
+      rcEditId = null;
+      if($("#rcText")) $("#rcText").value = "";
+      renderRecord();
+      /* 휴대폰에서는 명단이 길어서, 학생을 고르면 바로 그 학생 기록으로 내려줍니다 */
+      if(window.innerWidth <= 900 && $("#rcDetail")){
+        try{ $("#rcDetail").scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){}
+      }
+    });
+    if($("#rcStuSearch")) $("#rcStuSearch").addEventListener("input", function(){
+      recQ = String(this.value || "");
+      renderRecord();
+    });
+    if($("#rcCats")) $("#rcCats").addEventListener("click", function(e){
+      var b = e.target.closest("[data-rccat]"); if(!b) return;
+      recCat = b.dataset.rccat;
+      renderRecDetail();
+    });
+    if($("#rcForm")) $("#rcForm").addEventListener("submit", function(e){ e.preventDefault(); saveRecFromForm(); });
+    if($("#rcCancel")) $("#rcCancel").addEventListener("click", cancelRecEdit);
+    if($("#rcList")) $("#rcList").addEventListener("click", function(e){
+      var ed = e.target.closest("[data-rcedit]");
+      if(ed){ startRecEdit(ed.dataset.rcedit); return; }
+      var dl = e.target.closest("[data-rcdel]");
+      if(dl) deleteRec(dl.dataset.rcdel);
+    });
+    if($("#rcImportToggle")) $("#rcImportToggle").addEventListener("click", function(){
+      rcImportOpen = !rcImportOpen;
+      this.setAttribute("aria-expanded", rcImportOpen ? "true" : "false");
+      if($("#rcImportBody")) $("#rcImportBody").hidden = !rcImportOpen;
+    });
+    if($("#rcImportList")) $("#rcImportList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-rcimp]"); if(!b) return;
+      var it = recImportCache[Number(b.dataset.rcimp)];
+      if(!it || it.done) return;
+      if(!importMemoItem(recSelNo, it)){ toast("가져올 내용이 없어요."); return; }
+      save();
+      renderRecord();
+      toast("📝 생활 메모 한 줄을 누가기록으로 가져왔어요");
+    });
+    if($("#rcImportAll")) $("#rcImportAll").addEventListener("click", function(){
+      var n = 0;
+      recImportCache.forEach(function(it){ if(!it.done && importMemoItem(recSelNo, it)) n++; });
+      if(!n){ toast("가져올 생활 메모가 없어요."); return; }
+      save();
+      renderRecord();
+      toast("📝 생활 메모 " + n + "줄을 누가기록으로 가져왔어요");
+    });
+    if($("#rcCopy")) $("#rcCopy").addEventListener("click", function(){
+      var t = recCopyText(recSelNo);
+      if(!t){ toast("복사할 누가기록이 아직 없어요."); return; }
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(t).then(function(){ toast("📋 행동특성·종합의견에 붙여 넣을 수 있게 복사했어요"); },
+            function(){ toast("복사 권한이 없어요."); });
+        } else toast("이 브라우저에서는 복사가 막혀 있어요.");
+      }catch(e){ toast("복사 권한이 없어요."); }
+    });
+    if($("#rcCsv")) $("#rcCsv").addEventListener("click", function(){ exportRecCsv(recSelNo); });
+    if($("#rcCsvAll")) $("#rcCsvAll").addEventListener("click", function(){ exportRecCsv(null); });
+    if($("#rcAddBtn")) $("#rcAddBtn").addEventListener("click", function(){
+      if(recSelNo == null){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
+      if(!$("#rcText")) return;
+      try{ $("#rcText").scrollIntoView({block:"center"}); }catch(e){}
+      $("#rcText").focus();
     });
 
     /* 상담 (v2.6.0) */
@@ -11803,6 +12594,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(currentView === "att") renderAtt();
     if(currentView === "students") renderStudents();
     if(currentView === "counsel") renderCounsel();
+    if(currentView === "record") renderRecord();
     if(currentView === "eval") renderEval();
     if(currentView === "info") renderInfo();
     if(currentView === "check") renderCheck();
@@ -11856,6 +12648,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     renderCheck();
     renderInfo();
     renderCounsel();
+    renderRecord();
     renderStudents();
     renderBackupLabels();
     renderSettingsSummary();
@@ -11906,7 +12699,9 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       parseTimetable:parseTimetable, stuSelect:setStuSel,
       pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; },
       flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; },
-      evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); }
+      evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); },
+      records:records, renderRecord:renderRecord, openRecord:function(){ showView("record"); },
+      openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups
     };
   }
 
