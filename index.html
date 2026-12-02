@@ -2522,13 +2522,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-note{margin:0;font-size:11.5px;font-weight:600;color:#8A7A60;line-height:1.5}
 @media (max-width:860px){
   #wizard .panel{width:min(560px,96vw) !important;max-width:560px !important;max-height:92vh;overflow:auto}
-  .wz2-head{gap:8px;padding:10px 12px}
+  .wz2-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "d d";gap:8px;padding:10px 12px}
+  .wz2-title{grid-area:t}
+  .wz2-x{grid-area:x;align-self:start}
   .wz2-cols{grid-template-columns:1fr;overflow:visible}
   .wz2-col{border-right:none;border-bottom:1px solid #EDE3CE}
   .wz2-col.last{border-bottom:none}
   .wz2-stugrid{max-height:210px}
   .wz2-reasons{max-height:160px}
-  .wz2-date{flex-wrap:wrap}
+  .wz2-date{grid-area:d;width:100%;flex-wrap:wrap}
   .wz2-date .wz2-dinp{width:112px}
   .wz2-cal{width:296px}
   .wz2-cal-cell{height:36px}
