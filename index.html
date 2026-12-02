@@ -321,7 +321,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .todo.done .tx{color:var(--ink-4);text-decoration:line-through;text-decoration-color:#D8C9A6}
 .todo .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .todo .tm{margin-left:auto;font-size:12.5px;font-weight:700;color:#7a5a08;background:#FFF3CE;border-radius:999px;padding:1px 6px;white-space:nowrap}
-.todo-add{display:flex;gap:4px}
+.todo-add{display:flex;gap:4px;margin:0}
 .todo-add input{
   flex:1;min-width:0;border:1px solid var(--line);background:#FFFDF6;border-radius:9px;padding:5px 8px;
   font-size:12.5px;font-weight:400;color:var(--ink);
@@ -1231,9 +1231,12 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .dm-row{grid-template-columns:30px 84px 66px minmax(0,1fr) 22px}
 .dm-row .dm-pages{text-align:center;font-variant-numeric:tabular-nums}
 .wd-tap{font-size:12.5px;font-weight:600;color:var(--ink-4);margin-left:4px}
-.notice .rowx,.todo .rowx{border:0;background:transparent;color:#6b5e4a;font-size:12.5px;cursor:pointer;width:18px;height:18px;border-radius:5px;padding:0;flex:0 0 auto;line-height:1}
+.notice .rowx,.todo .rowx{border:0;background:transparent;color:#6b5e4a;font-size:12.5px;cursor:pointer;width:18px;height:18px;border-radius:5px;padding:0;flex:0 0 auto;line-height:1;margin-left:auto}
 .notice .rowx:hover,.todo .rowx:hover{background:#FBE3DF;color:#99352E}
-.notice .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+/* v2.7.8 — 알림장·할 일의 ✕ 는 글자 길이와 상관없이 늘 오른쪽 끝에 */
+.notice .tx,.todo .tx{flex:1 1 auto}
+.notice .due,.todo .tm{flex:0 0 auto}
 .ck-nums{grid-auto-columns:minmax(0,1fr)}
 .ck-num{aspect-ratio:auto;height:24px;max-height:none;border-radius:50%}
 @media (max-width:430px){ .ck-num{height:22px;font-size:12.5px} }
@@ -2480,12 +2483,12 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-subchip{font-family:inherit;font-size:12.5px;font-weight:600;border:1px solid #DFD2B5;background:#FFFDF8;border-radius:9px;padding:6px 4px;color:#3A3022;cursor:pointer;white-space:nowrap}
 .wz2-subchip.on{background:#2E261B;border-color:#2E261B;color:#FFFDF8;font-weight:700}
 .wz2-fieldbox{background:#FAF4E4;border:1px solid #E6DAC0;border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:6px}
-.wz2-frow{display:flex;align-items:center;gap:5px;min-width:0}
-.wz2-flbl{font-size:12px;font-weight:700;color:#6E5F47;flex:0 0 26px}
+.wz2-frow{display:flex;align-items:center;gap:4px;min-width:0}
+.wz2-flbl{font-size:12px;font-weight:700;color:#6E5F47;flex:0 0 24px}
 .wz2-finp{font-family:inherit;font-size:12.5px;font-weight:600;color:#2E261B;border:1px solid #DFD2B5;background:#FFFDF8;border-radius:8px;padding:4px 6px;min-width:0}
 .wz2-finp:focus{outline:none;border-color:#E0BE5E;background:#fff}
-.wz2-fdate{width:62px;text-align:center;font-variant-numeric:tabular-nums;padding:4px 2px;font-size:11.5px}
-.wz2-frow .wz2-cbtn{width:22px;height:24px;font-size:11px;border-radius:7px}
+.wz2-fdate{width:56px;text-align:center;font-variant-numeric:tabular-nums;padding:4px 2px;font-size:11.5px}
+.wz2-frow .wz2-cbtn{width:21px;height:24px;font-size:11px;border-radius:7px}
 .wz2-fdays{width:48px;text-align:center}
 .wz2-funit{font-size:12px;font-weight:600;color:#4B4030}
 .wz2-facc{background:#EAF3FC;border:1px solid #BBD6F0;color:#1D4F7A;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:8px;white-space:nowrap;margin-left:auto}
@@ -2827,10 +2830,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
               </div>
             </div>
             <div class="notice-list" id="noticeList"></div>
-            <div class="todo-add">
-              <input id="noticeInput" type="text" maxlength="40" placeholder="알림장 / 기한 입력 후 Enter" aria-label="알림장 추가">
-              <button id="noticeAdd" type="button">추가</button>
-            </div>
+            <form class="todo-add" id="noticeForm" autocomplete="off">
+              <input id="noticeInput" type="text" maxlength="40" enterkeyhint="done" placeholder="알림장 / 기한 입력 후 Enter" aria-label="알림장 추가">
+              <button id="noticeAdd" type="submit">추가</button>
+            </form>
           </section>
 
           <section class="card todo-card">
@@ -2839,10 +2842,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
               <span class="todo-badge" id="taskCount">1 / 3</span>
             </div>
             <div class="todo-list" id="taskList"></div>
-            <div class="todo-add">
-              <input id="taskInput" type="text" maxlength="30" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가">
-              <button id="taskAdd" type="button">추가</button>
-            </div>
+            <form class="todo-add" id="taskForm" autocomplete="off">
+              <input id="taskInput" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가">
+              <button id="taskAdd" type="submit">추가</button>
+            </form>
           </section>
         </div>
 
@@ -3283,9 +3286,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           <div class="wz2-frow">
             <span class="wz2-flbl">기간</span>
             <input class="wz2-finp wz2-fdate" id="wzFieldStart" type="text" inputmode="numeric" maxlength="10" placeholder="26.11.30." aria-label="체험학습 시작일" title="26.11.30. · 12/1 · 1201 어느 쪽으로 써도 돼요">
+            <button class="wz2-cbtn" id="wzFieldCalStart" type="button" aria-label="달력에서 체험학습 시작일 고르기" title="달력에서 시작일 고르기">📅</button>
             <span class="wz2-tilde2">~</span>
             <input class="wz2-finp wz2-fdate" id="wzFieldEnd" type="text" inputmode="numeric" maxlength="10" placeholder="26.12.02." aria-label="체험학습 종료일" title="26.12.02. · 12/2 · 1202 어느 쪽으로 써도 돼요">
-            <button class="wz2-cbtn" id="wzFieldCal" type="button" aria-label="달력에서 체험학습 기간 고르기" title="달력에서 기간 고르기">📅</button>
+            <button class="wz2-cbtn" id="wzFieldCalEnd" type="button" aria-label="달력에서 체험학습 종료일 고르기" title="달력에서 종료일 고르기">📅</button>
           </div>
           <div class="wz2-frow">
             <span class="wz2-flbl">일수</span>
@@ -7656,7 +7660,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = key;
         wzFieldDaysAuto(key, key);
         wzCal.tgt = "fend";
-        wzCal.anchor = $("#wzFieldCal") || wzCal.anchor;
+        wzCal.anchor = $("#wzFieldCalEnd") || wzCal.anchor;
         renderWzCal();
         renderWzSummary();
         return;
@@ -7700,13 +7704,26 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     renderWzSummary();
     if($("#wzCal") && !$("#wzCal").hidden) renderWzCal();
   }
-  /* 날짜 칸 → 체험학습 기간 칸 맞추기 */
+  /* 날짜 칸 → 체험학습 기간 칸 맞추기 (기간이 여러 날이면 끝날은 그대로 두고 첫날만 옮겨요) */
   function wzSyncFieldFromDate(){
-    var s = wzFmtShort(wz.date);
-    wz.fieldStart = s; wz.fieldEnd = s;
-    if($("#wzFieldStart")) $("#wzFieldStart").value = s;
-    if($("#wzFieldEnd")) $("#wzFieldEnd").value = s;
-    wzFieldAccText();
+    var s = wz.date || TODAY_ISO;
+    var eIso = parseLooseDate(wz.fieldEnd, s);
+    if(!eIso || eIso < s) eIso = s;
+    wz.fieldStart = wzFmtShort(s);
+    wz.fieldEnd = wzFmtShort(eIso);
+    if($("#wzFieldStart")) $("#wzFieldStart").value = wz.fieldStart;
+    if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+    wzFieldDaysAuto(s, eIso);
+  }
+  /* v2.7.8 — 위에서 고른 날짜·연속 기간을 체험학습 기간 칸으로 그대로 (새로 고를 때) */
+  function wzFieldFromTopRange(){
+    var s = wz.date || TODAY_ISO;
+    var e = (wz.seq && !wz.editing && wz.end && wz.end >= s) ? wz.end : s;
+    wz.fieldStart = wzFmtShort(s);
+    wz.fieldEnd = wzFmtShort(e);
+    if($("#wzFieldStart")) $("#wzFieldStart").value = wz.fieldStart;
+    if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+    wzFieldDaysAuto(s, e);
   }
   /* 기간을 고르면 일수도 주말 뺀 날수로 (반일체험은 0.5일) */
   function wzFieldDaysAuto(s, e){
@@ -8389,16 +8406,47 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 
     /* 오늘: 알림장·할 일 */
     function addNotice(){
-      var v = $("#noticeInput").value.trim();
-      if(!v) return;
+      var inp = $("#noticeInput");
+      var v = inp.value.trim();
+      if(!v){ inp.focus(); return false; }
       var sp = splitSlashTag(v);
       ensureDay(TODAY_ISO).notices.push({t:sp.t, due:sp.tag});
-      $("#noticeInput").value = "";
+      inp.value = "";
       save(); renderNotices(); renderWeek();
       toast("알림장에 ‘" + sp.t + "’을 추가했어요.");
+      inp.focus();
+      return true;
     }
-    $("#noticeAdd").addEventListener("click", addNotice);
-    $("#noticeInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addNotice(); } });
+    /* v2.7.8 — 갤럭시탭 가상 키보드의 Enter 는 keydown 이 안 올 때가 있어요.
+       v2.7.4 날짜 팝업과 같은 방식으로 form submit · keydown · beforeinput
+       세 길에서 받고, 같은 Enter 가 여러 번 와도 한 번만 더합니다. */
+    var todayAddAt = {n:0, t:0};
+    function todayAdd(kind){
+      var now = Date.now();
+      if(now - todayAddAt[kind] < 250) return;
+      var ok = (kind === "n") ? addNotice() : addTask();
+      if(ok) todayAddAt[kind] = now;
+    }
+    function wireTodayAdd(sel, kind){
+      var f = $(sel);
+      if(!f) return;
+      f.addEventListener("submit", function(e){ e.preventDefault(); todayAdd(kind); });
+      f.addEventListener("keydown", function(e){
+        if(e.isComposing || e.keyCode === 229) return;
+        var isEnter = (e.key === "Enter" || e.keyCode === 13 || e.which === 13);
+        if(!isEnter) return;
+        e.preventDefault();
+        todayAdd(kind);
+      });
+      f.addEventListener("beforeinput", function(e){
+        var it = e.inputType || "";
+        if(it !== "insertLineBreak" && it !== "insertParagraph") return;
+        e.preventDefault();
+        todayAdd(kind);
+      });
+    }
+    wireTodayAdd("#noticeForm", "n");
+    wireTodayAdd("#taskForm", "t");
     $("#noticeList").addEventListener("click", function(e){
       var del = e.target.closest("[data-deln]");
       if(del){
@@ -8426,16 +8474,17 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       inp.addEventListener("blur", function(){ commit(true); });
     });
     function addTask(){
-      var v = $("#taskInput").value.trim();
-      if(!v) return;
+      var inp = $("#taskInput");
+      var v = inp.value.trim();
+      if(!v){ inp.focus(); return false; }
       var sp = splitSlashTag(v);
       ensureDay(TODAY_ISO).tasks.push({t:sp.t, tm:sp.tag, done:false});
-      $("#taskInput").value = "";
+      inp.value = "";
       save(); renderTasks(); renderWeek();
       toast("할 일에 ‘" + sp.t + "’을 추가했어요.");
+      inp.focus();
+      return true;
     }
-    $("#taskAdd").addEventListener("click", addTask);
-    $("#taskInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addTask(); } });
     $("#taskList").addEventListener("click", function(e){
       var del = e.target.closest("[data-delt]");
       if(del){
@@ -9275,9 +9324,13 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     });
     $("#wzStatus").addEventListener("click", function(e){
       var b = e.target.closest("[data-s]"); if(!b) return;
+      var prevStatus = wz.status;
       wz.status = b.dataset.s;
       if((SUBS[wz.status] || []).indexOf(wz.sub) < 0) wz.sub = "";
       if(freqReasons(wz.status).indexOf(wz.reason) < 0) wz.reason = "";
+      /* v2.7.8 — 위에서 연속 기간을 골라 뒀으면 체험학습 기간 칸에도 그대로 담아요 */
+      var fromTop = (wz.status === "field" && prevStatus !== "field" && !wz.editing);
+      if(fromTop) wzFieldFromTopRange();
       if(wz.status === "field") wz.seq = false;
       renderWizard();
     });
@@ -9418,7 +9471,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     }
     wzWireCalBtn("#wzDateCal", "date");
     wzWireCalBtn("#wzEndCal", "end");
-    wzWireCalBtn("#wzFieldCal", "fstart");
+    wzWireCalBtn("#wzFieldCalStart", "fstart");
+    wzWireCalBtn("#wzFieldCalEnd", "fend");
     $("#wzCal").addEventListener("click", function(e){
       e.stopPropagation();
       var tab = e.target.closest("[data-caltgt]");
