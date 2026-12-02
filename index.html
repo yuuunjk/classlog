@@ -2394,6 +2394,45 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-dlbl{font-size:12.5px;font-weight:700;color:#6E5F47;white-space:nowrap}
 .wz2-dinp{font-family:inherit;font-size:13px;font-weight:600;color:#2E261B;border:1px solid #E2D5B9;background:#FFFDF7;border-radius:8px;padding:3px 6px}
 .wz2-dinp:focus{outline:none;border-color:#E0BE5E;box-shadow:0 0 0 2px #FDF0C4}
+.wz2-dinp::placeholder{color:#C9BDA5;font-weight:600}
+/* v2.7.8 — 날짜는 손으로 치거나 📅 달력에서 고르기 */
+.wz2-dfld{display:inline-flex;align-items:center;gap:2px;min-width:0}
+.wz2-dfld[hidden]{display:none}
+.wz2-date .wz2-dinp{width:104px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wz2-cbtn{width:26px;height:26px;flex:0 0 auto;display:inline-grid;place-items:center;padding:0;font-family:inherit;font-size:13px;line-height:1;color:#6E5F47;background:#FFF8E4;border:1px solid #E2D5B9;border-radius:8px;cursor:pointer}
+.wz2-cbtn:hover{background:#FFF1C6;border-color:#DCC78C}
+.wz2-cbtn.on{background:#FFE7A6;border-color:#D4A92A;box-shadow:0 0 0 2px #FDF0C4}
+/* 미니 달력 팝오버 */
+.wz2-cal{position:absolute;z-index:70;width:306px;max-width:calc(100% - 20px);padding:10px 11px 9px;background:#FFFDF7;border:1.5px solid #E2D3B0;border-radius:16px;box-shadow:0 18px 44px rgba(45,35,10,.24)}
+.wz2-cal[hidden]{display:none}
+.wz2-cal-top{display:flex;align-items:center;gap:4px;margin-bottom:7px}
+.wz2-cal-top b{margin:0 auto;font-size:14px;font-weight:700;letter-spacing:-.02em;color:#2E261B}
+.wz2-cal-nav{width:27px;height:27px;display:grid;place-items:center;padding:0;font-family:inherit;font-size:15px;font-weight:700;line-height:1;color:#6E5F47;background:#FFF8E4;border:1px solid #E2D5B9;border-radius:8px;cursor:pointer}
+.wz2-cal-nav:hover{background:#FFF1C6}
+.wz2-cal-x{width:27px;height:27px;display:grid;place-items:center;padding:0;font-family:inherit;font-size:12px;font-weight:700;color:#8A7A60;background:#FFF8E4;border:1px solid #E2D5B9;border-radius:8px;cursor:pointer;margin-left:3px}
+.wz2-cal-x:hover{background:#F6EACB;color:#2E261B}
+.wz2-cal-tabs{display:flex;gap:5px;margin-bottom:8px}
+.wz2-cal-tab{flex:1;min-width:0;padding:4px 6px;font-family:inherit;font-size:12px;font-weight:700;color:#6E5F47;background:#FFFDF7;border:1.5px solid #E2D5B9;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wz2-cal-tab b{font-weight:800;color:#7A5300;margin-left:2px}
+.wz2-cal-tab.on{background:#FFEFB0;border-color:#D4A92A;color:#5B3F00}
+.wz2-cal-tab.on b{color:#5B3F00}
+.wz2-cal-dows{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}
+.wz2-cal-dows span{text-align:center;font-size:11px;font-weight:700;color:#8A7A60}
+.wz2-cal-dows span:first-child{color:#B56A62}
+.wz2-cal-dows span:last-child{color:#5F7C93}
+.wz2-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wz2-cal-cell{position:relative;height:34px;padding:0;font-family:inherit;font-size:13.5px;font-weight:600;color:#3A3022;background:transparent;border:0;border-radius:9px;cursor:pointer;font-variant-numeric:tabular-nums}
+.wz2-cal-cell:hover{background:#FFF3CE}
+.wz2-cal-cell.sun,.wz2-cal-cell.hol{color:#A85A52}
+.wz2-cal-cell.sat{color:#4C6E8F}
+.wz2-cal-cell.other{color:#C4B79E;font-weight:600}
+.wz2-cal-cell.in{background:#FFF4C8;border-radius:0;color:#6B4E00}
+.wz2-cal-cell.s,.wz2-cal-cell.e{background:#F2C94C;color:#3A2B00;font-weight:800}
+.wz2-cal-cell.s:hover,.wz2-cal-cell.e:hover{background:#EFC13A}
+.wz2-cal-cell.today::after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#C99B1E}
+.wz2-cal-cell.s.today::after,.wz2-cal-cell.e.today::after{background:#7A5300}
+.wz2-cal-foot{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed #E7DCC4}
+.wz2-cal-foot span{flex:1;min-width:0;font-size:11.5px;font-weight:600;line-height:1.35;color:#7D6E55}
 .wz2-tilde,.wz2-tilde2{font-weight:700;color:#6E5F47}
 .wz2-pill{font-family:inherit;font-size:12px;font-weight:600;border:1px solid #DFD2B5;background:#FFF8E4;color:#4B4030;border-radius:9px;padding:4px 9px;cursor:pointer}
 .wz2-pill:hover{background:#FFF1C6}
@@ -2445,7 +2484,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-flbl{font-size:12px;font-weight:700;color:#6E5F47;flex:0 0 26px}
 .wz2-finp{font-family:inherit;font-size:12.5px;font-weight:600;color:#2E261B;border:1px solid #DFD2B5;background:#FFFDF8;border-radius:8px;padding:4px 6px;min-width:0}
 .wz2-finp:focus{outline:none;border-color:#E0BE5E;background:#fff}
-.wz2-fdate{width:76px;text-align:center}
+.wz2-fdate{width:62px;text-align:center;font-variant-numeric:tabular-nums;padding:4px 2px;font-size:11.5px}
+.wz2-frow .wz2-cbtn{width:22px;height:24px;font-size:11px;border-radius:7px}
 .wz2-fdays{width:48px;text-align:center}
 .wz2-funit{font-size:12px;font-weight:600;color:#4B4030}
 .wz2-facc{background:#EAF3FC;border:1px solid #BBD6F0;color:#1D4F7A;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:8px;white-space:nowrap;margin-left:auto}
@@ -2486,6 +2526,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   .wz2-stugrid{max-height:210px}
   .wz2-reasons{max-height:160px}
   .wz2-date{flex-wrap:wrap}
+  .wz2-date .wz2-dinp{width:112px}
+  .wz2-cal{width:296px}
+  .wz2-cal-cell{height:36px}
 }
 
 /* ② 수업·생활 메모 — 도구 모음 한 줄 (좁은 폰에서만 줄바꿈) */
@@ -2652,6 +2695,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wd-sec-subj .wd-subj{flex:1 1 auto;align-content:flex-start}
 .wd-sec-att .wd-att{min-height:32px;align-content:flex-start}
 .wd-foot{margin-top:auto}
+/* v2.7.8 — 메모 자리(손글씨 상자)를 늘 같은 크기로 비워 📢 알림장 줄이 붙어 올라가지 않게 */
+.wd-sec-memo{flex:0 0 auto}
+.wd-inkbox{width:100%;aspect-ratio:240/96;margin-top:4px;border:1px solid var(--line-soft);border-radius:8px;background:#fff;overflow:hidden}
+.wd-inkbox.blank{border-color:transparent;background:transparent}
+.wd-inkbox .wd-thumb{width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:contain;display:block}
 @media (max-width:480px){
   .wd-sec-att .wd-att{min-height:26px}
 }
@@ -3188,9 +3236,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       </div>
       <div class="wz2-date">
         <span class="wz2-dlbl">📅 날짜</span>
-        <input id="wzDate" class="wz2-dinp" type="date" aria-label="출결 날짜">
+        <span class="wz2-dfld">
+          <input id="wzDate" class="wz2-dinp" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="2026-12-02" aria-label="출결 날짜" title="2026-12-02 · 12/02 · 1202 어느 쪽으로 써도 돼요">
+          <button class="wz2-cbtn" id="wzDateCal" type="button" aria-label="달력에서 출결 날짜 고르기" title="달력에서 고르기">📅</button>
+        </span>
         <span class="wz2-tilde" id="wzTilde" hidden>~</span>
-        <input id="wzEnd" class="wz2-dinp" type="date" aria-label="출결 종료 날짜" hidden>
+        <span class="wz2-dfld" id="wzEndFld" hidden>
+          <input id="wzEnd" class="wz2-dinp" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="2026-12-05" aria-label="출결 종료 날짜" title="2026-12-05 · 12/05 · 1205 어느 쪽으로 써도 돼요">
+          <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 출결 종료 날짜 고르기" title="달력에서 고르기">📅</button>
+        </span>
         <button class="wz2-pill" id="wzTodayBtn" type="button">오늘</button>
         <button class="wz2-seq" id="wzSeqBtn" type="button" aria-pressed="false">🔁 연속</button>
         <span class="wz2-seqbadge" id="wzSeqBadge" hidden>주말 제외 1일</span>
@@ -3228,9 +3282,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           </div>
           <div class="wz2-frow">
             <span class="wz2-flbl">기간</span>
-            <input class="wz2-finp wz2-fdate" id="wzFieldStart" type="text" maxlength="10" placeholder="26.11.30." aria-label="체험학습 시작일">
+            <input class="wz2-finp wz2-fdate" id="wzFieldStart" type="text" inputmode="numeric" maxlength="10" placeholder="26.11.30." aria-label="체험학습 시작일" title="26.11.30. · 12/1 · 1201 어느 쪽으로 써도 돼요">
             <span class="wz2-tilde2">~</span>
-            <input class="wz2-finp wz2-fdate" id="wzFieldEnd" type="text" maxlength="10" placeholder="26.12.02." aria-label="체험학습 종료일">
+            <input class="wz2-finp wz2-fdate" id="wzFieldEnd" type="text" inputmode="numeric" maxlength="10" placeholder="26.12.02." aria-label="체험학습 종료일" title="26.12.02. · 12/2 · 1202 어느 쪽으로 써도 돼요">
+            <button class="wz2-cbtn" id="wzFieldCal" type="button" aria-label="달력에서 체험학습 기간 고르기" title="달력에서 기간 고르기">📅</button>
           </div>
           <div class="wz2-frow">
             <span class="wz2-flbl">일수</span>
@@ -3271,6 +3326,23 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         <button class="wz2-submit" id="wzRegister" type="button">✓ 출결 등록하기</button>
         <p class="wz2-note" id="wzFootHint">학생을 고르면 등록할 수 있어요</p>
       </section>
+    </div>
+
+    <!-- v2.7.8 — 날짜·기간 미니 달력 (날짜 칸의 📅 로 열립니다) -->
+    <div class="wz2-cal" id="wzCal" hidden aria-label="날짜 달력">
+      <div class="wz2-cal-top">
+        <button class="wz2-cal-nav" id="wzCalPrev" type="button" aria-label="이전 달">‹</button>
+        <b id="wzCalTitle">2026년 12월</b>
+        <button class="wz2-cal-nav" id="wzCalNext" type="button" aria-label="다음 달">›</button>
+        <button class="wz2-cal-x" id="wzCalClose" type="button" aria-label="달력 닫기">✕</button>
+      </div>
+      <div class="wz2-cal-tabs" id="wzCalTabs"></div>
+      <div class="wz2-cal-dows"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="wz2-cal-grid" id="wzCalGrid"></div>
+      <div class="wz2-cal-foot">
+        <span id="wzCalHint">누르면 날짜가 바뀌어요</span>
+        <button class="wz2-pill" id="wzCalToday" type="button">오늘</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3486,7 +3558,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.7</span>
+          <span class="hd-chip blue">v2.7.8</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5244,7 +5316,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
         '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · 🔔 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec wd-sec-memo"><div class="wd-lbl">메모</div>' +
           '<input class="wd-memo" data-memo="' + key + '" type="text" value="' + esc((rec.memo || "").split("\n")[0]) + '" placeholder="' + ((rec.memo || "").trim() || wdInk ? "" : "메모 없음") + '" aria-label="' + koDate(key) + ' 메모">' +
-          (wdInk ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
+          /* v2.7.8 — 손글씨가 없는 날도 같은 높이의 자리를 (보이지 않게) 비워 두어
+             📢 알림장 · 🔔 할 일 줄이 월~금 같은 높이에 옵니다 */
+          '<div class="wd-inkbox' + (wdInk ? "" : " blank") + '">' +
+            (wdInk ? '<img class="wd-thumb" src="' + strokesThumb(rec.strokes, 240, 96) + '" alt="' + koDate(key) + ' 손글씨 메모">' : '') +
+          '</div>' +
         '</div>' +
       '</article>';
     }).join("");
@@ -5597,6 +5673,28 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var y = m[1].length === 2 ? ("20" + m[1]) : m[1];
     return y + "-" + pad(Number(m[2])) + "-" + pad(Number(m[3]));
   }
+  /* v2.7.8 — 날짜 칸에 손으로 쳐도 되게 넓게 받아 줍니다
+     2026-12-05 · 2026.12.5 · 26.12.5 · 26.12.05. · 12/5 · 12-5 · 1205 · 20261205
+     두 자리만 적으면 그 달력의 해(없으면 오늘 해)로 봅니다 */
+  function parseLooseDate(tok, baseIso){
+    var s = String(tok == null ? "" : tok).trim();
+    if(!s) return null;
+    s = s.replace(/\s+/g, "").replace(/[.\/]/g, "-").replace(/-+$/, "");
+    var y = 0, mo = 0, da = 0, m;
+    var baseY = Number(String(baseIso || (wz && wz.date) || TODAY_ISO).slice(0, 4)) || new Date().getFullYear();
+    if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){ y = +m[1]; mo = +m[2]; da = +m[3]; }
+    else if((m = s.match(/^(\d{2})-(\d{1,2})-(\d{1,2})$/))){ y = 2000 + (+m[1]); mo = +m[2]; da = +m[3]; }
+    else if((m = s.match(/^(\d{1,2})-(\d{1,2})$/))){ y = baseY; mo = +m[1]; da = +m[2]; }
+    else if(/^\d{8}$/.test(s)){ y = +s.slice(0, 4); mo = +s.slice(4, 6); da = +s.slice(6, 8); }
+    else if(/^\d{6}$/.test(s)){ y = 2000 + (+s.slice(0, 2)); mo = +s.slice(2, 4); da = +s.slice(4, 6); }
+    else if(/^\d{4}$/.test(s)){ y = baseY; mo = +s.slice(0, 2); da = +s.slice(2, 4); }
+    else return null;
+    if(!(y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return null;
+    var dt = new Date(y, mo - 1, da);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return null;
+    return y + "-" + pad(mo) + "-" + pad(da);
+  }
+  function wzFmtShort(iso){ return String(iso || "").slice(2).replace(/-/g, ".") + "."; }
   function parseAttRange(a){
     var src = (a && (a.sub || "") + " " + (a.reason || "")) || "";
     var m = src.match(/(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)\s*~\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)/);
@@ -7250,6 +7348,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     setTimeout(function(){ if($("#wzSearch")) $("#wzSearch").focus(); }, 80);
   }
   function closeWizard(){
+    closeWzCal();
     $("#wizard").classList.remove("open");
     $("#wizard").setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -7271,7 +7370,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var dEl = $("#wzDate");
     if(dEl && document.activeElement !== dEl) dEl.value = wz.date;
     var eEl = $("#wzEnd");
-    if(eEl){ eEl.value = wz.end; eEl.hidden = !wz.seq; }
+    if(eEl){ eEl.hidden = false; if(document.activeElement !== eEl) eEl.value = wz.end; }
+    var endFld = $("#wzEndFld");
+    if(endFld) endFld.hidden = !wz.seq;
     var tilde = $("#wzTilde");
     if(tilde) tilde.hidden = !wz.seq;
 
@@ -7292,6 +7393,8 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       if(wz.seq) badge.textContent = "주말 제외 " + dates.length + "일";
     }
     if(wz.seq && wz.status === "field") wz.seq = false;
+    /* 연속을 끄면 ‘종료일’ 달력은 더 고를 게 없어요 */
+    if(wzCal.tgt && wzCalTargets().map(function(t){ return t[0]; }).indexOf(wzCal.tgt) < 0) closeWzCal();
 
     renderWzStudents();
     renderWzStatus();
@@ -7432,6 +7535,186 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     else if(!dates.length) hint.textContent = "주말뿐인 기간이라 등록할 날이 없어요";
     else if(wz.editing) hint.textContent = "고친 내용으로 이 기록을 저장해요";
     else hint.textContent = wz.nos.length + "명 · " + STATUS[wz.status].label + " · " + dates.length + "일";
+  }
+
+  /* ============================================================
+     v2.7.8 — 날짜 손으로 치기 · 📅 미니 달력
+     #wzDate · #wzEnd (출결 날짜) 와 #wzFieldStart · #wzFieldEnd (체험학습 기간)를
+     같은 달력 하나로 고릅니다. 연속이 켜져 있거나 체험학습이면
+     달력 위 탭에 ‘시작일 / 종료일’이 보여 지금 고르는 날을 알 수 있어요.
+     ============================================================ */
+  var wzCal = {tgt:null, y:0, m:0, anchor:null, focusVal:""};
+
+  function wzCalTargets(){
+    if(wz.status === "field") return [["fstart","기간 시작"],["fend","기간 끝"]];
+    var list = [["date","시작일"]];
+    if(wz.seq && !wz.editing) list.push(["end","종료일"]);
+    return list;
+  }
+  function wzCalIsoOf(tgt){
+    if(tgt === "end") return wz.end || wz.date;
+    if(tgt === "fstart") return parseLooseDate(wz.fieldStart, wz.date);
+    if(tgt === "fend") return parseLooseDate(wz.fieldEnd, wz.fieldStart) || parseLooseDate(wz.fieldStart, wz.date);
+    return wz.date;
+  }
+  function wzCalSpan(){
+    if(wz.status === "field"){
+      var fs = wzCalIsoOf("fstart"), fe = wzCalIsoOf("fend") || fs;
+      if(fs && fe && fe < fs) fe = fs;
+      return {s:fs, e:fe || fs};
+    }
+    var s = wz.date, e = (wz.seq && !wz.editing && wz.end && wz.end >= s) ? wz.end : s;
+    return {s:s, e:e};
+  }
+  function openWzCal(tgt, anchor){
+    var valid = wzCalTargets().map(function(t){ return t[0]; });
+    if(valid.indexOf(tgt) < 0) tgt = valid[0];
+    wzCal.tgt = tgt;
+    wzCal.anchor = anchor || $("#wzDate");
+    var base = wzCalIsoOf(tgt) || TODAY_ISO;
+    var d = parseISO(base);
+    wzCal.y = d.getFullYear(); wzCal.m = d.getMonth();
+    $("#wzCal").hidden = false;
+    renderWzCal();
+    placeWzCal();
+    $$(".wz2-cbtn").forEach(function(b){ b.classList.toggle("on", b === wzCal.anchor); });
+  }
+  function closeWzCal(){
+    var el = $("#wzCal");
+    if(!el || el.hidden) return;
+    el.hidden = true;
+    wzCal.tgt = null;
+    $$(".wz2-cbtn").forEach(function(b){ b.classList.remove("on"); });
+  }
+  function placeWzCal(){
+    var cal = $("#wzCal"), panel = $("#wizard .wz2-panel");
+    if(!cal || cal.hidden || !panel) return;
+    var ar = (wzCal.anchor || $("#wzDate")).getBoundingClientRect();
+    var pr = panel.getBoundingClientRect();
+    var w = cal.offsetWidth || 306, h = cal.offsetHeight || 330;
+    var left = ar.left - pr.left + panel.scrollLeft;
+    left = Math.max(8, Math.min(left, panel.clientWidth - w - 10));
+    var top = ar.bottom - pr.top + panel.scrollTop + 6;
+    if(top + h > panel.scrollTop + panel.clientHeight - 8) top = ar.top - pr.top + panel.scrollTop - h - 6;
+    cal.style.left = Math.round(left) + "px";
+    cal.style.top = Math.round(Math.max(6, top)) + "px";
+  }
+  function shiftWzCal(delta){
+    wzCal.m += delta;
+    if(wzCal.m < 0){ wzCal.m = 11; wzCal.y--; }
+    if(wzCal.m > 11){ wzCal.m = 0; wzCal.y++; }
+    renderWzCal();
+    placeWzCal();
+  }
+  function wzCalCellHtml(d, other){
+    var key = iso(d), span = wzCalSpan();
+    var cls = "wz2-cal-cell";
+    if(other) cls += " other";
+    var wd = d.getDay();
+    if(wd === 0) cls += " sun"; else if(wd === 6) cls += " sat";
+    if(KR_HOLIDAYS[key]) cls += " hol";
+    if(span.s && span.e && key > span.s && key < span.e) cls += " in";
+    if(key === span.s) cls += " s";
+    if(key === span.e) cls += " e";
+    if(key === TODAY_ISO) cls += " today";
+    return '<button class="' + cls + '" type="button" data-calday="' + key + '" aria-label="' + koDate(key) + '">' + d.getDate() + '</button>';
+  }
+  function renderWzCal(){
+    var cal = $("#wzCal");
+    if(!cal || cal.hidden) return;
+    var tgt = wzCal.tgt || "date";
+    $("#wzCalTitle").textContent = wzCal.y + "년 " + (wzCal.m + 1) + "월";
+    $("#wzCalTabs").innerHTML = wzCalTargets().map(function(t){
+      var iv = wzCalIsoOf(t[0]);
+      var lbl = iv ? (parseISO(iv).getMonth() + 1) + "/" + parseISO(iv).getDate() : "—";
+      return '<button class="wz2-cal-tab' + (t[0] === tgt ? " on" : "") + '" type="button" data-caltgt="' + t[0] + '">' + t[1] + '<b>' + lbl + '</b></button>';
+    }).join("");
+    var lead = new Date(wzCal.y, wzCal.m, 1).getDay();
+    var lastD = new Date(wzCal.y, wzCal.m + 1, 0).getDate();
+    var prevD = new Date(wzCal.y, wzCal.m, 0).getDate();
+    var cells = [], i, j;
+    for(i = 0; i < lead; i++) cells.push(wzCalCellHtml(new Date(wzCal.y, wzCal.m - 1, prevD - lead + i + 1), "other"));
+    for(i = 1; i <= lastD; i++) cells.push(wzCalCellHtml(new Date(wzCal.y, wzCal.m, i), ""));
+    var tail = (7 - (cells.length % 7)) % 7;
+    for(j = 1; j <= tail; j++) cells.push(wzCalCellHtml(new Date(wzCal.y, wzCal.m + 1, j), "other"));
+    $("#wzCalGrid").innerHTML = cells.join("");
+    $("#wzCalHint").textContent = tgt === "end" ? "누르면 종료일이 바뀌어요"
+      : tgt === "fend" ? "누르면 기간 마지막 날이 바뀌어요"
+      : tgt === "fstart" ? "누르면 기간 첫날이 바뀌어요 · 이어서 마지막 날도 골라요"
+      : (wz.seq && !wz.editing ? "시작일을 누르면 종료일 골라지기로 넘어가요" : "누르면 날짜가 바뀌어요");
+  }
+  function wzCalPick(key){
+    var tgt = wzCal.tgt || "date";
+    if(tgt === "fstart" || tgt === "fend"){
+      var curS = parseLooseDate(wz.fieldStart, wz.date);
+      if(tgt === "fstart" || !curS || key < curS){
+        wz.fieldStart = wzFmtShort(key);
+        wz.fieldEnd = wz.fieldStart;
+        wz.date = key; wz.end = key;
+        if($("#wzFieldStart")) $("#wzFieldStart").value = wz.fieldStart;
+        if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+        if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = key;
+        wzFieldDaysAuto(key, key);
+        wzCal.tgt = "fend";
+        wzCal.anchor = $("#wzFieldCal") || wzCal.anchor;
+        renderWzCal();
+        renderWzSummary();
+        return;
+      }
+      wz.fieldEnd = wzFmtShort(key);
+      if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+      wzFieldDaysAuto(curS, key);
+      renderWzSummary();
+      closeWzCal();
+      renderWizard();
+      return;
+    }
+    if(tgt === "end"){
+      if(key < wz.date){ wz.date = key; if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = key; }
+      wz.end = key;
+      if($("#wzEnd") && document.activeElement !== $("#wzEnd")) $("#wzEnd").value = key;
+      renderWzSummary();
+      closeWzCal();
+      renderWizard();
+      return;
+    }
+    wz.date = key;
+    if(!wz.end || wz.end < wz.date) wz.end = wz.date;
+    if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = key;
+    if($("#wzEnd") && document.activeElement !== $("#wzEnd")) $("#wzEnd").value = wz.end;
+    if(wz.status === "field") wzSyncFieldFromDate();
+    renderWzSummary();
+    if(wz.seq && !wz.editing && wz.status !== "field"){
+      wzCal.tgt = "end";
+      wzCal.anchor = $("#wzEndCal") || wzCal.anchor;
+      renderWzCal();
+      return;
+    }
+    closeWzCal();
+    renderWizard();
+  }
+  function wzAfterDateEdit(){
+    var dates = wzDates();
+    var badge = $("#wzSeqBadge");
+    if(badge){ badge.hidden = !wz.seq; if(wz.seq) badge.textContent = "주말 제외 " + dates.length + "일"; }
+    renderWzSummary();
+    if($("#wzCal") && !$("#wzCal").hidden) renderWzCal();
+  }
+  /* 날짜 칸 → 체험학습 기간 칸 맞추기 */
+  function wzSyncFieldFromDate(){
+    var s = wzFmtShort(wz.date);
+    wz.fieldStart = s; wz.fieldEnd = s;
+    if($("#wzFieldStart")) $("#wzFieldStart").value = s;
+    if($("#wzFieldEnd")) $("#wzFieldEnd").value = s;
+    wzFieldAccText();
+  }
+  /* 기간을 고르면 일수도 주말 뺀 날수로 (반일체험은 0.5일) */
+  function wzFieldDaysAuto(s, e){
+    if(!s) return;
+    if((wz.fieldKind || "전일체험") === "반일체험") wz.fieldDays = "0.5";
+    else wz.fieldDays = String(Math.max(1, weekdaysBetween(s, e || s).length));
+    if($("#wzFieldDays") && document.activeElement !== $("#wzFieldDays")) $("#wzFieldDays").value = wz.fieldDays;
+    wzFieldAccText();
   }
 
   function setAttDocs(key, no, docs){
@@ -9012,26 +9295,43 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       renderWizard();
     });
     $("#wzFieldStart").addEventListener("input", function(){
-      wz.fieldStart = this.value.trim();
+      var iso = parseLooseDate(this.value, wz.date);
+      if(!iso) return;
+      wz.fieldStart = wzFmtShort(iso);
       /* v2.7.3 — 기간 첫날을 적으면 날짜 칸도 그 날로 맞춥니다(끝날이 더 이릅면 같이 당겨요) */
-      var iso = parseShortDateToken(wz.fieldStart);
-      if(iso){
-        wz.date = iso; wz.end = iso;
-        if($("#wzDate")) $("#wzDate").value = iso;
-        var eIso = parseShortDateToken(String(wz.fieldEnd || "").trim());
-        if(!eIso || eIso < iso){
-          wz.fieldEnd = iso.slice(2).replace(/-/g, ".") + ".";
-          if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
-        }
+      wz.date = iso; wz.end = iso;
+      if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = iso;
+      var eIso = parseLooseDate(wz.fieldEnd, iso);
+      if(!eIso || eIso < iso){
+        wz.fieldEnd = wz.fieldStart;
+        if($("#wzFieldEnd") && document.activeElement !== $("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
+        eIso = iso;
       }
+      wzFieldDaysAuto(iso, eIso);
       renderWzSummary();
     });
+    $("#wzFieldStart").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
+    $("#wzFieldStart").addEventListener("change", function(){
+      var iso = parseLooseDate(this.value, wz.date) || parseLooseDate(wz.fieldStart, wz.date);
+      this.value = iso ? wzFmtShort(iso) : (wz.fieldStart || "");
+      renderWizard();
+    });
     $("#wzFieldEnd").addEventListener("input", function(){
-      wz.fieldEnd = this.value.trim();
-      var sIso = parseShortDateToken(String(wz.fieldStart || "").trim());
-      var eIso = parseShortDateToken(wz.fieldEnd);
-      if(sIso && eIso && eIso < sIso){ wz.fieldEnd = wz.fieldStart; if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd; }
+      var eIso = parseLooseDate(this.value, wz.date);
+      if(!eIso) return;
+      var sIso = parseLooseDate(wz.fieldStart, wz.date) || wz.date;
+      if(eIso < sIso) eIso = sIso;
+      wz.fieldEnd = wzFmtShort(eIso);
+      wzFieldDaysAuto(sIso, eIso);
       renderWzSummary();
+    });
+    $("#wzFieldEnd").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
+    $("#wzFieldEnd").addEventListener("change", function(){
+      var iso = parseLooseDate(this.value, wz.date) || parseLooseDate(wz.fieldEnd, wz.date);
+      var sIso = parseLooseDate(wz.fieldStart, wz.date) || wz.date;
+      if(iso && iso < sIso) iso = sIso;
+      if(iso){ wz.fieldEnd = wzFmtShort(iso); wzFieldDaysAuto(sIso, iso); }
+      renderWizard();
     });
     $("#wzFieldDays").addEventListener("input", function(){ wz.fieldDays = this.value; wzFieldAccText(); renderWzSummary(); });
     $("#wzFieldDest").addEventListener("input", function(){ wz.fieldDest = this.value.trim(); renderWzSummary(); });
@@ -9066,39 +9366,81 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       wz.docState = b.dataset.docst;
       renderWzSummary();
     });
+    $("#wzDate").addEventListener("focus", function(){ wzCal.focusVal = wz.date; });
     $("#wzDate").addEventListener("input", function(){
-      if(!this.value) return;
-      wz.date = this.value;
+      var iso = parseLooseDate(this.value, wz.date);
+      if(!iso) return;
+      wz.date = iso;
       if(!wz.end || wz.end < wz.date) wz.end = wz.date;
-      /* v2.7.3 — 체험학습이면 기간도 그 날로 맞춰 둡니다 */
-      if(wz.status === "field"){
-        var dDef2 = wz.date.slice(2).replace(/-/g, ".") + ".";
-        wz.fieldStart = dDef2; wz.fieldEnd = dDef2;
-        if($("#wzFieldStart")) $("#wzFieldStart").value = dDef2;
-        if($("#wzFieldEnd")) $("#wzFieldEnd").value = dDef2;
-      }
-      renderWzSummary();
+      if(wz.status === "field") wzSyncFieldFromDate();
+      wzAfterDateEdit();
     });
+    $("#wzDate").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
     $("#wzDate").addEventListener("change", function(){
-      wz.date = this.value || TODAY_ISO;
+      var iso = parseLooseDate(this.value, wz.date);
+      if(iso) wz.date = iso;
       if(!wz.end || wz.end < wz.date) wz.end = wz.date;
-      /* v2.7.3 — 체험학습은 날짜 = 기간 첫날이어야 해서 기간도 그 날로 맞춥니다 */
-      if(wz.status === "field"){
-        var dDef = (wz.date || TODAY_ISO).slice(2).replace(/-/g, ".") + ".";
-        wz.fieldStart = dDef; wz.fieldEnd = dDef;
-      }
-      if(wz.editing){
+      this.value = wz.date;
+      /* v2.7.3 — 날짜를 바꾸면 고르던 기록은 더 이상 그 날 것이 아니에요 */
+      if(wz.editing && wzCal.focusVal && wz.date !== wzCal.focusVal){
         wz.nos = [];
         wz.status = "abs"; wz.sub = ""; wz.reason = ""; wz.reasonCustom = ""; wz.docState = "none";
         var s0 = $("#wzSub"); if(s0) s0.textContent = "기록을 고칩니다 · 학생을 누르면 그 기록을 불러와요";
+        wzCal.focusVal = wz.date;
       }
+      if(wz.status === "field") wzSyncFieldFromDate();
       renderWizard();
     });
+    $("#wzEnd").addEventListener("focus", function(){ wzCal.focusVal = wz.end; });
+    $("#wzEnd").addEventListener("input", function(){
+      var iso = parseLooseDate(this.value, wz.date);
+      if(!iso) return;
+      wz.end = iso;
+      wzAfterDateEdit();
+    });
+    $("#wzEnd").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
     $("#wzEnd").addEventListener("change", function(){
-      wz.end = this.value || wz.date;
+      var iso = parseLooseDate(this.value, wz.date);
+      if(iso) wz.end = iso;
       if(wz.end < wz.date) wz.end = wz.date;
+      this.value = wz.end;
       renderWizard();
     });
+    /* 📅 미니 달력 — 날짜 칸 · 종료일 칸 · 체험학습 기간이 같은 달력을 씁니다 */
+    function wzWireCalBtn(sel, tgt){
+      var b = $(sel);
+      if(!b) return;
+      b.addEventListener("click", function(e){
+        e.stopPropagation();
+        if(!$("#wzCal").hidden && wzCal.tgt === tgt){ closeWzCal(); return; }
+        openWzCal(tgt, b);
+      });
+    }
+    wzWireCalBtn("#wzDateCal", "date");
+    wzWireCalBtn("#wzEndCal", "end");
+    wzWireCalBtn("#wzFieldCal", "fstart");
+    $("#wzCal").addEventListener("click", function(e){
+      e.stopPropagation();
+      var tab = e.target.closest("[data-caltgt]");
+      if(tab){ wzCal.tgt = tab.dataset.caltgt; renderWzCal(); return; }
+      var day = e.target.closest("[data-calday]");
+      if(day){ wzCalPick(day.dataset.calday); return; }
+    });
+    $("#wzCalPrev").addEventListener("click", function(){ shiftWzCal(-1); });
+    $("#wzCalNext").addEventListener("click", function(){ shiftWzCal(1); });
+    $("#wzCalClose").addEventListener("click", closeWzCal);
+    $("#wzCalToday").addEventListener("click", function(){
+      var d = parseISO(TODAY_ISO);
+      wzCal.y = d.getFullYear(); wzCal.m = d.getMonth();
+      wzCalPick(TODAY_ISO);
+    });
+    document.addEventListener("click", function(e){
+      var cal = $("#wzCal");
+      if(!cal || cal.hidden) return;
+      if(e.target.closest && (e.target.closest("#wzCal") || e.target.closest(".wz2-cbtn"))) return;
+      closeWzCal();
+    });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeWzCal(); });
     $("#wzTodayBtn").addEventListener("click", function(){
       wz.date = TODAY_ISO; wz.end = TODAY_ISO;
       if(wz.editing){ wz.nos = []; wz.status = "abs"; wz.sub = ""; wz.reason = ""; wz.reasonCustom = ""; wz.docState = "none"; }
