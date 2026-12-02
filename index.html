@@ -2734,15 +2734,16 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .day .devs{display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0}
 .day .dev{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%;border-radius:5px;background:#F4F9FF;border:1px solid #D9E7F6;padding:0 5px;font-size:11.5px;font-weight:700;line-height:1.4;color:#33507A}
 .day .dev i{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#7FA8D0}
+.day .dev .evt{flex:0 0 auto;font-weight:700;color:#2C5C8F;font-variant-numeric:tabular-nums}
 .day .dev .dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .day .devmore{align-self:flex-start;font-size:11px;font-weight:700;color:#3F6B96;background:#FBFDFF;border:1px dashed #D9E7F6;border-radius:5px;padding:0 4px;line-height:1.4}
 .day.has-ev{background:#FFFDF2}
-.day .dow-ev{display:inline-block;width:5px;height:5px;border-radius:50%;background:#8FB2D6;vertical-align:middle;margin-right:4px}
+.day .dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7FA8D0;vertical-align:middle;margin-right:4px}
 /* 좁은 화면(≤760px) — 글자는 숨기고 파란 점으로만 (누르면 날짜 팝업에 일정이 다 보여요) */
 @media (max-width:760px){
   .day .devs{flex-direction:row;flex-wrap:wrap;gap:2px;margin-top:auto}
   .day .dev{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#8FB2D6;font-size:0;line-height:0;overflow:hidden}
-  .day .dev i,.day .dev .dt{display:none}
+  .day .dev i,.day .dev .dt,.day .dev .evt{display:none}
   .day .devmore{font-size:9px;padding:0 3px;line-height:1.3;background:transparent;border:0;color:#3F6B96}
   .day .attrow{gap:3px}
 }
@@ -5433,7 +5434,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var dayEvs = eventsOn(key);
       if(dayEvs.length){
         inner += '<div class="devs">' + dayEvs.slice(0, 2).map(function(ev){
-          return '<span class="dev" title="' + esc((ev.time || "종일") + " " + ev.title) + '"><i></i><span class="dt">' + esc(ev.title) + '</span></span>';
+          return '<span class="dev" title="' + esc((ev.time || "종일") + " " + ev.title) + '"><i></i>' +
+            (ev.time ? '<b class="evt">' + esc(ev.time) + '</b>' : '') +
+            '<span class="dt">' + esc(ev.title) + '</span></span>';
         }).join("") + (dayEvs.length > 2 ? '<span class="devmore">+' + (dayEvs.length - 2) + '</span>' : '') + '</div>';
       }
       cls += dayEvs.length ? " has-ev" : "";
