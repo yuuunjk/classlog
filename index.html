@@ -2709,6 +2709,57 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   .wd-sec-att .wd-att{min-height:26px}
 }
 
+/* ============================================================
+   v2.7.9
+   ① 주간·월간 날짜 팝업 — 이 날 손글씨 메모 삭제
+   ② 월간 일지 — 시간표·할 일·알림장 대신 업무 캘린더 학사일정
+   ③ 정보 탭 학교 계정 — 아이디·비번·복사 버튼을 칸 맞춰 정렬
+   ============================================================ */
+
+/* ① 손글씨 메모 미리보기 + 🗑️ 손글씨 삭제 */
+.dm-ink{margin-top:8px;border:1px solid var(--line-soft);border-radius:11px;background:#fff;padding:6px 7px 7px;min-width:0}
+.dm-ink-bar{display:flex;align-items:center;gap:6px;margin-bottom:5px;min-width:0}
+.dm-ink-lb{font-size:12.5px;font-weight:700;color:#8D7E63;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-ink-del{margin-left:auto;flex:0 0 auto;border:1px solid #E7A9A3;background:#FDF1EF;color:#99352E;border-radius:8px;padding:3px 9px;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.35;cursor:pointer;white-space:nowrap}
+.dm-ink-del:hover{background:#FBE3DF;border-color:#DB8B84}
+.dm-ink .dm-thumb{margin-top:0;border:0;border-radius:8px}
+/* 날짜 팝업의 학사일정 줄 */
+.dm-evs{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.dm-evs .ev{font-size:12.5px}
+
+/* ② 월간 달력 날짜 칸 — 출결 점·출석 수를 한 줄로, 그 아래 학사일정 */
+.day .attrow{display:flex;align-items:center;gap:4px;margin-top:0;min-width:0}
+.day .attrow .dots{margin-top:0;flex:0 1 auto}
+.day .attrow .cnt{flex:0 0 auto}
+.day .devs{display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0}
+.day .dev{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%;border-radius:5px;background:#F4F9FF;border:1px solid #D9E7F6;padding:0 4px;font-size:10.5px;font-weight:700;line-height:1.45;color:#33507A}
+.day .dev i{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#7FA8D0}
+.day .dev .dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .devmore{align-self:flex-start;font-size:10.5px;font-weight:700;color:#3F6B96;background:#FBFDFF;border:1px dashed #D9E7F6;border-radius:5px;padding:0 4px;line-height:1.45}
+.day.has-ev{background:#FFFDF2}
+/* 좁은 화면(≤760px) — 글자는 숨기고 파란 점으로만 (누르면 날짜 팝업에 일정이 다 보여요) */
+@media (max-width:760px){
+  .day .devs{flex-direction:row;flex-wrap:wrap;gap:2px;margin-top:auto}
+  .day .dev{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#8FB2D6;font-size:0;line-height:0;overflow:hidden}
+  .day .dev i,.day .dev .dt{display:none}
+  .day .devmore{font-size:9px;padding:0 3px;line-height:1.3;background:transparent;border:0;color:#3F6B96}
+  .day .attrow{gap:3px}
+}
+
+/* ③ 정보 탭 학교 계정 — 이름·아이디·비번·버튼을 같은 칸에 (줄마다 간격 일정) */
+.cred-kv{display:grid;grid-template-columns:48px minmax(0,1fr) 58px 58px;column-gap:8px;row-gap:6px;align-items:center;margin-top:8px}
+.cred-kv .cred-line{display:contents}
+.cred-kv .cred-line .k{width:auto !important;min-width:0;flex:none;font-size:12.5px !important;font-weight:700;color:#8D7E63 !important;white-space:nowrap}
+.cred-kv .cred-line .v{flex:none;min-width:0;font-size:14px !important;font-weight:600;color:#4B4030;line-height:1.35;white-space:normal;word-break:break-all;overflow:visible;text-overflow:clip}
+.cred-kv .cred-line .v.pw{letter-spacing:.06em}
+.cred-kv .cred-line .acts{display:contents}
+.cred-kv .cred-line .acts .ph{display:block}
+.cred-kv .cred-line .cred-btn{width:100%;min-width:0;padding:0 4px;justify-content:center}
+@media (max-width:520px){
+  .cred-kv{grid-template-columns:42px minmax(0,1fr) 54px 54px;column-gap:6px;row-gap:6px}
+  .cred-kv .cred-line .v{font-size:13.5px !important}
+}
+
 </style>
 </head>
 <body>
@@ -2940,7 +2991,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
             <span><i class="cd att"></i>출석</span><span><i class="cd late"></i>지각</span>
             <span><i class="cd early"></i>조퇴</span><span><i class="cd abs"></i>결석</span><span><i class="cd field"></i>체험</span>
           </div>
-          <div>📝 표시는 메모가 있는 날</div>
+          <div>📅 표시는 업무 캘린더 학사일정</div>
         </div>
       </section>
 
@@ -3564,7 +3615,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.8</span>
+          <span class="hd-chip blue">v2.7.9</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4768,6 +4819,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
     var y = b.allDay ? "00:00" : (b.time || "00:00");
     return x < y ? -1 : x > y ? 1 : 0;
   }
+  /* v2.7.9 — 그 날 업무 캘린더 학사일정 (월간 일지·날짜 팝업이 함께 씁니다) */
+  function eventsOn(key){
+    return (DB.events || []).filter(function(e){ return e.date === key; }).sort(evSort);
+  }
   function evChip(e){
     var href = e.url || ("https://calendar.google.com/calendar/r/search?q=" + encodeURIComponent(e.title || ""));
     /* v2.7.6 — 시간(종일)은 또렷한 딱지로, 일정 이름은 그 옆에 그대로 */
@@ -5357,20 +5412,15 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       var rec = dayOf(key);
       var isSchool = wd !== 0 && wd !== 6;
       var inner = '<span class="dn">' + dt.getDate() + '</span>';
-      /* v2.6.1 — 그 날 할 일이 있으면 📌 완료/전체 배지 */
-      var taskBadge = (rec && rec.tasks && rec.tasks.length)
-        ? '🔔 ' + rec.tasks.filter(function(t){ return t.done; }).length + '/' + rec.tasks.length : '';
+      /* v2.7.9 — 월간 일지는 시간표(N교시)·할 일(🔔)·알림장(📢)·메모 대신
+         출결 요약과 업무 캘린더 학사일정만 보여 줍니다 */
       if(isSchool && rec){
         var c = attCounts(key);
         var marks = ["late","early","abs","field"].filter(function(k){ return c[k] > 0; });
-        inner += '<div class="dots">';
+        inner += '<div class="attrow"><span class="dots">';
         if(!marks.length){ inner += '<i class="att"></i>'; }
         else { marks.forEach(function(k){ for(var n=0;n<c[k];n++) inner += '<i class="' + k + '"></i>'; }); }
-        inner += '</div><span class="cnt' + (marks.length ? " warn" : "") + '">출 ' + (DB.students.length - c.abs) + '</span>';
-        var p0 = (rec.periods || [])[0];
-        var nP = (rec.periods || []).length;
-        inner += '<span class="dsum">' + (nP ? nP + "교시" : "일지") + '</span>';
-        if((rec.memo || "").trim() || hasVisibleStrokes(rec.strokes)) inner += '<span class="dmem">📝 메모</span>';
+        inner += '</span><span class="cnt' + (marks.length ? " warn" : "") + '">출 ' + (DB.students.length - c.abs) + '</span></div>';
       } else if(isSchool && key > TODAY_ISO){
         inner += '<span class="dsum">예정</span>';
       } else if(isSchool){
@@ -5378,7 +5428,14 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       } else {
         inner += '<span class="dsum">휴일</span>';
       }
-      if(taskBadge) inner += '<span class="dtask">' + taskBadge + '</span>';
+      /* 그 날 학사일정 — 두 개까지 노란 딱지로, 넘으면 +N */
+      var dayEvs = eventsOn(key);
+      if(dayEvs.length){
+        inner += '<div class="devs">' + dayEvs.slice(0, 2).map(function(ev){
+          return '<span class="dev" title="' + esc((ev.time || "종일") + " " + ev.title) + '"><i></i><span class="dt">' + esc(ev.title) + '</span></span>';
+        }).join("") + (dayEvs.length > 2 ? '<span class="devmore">+' + (dayEvs.length - 2) + '</span>' : '') + '</div>';
+      }
+      cls += dayEvs.length ? " has-ev" : "";
       return '<div class="' + cls + '" data-day="' + key + '" role="button" tabindex="0" aria-label="' + koDate(key) + ' 일지 열기">' + inner + '</div>';
     }).join("");
     $("#monthCal").innerHTML = html;
@@ -5484,6 +5541,12 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   function renderDayModal(){
     var r = dm.rec;
     var h = "";
+    /* v2.7.9 — 월간 일지에서 날짜를 누르면 그 날 학사일정(업무 캘린더)이 먼저 보입니다 */
+    var dmEvs = eventsOn(dm.key);
+    if(dmEvs.length){
+      h += '<div class="dm-sec"><h3>📅 학사일정 <span class="badge-soft">' + dmEvs.length + '건</span><span class="right" style="font-size:12.5px;font-weight:600;color:var(--ink-4)">업무 캘린더</span></h3>' +
+        '<div class="dm-evs">' + dmEvs.map(evChip).join("") + '</div></div>';
+    }
     h += '<div class="dm-sec"><h3>🧾 출결 <span class="badge-soft">' + r.attendance.length + '건</span><span class="right"><button class="link-btn" data-dm="wizard" type="button">＋ 출결 등록</button></span></h3>' +
       (r.attendance.length ? '<div class="dm-chips">' + r.attendance.map(function(a, i){
         return '<span class="st-chip ' + a.s + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
@@ -5518,7 +5581,11 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       '<form class="dm-add" data-dmform="addt" autocomplete="off"><input id="dmTaskNew" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가"><button type="submit">추가</button></form></div>';
 
     h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea>' +
-      (hasVisibleStrokes(r.strokes, 560, 210) ? '<img class="dm-thumb" src="' + strokesThumb(r.strokes, 560, 210) + '" alt="이 날 손글씨 메모">' : '') + '</div>';
+      (hasVisibleStrokes(r.strokes, 560, 210)
+        ? '<div class="dm-ink"><div class="dm-ink-bar"><span class="dm-ink-lb">🖊️ 이 날 손글씨 메모</span>' +
+            '<button class="dm-ink-del" data-dm="inkclear" type="button">🗑️ 손글씨 삭제</button></div>' +
+            '<img class="dm-thumb" src="' + strokesThumb(r.strokes, 560, 210) + '" alt="이 날 손글씨 메모"></div>'
+        : '') + '</div>';
 
     $("#dmBody").innerHTML = h;
   }
@@ -6460,7 +6527,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
       '</span></div>' +
       '<div class="cred-kv">' +
       (c.idv ? '<div class="cred-line"><span class="k">아이디</span><span class="v">' + esc(c.idv) + '</span>' +
-        '<span class="acts"><button class="cred-btn" data-copy="' + cat + '|' + c.id + '|idv" type="button" title="아이디 복사" aria-label="아이디 복사">⧉ 복사</button></span></div>' : '') +
+        '<span class="acts"><span class="ph"></span><button class="cred-btn" data-copy="' + cat + '|' + c.id + '|idv" type="button" title="아이디 복사" aria-label="아이디 복사">⧉ 복사</button></span></div>' : '') +
       '<div class="cred-line' + (open && String(c.pw || "").length > 24 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
         '<span class="acts"><button class="cred-btn' + (open ? " on" : "") + '" data-eye="' + c.id + '" type="button" aria-pressed="' + open + '" title="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '" aria-label="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '">' + (open ? "🕶 숨김" : "👀 보기") + '</button>' +
         '<button class="cred-btn" data-copy="' + cat + '|' + c.id + '|pw" type="button" title="비밀번호 복사" aria-label="비밀번호 복사">⧉ 복사</button></span></div>' +
@@ -8700,6 +8767,21 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
           dm.rec.tasks.push({t:spt.t, tm:spt.tag, done:false});
         }
 
+        if(act === "inkclear"){
+          /* v2.7.9 — 주간·월간 날짜 팝업에서 이 날 손글씨만 지우기 (글 메모·시간표·알림장은 그대로) */
+          var inkKey = dm.key;
+          if(!inkKey) return;
+          askConfirm("손글씨 메모 지우기", koDate(inkKey) + "에 그린 손글씨만 지워요. 글 메모·시간표·알림장은 그대로 남아요.", function(){
+            var baseDay = dayOf(inkKey);
+            if(baseDay){ baseDay.strokes = []; save(); }
+            if(dm.rec) dm.rec.strokes = [];
+            if($("#dayModal").classList.contains("open")) renderDayModal();
+            renderWeek();
+            if(inkKey === TODAY_ISO){ renderMemo(); renderToday(); }
+            toast(koDate(inkKey) + " 손글씨 메모를 지웠어요.");
+          }, "지우기");
+          return;
+        }
         if(act === "wizard"){ var wk = dm.key; closeDayModal(); openWizard({date:wk}); return; }
         renderDayModal();
         return;
