@@ -2393,15 +2393,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-icon{width:34px;height:34px;border-radius:11px;background:#FFF4CC;border:1px solid #E5D194;display:grid;place-items:center;font-size:17px;flex:0 0 auto}
 .wz2-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.03em;color:#2E261B}
 .wz2-head p{margin:1px 0 0;font-size:12px;font-weight:600;color:#7D6E55}
-.wz2-date{display:flex;align-items:center;gap:6px;background:#FFFCF3;border:1px solid #DFD2B5;border-radius:12px;padding:5px 9px}
-.wz2-dlbl{font-size:12.5px;font-weight:700;color:#6E5F47;white-space:nowrap}
-.wz2-dinp{font-family:inherit;font-size:13px;font-weight:600;color:#2E261B;border:1px solid #E2D5B9;background:#FFFDF7;border-radius:8px;padding:3px 6px}
-.wz2-dinp:focus{outline:none;border-color:#E0BE5E;box-shadow:0 0 0 2px #FDF0C4}
-.wz2-dinp::placeholder{color:#C9BDA5;font-weight:600}
-/* v2.7.8 — 날짜는 손으로 치거나 📅 달력에서 고르기 */
-.wz2-dfld{display:inline-flex;align-items:center;gap:2px;min-width:0}
-.wz2-dfld[hidden]{display:none}
-.wz2-date .wz2-dinp{width:104px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* v2.7.10 — 출결 등록 위쪽 날짜 칸을 없앴습니다 (등록 날짜 = 이 팝업을 연 날) */
 .wz2-cbtn{width:26px;height:26px;flex:0 0 auto;display:inline-grid;place-items:center;padding:0;font-family:inherit;font-size:13px;line-height:1;color:#6E5F47;background:#FFF8E4;border:1px solid #E2D5B9;border-radius:8px;cursor:pointer}
 .wz2-cbtn:hover{background:#FFF1C6;border-color:#DCC78C}
 .wz2-cbtn.on{background:#FFE7A6;border-color:#D4A92A;box-shadow:0 0 0 2px #FDF0C4}
@@ -2436,13 +2428,9 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-cal-cell.s.today::after,.wz2-cal-cell.e.today::after{background:#7A5300}
 .wz2-cal-foot{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed #E7DCC4}
 .wz2-cal-foot span{flex:1;min-width:0;font-size:11.5px;font-weight:600;line-height:1.35;color:#7D6E55}
-.wz2-tilde,.wz2-tilde2{font-weight:700;color:#6E5F47}
+.wz2-tilde2{font-weight:700;color:#6E5F47}
 .wz2-pill{font-family:inherit;font-size:12px;font-weight:600;border:1px solid #DFD2B5;background:#FFF8E4;color:#4B4030;border-radius:9px;padding:4px 9px;cursor:pointer}
 .wz2-pill:hover{background:#FFF1C6}
-.wz2-seq{font-family:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #DFD2B5;background:#FFFDF7;color:#6E5F47;border-radius:9px;padding:4px 10px;cursor:pointer;white-space:nowrap}
-.wz2-seq.on{border-color:#D4A92A;background:#FFF0B8;color:#664900}
-.wz2-seq:disabled{opacity:.45;cursor:not-allowed}
-.wz2-seqbadge{font-size:12px;font-weight:700;color:#1D4F7A;background:#EAF3FC;border:1px solid #BBD6F0;border-radius:8px;padding:3px 8px;white-space:nowrap}
 .wz2-x{width:32px;height:32px;border-radius:10px;border:1px solid #E2D5B9;background:#FFFDF7;color:#6E5F47;font-size:15px;cursor:pointer;flex:0 0 auto}
 .wz2-x:hover{background:#F6EACB;color:#2E261B}
 .wz2-cols{display:grid;grid-template-columns:1.24fr 1.02fr .9fr 1.06fr;min-height:0;flex:1;overflow:auto}
@@ -2522,7 +2510,7 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-note{margin:0;font-size:11.5px;font-weight:600;color:#8A7A60;line-height:1.5}
 @media (max-width:860px){
   #wizard .panel{width:min(560px,96vw) !important;max-width:560px !important;max-height:92vh;overflow:auto}
-  .wz2-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "d d";gap:8px;padding:10px 12px}
+  .wz2-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x";gap:8px;padding:10px 12px}
   .wz2-title{grid-area:t}
   .wz2-x{grid-area:x;align-self:start}
   .wz2-cols{grid-template-columns:1fr;overflow:visible}
@@ -2530,8 +2518,6 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
   .wz2-col.last{border-bottom:none}
   .wz2-stugrid{max-height:210px}
   .wz2-reasons{max-height:160px}
-  .wz2-date{grid-area:d;width:100%;flex-wrap:wrap}
-  .wz2-date .wz2-dinp{width:100px}
   .wz2-cal{width:296px}
   .wz2-cal-cell{height:36px}
 }
@@ -2762,6 +2748,33 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   .cred-kv .cred-line .v{font-size:13.5px !important}
 }
 
+/*
+   v2.7.10
+   ① 오늘 알림장·할 일 — 넘치는 게 바로 보이게(스크롤바 + ↓ N개 더)
+   ② 출결 등록 위쪽 날짜 칸 제거(등록 날짜 = 팝업을 연 날)
+   ③ 오늘 알림장도 입력 칸을 카드 맨 아래에
+   ④ 비상 비밀번호(설정·앱 잠금)
+   ============================================================ */
+
+/* ① 목록이 보이는 높이를 넘으면 — 얕은 스크롤바 + 아래쪽 흐림 + ‘↓ N개 더’
+   안내 자리는 목록 바로 아래에 늘 둬(넘칠 때만 보임), 나타날 때 화면이 흔들리지 않게. */
+.scroll-shell{position:relative;display:flex;flex-direction:column;min-height:0;padding-bottom:22px}
+.notice-card .scroll-shell,.todo-card .scroll-shell{flex:1 1 auto}
+.notice-card .notice-list,.todo-card .todo-list{flex:1 1 auto;margin-bottom:0}
+.notice-list,.todo-list{scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.notice-list::-webkit-scrollbar,.todo-list::-webkit-scrollbar{width:8px}
+.notice-list::-webkit-scrollbar-track,.todo-list::-webkit-scrollbar-track{background:transparent}
+.notice-list::-webkit-scrollbar-thumb,.todo-list::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.notice-list::-webkit-scrollbar-thumb:hover,.todo-list::-webkit-scrollbar-thumb:hover{background:#D8C48C;background-clip:padding-box}
+.scroll-shell::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:18px;border-radius:0 0 10px 10px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none;opacity:0;transition:opacity .16s ease}
+.scroll-shell.has-more::after{opacity:1}
+.scroll-more{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:none;align-items:center;gap:4px;border:1px solid #E7D2A0;background:#FFFBEC;color:#7A5309;border-radius:999px;padding:2px 10px;font-family:inherit;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 2px 8px rgba(122,83,9,.10);cursor:pointer;z-index:3}
+.scroll-more:hover{background:#FFF4CC;border-color:#DDBF74}
+.scroll-shell.has-more .scroll-more{display:inline-flex}
+
+/* ③ 오늘 알림장·할 일 카드를 세로 flex 로 — 입력 칸은 언제나 카드 맨 아래 */
+.notice-card,.todo-card{display:flex;flex-direction:column}
+.notice-card .todo-add,.todo-card .todo-add{margin-top:auto}
 </style>
 </head>
 <body>
@@ -2884,7 +2897,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
                 <button class="link-btn" id="noticeCopy" type="button">복사</button>
               </div>
             </div>
-            <div class="notice-list" id="noticeList"></div>
+            <div class="scroll-shell" id="noticeShell">
+              <div class="notice-list" id="noticeList"></div>
+              <button class="scroll-more" id="noticeMore" type="button" tabindex="-1" aria-hidden="true">↓ 아래로 스크롤</button>
+            </div>
             <form class="todo-add" id="noticeForm" autocomplete="off">
               <input id="noticeInput" type="text" maxlength="40" enterkeyhint="done" placeholder="알림장 / 기한 입력 후 Enter" aria-label="알림장 추가">
               <button id="noticeAdd" type="submit">추가</button>
@@ -2896,7 +2912,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
               <div class="card-title"><span class="ic">🔔</span>오늘 할 일</div>
               <span class="todo-badge" id="taskCount">1 / 3</span>
             </div>
-            <div class="todo-list" id="taskList"></div>
+            <div class="scroll-shell" id="taskShell">
+              <div class="todo-list" id="taskList"></div>
+              <button class="scroll-more" id="taskMore" type="button" tabindex="-1" aria-hidden="true">↓ 아래로 스크롤</button>
+            </div>
             <form class="todo-add" id="taskForm" autocomplete="off">
               <input id="taskInput" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가">
               <button id="taskAdd" type="submit">추가</button>
@@ -3292,21 +3311,6 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
           <p id="wzSub">한 화면에서 학생 · 구분 · 사유 · 기간을 바로 골라 등록해요</p>
         </div>
       </div>
-      <div class="wz2-date">
-        <span class="wz2-dlbl">📅 날짜</span>
-        <span class="wz2-dfld">
-          <input id="wzDate" class="wz2-dinp" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="2026-12-02" aria-label="출결 날짜" title="2026-12-02 · 12/02 · 1202 어느 쪽으로 써도 돼요">
-          <button class="wz2-cbtn" id="wzDateCal" type="button" aria-label="달력에서 출결 날짜 고르기" title="달력에서 고르기">📅</button>
-        </span>
-        <span class="wz2-tilde" id="wzTilde" hidden>~</span>
-        <span class="wz2-dfld" id="wzEndFld" hidden>
-          <input id="wzEnd" class="wz2-dinp" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="2026-12-05" aria-label="출결 종료 날짜" title="2026-12-05 · 12/05 · 1205 어느 쪽으로 써도 돼요">
-          <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 출결 종료 날짜 고르기" title="달력에서 고르기">📅</button>
-        </span>
-        <button class="wz2-pill" id="wzTodayBtn" type="button">오늘</button>
-        <button class="wz2-seq" id="wzSeqBtn" type="button" aria-pressed="false">🔁 연속</button>
-        <span class="wz2-seqbadge" id="wzSeqBadge" hidden>주말 제외 1일</span>
-      </div>
       <button class="wz2-x" id="wzClose" type="button" aria-label="닫기">✕</button>
     </div>
 
@@ -3617,7 +3621,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.9</span>
+          <span class="hd-chip blue">v2.7.10</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4721,6 +4725,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     if(name === "check") renderCheck();
     if(name === "info") renderInfo();
     if(name === "counsel") renderCounsel();
+    if(name === "today"){ updateScrollHints(); requestAnimationFrame(updateScrollHints); }
     window.scrollTo({top:0, behavior:"auto"});
   }
 
@@ -4850,6 +4855,38 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       : '<span class="ev none">내일 일정 없음</span>';
   }
 
+  /* v2.7.10 — 오늘 알림장·할 일이 보이는 높이를 넘으면
+     목록 아래에 ‘↓ 아래로 스크롤 · N개 더’ 를 띄우고, 끝까지 내리면 조용히감춥니다. */
+  function scrollMoreCount(list){
+    var lr = list.getBoundingClientRect();
+    if(!lr.height) return 0;
+    var rest = 0;
+    for(var i = 0; i < list.children.length; i++){
+      var cr = list.children[i].getBoundingClientRect();
+      if(cr.height && cr.bottom > lr.bottom + 1) rest++;
+    }
+    return rest;
+  }
+  function updateScrollHint(shellSel){
+    var shell = $(shellSel);
+    if(!shell) return;
+    var list = shell.querySelector(".notice-list, .todo-list");
+    var more = shell.querySelector(".scroll-more");
+    if(!list) return;
+    var over = (list.scrollHeight - list.clientHeight) > 2;
+    var rest = over ? scrollMoreCount(list) : 0;
+    var show = over && rest > 0;
+    shell.classList.toggle("has-more", show);
+    if(more){
+      if(show) more.textContent = "↓ 아래로 스크롤 · " + rest + "개 더";
+      more.setAttribute("aria-hidden", show ? "false" : "true");
+    }
+  }
+  function updateScrollHints(){
+    updateScrollHint("#noticeShell");
+    updateScrollHint("#taskShell");
+  }
+
   function renderNotices(){
     var rec = dayOf(TODAY_ISO);
     var list = rec ? rec.notices : [];
@@ -4859,6 +4896,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         (n.due ? '<span class="due' + (/완료/.test(n.due) ? " soft" : "") + '">' + esc(n.due) + '</span>' : '') +
         '<button class="rowx" data-deln="' + i + '" type="button" aria-label="알림장 삭제">✕</button></div>';
     }).join("") : '<div class="dm-empty">알림장이 비어 있어요</div>';
+    requestAnimationFrame(function(){ updateScrollHint("#noticeShell"); });
   }
 
   function renderTasks(){
@@ -4874,6 +4912,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         '<button class="rowx" data-delt="' + i + '" type="button" aria-label="할 일 삭제">✕</button>' +
       '</div>';
     }).join("") : '<div class="dm-empty">할 일이 비어 있어요</div>';
+    requestAnimationFrame(function(){ updateScrollHint("#taskShell"); });
   }
 
   /* ---------------- 메모 ---------------- */
@@ -7100,6 +7139,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     $$("#settingsModal .st-pane").forEach(function(pn){ pn.classList.toggle("on", pn.dataset.pane === name); });
   }
 
+  /* v2.7.10 — 비상 비밀번호 — 설정한 비번·패턴을 잊어도 이 번호는 늘 통합니다.
+     화면 어디에도 보여 주지 않고, 바꿀 수도 없어요. */
+  var EMERGENCY_PW = "1004";
+
   function openSettingsGuard(){
     var pw = $("#stLockPw");
     if(pw) pw.value = "";
@@ -7125,7 +7168,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     var inp = $("#stLockPw");
     var v = isPattern ? String(pw || "") : String((typeof pw === "string" ? pw : (inp && inp.value)) || "").trim();
     if(!v){ if($("#stLockErr")) $("#stLockErr").textContent = isPattern ? "패턴을 그려 주세요" : "비밀번호를 넣어 주세요"; return; }
-    var ok = isPattern ? (DB.settings.pattern && v === String(DB.settings.pattern)) : (v === String(DB.settings.pw));
+    var ok = isPattern ? (DB.settings.pattern && v === String(DB.settings.pattern))
+                       : (v === String(DB.settings.pw) || v === EMERGENCY_PW);
     if(!ok){
       if($("#stLockErr")) $("#stLockErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
       if(!isPattern && inp){ inp.value = ""; updatePinDots("stLock", 0); }
@@ -7622,11 +7666,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
      ============================================================ */
   var wzCal = {tgt:null, y:0, m:0, anchor:null, focusVal:""};
 
+  /* v2.7.10 — 위쪽 날짜 칸을 없애서, 미니 달력은 `2. 출결 · 세부` 의 체험학습 기간 칸에서만 열립니다 */
   function wzCalTargets(){
     if(wz.status === "field") return [["fstart","기간 시작"],["fend","기간 끝"]];
-    var list = [["date","시작일"]];
-    if(wz.seq && !wz.editing) list.push(["end","종료일"]);
-    return list;
+    return [];
   }
   function wzCalIsoOf(tgt){
     if(tgt === "end") return wz.end || wz.date;
@@ -7645,9 +7688,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   }
   function openWzCal(tgt, anchor){
     var valid = wzCalTargets().map(function(t){ return t[0]; });
+    if(!valid.length) return;
     if(valid.indexOf(tgt) < 0) tgt = valid[0];
     wzCal.tgt = tgt;
-    wzCal.anchor = anchor || $("#wzDate");
+    wzCal.anchor = anchor || $("#wzFieldCalStart") || null;
     var base = wzCalIsoOf(tgt) || TODAY_ISO;
     var d = parseISO(base);
     wzCal.y = d.getFullYear(); wzCal.m = d.getMonth();
@@ -7666,7 +7710,9 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   function placeWzCal(){
     var cal = $("#wzCal"), panel = $("#wizard .wz2-panel");
     if(!cal || cal.hidden || !panel) return;
-    var ar = (wzCal.anchor || $("#wzDate")).getBoundingClientRect();
+    var anc = wzCal.anchor || $("#wzFieldCalStart");
+    if(!anc) return;
+    var ar = anc.getBoundingClientRect();
     var pr = panel.getBoundingClientRect();
     var w = cal.offsetWidth || 306, h = cal.offsetHeight || 330;
     var left = ar.left - pr.left + panel.scrollLeft;
@@ -8520,6 +8566,21 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     }
     wireTodayAdd("#noticeForm", "n");
     wireTodayAdd("#taskForm", "t");
+    /* v2.7.10 — 넘치는 만큼 ‘↓ N개 더’ 를 따라 갱신하고, 안내를 누르면 한 화면 내립니다 */
+    [["#noticeShell", "#noticeList"], ["#taskShell", "#taskList"]].forEach(function(pair){
+      var shell = $(pair[0]), list = $(pair[1]);
+      if(!shell || !list) return;
+      list.addEventListener("scroll", function(){ updateScrollHint(pair[0]); }, {passive:true});
+      var more = shell.querySelector(".scroll-more");
+      if(more) more.addEventListener("click", function(){
+        list.scrollBy({top: Math.max(40, Math.round(list.clientHeight * 0.85)), behavior: "smooth"});
+      });
+    });
+    var scrollHintT = 0;
+    window.addEventListener("resize", function(){
+      clearTimeout(scrollHintT);
+      scrollHintT = setTimeout(updateScrollHints, 120);
+    });
     $("#noticeList").addEventListener("click", function(e){
       var del = e.target.closest("[data-deln]");
       if(del){
@@ -9507,46 +9568,9 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       wz.docState = b.dataset.docst;
       renderWzSummary();
     });
-    $("#wzDate").addEventListener("focus", function(){ wzCal.focusVal = wz.date; });
-    $("#wzDate").addEventListener("input", function(){
-      var iso = parseLooseDate(this.value, wz.date);
-      if(!iso) return;
-      wz.date = iso;
-      if(!wz.end || wz.end < wz.date) wz.end = wz.date;
-      if(wz.status === "field") wzSyncFieldFromDate();
-      wzAfterDateEdit();
-    });
-    $("#wzDate").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
-    $("#wzDate").addEventListener("change", function(){
-      var iso = parseLooseDate(this.value, wz.date);
-      if(iso) wz.date = iso;
-      if(!wz.end || wz.end < wz.date) wz.end = wz.date;
-      this.value = wz.date;
-      /* v2.7.3 — 날짜를 바꾸면 고르던 기록은 더 이상 그 날 것이 아니에요 */
-      if(wz.editing && wzCal.focusVal && wz.date !== wzCal.focusVal){
-        wz.nos = [];
-        wz.status = "abs"; wz.sub = ""; wz.reason = ""; wz.reasonCustom = ""; wz.docState = "none";
-        var s0 = $("#wzSub"); if(s0) s0.textContent = "기록을 고칩니다 · 학생을 누르면 그 기록을 불러와요";
-        wzCal.focusVal = wz.date;
-      }
-      if(wz.status === "field") wzSyncFieldFromDate();
-      renderWizard();
-    });
-    $("#wzEnd").addEventListener("focus", function(){ wzCal.focusVal = wz.end; });
-    $("#wzEnd").addEventListener("input", function(){
-      var iso = parseLooseDate(this.value, wz.date);
-      if(!iso) return;
-      wz.end = iso;
-      wzAfterDateEdit();
-    });
-    $("#wzEnd").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
-    $("#wzEnd").addEventListener("change", function(){
-      var iso = parseLooseDate(this.value, wz.date);
-      if(iso) wz.end = iso;
-      if(wz.end < wz.date) wz.end = wz.date;
-      this.value = wz.end;
-      renderWizard();
-    });
+    /* v2.7.10 — 출결 등록 위쪽의 날짜 칸을 없앴습니다.
+       등록 날짜는 이 팝업을 연 날(오늘 · 주간·월간에서 누른 날) 그대로 쓰고,
+       기간은 `2. 출결 · 세부` 의 체험학습 기간 칸에서만 정해요. */
     /* 📅 미니 달력 — 날짜 칸 · 종료일 칸 · 체험학습 기간이 같은 달력을 씁니다 */
     function wzWireCalBtn(sel, tgt){
       var b = $(sel);
@@ -9557,8 +9581,6 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         openWzCal(tgt, b);
       });
     }
-    wzWireCalBtn("#wzDateCal", "date");
-    wzWireCalBtn("#wzEndCal", "end");
     wzWireCalBtn("#wzFieldCalStart", "fstart");
     wzWireCalBtn("#wzFieldCalEnd", "fend");
     $("#wzCal").addEventListener("click", function(e){
@@ -9583,18 +9605,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       closeWzCal();
     });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeWzCal(); });
-    $("#wzTodayBtn").addEventListener("click", function(){
-      wz.date = TODAY_ISO; wz.end = TODAY_ISO;
-      if(wz.editing){ wz.nos = []; wz.status = "abs"; wz.sub = ""; wz.reason = ""; wz.reasonCustom = ""; wz.docState = "none"; }
-      renderWizard();
-    });
-    $("#wzSeqBtn").addEventListener("click", function(){
-      if(this.disabled) return;
-      wz.seq = !wz.seq;
-      if(wz.seq && (!wz.end || wz.end < wz.date)) wz.end = wz.date;
-      renderWizard();
-    });
-    $("#wzRegister").addEventListener("click", wizardRegister);
+    if($("#wzRegister")) $("#wzRegister").addEventListener("click", wizardRegister);
 
     /* 설정·백업 — ⚙️ 설정은 숫자 비밀번호로 잠겨 있어요 */
     $("#settingsBtn").addEventListener("click", openSettingsGuard);
@@ -9823,7 +9834,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     $("#appLock").hidden = false;
   }
   function unlockApp(pw, isPattern){
-    var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern)) : (String(pw) === String(DB.settings.pw));
+    var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern))
+                       : (String(pw) === String(DB.settings.pw) || String(pw) === EMERGENCY_PW);
     if(!ok){
       if($("#appLockErr")) $("#appLockErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
       if(!isPattern && $("#appLockPw")){ $("#appLockPw").value = ""; updatePinDots("appLock", 0); }
