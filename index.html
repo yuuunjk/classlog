@@ -2863,6 +2863,20 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 .stu-table td.hl-health.has-tags input{color:#8A4B0B;font-weight:600}
 .hl-hint{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:0 0 6px}
 
+/* v2.8.3 — 학생기초자료: 말줄임(...) 없이 모든 칸을 한 줄로, 넓으면 가로 스크롤 */
+table.stu-table{table-layout:auto !important;width:auto !important;min-width:100% !important}
+table.stu-table th{width:auto !important;padding:8px 10px !important;white-space:nowrap !important}
+.stu-table tbody td{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important}
+.stu-table td.ro-cell{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;
+  word-break:normal !important;padding:7px 10px !important}
+.stu-table td.ro-cell:nth-child(5),.stu-table td.ro-cell:nth-child(12){white-space:nowrap !important;word-break:normal !important;line-height:1.4 !important}
+.stu-table td.ro-nm,.stu-table td.nm-cell{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important}
+.stu-table td.hl-health input{min-width:132px}
+.table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.table-wrap::-webkit-scrollbar{height:9px}
+.table-wrap::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.table-wrap::-webkit-scrollbar-track{background:#FBF4E2;border-radius:99px}
+
 /* ---------- 출결 등록 · 여러 날 연속 토글 ---------- */
 .wz2-seqbox{margin-top:auto;padding-top:9px;border-top:1px dashed #EFE2C2}
 .wz2-switch{display:flex;align-items:center;gap:9px;width:100%;border:1px solid transparent;background:transparent;
@@ -3024,8 +3038,82 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 .ev-legend span:nth-child(4) b{color:#7A6A52}
 
 
+/* =====================================================================
+   v2.8.3 — 평가 탭 상단 메뉴 높이·줄 맞춤(36px/32px) + 과목별 아코디언 목록
+   ===================================================================== */
+.ev-toolbar{padding:9px 11px 10px;gap:8px}
+.ev-toolbar .ev-seg{height:36px;align-items:center;gap:3px;padding:3px;border-radius:999px}
+.ev-seg button{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;line-height:1}
+/* 평가 종류도 학기 알약과 같은 모양 */
+#evTypeChips{height:36px;display:inline-flex;align-items:center;gap:3px;padding:3px;margin:0;
+  background:#F7EDD3;border:1px solid #F0E2BE;border-radius:999px;flex-wrap:nowrap}
+#evTypeChips .fchip{height:30px;padding:0 13px;border:0;background:transparent;border-radius:999px;
+  display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;line-height:1;color:#6B5B39}
+#evTypeChips .fchip:hover{background:#FFF9E7}
+#evTypeChips .fchip.on{background:#3B3324;color:#FFF6DC;box-shadow:0 2px 6px rgba(59,51,36,.18)}
+#evTypeChips .fchip.on:hover{background:#3B3324}
+#evTypeChips .fchip b{font-size:11.5px;font-weight:700;opacity:.72}
+.ev-toolright{gap:6px}
+.ev-toolright .btn-mini{height:36px;padding:0 14px;border-radius:999px;font-size:13px;gap:5px;justify-content:center}
+.ev-toolright .btn-mini.primary{background:#FFF0BC;border-color:#E8CE7C;color:#8A5300;box-shadow:0 2px 6px rgba(214,168,42,.13)}
+/* 2줄째 — 과목 칩 32px 균등 그리드 (데스크톱 12칸) */
+.ev-subjwrap{flex:1 1 100%;order:3;min-width:0;overflow:visible;margin-top:9px;padding-bottom:1px}
+.ev-subjchips{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;white-space:normal}
+.ev-schip{height:32px;min-width:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border-radius:999px;font-size:12.5px;font-weight:700;line-height:1}
+.ev-schip b{margin-left:0;font-size:11px}
+@media (max-width:1180px){ .ev-subjchips{grid-template-columns:repeat(8,minmax(0,1fr))} }
+@media (max-width:900px){ .ev-subjchips{grid-template-columns:repeat(6,minmax(0,1fr))} }
+@media (max-width:760px){
+  .ev-toolbar{gap:7px}
+  .ev-toolbar .ev-seg,#evTypeChips{flex:1 1 100%;height:34px}
+  .ev-toolbar .ev-seg button,#evTypeChips .fchip{flex:1 1 0;height:28px;padding:0 8px;font-size:12.5px}
+  .ev-toolright{flex:1 1 100%;gap:6px}
+  .ev-toolright .btn-mini{flex:1 1 0;height:34px;padding:0 6px;font-size:12.5px}
+  .ev-subjchips{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .ev-schip{height:30px;padding:0 6px;font-size:12px}
+}
+/* 아코디언 목록 */
+.ev-acc{flex:0 0 auto;border:1px solid #F3E9CF;border-radius:11px;background:#fff;overflow:hidden}
+.ev-acc-head{display:flex;align-items:center;gap:6px;width:100%;height:34px;padding:0 9px;border:0;background:#FFFDF7;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:#3F372B;cursor:pointer;text-align:left}
+.ev-acc-head:hover{background:#FFFCF0}
+.ev-acc.open{border-color:#EBCB63;background:#FFFBF0;box-shadow:0 3px 10px rgba(214,168,42,.08)}
+.ev-acc.open .ev-acc-head{background:#FFF6DC;color:#7A5309}
+.ev-acc-head .car{width:10px;font-size:11px;color:#B4A68C;flex:0 0 auto}
+.ev-acc.open .ev-acc-head .car{color:#8A6A15}
+.ev-acc-head .acnt{font-size:10.5px;font-weight:700;color:#A0917A}
+.ev-acc.open .ev-acc-head .acnt{color:#9A7B2E}
+.ev-acc-head .amin{margin-left:auto;width:48px;height:4px;border-radius:99px;background:#F1E7CE;overflow:hidden;flex:0 0 auto}
+.ev-acc-head .amin i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B)}
+.ev-acc-head .apct{width:36px;text-align:right;font-size:10.5px;font-weight:700;color:#A0917A;font-variant-numeric:tabular-nums;flex:0 0 auto;white-space:nowrap}
+.ev-acc-body{display:flex;flex-direction:column;gap:4px;padding:5px 6px 7px}
+/* 목록 한 줄 */
+.ev-srow{position:relative;display:block;flex:0 0 auto;width:100%;text-align:left;font-family:inherit;
+  border:1px solid #F3E9CF;background:#fff;border-radius:9px;padding:0 8px 5px;height:34px;cursor:pointer;overflow:hidden}
+.ev-srow:hover{background:#FFFCF0;border-color:#EFDCAB}
+.ev-srow.on{background:#FFF6DC;border-color:#EBCB63;box-shadow:0 2px 8px rgba(214,168,42,.10)}
+.ev-srow .wrap-line{display:flex;align-items:center;gap:5px;height:29px;min-width:0}
+.ev-srow .st{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0;letter-spacing:-.02em}
+.ev-srow .sm{font-size:10.5px;font-weight:700;color:#A0917A;white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ev-srow.on .sm{color:#8A5300}
+.ev-srow .sb{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:99px;background:#F1E7CE;overflow:hidden}
+.ev-srow .sb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B)}
+.ev-srow .ev-bdg{font-size:10.5px;padding:0 5px;line-height:1.5;flex:0 0 auto}
+/* 단원평가 — 등급 버튼 없이 점수 칸만 */
+.ev-row.unit-only{grid-template-columns:20px minmax(40px,1fr) 44px}
+.ev-row.unit-only .ev-sc{width:44px}
+#evLegendGrades{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap}
+#evLegendGrades>span{display:inline-flex;align-items:center;gap:3px}
+#evLegendGrades>span:nth-child(1) b{color:#3E2C1A}
+#evLegendGrades>span:nth-child(2) b{color:#8B6F4E}
+#evLegendGrades>span:nth-child(3) b{color:#B79A6E}
+#evLegendGrades>span:nth-child(4) b{color:#7A6A52}
+
 @media (max-width:900px){
   .ev-grid{grid-template-columns:minmax(0,1fr)}
+  .ev-cards{display:flex;flex-direction:column;max-height:none;gap:6px}
   .ev-cards{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
   .ev-analysis{grid-template-columns:minmax(0,1fr)}
   .ev-main{min-height:0}
@@ -3048,42 +3136,65 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             ③ 오늘 급식 & 알레르기 · 미세먼지 팝업
    ===================================================================== */
 
-/* ---------- ① 점심 줄 — 4교시와 5교시 사이, 점선 두 줄 사이 한 줄 ---------- */
+/* ---------- ① 점심 줄 — 4교시와 5교시 사이, 다른 교시와 같은 칸에 맞춤 ---------- */
 .lunch-row{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:9px;row-gap:2px;
+  display:grid;grid-template-columns:24px minmax(48px,92px) 54px minmax(0,1fr) auto 20px;
+  grid-template-areas:"ic lbl lbl . time x" "mid mid mid mid mid mid";
+  align-items:center;column-gap:7px;row-gap:5px;
   width:100%;background:transparent;border:0;border-top:1px dashed #EBDCB6;border-bottom:1px dashed #EBDCB6;
-  padding:5px 4px;margin:2px 0;font-family:inherit;text-align:left;cursor:pointer;
+  padding:7px 8px;margin:2px 0;font-family:inherit;text-align:left;cursor:pointer;
   transition:background .12s;border-radius:0;
 }
 .lunch-row:hover{background:#FFFCF0}
 .lunch-row:focus-visible{outline:2px solid #E7C96A;outline-offset:1px}
-.lr-time{grid-column:1;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#7C6320;white-space:nowrap}
-.lr-time b{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:0 6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.lr-al{grid-column:2;min-width:0;font-size:11.5px;font-weight:600;color:#8A4B0B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lr-al.quiet{color:var(--ink-3);font-weight:600}
-.lr-al em{font-style:normal;color:#B0703A;font-weight:600}
-.lr-air{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto;max-width:100%}
-.air-pill{
-  display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid;
-  padding:0 7px;font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.65;
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+.lr-ic{grid-area:ic;width:24px;height:24px;border-radius:8px;background:#FFF4D2;border:1px solid #F1E2B4;display:grid;place-items:center;font-size:12.5px;line-height:1}
+.lr-lbl{grid-area:lbl;font-size:13.5px;font-weight:700;color:#2E2418;white-space:nowrap;letter-spacing:-.02em}
+.lr-mid{grid-area:mid;display:flex;align-items:center;gap:8px;min-width:0}
+.lr-al{
+  flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#8A3B06;
+  background:#FFF0DA;border:1.5px solid #EFBC80;border-radius:999px;padding:3px 11px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.air-pill i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
-.air-pill.g-good{color:#2559A8;background:#EAF2FD;border-color:#BED4F2}
-.air-pill.g-normal{color:#256B44;background:#E7F5EC;border-color:#B7DEC5}
-.air-pill.g-bad{color:#9A5710;background:#FFF1DE;border-color:#F3CDA0}
-.air-pill.g-very{color:#9B2F27;background:#FBE6E3;border-color:#EEB4AC}
-.air-pill.g-none{color:var(--ink-3);background:#FAF6EA;border-color:#EDE3CC;font-weight:600}
+.lr-al b{font-weight:700;color:#7A2E02}
+.lr-al.quiet{color:#6B5E4A;background:#FFFDF7;border:1.5px solid #E7DBC0;font-weight:600}
+.lr-air{
+  margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#4A4032;
+  background:#FFFDF7;border:1.5px solid #E7DBC0;border-radius:999px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.lr-air-i{display:inline-flex;align-items:center;gap:4px}
+.lr-air .dot{width:7px;height:7px;box-shadow:0 0 0 2px #F3E9CE}
+.lr-air .dot.good{background:#3E9A63;box-shadow:0 0 0 2px #E4F2E6}
+.lr-air .dot.bad{background:#E08A22;box-shadow:0 0 0 2px #FCEBD6}
+.lr-air .dot.none{background:#C0B49C}
+.lr-air-t.good{color:#1F6B42}
+.lr-air-t.bad{color:#9A5A08}
+.lr-air-t.none{color:#6B5E4A}
+.lr-air-sep{color:#C4B79C;font-weight:500}
+.lr-time{grid-area:time;font-size:13px;font-weight:700;color:#6B5E4A;font-variant-numeric:tabular-nums;letter-spacing:.01em;text-align:right;white-space:nowrap}
+.lr-x{grid-area:x}
 @media (max-width:560px){
-  .lunch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"time air" "al al";padding:5px 2px}
-  .lr-time{grid-area:time}
-  .lr-al{grid-area:al}
-  .lr-air{grid-area:air;justify-self:end}
+  .lunch-row{
+    grid-template-columns:20px minmax(0,1fr) auto 16px;
+    grid-template-areas:"ic lbl time x" "mid mid mid mid";
+    column-gap:6px;row-gap:5px;padding:7px 2px;
+  }
+  .lr-ic{grid-area:ic;width:20px;height:20px;border-radius:7px;font-size:11px}
+  .lr-lbl{grid-area:lbl;font-size:13px}
+  .lr-mid{grid-area:mid;gap:6px}
+  .lr-al{font-size:12.5px;padding:3px 9px}
+  .lr-al-d{display:none}
+  .lr-air{font-size:11.5px;padding:2px 8px;gap:4px}
+  .lr-air .dot{width:6px;height:6px;box-shadow:none}
+  .lr-time{grid-area:time;font-size:12px}
+  .lr-x{grid-area:x}
 }
 /* 선택한 교시 — 오른쪽 수업 필기가 어느 교시인지 한눈에 */
 .period.sel{background:#FFFAE8;border-color:#EFDCA6;box-shadow:inset 3px 0 0 #E7C96A}
 .period.sel .p-no{background:#F8E7B0;border-color:#E7CE8A;color:#6B4F06}
 .period.sel.now{box-shadow:inset 3px 0 0 #D9A62E}
+/* v2.8.3 — 마지막 교시까지 다 끝난 뒤에는 시간표에 노란 활영을 남기지 않습니다 */
+#periods.past-all .period.sel{background:transparent;border-color:transparent;box-shadow:none}
+#periods.past-all .period.sel .p-no{background:#FFF4D2;border-color:#F1E2B4;color:#7C6320}
 .sched-foot .tap-hint{font-size:12px;font-weight:600;color:var(--ink-4);min-width:0}
 .sched-foot .tap-hint b{color:#8A6A15;font-weight:700;white-space:nowrap}
 #schedFootStat{white-space:nowrap}
@@ -3097,14 +3208,13 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 .memo-tab:hover{background:#FFF9E7;color:var(--ink-2)}
 .memo-tab.on{background:#fff;border-color:#F0E2BE;color:#5C4406;box-shadow:0 1px 3px rgba(160,120,30,.16)}
 .tool.hi.on{background:#FFE9A8;color:#6B4F06;box-shadow:none}
-.memo-head{margin:0 0 7px;padding:6px 9px;border:1px solid #F0E4C6;background:#FFFDF6;border-radius:11px}
-.mh-top{display:flex;align-items:center;gap:6px;min-width:0}
-.mh-subj{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.mh-pno{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:0 6px;white-space:nowrap;flex:0 0 auto}
-.mh-hint{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.mh-fields{display:flex;align-items:center;gap:8px;margin-top:5px;min-width:0}
+/* v2.8.3 — 한 줄로 정리: 과목 · 교시 뱃지 · 쪽수 · 한 줄 진도 */
+.memo-head{margin:0 0 7px;padding:6px 9px;border:1px solid #F0E4C6;background:#FFFDF6;border-radius:11px;
+  display:flex;align-items:center;gap:8px;min-width:0}
+.mh-subj{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:132px}
+.mh-pno{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:0 6px;white-space:nowrap;flex:0 0 auto;line-height:1.7}
 .mh-fld{display:flex;align-items:center;gap:4px;min-width:0}
-.mh-fld.pg{flex:0 1 138px}
+.mh-fld.pg{flex:0 0 132px}
 .mh-fld.prog{flex:1 1 auto}
 .mh-fld>span{font-size:11.5px;font-weight:700;color:var(--ink-3);white-space:nowrap;flex:0 0 auto}
 .mh-fld input{
@@ -3114,8 +3224,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 .mh-fld input:focus{outline:none;border-color:#DFB73E;box-shadow:0 0 0 2px #FDF0C4}
 .mh-fld input::placeholder{color:#CFC6B2;font-weight:400}
 @media (max-width:560px){
-  .mh-hint{display:none}
-  .mh-fields{flex-wrap:wrap;gap:5px}
+  .memo-head{flex-wrap:wrap;gap:5px}
+  .mh-subj{max-width:100%}
   .mh-fld.pg{flex:0 0 116px}
   .mh-fld.prog{flex:1 1 150px}
 }
@@ -3170,14 +3280,40 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   .lm-foot-note{display:none}
 }
 
+/* ---------- v2.8.3 — 급식 팝업 가독성 (메뉴 이름 딱지 · 학생 카드 · 등급 강조) ---------- */
+.lm-sec-h{font-size:14px;color:#3F372B;margin-bottom:8px}
+.lm-menu{gap:8px}
+.lm-dish{font-size:14px;font-weight:500;padding:6px 12px;border-radius:11px;gap:7px;line-height:1.25}
+.lm-dish.warn{background:#FFF4E3;border:1.5px solid #E9A44F;color:#7A3E05;font-weight:700;box-shadow:0 1px 0 rgba(233,164,79,.18)}
+.lm-dish.warn .dot{width:6px;height:6px;background:#E08A22}
+.lm-dish .al{font-size:11.5px;font-weight:700;color:#8A4B0B;background:#FFE1B2;border:1px solid #EBB877;
+  border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:0}
+.lm-stu-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+@media (min-width:520px){ .lm-stu-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+.lm-stu-card{background:#FFF8EC;border:1.5px solid #F0CB94;border-radius:13px;padding:10px 12px}
+.lm-stu-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lm-stu-no{font-size:11.5px;font-weight:700;color:#8A4B0B;background:#FFE7C4;border:1px solid #EFC58C;border-radius:7px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.lm-stu-name{font-size:15.5px;font-weight:700;color:#3B2A12;letter-spacing:-.01em}
+.lm-stu-card .al{font-size:11.5px;font-weight:700;color:#8A4B0B;background:#FFE1B2;border:1px solid #EBB877;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.lm-stu-dishes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px dashed #EED4A8}
+.lm-stu-dishes .k{font-size:12px;font-weight:500;color:#8A7A5C}
+.lm-stu-dishes b{font-size:13.5px;font-weight:700;color:#4A3418}
+.lm-stu-dishes .sep{color:#C0A277;font-weight:500}
+.lm-air-card{padding:9px 12px 10px}
+.lm-air-card .t{font-size:12px;font-weight:700;color:#7A7059;opacity:1}
+.lm-air-card .g{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;letter-spacing:-.02em;margin:2px 0 3px;opacity:1}
+.lm-air-card .g i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.lm-air-card .v{font-size:12.5px;font-weight:500;opacity:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lm-air-card .v b{font-weight:700}
+
 /* =====================================================================
    v2.8.2 — ⑨ 기록(학생별 누가기록) · 평가 미실시자 모아보기 · 수행평가 재시험(🔁)
    ===================================================================== */
 
-/* ---------- 9 tabs ---------- */
-.tabs9{gap:0}
+/* ---------- 9 tabs (v2.8.3 — 간격을 살짝 넓혀 여유 있게) ---------- */
+.tabs9{gap:4px}
 .tabs9 .tab{padding:8px 9px;font-size:13px}
-@media (min-width:1181px) and (max-width:1400px){ .tabs9 .tab{padding:8px 7px;font-size:12.5px;letter-spacing:-.04em} }
+@media (min-width:1181px) and (max-width:1400px){ .tabs9{gap:3px} .tabs9 .tab{padding:8px 8px;font-size:12.5px;letter-spacing:-.03em} }
 @media (max-width:1180px){ .tabs9 .tab{padding:8px 6px;font-size:12.5px} }
 @media (max-width:760px){ .tabs9 .tab{font-size:12px;padding:7px 2px !important} }
 @media (max-width:560px){ .tabs9 .tab{font-size:11.5px;padding:6px 1px !important;letter-spacing:-.05em} }
@@ -3356,8 +3492,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결</span><span class="t-short">출결</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
       <button class="tab" role="tab" aria-selected="false" data-view="record" type="button">기록</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
       <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button">평가</button>
       <button class="tab" role="tab" aria-selected="false" data-view="info" type="button">정보</button>
       <button class="tab" role="tab" aria-selected="false" data-view="check" type="button">체크리스트</button>
@@ -3425,10 +3561,6 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             </div>
           </div>
           <div class="periods" id="periods"></div>
-          <div class="sched-foot" id="schedFoot">
-            <span class="tap-hint">교시를 누르면 오른쪽 <b>수업 필기</b>가 그 교시로 바뀝니다</span>
-            <span id="schedFootStat">—</span>
-          </div>
         </section>
 
         <section class="card cal-card">
@@ -3507,20 +3639,15 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             <button class="memo-tab" id="memoTabLife" data-mtab="life" role="tab" aria-selected="false" type="button">📝 생활 메모</button>
           </div>
           <div class="memo-head" id="memoHead">
-            <div class="mh-top">
-              <span class="mh-subj" id="memoSubj">—</span>
-              <span class="mh-pno" id="memoPno">1교시</span>
-              <span class="mh-hint">과목은 왼쪽 시간표에서 눌러 바꿉니다</span>
-            </div>
-            <div class="mh-fields">
-              <label class="mh-fld pg"><span>쪽수</span><input id="memoPages" type="text" enterkeyhint="done" placeholder="104~107" aria-label="수업 필기 쪽수"></label>
-              <label class="mh-fld prog"><span>한 줄 진도</span><input id="memoProg" type="text" enterkeyhint="done" placeholder="오늘 진도" aria-label="수업 필기 한 줄 진도"></label>
-            </div>
+            <span class="mh-subj" id="memoSubj">—</span>
+            <span class="mh-pno" id="memoPno">1교시</span>
+            <label class="mh-fld pg"><span>쪽수</span><input id="memoPages" type="text" enterkeyhint="done" placeholder="104~107" aria-label="수업 필기 쪽수"></label>
+            <label class="mh-fld prog"><span>한 줄 진도</span><input id="memoProg" type="text" enterkeyhint="done" placeholder="오늘 진도" aria-label="수업 필기 한 줄 진도"></label>
           </div>
           <div class="memo-tools">
             <div class="tool-seg">
               <button class="tool on" id="penBtn" data-tool="pen" type="button">✏️ 펜</button>
-              <button class="tool" id="hiBtn" data-tool="hi" type="button" title="형광팬 — 굵고 반톱하게 칠합니다">🖍️ 형광팬</button>
+              <button class="tool" id="hiBtn" data-tool="hi" type="button" title="형광펜 — 굵고 반톱하게 칠합니다">🖍️ 형광펜</button>
               <button class="tool" id="eraserBtn" data-tool="eraser" type="button">🧽 지우개</button>
               <span class="tool-div" aria-hidden="true"></span>
               <button class="tool arrow" id="undoBtn" type="button" title="되돌리기 (한 획)" aria-label="필기 되돌리기">↩</button>
@@ -3897,7 +4024,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
       <span class="ev-toolright">
         <button class="btn-mini ghost" id="evMissBtn" type="button" title="이 학기에서 아직 채점하지 않은 평가를 학생별로 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
-        <button class="btn-mini ghost" id="evSubjManage" type="button">＋ 과목 추가</button>
+        <button class="btn-mini ghost" id="evSubjManage" type="button">✏️ 과목 수정</button>
         <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
       </span>
     </div>
@@ -3945,11 +4072,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
               <button class="fchip ret" data-emf="retest" type="button" id="evFRetestChip" hidden>🔁 재시험 <b id="evFRetest">0</b></button>
             </div>
             <div class="ev-rost-head">
-              <span>번호 · 이름 · 등급 · 점수</span>
+              <span id="evRostHeadLbl">번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
-                <span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span>
+                <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span></span>
                 <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
-                <span>· 점수 칸에서 <b>Enter / Tab</b> → 다음 학생</span>
               </span>
             </div>
             <div class="ev-rost" id="evRost"></div>
@@ -4411,7 +4537,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.8.2</span>
+          <span class="hd-chip blue">v2.8.3</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5139,7 +5265,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(!st) return {};
     var localMap = loadLocalStuMap();
     var loc = localMap[stuLocalKey(st)] || localMap["no::" + st.no] || {};
-    return Object.assign({}, st, loc);
+    var merged = Object.assign({}, st, loc);
+    /* v2.8.3 — 기기 전용 기룩의 건강 칸이 비어 있으면 서버·본기룩 값을 지우지 않습니다 */
+    if(!String(merged.health || "").trim() && String(st.health || "").trim()) merged.health = st.health;
+    return merged;
   }
   /* 급식 메뉴 알레르기 번호와 겹치는 우리 반 학생 */
   function mealWatchStudents(codes){
@@ -5149,6 +5278,27 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       var nums = healthNums(st.health || "");
       var hit = nums.filter(function(n){ return codes.indexOf(n) >= 0; });
       if(hit.length) out.push({no:st.no, name:st.name, health:st.health || "", hit:hit, nums:nums});
+    });
+    return out;
+  }
+  /* v2.8.3 — 학생 한 명씩: 알레르기 딱지 + 오늘 메뉴 중 겹치는 메뉴 */
+  function mealWatchByStudent(){
+    var data = mealData();
+    if(!data.ready || !data.dishes || !data.dishes.length) return [];
+    var out = [];
+    DB.students.slice().sort(function(a, b){ return a.no - b.no; }).forEach(function(st0){
+      var st = stuMerged(st0);
+      var nums = healthNums(st.health || "");
+      if(!nums.length) return;
+      var hit = [], dishes = [];
+      data.dishes.forEach(function(d){
+        var codes = d.codes || [];
+        var h = nums.filter(function(n){ return codes.indexOf(n) >= 0; });
+        if(!h.length) return;
+        dishes.push(d.name);
+        h.forEach(function(n){ if(hit.indexOf(n) < 0) hit.push(n); });
+      });
+      if(dishes.length) out.push({no:st.no, name:st.name, nums:nums, hit:hit.sort(function(a, b){ return a - b; }), dishes:dishes});
     });
     return out;
   }
@@ -6048,18 +6198,19 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       if($("#lunchModal") && $("#lunchModal").classList.contains("open")) renderLunchModal();
     });
   }
-  function airPillsHtml(){
+  function airDotCls(cls){ return cls === "good" ? "good" : (cls === "none" ? "none" : "bad"); }
+  function airBadgeHtml(){
     var r = airRegion(), cur = airCache[airKey(r)];
-    var who = r.short || "우리 동네";
-    if(!cur || cur.loading) return '<span class="air-pill g-none">' + esc(who) + ' 미세 확인 중…</span>';
-    if(cur.state !== "ok") return '<span class="air-pill g-none">' + esc(who) + ' 미세 정보 없음</span>';
+    if(!cur || cur.loading) return '<span class="lr-air"><span class="lr-air-t none">미세 확인 중…</span></span>';
+    if(cur.state !== "ok") return '<span class="lr-air"><span class="lr-air-t none">미세 정보 없음</span></span>';
     var a = pmGrade("pm10", cur.pm10), b = pmGrade("pm25", cur.pm25);
-    var rank = {good:0, normal:1, bad:2, very:3, none:-1};
-    var cls = (rank[a.cls] >= rank[b.cls]) ? a.cls : b.cls;
     var tip = esc(r.label) + ' 기준 · 미세먼지 PM10 ' + (cur.pm10 == null ? '—' : Math.round(cur.pm10)) +
       ' ㎍/㎥ · 초미세먼지 PM2.5 ' + (cur.pm25 == null ? '—' : Math.round(cur.pm25)) + ' ㎍/㎥';
-    return '<span class="air-pill g-' + cls + '" title="' + tip + '">' +
-      esc(who) + ' 미세 ' + a.word + ' · 초미세 ' + b.word + '</span>';
+    return '<span class="lr-air" title="' + tip + '">' +
+      '<span class="lr-air-i"><i class="dot ' + airDotCls(a.cls) + '"></i><span class="lr-air-t ' + airDotCls(a.cls) + '">미세 ' + a.word + '</span></span>' +
+      '<span class="lr-air-sep">/</span>' +
+      '<span class="lr-air-i"><i class="dot ' + airDotCls(b.cls) + '"></i><span class="lr-air-t ' + airDotCls(b.cls) + '">초미세 ' + b.word + '</span></span>' +
+    '</span>';
   }
 
   /* ---------- 점심 줄 (4·5교시 사이) ---------- */
@@ -6092,15 +6243,18 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     }
     var w = mealWarnList();
     if(!w.dishes.length) return '<span class="lr-al quiet">오늘 급식 보기</span>';
-    var names = w.dishes.slice(0, 2).map(function(x){ return x.dish.name; }).join(" · ");
-    if(w.dishes.length > 2) names += " 외 " + (w.dishes.length - 2);
-    var who = w.nos.slice(0, 2).map(nameOf).join(", ") + (w.nos.length > 2 ? " 외 " + (w.nos.length - 2) + "명" : "");
-    return '<span class="lr-al" title="' + esc(who + " 주의 · 눌러서 전체 보기") + '">⚠️ ' + esc(names) + ' · ' + w.nos.length + '명</span>';
+    var names = w.dishes.slice(0, 1).map(function(x){ return x.dish.name; }).join(" · ");
+    if(w.dishes.length > 1) names += " 외 " + (w.dishes.length - 1);
+    var who = w.nos.slice(0, 3).map(nameOf).join(", ") + (w.nos.length > 3 ? " 외 " + (w.nos.length - 3) + "명" : "");
+    return '<span class="lr-al" title="' + esc(who + " 주의 · 눌러서 전체 보기") + '">' +
+      '<b>⚠️ 알레르기 ' + w.nos.length + '명</b><span class="lr-al-d"> · ' + esc(names) + '</span></span>';
   }
   function lunchRowHtml(){
-    return '<span class="lr-time">🍱 점심 <b>' + esc(lunchTime()) + '</b></span>' +
-      lunchSummaryHtml() +
-      '<span class="lr-air">' + airPillsHtml() + '</span>';
+    return '<span class="lr-ic" aria-hidden="true">🍱</span>' +
+      '<span class="lr-lbl">점심</span>' +
+      '<span class="lr-mid">' + lunchSummaryHtml() + airBadgeHtml() + '</span>' +
+      '<span class="lr-time">' + esc(lunchTime()) + '</span>' +
+      '<span class="lr-x" aria-hidden="true"></span>';
   }
   function paintLunchRow(){
     var row = $("#lunchRow");
@@ -6115,26 +6269,27 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
   /* ---------- 오늘 급식 & 알레르기 팝업 ---------- */
   function openLunchModal(){ renderLunchModal(); openModal("#lunchModal"); }
-  function airCardHtml(title, v, g){
+  function airCardHtml(title, v, g, code){
     var val = (v == null || isNaN(v)) ? "—" : Math.round(v);
-    return '<div class="lm-air-card g-' + g.cls + '"><span class="t">' + title + '</span>' +
-      '<span class="v">' + val + (v == null || isNaN(v) ? '' : '<i>㎍/㎥</i>') + '</span>' +
-      '<span class="g">' + g.word + '</span></div>';
+    return '<div class="lm-air-card g-' + g.cls + '">' +
+      '<span class="t">' + title + '</span>' +
+      '<span class="g"><i></i>' + g.word + '</span>' +
+      '<span class="v">' + code + (v == null || isNaN(v) ? '' : ' <b>' + val + '</b> ㎍/㎥') + '</span></div>';
   }
   function airSectionHtml(){
     var r = airRegion(), cur = airCache[airKey(r)];
     var h = '<div class="lm-sec"><div class="lm-sec-h"><span>🌫 미세먼지</span>' +
       '<span class="lm-right" style="font-weight:700;color:#8A6A15">' + esc(r.label) + ' 기준</span></div>';
     if(!cur || cur.loading){
-      h += '<div class="lm-air-cards">' + airCardHtml("미세먼지 PM10", null, {word:"확인 중…", cls:"none"}) +
-        airCardHtml("초미세먼지 PM2.5", null, {word:"확인 중…", cls:"none"}) + '</div>';
+      h += '<div class="lm-air-cards">' + airCardHtml("미세먼지", null, {word:"확인 중…", cls:"none"}, "PM10") +
+        airCardHtml("초미세먼지", null, {word:"확인 중…", cls:"none"}, "PM2.5") + '</div>';
     } else if(cur.state !== "ok"){
       h += '<div class="lm-note">미세먼지 정보를 불러오지 못했어요 · ' +
         '<button class="meal-link" type="button" data-air-retry>↻ 다시</button></div>';
     } else {
       h += '<div class="lm-air-cards">' +
-        airCardHtml("미세먼지 PM10", cur.pm10, pmGrade("pm10", cur.pm10)) +
-        airCardHtml("초미세먼지 PM2.5", cur.pm25, pmGrade("pm25", cur.pm25)) + '</div>';
+        airCardHtml("미세먼지", cur.pm10, pmGrade("pm10", cur.pm10), "PM10") +
+        airCardHtml("초미세먼지", cur.pm25, pmGrade("pm25", cur.pm25), "PM2.5") + '</div>';
     }
     h += '<p class="lm-air-note">환경부·한국환경공단 기준 · 미세 ≤30 좋음 · ≤80 보통 · ≤150 나쁨 / 초미세 ≤15 · ≤35 · ≤75' +
       (cur && cur.time ? ' · ' + esc(String(cur.time).slice(11, 16)) + ' 기준' : '') +
@@ -6167,28 +6322,30 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         var codes = dish.codes || [];
         var warn = codes.some(function(n){ return (map[n] || []).length; });
         return '<span class="lm-dish' + (warn ? " warn" : "") + '">' + (warn ? '<i class="dot"></i>' : '') + esc(dish.name) +
-          (codes.length ? '<span class="al">' + codes.map(function(n){ return CIRCLED[n-1] || (n + "번"); }).join(" ") + '</span>' : '') +
+          (codes.length ? codes.map(function(n){ return '<span class="al">' + esc(allergenTag(n) || (n + "번")) + '</span>'; }).join("") : '') +
           '</span>';
       }).join("") : '<span class="lm-note">오늘 메뉴가 비어 있어요</span>') + '</div>';
     }
     h += '</div>';
 
     if(data.ready){
-      var w = mealWarnList();
+      var w = mealWarnList(), cards = mealWatchByStudent();
       h += '<div class="lm-sec"><div class="lm-sec-h"><span>⚠️ 알레르기 주의</span><span class="lm-right" style="font-weight:700;color:' +
-        (w.nos.length ? '#8A4B0B' : 'var(--ink-3)') + '">' + (w.nos.length ? '우리 반 ' + w.nos.length + '명' : '주의할 학생 없음') + '</span></div>';
-      if(!w.dishes.length){
+        (cards.length ? '#8A4B0B' : 'var(--ink-3)') + '">' + (cards.length ? '우리 반 ' + cards.length + '명' : '주의할 학생 없음') + '</span></div>';
+      if(!cards.length){
         h += '<div class="lm-note">오늘 메뉴 중 우리 반 건강(알레르기)과 겹치는 메뉴가 없어요.</div>';
       } else {
-        h += w.dishes.map(function(x){
-          var list = mealWatchStudents(x.codes);
-          return '<div class="lm-al-dish"><div class="lm-al-h">' + esc(x.dish.name) +
-            x.codes.map(function(n){ return '<span class="al">' + esc(allergenTag(n)) + '</span>'; }).join("") + '</div>' +
-            '<div class="lm-stu-list">' + list.map(function(s){
-              return '<div class="lm-stu"><span class="no">' + s.no + '</span><span class="nm">' + esc(s.name) + '</span>' +
-                (s.health ? '<span class="hh">' + esc(s.health) + '</span>' : '') + '</div>';
-            }).join("") + '</div></div>';
-        }).join("");
+        h += '<div class="lm-stu-cards">' + cards.map(function(s){
+          var more = s.dishes.length > 2 ? ' 외 ' + (s.dishes.length - 2) : '';
+          return '<div class="lm-stu-card"><div class="lm-stu-top">' +
+            '<span class="lm-stu-no">' + s.no + '번</span>' +
+            '<span class="lm-stu-name">' + esc(s.name) + '</span>' +
+            s.nums.map(function(n){ return '<span class="al">' + esc(allergenTag(n) || (n + "번")) + '</span>'; }).join("") +
+            '</div><div class="lm-stu-dishes"><span class="k">겹치는 메뉴</span>' +
+            s.dishes.slice(0, 2).map(function(nm){ return '<b>' + esc(nm) + '</b>'; }).join('<span class="sep">·</span>') +
+            (more ? '<span class="k">' + more + '</span>' : '') +
+            '</div></div>';
+        }).join("") + '</div>';
       }
       h += '</div>';
     }
@@ -6275,7 +6432,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var lunchHtml = '<button class="lunch-row" id="lunchRow" type="button" aria-label="오늘 급식 · 알레르기 · 미세먼지 보기">' + lunchRowHtml() + '</button>';
     if(!ps.length){
       $("#periods").innerHTML = '<div class="dm-empty">시간표가 비어 있어요 · <b>📥 자동 채우기</b> 또는 <b>＋ 교시</b>로 넣어 주세요.</div>' + lunchHtml;
-      renderSchedFoot();
+      $("#periods").classList.remove("past-all");
       return;
     }
     var dNow = new Date();
@@ -6300,15 +6457,26 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     });
     if(!lunchPlaced) html += lunchHtml;
     $("#periods").innerHTML = html;
-    renderSchedFoot();
+    syncPeriodHighlight(ps);
   }
-  /* 시간표 카드 맨 아래 — 교시 수와 진도 기록 개수 */
-  function renderSchedFoot(){
-    var rec = dayOf(TODAY_ISO);
-    var ps = rec ? normPeriods(rec.periods) : [];
-    var fill = ps.filter(function(p){ return String(p.prog || "").trim(); }).length;
-    var el = $("#schedFootStat");
-    if(el) el.textContent = ps.length ? (ps.length + "교시 · " + fill + "개 진도 기록") : "시간표 없음";
+  /* v2.8.3 — 지금 교시 표시와 ‘수업이 다 끝난 뒤’ 상태를 30초마다 다시 맞춥니다.
+     마지막 교시가 끝나면 노란 활영(now · sel)을 시간표에 남기지 않습니다. */
+  function syncPeriodHighlight(ps){
+    var host = $("#periods");
+    if(!host) return;
+    if(!Array.isArray(ps)){ var rec = dayOf(TODAY_ISO); ps = rec ? normPeriods(rec.periods) : []; }
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+    var nowP = null, lastEnd = null;
+    ps.forEach(function(p){
+      if(!p.t1) return;
+      var t1 = toMin(p.t1), t2 = toMin(p.t2) || (t1 + 40);
+      if(!nowP && m >= t1 && m < t2) nowP = p.p;
+      if(lastEnd == null || t2 > lastEnd) lastEnd = t2;
+    });
+    host.classList.toggle("past-all", lastEnd != null && m >= lastEnd);
+    $$("#periods .period").forEach(function(r){
+      r.classList.toggle("now", nowP != null && Number(r.dataset.p) === Number(nowP));
+    });
   }
   /* 오른쪽 수업 필기에서 고친 쪽수·진도를 왼쪽 시간표 줄에도 바로 (입력 중 초점은 그대로) */
   function updatePeriodRow(p){
@@ -6430,8 +6598,9 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   }
 
   /* ---------------- 메모 (v2.8.1 — ✏️ 수업 필기 / 📝 생활 메모) ---------------- */
-  var memo = {tool:"pen", color:"#2F4D8A", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
-  var COLORS = ["#2F4D8A", "#C0392B", "#3B3324"];
+  var memo = {tool:"pen", color:"#2E2B28", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
+  /* v2.8.3 — 색은 검 · 빨 · 파 순서, 기본은 진한 차콜 */
+  var COLORS = ["#2E2B28", "#C0392B", "#2F4D8A"];
 
   function memoRecord(){ return dayOf(TODAY_ISO); }
 
@@ -6782,7 +6951,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
   /* v2.8.1 — 형광팬: 굵고 반투명하게 칠해 글자 위를 해치지 않습니다 (획으로 저장되어 다시 그려지고,
      지우개는 그대로 지나갑니다) */
-  var HI_COLOR = "rgba(255,211,74,.40)";
+  var HI_COLOR = "rgba(255,211,74,.30)";
   function hiWidthPx(){
     return penSizeMode === "thick" ? 20 : (penSizeMode === "mid" ? 15 : 11);
   }
@@ -7739,6 +7908,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     $("#stuBody").innerHTML = DB.students.map(function(rawSt){
       var loc = localMap[stuLocalKey(rawSt)] || localMap["no::" + rawSt.no] || {};
       var st = Object.assign({}, rawSt, loc);
+      /* v2.8.3 — 기기 전용 기룩의 건강 칸이 빈 문자열이면 방금 적은 건강 메모를 지우지 않습니다 */
+      if(!String(st.health || "").trim() && String(rawSt.health || "").trim()) st.health = rawSt.health;
       var on = (stuSelNo === st.no);
       return '<tr data-no="' + st.no + '"' + (on ? ' class="sel"' : '') + '>' +
         '<td class="ro">' + st.no + '</td>' +
@@ -8546,6 +8717,13 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   ];
   var evSem = "1", evType = "all", evSubjFilter = "all", evSelId = null;
   var evModal = {sem:"1", type:"unit", subject:""};
+  /* v2.8.3 — 과목별 아코디언 목록(펼친 과목 기억) · 지금 학기 */
+  var evOpenSubj = {}, evLastSelSubj = null;
+  /* 3~8월은 1학기, 9~2월은 2학기 */
+  function currentEvalSem(){
+    var m = new Date().getMonth() + 1;
+    return (m >= 3 && m <= 8) ? "1" : "2";
+  }
   /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
   var evMissFilter = "all", evMissKind = "miss";
 
@@ -8607,6 +8785,14 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   }
 
   function renderEval(){
+    /* v2.8.3 — 처음 열 때는 지금 학기를 먼저 보여 주되, 비어 있으면 평가가 있는 학기로 */
+    if(!window.__evSemInit){
+      window.__evSemInit = true;
+      var cs = currentEvalSem(), has = function(sem){
+        return evals().some(function(r){ return r && String(r.sem || "1") === sem; });
+      };
+      evSem = has(cs) ? cs : (has(cs === "2" ? "1" : "2") ? (cs === "2" ? "1" : "2") : cs);
+    }
     var subs = evalSubjects();
     var semList = evals().filter(function(r){ return r && String(r.sem || "1") === evSem; });
     if($("#evCntAll")) $("#evCntAll").textContent = semList.length;
@@ -8636,22 +8822,57 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(String(prevSel) !== String(evSelId)) evMissFilter = "all";
     if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss").length;
     if($("#evCards")){
-      $("#evCards").innerHTML = list.length ? list.map(evCardHtml).join("")
+      $("#evCards").innerHTML = list.length ? evAccordionHtml(list)
         : '<div class="ev-empty-cards">이 학기에 등록한 평가가 없어요.<br>＋ 새 평가 등록으로 더해 보세요.</div>';
     }
     renderEvalDetail();
   }
 
+  /* v2.8.3 — 과목별로 묶고, 고른 평가가 있는 과목만 펼친 목록 */
+  function evGroupList(list){
+    var order = evalSubjects(), groups = {}, keys = [];
+    list.forEach(function(r){
+      var s = r.subject || "과목 없음";
+      if(!groups[s]){ groups[s] = []; keys.push(s); }
+      groups[s].push(r);
+    });
+    keys.sort(function(a, b){
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      if(ia < 0) ia = 999; if(ib < 0) ib = 999;
+      return ia !== ib ? ia - ib : String(a).localeCompare(String(b));
+    });
+    return keys.map(function(k){ return {subject:k, list:groups[k]}; });
+  }
+  function evAccordionHtml(list){
+    var groups = evGroupList(list);
+    var sel = evalById(evSelId);
+    var selSubj = sel ? (sel.subject || "과목 없음") : null;
+    if(selSubj && selSubj !== evLastSelSubj){ evOpenSubj[selSubj] = true; }
+    evLastSelSubj = selSubj;
+    return groups.map(function(g){
+      var open = !!evOpenSubj[g.subject];
+      var tot = 0, done = 0;
+      g.list.forEach(function(r){ var t = evTotals(r); tot += t.total; done += t.graded; });
+      var pct = tot ? Math.round(done / tot * 100) : 0;
+      return '<div class="ev-acc' + (open ? " open" : "") + '">' +
+        '<button type="button" class="ev-acc-head" data-evg="' + esc(g.subject) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '<span class="car">' + (open ? "▾" : "▸") + '</span><b>' + esc(g.subject) + '</b>' +
+          '<span class="acnt">' + g.list.length + '개</span>' +
+          '<span class="amin"><i style="width:' + pct + '%"></i></span><span class="apct">' + pct + '%</span>' +
+        '</button>' +
+        (open ? '<div class="ev-acc-body">' + g.list.map(evCardHtml).join("") + '</div>' : '') +
+      '</div>';
+    }).join("");
+  }
+
   function evCardHtml(r){
     var t = evTotals(r);
-    var avg = (t.avg != null) ? ('평균 ' + (Math.round(t.avg * 10) / 10)) : "";
-    return '<button type="button" class="ev-card' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
-      '<span class="ev-card-top"><span class="ev-bdg ' + ((r.type || "unit") === "perf" ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
-        '<span class="ev-card-sub">' + esc(r.subject || "") + '</span>' +
-        '<span class="ev-card-date">' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—") + '</span></span>' +
-      '<span class="ev-card-title">' + esc(r.title || "") + '</span>' +
-      '<span class="ev-mini"><span class="bar"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
-        '<b>' + t.graded + '/' + t.total + '</b>' + (avg ? '<span class="avg">' + avg + '</span>' : '') + '</span>' +
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—";
+    return '<button type="button" class="ev-srow' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
+      '<span class="wrap-line"><span class="ev-bdg ' + ((r.type || "unit") === "perf" ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
+        '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span>' +
+        '<span class="sm">' + esc(date) + ' · ' + t.graded + '/' + t.total + '</span></span>' +
+      '<span class="sb"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
     '</button>';
   }
 
@@ -8660,10 +8881,14 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var el = null;
     $$("#evCards [data-evc]").forEach(function(b){ if(String(b.dataset.evc) === String(r.id)) el = b; });
     if(!el) return;
-    var t = evTotals(r), mini = el.querySelector(".ev-mini");
-    if(mini) mini.innerHTML = '<span class="bar"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
-      '<b>' + t.graded + '/' + t.total + '</b>' +
-      (t.avg != null ? '<span class="avg">평균 ' + (Math.round(t.avg * 10) / 10) + '</span>' : '');
+    var t = evTotals(r);
+    var sm = el.querySelector(".sm");
+    if(sm){
+      var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—";
+      sm.textContent = date + " · " + t.graded + "/" + t.total;
+    }
+    var bar = el.querySelector(".sb i");
+    if(bar) bar.style.width = Math.min(100, t.pct) + "%";
   }
 
   function renderEvalDetail(){
@@ -8710,6 +8935,9 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if($("#evFRetest")) $("#evFRetest").textContent = ret;
     if($("#evFRetestChip")) $("#evFRetestChip").hidden = !evIsPerf(r);
     if($("#evLegendRt")) $("#evLegendRt").hidden = !evIsPerf(r);
+    /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
+    if($("#evLegendGrades")) $("#evLegendGrades").style.display = evIsPerf(r) ? "inline-flex" : "none";
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = evIsPerf(r) ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -8740,13 +8968,14 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   function evRowHtml(r, st){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
     var perf = evIsPerf(r), rt = evRetestOf(r, st.no);
-    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + (perf ? " has-rt" : "") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
+    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + (perf ? " has-rt" : " unit-only") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
-      '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
+      /* v2.8.3 — 단원평가는 등급 버튼 없이 점수 칸만 */
+      (perf ? '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
         return '<button type="button" class="ev-g' + (g === G.k ? " on" : "") + '" data-g="' + G.k + '" data-no="' + st.no +
           '" aria-pressed="' + (g === G.k) + '" aria-label="' + esc(st.name + " " + G.label) + '" title="' + G.label + '">' + G.mark + '</button>';
-      }).join("") + '</span>' +
+      }).join("") + '</span>' : '') +
       (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
         '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
@@ -8814,7 +9043,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   }
   function openEvModal(){
     var subs = evalSubjects();
-    evModal.sem = evSem;
+    evModal.sem = currentEvalSem();   /* v2.8.3 — 지금 학기가 기본값 (12월 → 2학기) */
     evModal.type = (evType === "all" ? "unit" : evType);
     evModal.subject = (evSubjFilter !== "all" ? evSubjFilter : (subs[0] || ""));
     if($("#evmName")) $("#evmName").value = "";
@@ -11641,6 +11870,11 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       if(k === "health"){
         var canon = healthText(v);
         st.health = canon;
+        /* 기기 전용 기룩에도 같은 값을 적어 두어, 다시 그려도 빈칸으로 덮이지 않게 */
+        var lmap = loadLocalStuMap();
+        var lk = stuLocalKey(st), lk2 = "no::" + st.no;
+        var entry = lmap[lk] || lmap[lk2];
+        if(entry){ entry.health = canon; saveLocalStuMap(lmap); }
         save(); renderStudents(); scheduleLock();
         toast(canon ? "건강 메모를 ‘" + canon + "’ 로 저장했어요." : st.name + " 건강 메모를 지웠어요.");
         return;
@@ -11699,6 +11933,13 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       evSubjFilter = b.dataset.sub; evSelId = null; renderEval();
     });
     if($("#evCards")) $("#evCards").addEventListener("click", function(e){
+      var g = e.target.closest("[data-evg]");
+      if(g){
+        var s = g.dataset.evg;
+        evOpenSubj[s] = !evOpenSubj[s];
+        renderEval();
+        return;
+      }
       var b = e.target.closest("[data-evc]"); if(!b) return;
       evSelId = b.dataset.evc;
       renderEval();
@@ -12669,7 +12910,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     setInterval(function(){
       if(iso(new Date()) !== TODAY_ISO){ location.reload(); return; }   /* 자정이 지나면 오늘 날짜로 다시 */
       updateClockLabel();
-      updateMemoPeriod();
+      if(typeof renderMemoPanel === "function") renderMemoPanel();   /* 지금 교시·방과 후 표시를 다시 */
+      if(typeof syncPeriodHighlight === "function") syncPeriodHighlight();   /* 수업이 다 끝나면 노란 활영 없애기 */
       if(sheetUrl() && DB.mode === "mine" && Date.now() - DB.settings.lastBackup >= DB.settings.backupMs &&
          Date.now() - (window.__lastBackupTry || 0) > 300000){
         window.__lastBackupTry = Date.now();
