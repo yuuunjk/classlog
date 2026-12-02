@@ -11162,7 +11162,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     $("#tagToCounsel").addEventListener("click", function(){ gotoCounsel(null); });
     if($("#tagToRecord")) $("#tagToRecord").addEventListener("click", function(){
       var tags = $$("#memoTags [data-goto]");
-      gotoRecord(tags.length === 1 ? Number(tags[0].dataset.goto) : null);
+      gotoRecord(tags.length ? Number(tags[0].dataset.goto) : null);
     });
 
     /* 주간·월간 */
