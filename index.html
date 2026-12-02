@@ -3041,6 +3041,134 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   .meal-lbl{font-size:12.5px}
   .meal-meta .meal-kcal{display:none}
 }
+
+/* =====================================================================
+   v2.8.1 — ① 시간표 4·5교시 사이 ‘점심’ 줄 (급식 알레르기 + 미세먼지)
+            ② 수업 필기 / 생활 메모 분리
+            ③ 오늘 급식 & 알레르기 · 미세먼지 팝업
+   ===================================================================== */
+
+/* ---------- ① 점심 줄 — 4교시와 5교시 사이, 점선 두 줄 사이 한 줄 ---------- */
+.lunch-row{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:9px;row-gap:2px;
+  width:100%;background:transparent;border:0;border-top:1px dashed #EBDCB6;border-bottom:1px dashed #EBDCB6;
+  padding:5px 4px;margin:2px 0;font-family:inherit;text-align:left;cursor:pointer;
+  transition:background .12s;border-radius:0;
+}
+.lunch-row:hover{background:#FFFCF0}
+.lunch-row:focus-visible{outline:2px solid #E7C96A;outline-offset:1px}
+.lr-time{grid-column:1;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#7C6320;white-space:nowrap}
+.lr-time b{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:0 6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.lr-al{grid-column:2;min-width:0;font-size:11.5px;font-weight:600;color:#8A4B0B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-al.quiet{color:var(--ink-3);font-weight:600}
+.lr-al em{font-style:normal;color:#B0703A;font-weight:600}
+.lr-air{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto;max-width:100%}
+.air-pill{
+  display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid;
+  padding:0 7px;font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.65;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.air-pill i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.air-pill.g-good{color:#2559A8;background:#EAF2FD;border-color:#BED4F2}
+.air-pill.g-normal{color:#256B44;background:#E7F5EC;border-color:#B7DEC5}
+.air-pill.g-bad{color:#9A5710;background:#FFF1DE;border-color:#F3CDA0}
+.air-pill.g-very{color:#9B2F27;background:#FBE6E3;border-color:#EEB4AC}
+.air-pill.g-none{color:var(--ink-3);background:#FAF6EA;border-color:#EDE3CC;font-weight:600}
+@media (max-width:560px){
+  .lunch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"time air" "al al";padding:5px 2px}
+  .lr-time{grid-area:time}
+  .lr-al{grid-area:al}
+  .lr-air{grid-area:air;justify-self:end}
+}
+/* 선택한 교시 — 오른쪽 수업 필기가 어느 교시인지 한눈에 */
+.period.sel{background:#FFFAE8;border-color:#EFDCA6;box-shadow:inset 3px 0 0 #E7C96A}
+.period.sel .p-no{background:#F8E7B0;border-color:#E7CE8A;color:#6B4F06}
+.period.sel.now{box-shadow:inset 3px 0 0 #D9A62E}
+.sched-foot .tap-hint{font-size:12px;font-weight:600;color:var(--ink-4);min-width:0}
+.sched-foot .tap-hint b{color:#8A6A15;font-weight:700;white-space:nowrap}
+#schedFootStat{white-space:nowrap}
+
+/* ---------- ② 수업 필기 / 생활 메모 탭 ---------- */
+.memo-tabs{display:flex;gap:4px;background:#FBF3DF;border:1px solid #F4E6C4;border-radius:11px;padding:3px;margin:0 0 8px}
+.memo-tab{
+  flex:1 1 0;border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 8px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:#7A6A48;cursor:pointer;white-space:nowrap;transition:.12s;
+}
+.memo-tab:hover{background:#FFF9E7;color:var(--ink-2)}
+.memo-tab.on{background:#fff;border-color:#F0E2BE;color:#5C4406;box-shadow:0 1px 3px rgba(160,120,30,.16)}
+.tool.hi.on{background:#FFE9A8;color:#6B4F06;box-shadow:none}
+.memo-head{margin:0 0 7px;padding:6px 9px;border:1px solid #F0E4C6;background:#FFFDF6;border-radius:11px}
+.mh-top{display:flex;align-items:center;gap:6px;min-width:0}
+.mh-subj{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mh-pno{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:0 6px;white-space:nowrap;flex:0 0 auto}
+.mh-hint{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mh-fields{display:flex;align-items:center;gap:8px;margin-top:5px;min-width:0}
+.mh-fld{display:flex;align-items:center;gap:4px;min-width:0}
+.mh-fld.pg{flex:0 1 138px}
+.mh-fld.prog{flex:1 1 auto}
+.mh-fld>span{font-size:11.5px;font-weight:700;color:var(--ink-3);white-space:nowrap;flex:0 0 auto}
+.mh-fld input{
+  flex:1 1 auto;min-width:0;border:1px solid #EEE0BE;background:#fff;border-radius:7px;
+  padding:3px 6px;font-family:inherit;font-size:12.5px;font-weight:400;color:var(--ink);
+}
+.mh-fld input:focus{outline:none;border-color:#DFB73E;box-shadow:0 0 0 2px #FDF0C4}
+.mh-fld input::placeholder{color:#CFC6B2;font-weight:400}
+@media (max-width:560px){
+  .mh-hint{display:none}
+  .mh-fields{flex-wrap:wrap;gap:5px}
+  .mh-fld.pg{flex:0 0 116px}
+  .mh-fld.prog{flex:1 1 150px}
+}
+
+/* ---------- ③ 오늘 급식 & 알레르기 팝업 ---------- */
+.mcard.meal-modal{width:min(580px,100%);max-height:min(760px,94vh);display:flex;flex-direction:column;overflow:hidden}
+.mcard.meal-modal .mbody{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.mcard.meal-modal .mbody::-webkit-scrollbar{width:8px}
+.mcard.meal-modal .mbody::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.mcard.meal-modal .mhead{position:static}
+.mcard.meal-modal .mfoot{position:static;border-top:1px solid var(--line-soft);background:#fff}
+.lm-sec{margin-bottom:11px}
+.lm-sec:last-child{margin-bottom:2px}
+.lm-sec-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink-3);margin-bottom:6px}
+.lm-sec-h .lm-right{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.lm-menu{display:flex;flex-wrap:wrap;gap:5px}
+.lm-dish{
+  display:inline-flex;align-items:center;gap:5px;border:1px solid #EDE2C8;background:#FFFCF3;
+  border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:600;color:#5A4E36;
+}
+.lm-dish.warn{background:#FFF0DC;border-color:#F2C993;color:#8A4B0B;font-weight:700}
+.lm-dish.warn .dot{width:6px;height:6px;border-radius:50%;background:#E58A2B;flex:0 0 auto}
+.lm-dish .al{font-size:11px;font-weight:700;color:#B0703A;letter-spacing:-.02em}
+.lm-note{font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.5}
+.lm-al-dish{
+  border:1px solid #F6E7CC;background:#FFFDF6;border-radius:12px;padding:6px 9px;margin-bottom:5px;
+}
+.lm-al-dish:last-child{margin-bottom:0}
+.lm-al-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#8A4B0B;margin-bottom:5px}
+.lm-al-h .al{font-size:11px;font-weight:700;color:#B0703A;background:#FFF0DC;border:1px solid #F2C993;border-radius:999px;padding:0 6px}
+.lm-stu-list{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+@media (min-width:520px){ .lm-stu-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+.lm-stu{display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:9px;background:#FFFCF3;border:1px solid #F8EED6}
+.lm-stu .no{font-size:11.5px;color:var(--ink-4);font-weight:700;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+.lm-stu .nm{font-size:12.5px;font-weight:600;color:var(--ink)}
+.lm-stu .hh{margin-left:auto;font-size:11.5px;color:#8A4B0B;font-weight:600;text-align:right;word-break:keep-all}
+.lm-air-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lm-air-card{border-radius:12px;border:1px solid;padding:7px 10px;display:flex;flex-direction:column;gap:1px}
+.lm-air-card .t{font-size:11.5px;font-weight:700;opacity:.85}
+.lm-air-card .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lm-air-card .v i{font-size:11.5px;font-style:normal;font-weight:600;margin-left:2px;opacity:.75}
+.lm-air-card .g{font-size:11.5px;font-weight:700}
+.lm-air-card.g-good{color:#2559A8;background:#EAF2FD;border-color:#BED4F2}
+.lm-air-card.g-normal{color:#256B44;background:#E7F5EC;border-color:#B7DEC5}
+.lm-air-card.g-bad{color:#9A5710;background:#FFF1DE;border-color:#F3CDA0}
+.lm-air-card.g-very{color:#9B2F27;background:#FBE6E3;border-color:#EEB4AC}
+.lm-air-card.g-none{color:var(--ink-3);background:#FAF6EA;border-color:#EDE3CC}
+.lm-air-note{margin:6px 0 0;font-size:11.5px;font-weight:600;color:var(--ink-4);line-height:1.5}
+.lm-foot-note{font-size:11.5px;font-weight:600;color:var(--ink-4);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){
+  .lm-air-card .v{font-size:17px}
+  .lm-foot-note{display:none}
+}
 </style>
 </head>
 <body>
@@ -3096,15 +3224,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
   <!-- ================= 1. 오늘 일지 ================= -->
   <section class="view active" id="view-today">
-    <!-- v2.8.0 — 오늘 급식 한 줄 바 (급식 알레르기 경고) -->
-    <div class="meal-wrap" id="mealWrap">
-      <div class="meal-bar" id="mealBar">
-        <span class="meal-lbl"><span class="ic">🍱</span>오늘 급식</span>
-        <div class="meal-chips" id="mealChips"></div>
-        <div class="meal-meta" id="mealMeta"></div>
-      </div>
-      <div class="meal-pop" id="mealPop" hidden></div>
-    </div>
+    <!-- v2.8.1 — 오늘 급식 줄은 시간표 4·5교시 사이 ‘점심’ 줄로 옮겼습니다 -->
     <div class="today-grid">
       <div class="col-left">
 
@@ -3138,6 +3258,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             </div>
           </div>
           <div class="periods" id="periods"></div>
+          <div class="sched-foot" id="schedFoot">
+            <span class="tap-hint">교시를 누르면 오른쪽 <b>수업 필기</b>가 그 교시로 바뀝니다</span>
+            <span id="schedFootStat">—</span>
+          </div>
         </section>
 
         <section class="card cal-card">
@@ -3210,9 +3334,26 @@ table.stu-table{width:100% !important;min-width:1210px !important}
               <button class="btn-mini ghost" id="memoBoxBtn" type="button">📂 저장함</button>
             </div>
           </div>
+          <!-- v2.8.1 — 수업 필기 / 생활 메모 두 탭 -->
+          <div class="memo-tabs" role="tablist" aria-label="메모 종류">
+            <button class="memo-tab on" id="memoTabClass" data-mtab="class" role="tab" aria-selected="true" type="button">✏️ 수업 필기</button>
+            <button class="memo-tab" id="memoTabLife" data-mtab="life" role="tab" aria-selected="false" type="button">📝 생활 메모</button>
+          </div>
+          <div class="memo-head" id="memoHead">
+            <div class="mh-top">
+              <span class="mh-subj" id="memoSubj">—</span>
+              <span class="mh-pno" id="memoPno">1교시</span>
+              <span class="mh-hint">과목은 왼쪽 시간표에서 눌러 바꿉니다</span>
+            </div>
+            <div class="mh-fields">
+              <label class="mh-fld pg"><span>쪽수</span><input id="memoPages" type="text" enterkeyhint="done" placeholder="104~107" aria-label="수업 필기 쪽수"></label>
+              <label class="mh-fld prog"><span>한 줄 진도</span><input id="memoProg" type="text" enterkeyhint="done" placeholder="오늘 진도" aria-label="수업 필기 한 줄 진도"></label>
+            </div>
+          </div>
           <div class="memo-tools">
             <div class="tool-seg">
               <button class="tool on" id="penBtn" data-tool="pen" type="button">✏️ 펜</button>
+              <button class="tool" id="hiBtn" data-tool="hi" type="button" title="형광팬 — 굵고 반톱하게 칠합니다">🖍️ 형광팬</button>
               <button class="tool" id="eraserBtn" data-tool="eraser" type="button">🧽 지우개</button>
               <span class="tool-div" aria-hidden="true"></span>
               <button class="tool arrow" id="undoBtn" type="button" title="되돌리기 (한 획)" aria-label="필기 되돌리기">↩</button>
@@ -3242,7 +3383,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
             <textarea id="memoText" class="memo-text" spellcheck="false" hidden></textarea>
             <span class="memo-stamp" id="memoStamp">—</span>
           </div>
-          <div class="tag-strip">
+          <div class="tag-strip" id="memoTagStrip">
             <span class="tag-lbl">🔖 학생 태그</span>
             <span id="memoTags" style="display:flex;gap:4px;flex-wrap:wrap"></span>
             <button class="link-btn" id="tagToCounsel" type="button">상담기록에서 보기 ›</button>
@@ -3821,6 +3962,25 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   </div>
 </div>
 
+<!-- ================= 오늘 급식 & 알레르기 · 미세먼지 (v2.8.1) ================= -->
+<div class="modal" id="lunchModal" aria-hidden="true">
+  <div class="mcard meal-modal" role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FFF3C4,#FBDD8C)">🍱</div>
+      <div>
+        <h2 id="lmTitle">오늘 급식 &amp; 알레르기</h2>
+        <p id="lmSub">—</p>
+      </div>
+      <button class="mx" id="lmClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody" id="lmBody"></div>
+    <div class="mfoot">
+      <span class="lm-foot-note" id="lmFootNote">NEIS 급식식단정보 · Open-Meteo 대기질</span>
+      <button class="btn-ghost" id="lmDone" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 확인 ================= -->
 <div class="modal" id="confirmModal" aria-hidden="true">
   <div class="mcard" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
@@ -4007,7 +4167,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.8.0</span>
+          <span class="hd-chip blue">v2.8.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4405,7 +4565,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   }
 
   function blankDay(){
-    return {periods:[], notices:[], tasks:[], memo:"", strokes:[], attendance:[], journal:""};
+    return {periods:[], notices:[], tasks:[], memo:"", strokes:[], pnotes:{}, attendance:[], journal:""};
   }
 
   function demoDays(){
@@ -4980,6 +5140,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       base.strokes    = Array.isArray(rem.strokes) ? rem.strokes : [];
       base.attendance = mergeAttList([], rem.attendance);
       base.journal    = (rem.journal == null) ? "" : String(rem.journal);
+      base.pnotes     = (rem.pnotes && typeof rem.pnotes === "object" && !Array.isArray(rem.pnotes)) ? rem.pnotes : {};
     }
     if(!local) return base;
     if(!base.periods.length) base.periods = local.periods || [];
@@ -4988,6 +5149,12 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(!String(base.memo || "").trim()) base.memo = local.memo || "";
     if(!base.strokes.length) base.strokes = local.strokes || [];
     if(!String(base.journal || "").trim()) base.journal = local.journal || "";
+    /* v2.8.1 — 교시별 수업 필기도 백업에서 합칩니다 (빈 칸만 이 기기 기록으로) */
+    var lp = (local.pnotes && typeof local.pnotes === "object") ? local.pnotes : {};
+    Object.keys(lp).forEach(function(k){
+      var r = base.pnotes[k];
+      if(!r || (!String(r.memo || "").trim() && !(Array.isArray(r.strokes) && r.strokes.length))) base.pnotes[k] = lp[k];
+    });
     base.attendance = mergeAttList(local.attendance, base.attendance);
     return base;
   }
@@ -5373,7 +5540,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     renderNotices();
     renderTasks();
     renderMemoTools();
-    renderMealBar();
+    refreshLunch();
   }
 
 
@@ -5398,7 +5565,6 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     ]
   };
   var mealCache = {};        /* 'YYYY-MM-DD' → {loading|state, dishes, kcal, at, msg} */
-  var mealShown = [];        /* 지금 바에 그려진 메뉴 (팝오버가 참조) */
   var stSchoolRows = [];
 
   function neisKey(){ return String((DB.settings && DB.settings.neisKey) || "").trim(); }
@@ -5457,78 +5623,291 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     }).catch(function(){
       mealCache[iso] = {state:"error", msg:"인터넷 연결을 확인해 주세요", at:Date.now()};
     }).then(function(){
-      try{ renderMealBar(); }catch(e){}
+      try{
+        paintLunchRow();
+        if($("#lunchModal") && $("#lunchModal").classList.contains("open")) renderLunchModal();
+      }catch(e){}
     });
   }
   function mealSettingsLink(){
     return '<button class="meal-link" type="button" data-meal-settings>⚙️ 학교 설정</button>';
   }
-  function renderMealBar(){
-    var chips = $("#mealChips"), meta = $("#mealMeta");
-    if(!chips || !meta) return;
-    var demo = mealIsDemo();
+  /* 오늘 급식 한 벌 — 예시 / 불러오는 중 / 없음 / 오류 / 정상 */
+  function mealData(){
+    if(mealIsDemo()) return {ready:true, demo:true, state:"demo", dishes:DEMO_MEAL.dishes, kcal:DEMO_MEAL.kcal, school:null};
     var st = mealCache[TODAY_ISO];
-    var dishes = null, kcal = "", note = "";
-    if(demo){
-      dishes = DEMO_MEAL.dishes; kcal = DEMO_MEAL.kcal;
-      meta.innerHTML = '<span class="meal-demo">예시</span>' + (kcal ? '<span class="meal-kcal">' + esc(kcal) + '</span>' : '') + mealSettingsLink();
-    } else if(!st || st.loading){
-      chips.innerHTML = '<span class="meal-msg">🍚 오늘 급식을 불러오는 중…</span>';
-      meta.innerHTML = '<span class="meal-kcal">' + esc(mealSchool().name) + '</span>';
-      loadMealDay(TODAY_ISO);
-      mealShown = [];
-      return;
-    } else if(st.state === "none"){
-      chips.innerHTML = '<span class="meal-msg">오늘은 급식이 없어요 <b style="font-weight:600;color:var(--ink-4)">(주말·휴업일)</b></span>';
-      meta.innerHTML = '<span class="meal-kcal">' + esc(mealSchool().name) + '</span>' + mealSettingsLink();
-      mealShown = [];
-      return;
-    } else if(st.state === "error"){
-      chips.innerHTML = '<span class="meal-msg">급식 정보를 불러오지 못했어요 · ' + esc(st.msg || "") + '</span>';
-      meta.innerHTML = '<button class="meal-link" type="button" data-meal-retry>↻ 다시</button>' + mealSettingsLink();
-      mealShown = [];
-      return;
-    } else {
-      dishes = st.dishes; kcal = st.kcal; note = mealSchool().name;
-      meta.innerHTML = (note ? '<span class="meal-kcal">' + esc(note) + '</span>' : '') + (kcal ? '<span class="meal-kcal">' + esc(kcal) + '</span>' : '');
+    if(!st || st.loading) return {ready:false, state:"loading", school:mealSchool()};
+    if(st.state === "ok") return {ready:true, demo:false, state:"ok", dishes:st.dishes || [], kcal:st.kcal || "", school:mealSchool()};
+    return {ready:false, state:st.state || "error", msg:st.msg || "", school:mealSchool()};
+  }
+
+  /* ============================================================
+     v2.8.1 — 미세먼지 · 초미세먼지 (학교 지역 기준)
+     ------------------------------------------------------------
+     · Open-Meteo 대기질 API — 무료·인증키 없음·CORS 허용
+       https://air-quality-api.open-meteo.com/v1/air-quality?current=pm10,pm2_5
+     · 지역은 ⚙️ 설정의 학교 주소(ORG_RDNMA)에서 시·도를 읽어 정합니다.
+       서울 25개 구는 표로 바로, 그 밖의 시는 Open-Meteo 지오코딩으로 한 번 더
+       찾아보고, 못 찾으면 시·도 중심 좌표를 씁니다. 학교가 없으면 서울 서초구.
+     · 등급은 환경부·한국환경공단 기준
+       미세먼지 PM10  ≤30 좋음 · ≤80 보통 · ≤150 나쁨 · 그 이상 매우나쁨
+       초미세 PM2.5 ≤15 좋음 · ≤35 보통 · ≤75 나쁨 · 그 이상 매우나쁨
+     ============================================================ */
+  var AIR_SIDO = {
+    "서울":[37.5665,126.9780], "부산":[35.1796,129.0756], "대구":[35.8714,128.6014],
+    "인천":[37.4563,126.7052], "광주":[35.1595,126.8526], "대전":[36.3504,127.3845],
+    "울산":[35.5384,129.3114], "세종":[36.4800,127.2890], "경기":[37.4138,127.5183],
+    "강원":[37.8228,128.1555], "충북":[36.6357,127.4917], "충남":[36.5184,126.8000],
+    "전북":[35.7175,127.1530], "전남":[34.8679,126.9910], "경북":[36.5760,128.5056],
+    "경남":[35.2383,128.6922], "제주":[33.4996,126.5312]
+  };
+  var AIR_SIDO_FULL = {
+    "서울":"서울특별시", "부산":"부산광역시", "대구":"대구광역시", "인천":"인천광역시",
+    "광주":"광주광역시", "대전":"대전광역시", "울산":"울산광역시", "세종":"세종특별자치시",
+    "경기":"경기도", "강원":"강원특별자치도", "충북":"충청북도", "충남":"충청남도",
+    "전북":"전북특별자치도", "전남":"전라남도", "경북":"경상북도", "경남":"경상남도",
+    "제주":"제주특별자치도"
+  };
+  var AIR_SEOUL_GU = {
+    "종로구":[37.5729,126.9794], "중구":[37.5640,126.9979], "용산구":[37.5384,126.9654],
+    "성동구":[37.5634,127.0369], "광진구":[37.5385,127.0823], "동대문구":[37.5744,127.0396],
+    "중랑구":[37.6063,127.0925], "성북구":[37.5894,127.0167], "강북구":[37.6396,127.0257],
+    "도봉구":[37.6688,127.0471], "노원구":[37.6542,127.0568], "은평구":[37.6027,126.9291],
+    "서대문구":[37.5791,126.9368], "마포구":[37.5663,126.9019], "양천구":[37.5170,126.8664],
+    "강서구":[37.5509,126.8495], "구로구":[37.4954,126.8874], "금천구":[37.4569,126.8959],
+    "영등포구":[37.5264,126.8962], "동작구":[37.5124,126.9393], "관악구":[37.4784,126.9516],
+    "서초구":[37.4837,127.0324], "강남구":[37.5172,127.0473], "송파구":[37.5145,127.1059],
+    "강동구":[37.5301,127.1238]
+  };
+  var AIR_DEFAULT = {label:"서울 서초구", short:"서초구", lat:37.4837, lon:127.0324};
+  var AIR_ALIAS = {"충청북":"충북", "충청남":"충남", "전라북":"전북", "전라남":"전남",
+    "경상북":"경북", "경상남":"경남", "강원특별":"강원", "제주특별":"제주", "세종특별":"세종"};
+  var airGeo = {};      /* '시군구' → {lat, lon} — Open-Meteo 지오코딩 결과 */
+  var airBusy = {};     /* 지오코딩 중복 요청 방지 */
+  var airCache = {};    /* 'lat,lon' → {loading|state, pm10, pm25, time, at} */
+
+  function sidoKey(name){
+    var s = String(name || "").replace(/\s+/g, "");
+    if(!s) return "";
+    for(var a in AIR_ALIAS){ if(AIR_ALIAS.hasOwnProperty(a) && s.indexOf(a) === 0) return AIR_ALIAS[a]; }
+    for(var k in AIR_SIDO){ if(AIR_SIDO.hasOwnProperty(k) && s.indexOf(k) === 0) return k; }
+    return "";
+  }
+  function airRegion(){
+    var sc = mealSchool();
+    if(!sc) return AIR_DEFAULT;
+    var parts = String(sc.addr || "").trim().split(/\s+/).filter(Boolean);
+    var sid = sidoKey(parts[0] || "") || sidoKey(sc.officeName || "") || sidoKey(sc.office || "");
+    if(!sid) return AIR_DEFAULT;
+    var dist = "";
+    for(var i = 0; i < parts.length && i < 4; i++){
+      if(/[구군시]$/.test(parts[i]) && parts[i] !== parts[0]){ dist = parts[i]; break; }
     }
-    mealShown = dishes.slice();
-    var map = classAllergenMap();
-    chips.innerHTML = dishes.map(function(d, i){
-      var hit = (d.codes || []).filter(function(n){ return map[n] && map[n].length; });
-      if(!hit.length) return '<span class="meal-chip">' + esc(d.name) + '</span>';
-      var who = {};
-      hit.forEach(function(n){ (map[n] || []).forEach(function(no){ who[no] = 1; }); });
-      return '<button class="meal-chip warn" type="button" data-dish="' + i + '" title="알레르기 주의 ' + Object.keys(who).length + '명 — 눌러서 확인">' +
-        '<i></i>' + esc(d.name) + '<span class="al">' + hit.map(function(n){ return CIRCLED[n-1] || (n + "번"); }).join(" ") + '</span></button>';
-    }).join("");
-    if(!dishes.length) chips.innerHTML = '<span class="meal-msg">오늘 급식 메뉴가 비어 있어요</span>';
-    if($("#mealPop") && !$("#mealPop").hidden) closeMealPop();
+    var full = AIR_SIDO_FULL[sid] || sid;
+    if(sid === "서울" && dist && AIR_SEOUL_GU[dist]){
+      return {label:"서울 " + dist, short:dist, lat:AIR_SEOUL_GU[dist][0], lon:AIR_SEOUL_GU[dist][1]};
+    }
+    if(dist && airGeo[dist]) return {label:full + " " + dist, short:dist, lat:airGeo[dist].lat, lon:airGeo[dist].lon};
+    if(dist && /시$/.test(dist)) geocodeRegion(dist, sid);
+    return {label:full, short:sid, lat:AIR_SIDO[sid][0], lon:AIR_SIDO[sid][1]};
   }
-  function closeMealPop(){
-    var pop = $("#mealPop");
-    if(pop){ pop.hidden = true; pop.innerHTML = ""; }
-    $$("#mealChips .meal-chip.warn").forEach(function(b){ b.classList.remove("on"); });
+  /* 서울 밖 시·군·구 이름으로 한 번 더 찾아봅니다 (없으면 시·도 중심 그대로) */
+  function geocodeRegion(dist, sid){
+    if(airBusy[dist]) return;
+    airBusy[dist] = true;
+    var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(dist) +
+      "&count=5&language=ko&format=json";
+    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      var rows = (j && j.results) || [], want = AIR_SIDO_FULL[sid] || "";
+      for(var i = 0; i < rows.length; i++){
+        var x = rows[i];
+        if(!x || x.country_code !== "KR") continue;
+        var admin1 = String(x.admin1 || "");
+        if(want && admin1 && admin1 !== want && admin1.indexOf(want.slice(0, 2)) !== 0) continue;
+        airGeo[dist] = {lat:x.latitude, lon:x.longitude};
+        loadAir(true);
+        return;
+      }
+    }).catch(function(){});
   }
-  function openMealPop(chip, dish){
-    var pop = $("#mealPop"), wrap = $("#mealWrap");
-    if(!pop || !wrap || !dish) return;
-    var watch = mealWatchStudents(dish.codes || []);
-    var map = classAllergenMap();
-    var hitCodes = (dish.codes || []).filter(function(n){ return map[n] && map[n].length; });
-    pop.innerHTML =
-      '<div class="meal-pop-h"><span class="ic">⚠️</span>' + esc(dish.name) + '</div>' +
-      '<div class="meal-pop-al">' + hitCodes.map(function(n){ return '<span>' + esc(allergenTag(n)) + '</span>'; }).join("") + '</div>' +
-      '<div class="meal-pop-sub">' + (watch.length ? '우리 반 ' + watch.length + '명이 주의해야 해요' : '우리 반에서 주의할 학생은 없어요') + '</div>' +
-      (watch.length ? '<div class="meal-pop-list">' + watch.map(function(w){
-        return '<div class="meal-pop-stu"><span class="no">' + w.no + '</span><span class="nm">' + esc(w.name) + '</span><span class="hh">' + esc(w.health || "") + '</span></div>';
-      }).join("") + '</div>' : '');
-    pop.hidden = false;
-    var cr = chip.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-    var w = pop.offsetWidth || 320;
-    var left = Math.max(0, Math.min(cr.left - wr.left - 10, wrap.clientWidth - w));
-    pop.style.left = Math.round(left) + "px";
-    $$("#mealChips .meal-chip.warn").forEach(function(b){ b.classList.toggle("on", b === chip); });
+  function airKey(r){ return Number(r.lat).toFixed(2) + "," + Number(r.lon).toFixed(2); }
+
+  function pmGrade(kind, v){
+    if(v == null || isNaN(v)) return {word:"—", cls:"none"};
+    var n = Number(v);
+    if(kind === "pm25"){
+      return n <= 15 ? {word:"좋음", cls:"good"} : n <= 35 ? {word:"보통", cls:"normal"}
+           : n <= 75 ? {word:"나쁨", cls:"bad"} : {word:"매우나쁨", cls:"very"};
+    }
+    return n <= 30 ? {word:"좋음", cls:"good"} : n <= 80 ? {word:"보통", cls:"normal"}
+         : n <= 150 ? {word:"나쁨", cls:"bad"} : {word:"매우나쁨", cls:"very"};
+  }
+  function loadAir(force){
+    var r = airRegion(), key = airKey(r);
+    var cur = airCache[key];
+    if(cur && !force && (cur.loading || (cur.at && Date.now() - cur.at < 600000))) return;
+    airCache[key] = {loading:true};
+    var url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + Number(r.lat).toFixed(4) +
+      "&longitude=" + Number(r.lon).toFixed(4) + "&current=pm10,pm2_5&timezone=Asia%2FSeoul";
+    fetch(url).then(function(res){ return res.json(); }).then(function(j){
+      var c = (j && j.current) || {};
+      var pm10 = (c.pm10 == null) ? null : Number(c.pm10);
+      var pm25 = (c.pm2_5 == null) ? null : Number(c.pm2_5);
+      if(pm10 == null && pm25 == null) airCache[key] = {state:"none", at:Date.now()};
+      else airCache[key] = {state:"ok", pm10:pm10, pm25:pm25, time:String(c.time || ""), at:Date.now()};
+    }).catch(function(){
+      airCache[key] = {state:"error", at:Date.now()};
+    }).then(function(){
+      paintLunchRow();
+      if($("#lunchModal") && $("#lunchModal").classList.contains("open")) renderLunchModal();
+    });
+  }
+  function airPillsHtml(){
+    var r = airRegion(), cur = airCache[airKey(r)];
+    var who = r.short || "우리 동네";
+    if(!cur || cur.loading) return '<span class="air-pill g-none">' + esc(who) + ' 미세 확인 중…</span>';
+    if(cur.state !== "ok") return '<span class="air-pill g-none">' + esc(who) + ' 미세 정보 없음</span>';
+    var a = pmGrade("pm10", cur.pm10), b = pmGrade("pm25", cur.pm25);
+    var rank = {good:0, normal:1, bad:2, very:3, none:-1};
+    var cls = (rank[a.cls] >= rank[b.cls]) ? a.cls : b.cls;
+    var tip = esc(r.label) + ' 기준 · 미세먼지 PM10 ' + (cur.pm10 == null ? '—' : Math.round(cur.pm10)) +
+      ' ㎍/㎥ · 초미세먼지 PM2.5 ' + (cur.pm25 == null ? '—' : Math.round(cur.pm25)) + ' ㎍/㎥';
+    return '<span class="air-pill g-' + cls + '" title="' + tip + '">' +
+      esc(who) + ' 미세 ' + a.word + ' · 초미세 ' + b.word + '</span>';
+  }
+
+  /* ---------- 점심 줄 (4·5교시 사이) ---------- */
+  function lunchTime(){
+    var rec = dayOf(TODAY_ISO);
+    var ps = rec ? normPeriods(rec.periods) : [];
+    var a = "", b = "";
+    ps.forEach(function(p){ if(p.p === 4 && p.t2) a = p.t2; if(p.p === 5 && p.t1) b = p.t1; });
+    return (a || "12:10") + "~" + (b || "13:00");
+  }
+  function mealWarnList(){
+    var data = mealData();
+    if(!data.ready || !data.dishes || !data.dishes.length) return {dishes:[], nos:[]};
+    var map = classAllergenMap(), dishes = [], who = {};
+    data.dishes.forEach(function(d){
+      var codes = (d.codes || []).filter(function(n){ return map[n] && map[n].length; });
+      if(!codes.length) return;
+      dishes.push({dish:d, codes:codes});
+      codes.forEach(function(n){ (map[n] || []).forEach(function(no){ who[no] = 1; }); });
+    });
+    var nos = Object.keys(who).map(Number).sort(function(x, y){ return x - y; });
+    return {dishes:dishes, nos:nos};
+  }
+  function lunchSummaryHtml(){
+    var data = mealData();
+    if(!data.ready){
+      var t = data.state === "loading" ? "오늘 급식 불러오는 중…" :
+              data.state === "none" ? "오늘은 급식 없음" : "오늘 급식 보기";
+      return '<span class="lr-al quiet">' + t + '</span>';
+    }
+    var w = mealWarnList();
+    if(!w.dishes.length) return '<span class="lr-al quiet">오늘 급식 보기</span>';
+    var names = w.dishes.slice(0, 2).map(function(x){ return x.dish.name; }).join(" · ");
+    if(w.dishes.length > 2) names += " 외 " + (w.dishes.length - 2);
+    var who = w.nos.slice(0, 2).map(nameOf).join(", ") + (w.nos.length > 2 ? " 외 " + (w.nos.length - 2) + "명" : "");
+    return '<span class="lr-al" title="' + esc(who + " 주의 · 눌러서 전체 보기") + '">⚠️ ' + esc(names) + ' · ' + w.nos.length + '명</span>';
+  }
+  function lunchRowHtml(){
+    return '<span class="lr-time">🍱 점심 <b>' + esc(lunchTime()) + '</b></span>' +
+      lunchSummaryHtml() +
+      '<span class="lr-air">' + airPillsHtml() + '</span>';
+  }
+  function paintLunchRow(){
+    var row = $("#lunchRow");
+    if(row) row.innerHTML = lunchRowHtml();
+  }
+  /* 앱을 열 때 · 설정을 바꿨을 때 — 급식과 미세먼지를 한 번 불러옵니다 */
+  function refreshLunch(){
+    if(!mealIsDemo() && !mealCache[TODAY_ISO]) loadMealDay(TODAY_ISO);
+    loadAir();
+    paintLunchRow();
+  }
+
+  /* ---------- 오늘 급식 & 알레르기 팝업 ---------- */
+  function openLunchModal(){ renderLunchModal(); openModal("#lunchModal"); }
+  function airCardHtml(title, v, g){
+    var val = (v == null || isNaN(v)) ? "—" : Math.round(v);
+    return '<div class="lm-air-card g-' + g.cls + '"><span class="t">' + title + '</span>' +
+      '<span class="v">' + val + (v == null || isNaN(v) ? '' : '<i>㎍/㎥</i>') + '</span>' +
+      '<span class="g">' + g.word + '</span></div>';
+  }
+  function airSectionHtml(){
+    var r = airRegion(), cur = airCache[airKey(r)];
+    var h = '<div class="lm-sec"><div class="lm-sec-h"><span>🌫 미세먼지</span>' +
+      '<span class="lm-right" style="font-weight:700;color:#8A6A15">' + esc(r.label) + ' 기준</span></div>';
+    if(!cur || cur.loading){
+      h += '<div class="lm-air-cards">' + airCardHtml("미세먼지 PM10", null, {word:"확인 중…", cls:"none"}) +
+        airCardHtml("초미세먼지 PM2.5", null, {word:"확인 중…", cls:"none"}) + '</div>';
+    } else if(cur.state !== "ok"){
+      h += '<div class="lm-note">미세먼지 정보를 불러오지 못했어요 · ' +
+        '<button class="meal-link" type="button" data-air-retry>↻ 다시</button></div>';
+    } else {
+      h += '<div class="lm-air-cards">' +
+        airCardHtml("미세먼지 PM10", cur.pm10, pmGrade("pm10", cur.pm10)) +
+        airCardHtml("초미세먼지 PM2.5", cur.pm25, pmGrade("pm25", cur.pm25)) + '</div>';
+    }
+    h += '<p class="lm-air-note">환경부·한국환경공단 기준 · 미세 ≤30 좋음 · ≤80 보통 · ≤150 나쁨 / 초미세 ≤15 · ≤35 · ≤75' +
+      (cur && cur.time ? ' · ' + esc(String(cur.time).slice(11, 16)) + ' 기준' : '') +
+      ' · Open-Meteo 대기질' + (mealSchool() ? '' : ' · 학교 미설정 기본값') + '</p>';
+    h += '</div>';
+    return h;
+  }
+  function renderLunchModal(){
+    var host = $("#lmBody");
+    if(!host) return;
+    var data = mealData(), d = parseISO(TODAY_ISO);
+    if($("#lmSub")){
+      $("#lmSub").textContent = mdLabel(TODAY_ISO) + " (" + DOW[d.getDay()] + ")" +
+        (data.school ? " · " + data.school.name : "") + " · 급식 · 알레르기 · 미세먼지";
+    }
+    var h = '<div class="lm-sec"><div class="lm-sec-h"><span>🍚 오늘 메뉴</span><span class="lm-right">' +
+      (data.demo ? '<span class="meal-demo">예시</span>' : '') +
+      (data.kcal ? '<span style="font-size:11.5px;font-weight:700;color:#8A6A15;font-variant-numeric:tabular-nums">' + esc(data.kcal) + '</span>' : '') +
+      mealSettingsLink() + '</span></div>';
+    if(data.state === "loading"){
+      h += '<div class="lm-note">🍚 오늘 급식을 불러오는 중…</div>';
+    } else if(data.state === "none"){
+      h += '<div class="lm-note">오늘은 급식이 없어요 · 주말·휴업일</div>';
+    } else if(data.state === "error"){
+      h += '<div class="lm-note">급식 정보를 불러오지 못했어요 · ' + esc(data.msg || "인터넷 연결을 확인해 주세요") +
+        ' <button class="meal-link" type="button" data-meal-retry>↻ 다시</button></div>';
+    } else {
+      var map = classAllergenMap();
+      h += '<div class="lm-menu">' + (data.dishes.length ? data.dishes.map(function(dish){
+        var codes = dish.codes || [];
+        var warn = codes.some(function(n){ return (map[n] || []).length; });
+        return '<span class="lm-dish' + (warn ? " warn" : "") + '">' + (warn ? '<i class="dot"></i>' : '') + esc(dish.name) +
+          (codes.length ? '<span class="al">' + codes.map(function(n){ return CIRCLED[n-1] || (n + "번"); }).join(" ") + '</span>' : '') +
+          '</span>';
+      }).join("") : '<span class="lm-note">오늘 메뉴가 비어 있어요</span>') + '</div>';
+    }
+    h += '</div>';
+
+    if(data.ready){
+      var w = mealWarnList();
+      h += '<div class="lm-sec"><div class="lm-sec-h"><span>⚠️ 알레르기 주의</span><span class="lm-right" style="font-weight:700;color:' +
+        (w.nos.length ? '#8A4B0B' : 'var(--ink-3)') + '">' + (w.nos.length ? '우리 반 ' + w.nos.length + '명' : '주의할 학생 없음') + '</span></div>';
+      if(!w.dishes.length){
+        h += '<div class="lm-note">오늘 메뉴 중 우리 반 건강(알레르기)과 겹치는 메뉴가 없어요.</div>';
+      } else {
+        h += w.dishes.map(function(x){
+          var list = mealWatchStudents(x.codes);
+          return '<div class="lm-al-dish"><div class="lm-al-h">' + esc(x.dish.name) +
+            x.codes.map(function(n){ return '<span class="al">' + esc(allergenTag(n)) + '</span>'; }).join("") + '</div>' +
+            '<div class="lm-stu-list">' + list.map(function(s){
+              return '<div class="lm-stu"><span class="no">' + s.no + '</span><span class="nm">' + esc(s.name) + '</span>' +
+                (s.health ? '<span class="hh">' + esc(s.health) + '</span>' : '') + '</div>';
+            }).join("") + '</div></div>';
+        }).join("");
+      }
+      h += '</div>';
+    }
+    h += airSectionHtml();
+    host.innerHTML = h;
   }
 
   /* ---------- 설정 · 급식 학교 ---------- */
@@ -5580,10 +5959,12 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     };
     save();
     mealCache = {};
+    airCache = {}; airGeo = {}; airBusy = {};
     renderSchoolSettings();
     if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = true;
-    renderMealBar();
+    paintLunchRow();
     loadMealDay(TODAY_ISO, true);
+    loadAir(true);
     toast("🍱 " + DB.settings.school.name + " 급식을 연결했어요");
   }
 
@@ -5597,25 +5978,28 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     rec.periods = ps;
     if(key === TODAY_ISO) DB.meta.manualTimetable = TODAY_ISO;
     save();
-    if(live){ renderPeriods(); renderWeek(); toast(gone.p + "교시를 뺐어요 · 지금 " + ps.length + "교시(단축수업)"); }
+    if(live){ renderPeriods(); renderWeek(); renderMemo(); toast(gone.p + "교시를 뺐어요 · 지금 " + ps.length + "교시(단축수업)"); }
     return true;
   }
 
   function renderPeriods(){
     var rec = dayOf(TODAY_ISO);
     var ps = rec ? normPeriods(rec.periods) : [];
+    var selNo = (typeof memo === "object" && memo) ? Number(memo.pno) : 0;
+    var lunchHtml = '<button class="lunch-row" id="lunchRow" type="button" aria-label="오늘 급식 · 알레르기 · 미세먼지 보기">' + lunchRowHtml() + '</button>';
     if(!ps.length){
-      $("#periods").innerHTML = '<div class="dm-empty">시간표가 비어 있어요 · <b>📥 자동 채우기</b> 또는 <b>＋ 교시</b>로 넣어 주세요.</div>';
+      $("#periods").innerHTML = '<div class="dm-empty">시간표가 비어 있어요 · <b>📥 자동 채우기</b> 또는 <b>＋ 교시</b>로 넣어 주세요.</div>' + lunchHtml;
+      renderSchedFoot();
       return;
     }
     var dNow = new Date();
     var hhmm = pad(dNow.getHours()) + ":" + pad(dNow.getMinutes());
-    var html = "", nowMarked = false;
+    var html = "", nowMarked = false, lunchPlaced = false;
     ps.forEach(function(p, i){
       var now = (!nowMarked && p.t1 && p.t2 && hhmm >= p.t1 && hhmm <= p.t2);
       if(now) nowMarked = true;
       var pgTxt = p.pages ? "(" + p.pages + ")" : "";
-      html += '<div class="period' + (now ? " now" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="눌러서 고치기">' +
+      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기">' +
         '<span class="p-no">' + p.p + '</span>' +
         '<span class="p-subwrap">' +
           '<span class="p-sub" data-k="sub">' + esc(p.sub || "—") + '</span>' +
@@ -5625,8 +6009,35 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         '<span class="p-time"><span>' + (p.t1 || "") + '</span><span>' + (p.t2 || "") + '</span></span>' +
         '<button class="rowx" data-delp="' + p.p + '" type="button" aria-label="' + p.p + '교시 삭제" title="이 교시 삭제">✕</button>' +
       '</div>';
+      /* v2.8.1 — 4교시 다음에 점심 줄 (4교시가 없으면 마지막 교시 뒤) */
+      if(p.p === 4){ html += lunchHtml; lunchPlaced = true; }
     });
+    if(!lunchPlaced) html += lunchHtml;
     $("#periods").innerHTML = html;
+    renderSchedFoot();
+  }
+  /* 시간표 카드 맨 아래 — 교시 수와 진도 기록 개수 */
+  function renderSchedFoot(){
+    var rec = dayOf(TODAY_ISO);
+    var ps = rec ? normPeriods(rec.periods) : [];
+    var fill = ps.filter(function(p){ return String(p.prog || "").trim(); }).length;
+    var el = $("#schedFootStat");
+    if(el) el.textContent = ps.length ? (ps.length + "교시 · " + fill + "개 진도 기록") : "시간표 없음";
+  }
+  /* 오른쪽 수업 필기에서 고친 쪽수·진도를 왼쪽 시간표 줄에도 바로 (입력 중 초점은 그대로) */
+  function updatePeriodRow(p){
+    var row = $('#periods .period[data-p="' + p.p + '"]');
+    if(!row) return;
+    var pg = row.querySelector('[data-k="pages"]');
+    if(pg){
+      pg.textContent = p.pages ? "(" + p.pages + ")" : "(쪽수)";
+      pg.classList.toggle("empty", !p.pages);
+    }
+    var pr = row.querySelector('[data-k="prog"]');
+    if(pr){
+      pr.textContent = p.prog || "내용";
+      pr.classList.toggle("empty", !String(p.prog || "").trim());
+    }
   }
 
   /* v2.7.5 — 업무 캘린더에 내일까지 미리보기
@@ -5732,20 +6143,136 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     requestAnimationFrame(function(){ updateScrollHint("#taskShell"); });
   }
 
-  /* ---------------- 메모 ---------------- */
-  var memo = {tool:"pen", color:"#2F4D8A", penOnly:true, textMode:false, drawn:false};
+  /* ---------------- 메모 (v2.8.1 — ✏️ 수업 필기 / 📝 생활 메모) ---------------- */
+  var memo = {tool:"pen", color:"#2F4D8A", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
   var COLORS = ["#2F4D8A", "#C0392B", "#3B3324"];
 
   function memoRecord(){ return dayOf(TODAY_ISO); }
 
+  /* 오늘 시간표 교시 목록 */
+  function periodsToday(){
+    var rec = dayOf(TODAY_ISO);
+    if(!rec || !rec.periods || !rec.periods.length) return [];
+    return normPeriods(rec.periods);
+  }
+  /* 지금 시각이 몇 교시 안에 있는지 (없으면 null) */
+  function periodAtNow(){
+    var ps = periodsToday(), now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+    for(var i = 0; i < ps.length; i++){
+      var t1 = toMin(ps[i].t1), t2 = toMin(ps[i].t2) || (t1 + 40);
+      if(m >= t1 && m < t2) return ps[i];
+    }
+    return null;
+  }
+  /* 처음 열 때 고를 교시 — 지금 교시 > 지나간 마지막 교시 > 1교시 */
+  function defaultPeriodNo(){
+    var ps = periodsToday();
+    if(!ps.length) return 0;
+    var now = periodAtNow();
+    if(now) return now.p;
+    var n = new Date(), m = n.getHours() * 60 + n.getMinutes(), pick = ps[0].p;
+    ps.forEach(function(p){ if(m >= toMin(p.t1)) pick = p.p; });
+    return pick;
+  }
+  function memoPeriodObj(){
+    /* 꼭 저장된 교시 객체를 그대로 돌려줍니다 (normPeriods 는 복사본이라 쓰기가 사라져요) */
+    var rec = dayOf(TODAY_ISO);
+    var list = (rec && Array.isArray(rec.periods)) ? rec.periods : [];
+    for(var i = 0; i < list.length; i++){ if(Number(list[i].p) === Number(memo.pno)) return list[i]; }
+    return null;
+  }
+  function ensureMemoPeriod(){
+    if(memo.tab !== "class") return memoPeriodObj();
+    if(!memoPeriodObj()) memo.pno = defaultPeriodNo();
+    return memoPeriodObj();
+  }
+  /* 교시별 수업 필기 — days[날짜].pnotes["1"] = {memo, strokes} */
+  function periodNote(pno){
+    var rec = ensureDay(TODAY_ISO);
+    if(!rec.pnotes || typeof rec.pnotes !== "object" || Array.isArray(rec.pnotes)) rec.pnotes = {};
+    var k = String(pno);
+    var n = rec.pnotes[k];
+    if(!n || typeof n !== "object" || Array.isArray(n)) n = rec.pnotes[k] = {};
+    if(n.memo == null) n.memo = "";
+    if(!Array.isArray(n.strokes)) n.strokes = [];
+    return n;
+  }
+  /* 지금 탭이 쓰는 메모 그릇 — 생활 메모는 날짜 기록(rec) 그대로라 예전 기록·주간 썸네일이 그대로예요 */
+  function memoStore(){
+    if(memo.tab === "class"){
+      var p = ensureMemoPeriod();
+      return periodNote(p ? p.p : (memo.pno || 1));
+    }
+    return ensureDay(TODAY_ISO);
+  }
+
   function renderMemo(){
-    var rec = memoRecord();
+    var store = memoStore();
     var ta = $("#memoText");
-    var val = rec ? (rec.memo || "") : "";
-    if(document.activeElement !== ta && ta.value !== val) ta.value = val;
+    var val = store ? (store.memo || "") : "";
+    if(ta && document.activeElement !== ta && ta.value !== val) ta.value = val;
+    renderMemoPanel();
     if(typeof redrawStrokes === "function") redrawStrokes();
-    updateMemoPeriod();
     renderTags();
+  }
+
+  /* 탭 · 머리말 · 쪽수/한 줄 진도 칸을 지금 상태에 맞춥니다 */
+  function renderMemoPanel(){
+    var isClass = memo.tab !== "life";
+    var ps = periodsToday();
+    if(isClass) ensureMemoPeriod();
+    var p = isClass ? memoPeriodObj() : null;
+    $$(".memo-tab").forEach(function(b){
+      var on = (b.dataset.mtab === "class") === isClass;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if($("#memoHead")) $("#memoHead").hidden = !isClass;
+    if($("#memoTagStrip")) $("#memoTagStrip").hidden = isClass;
+    if($("#memoSubj")) $("#memoSubj").textContent = isClass ? (p ? (p.sub || "과목 없음") : (ps.length ? "교시를 고르세요" : "시간표가 없어요")) : "";
+    if($("#memoPno")){
+      $("#memoPno").textContent = p ? p.p + "교시" : "—";
+      $("#memoPno").hidden = !isClass || !p;
+    }
+    if($("#memoPages")){
+      if(document.activeElement !== $("#memoPages")) $("#memoPages").value = p ? (p.pages || "") : "";
+      $("#memoPages").disabled = !p;
+    }
+    if($("#memoProg")){
+      if(document.activeElement !== $("#memoProg")) $("#memoProg").value = p ? (p.prog || "") : "";
+      $("#memoProg").disabled = !p;
+    }
+    if($("#memoPeriodBadge")){
+      /* 수업 필기 탭에서는 바로 아래 교시 딱지가 같은 정보를 보여 줍니다 */
+      $("#memoPeriodBadge").hidden = isClass;
+      $("#memoPeriodBadge").textContent = isClass ? (p ? p.p + "교시" : "—") : memoPeriodLabel();
+    }
+    if($("#memoStamp")){
+      $("#memoStamp").textContent = mdLabel(TODAY_ISO) + " " + DOW[parseISO(TODAY_ISO).getDay()] + " · " +
+        (isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : memoPeriodLabel());
+    }
+  }
+
+  /* 탭 바꾸기 — ✏️ 수업 필기 ↔ 📝 생활 메모 */
+  function setMemoTab(tab){
+    memo.tab = (tab === "life") ? "life" : "class";
+    redoStrokes = [];
+    memo.textMode = false;
+    renderMemoTools();
+    renderMemo();
+    if($("#memoSaved")) $("#memoSaved").textContent = "✓ 저장됨";
+  }
+  /* 오른쪽 수업 필기를 그 교시로 (goClass 면 수업 필기 탭으로도 바꿈) */
+  function selectPeriod(pno, goClass){
+    var n = Number(pno) || 0;
+    if(!n) return;
+    memo.pno = n;
+    if(goClass) memo.tab = "class";
+    $$("#periods .period").forEach(function(r){ r.classList.toggle("sel", Number(r.dataset.p) === n); });
+    redoStrokes = [];
+    memo.textMode = false;
+    renderMemoTools();
+    renderMemo();
   }
 
   /* 지금이 몇 교시인지 — 오늘 시간표 기준 (v2.6.0) */
@@ -5763,17 +6290,12 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(m >= toMin(ps[ps.length-1].t2)) return "방과 후";
     return "쉬는 시간";
   }
-  function updateMemoPeriod(){
-    var label = memoPeriodLabel();
-    if($("#memoPeriodBadge")) $("#memoPeriodBadge").textContent = label;
-    if($("#memoStamp")) $("#memoStamp").textContent = mdLabel(TODAY_ISO) + " " + DOW[parseISO(TODAY_ISO).getDay()] + " · " + label;
-  }
 
   function renderMemoTools(){
     $("#colorDots").innerHTML = COLORS.map(function(c){
       return '<button class="cdot' + (memo.color === c ? " on" : "") + '" data-c="' + c + '" type="button" style="background:' + c + '" aria-label="펜 색 ' + c + '"></button>';
     }).join("");
-    $$("#penBtn,#eraserBtn").forEach(function(b){ b.classList.toggle("on", b.dataset.tool === memo.tool); });
+    $$("#penBtn,#hiBtn,#eraserBtn").forEach(function(b){ b.classList.toggle("on", b.dataset.tool === memo.tool); });
     if($("#penSizes")){
       var savedPsz = localStorage.getItem("classlog.penSize.v1") || "thin";
       $$("#penSizes .psz").forEach(function(b){ b.classList.toggle("on", b.dataset.psz === savedPsz); });
@@ -5835,9 +6357,9 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   var curStroke = null;
 
   function memoStrokes(){
-    var rec = ensureDay(TODAY_ISO);
-    if(!Array.isArray(rec.strokes)) rec.strokes = [];
-    return rec.strokes;
+    var st = memoStore();
+    if(!Array.isArray(st.strokes)) st.strokes = [];
+    return st.strokes;
   }
 
   /* 손글씨 획을 아무 캔버스에나 그립니다 (메모·썸네일 공용) */
@@ -5972,14 +6494,22 @@ table.stu-table{width:100% !important;min-width:1210px !important}
      지우개로 든 획을 그대로 유지하기 위한 표시들 */
   var lastHoverEraseAt = 0;
 
+  /* v2.8.1 — 형광팬: 굵고 반투명하게 칠해 글자 위를 해치지 않습니다 (획으로 저장되어 다시 그려지고,
+     지우개는 그대로 지나갑니다) */
+  var HI_COLOR = "rgba(255,211,74,.40)";
+  function hiWidthPx(){
+    return penSizeMode === "thick" ? 20 : (penSizeMode === "mid" ? 15 : 11);
+  }
+
   function stroke(a, b, e){
     if(!ctx) return;
     var W = cv.clientWidth;
     /* 이미 지우개로 시작한 획이면, 도중에 buttons 가 1로 돌아와도 계속 지우개 */
     var erase = memo.tool === "eraser" || (curStroke && curStroke.erase) || isEraseInput(e);
-    var wPx = erase ? 16 : penWidthPx(e);
+    var hi = !erase && curStroke && curStroke.hi;
+    var wPx = erase ? 16 : (hi ? hiWidthPx() : penWidthPx(e));
     ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
-    ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : memo.color;
+    ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? HI_COLOR : memo.color);
     ctx.lineWidth = Math.max(1.0, wPx);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     if(curStroke){
@@ -6003,10 +6533,11 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     lastPt = p;
     var W = cv.clientWidth;
     var erase = memo.tool === "eraser" || sPenErase;
-    var wPx = erase ? 16 : penWidthPx(e);
+    var hi = !erase && memo.tool === "hi";
+    var wPx = erase ? 16 : (hi ? hiWidthPx() : penWidthPx(e));
     curStroke = {pts:[[p.nx, p.ny, W ? wPx / W : .006]],
-                 color: erase ? "#000000" : memo.color,
-                 w: W ? wPx / W : .006, erase: erase};
+                 color: erase ? "#000000" : (hi ? HI_COLOR : memo.color),
+                 w: W ? wPx / W : .006, erase: erase, hi: hi};
     memoStrokes().push(curStroke);
     try{ cv.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
@@ -6064,11 +6595,19 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     if(ctx){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore(); }
     memo.drawn = false;
     $("#memoText").value = "";
-    var rec = ensureDay(TODAY_ISO); rec.memo = ""; rec.strokes = [];
+    var store = memoStore();
+    store.memo = "";
+    store.strokes = [];
+    redoStrokes = [];
     redrawStrokes();
     save(); renderTags();
     $("#memoSaved").textContent = "✓ 비움";
-    toast("메모를 모두 지웠어요. 필기와 글 모두 지워졌어요.");
+    if(memo.tab === "class"){
+      var p = memoPeriodObj();
+      toast((p ? p.p + "교시 " : "") + "수업 필기를 모두 지웠어요.");
+    } else {
+      toast("생활 메모를 모두 지웠어요. 필기와 글 모두 지워졌어요.");
+    }
   }
 
   /* ---------------- 필기 되돌리기 / 다시 하기 (획 단위) ---------------- */
@@ -6092,17 +6631,21 @@ table.stu-table{width:100% !important;min-width:1210px !important}
   /* ---------------- 메모 저장함 (v2.6.0) ---------------- */
   function savedMemos(){ if(!Array.isArray(DB.savedMemos)) DB.savedMemos = []; return DB.savedMemos; }
   function saveMemoSnapshot(){
-    var rec = ensureDay(TODAY_ISO);
-    rec.memo = $("#memoText").value;
-    var st = memoStrokes();
-    if(!rec.memo && !st.length){ toast("저장할 메모가 비어 있어요. 글을 쓰거나 손글씨를 남겨 주세요."); return; }
+    var store = memoStore();
+    var isClass = memo.tab === "class";
+    var p = isClass ? memoPeriodObj() : null;
+    store.memo = $("#memoText").value;
+    var st = store.strokes || [];
+    if(!store.memo && !st.length){ toast("저장할 메모가 비어 있어요. 글을 쓰거나 손글씨를 남겨 주세요."); return; }
     var list = savedMemos();
     list.unshift({
       id: Date.now(),
       savedAt: Date.now(),
       date: TODAY_ISO,
-      period: memoPeriodLabel(),
-      memo: rec.memo,
+      period: isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : memoPeriodLabel(),
+      kind: memo.tab,
+      pno: (isClass && p) ? p.p : null,
+      memo: store.memo,
       strokes: clone(st)
     });
     if(list.length > 60) list.length = 60;
@@ -6141,15 +6684,22 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     var m = savedMemos().filter(function(x){ return x.id === id; })[0];
     if(!m) return;
     askConfirm("메모 불러오기", longDate(m.date) + " " + (m.period || "") + "에 저장한 메모를 오늘 메모로 불러옵니다. 지금 쓰고 있는 메모는 덮어써져요.", function(){
-      var rec = ensureDay(TODAY_ISO);
-      rec.memo = m.memo || "";
-      rec.strokes = clone(m.strokes || []);
+      var into = null;
+      if(m.kind === "class" && m.pno){
+        var exist = null, ps = periodsToday();
+        ps.forEach(function(p){ if(p.p === Number(m.pno)) exist = p; });
+        if(exist){ memo.tab = "class"; memo.pno = exist.p; into = periodNote(exist.p); }
+      }
+      if(!into){ memo.tab = "life"; into = ensureDay(TODAY_ISO); }
+      into.memo = m.memo || "";
+      into.strokes = clone(m.strokes || []);
       redoStrokes = [];
+      renderMemoTools();
       renderMemo();
       save();
       closeModal("#memoBoxModal");
       renderWeek();
-      toast("저장해 둔 메모를 불러왔어요.");
+      toast(m.kind === "class" ? "수업 필기를 불러왔어요." : "생활 메모를 불러왔어요.");
     }, "불러오기");
   }
   function deleteMemoSnapshot(id){
@@ -6442,7 +6992,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       }).join("") +
       '<form class="dm-add" data-dmform="addt" autocomplete="off"><input id="dmTaskNew" type="text" maxlength="30" enterkeyhint="done" placeholder="할 일 / 시간·장소 입력 후 Enter" aria-label="할 일 추가"><button type="submit">추가</button></form></div>';
 
-    h += '<div class="dm-sec"><h3>🖍️ 수업·생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea>' +
+    h += '<div class="dm-sec"><h3>📝 생활 메모</h3><textarea class="dm-text" id="dmMemo" rows="3" placeholder="메모" aria-label="메모">' + esc(r.memo || "") + '</textarea>' +
       (hasVisibleStrokes(r.strokes, 560, 210)
         ? '<div class="dm-ink"><div class="dm-ink-bar"><span class="dm-ink-lb">🖊️ 이 날 손글씨 메모</span>' +
             '<button class="dm-ink-del" data-dm="inkclear" type="button">🗑️ 손글씨 삭제</button></div>' +
@@ -9616,6 +10166,8 @@ table.stu-table{width:100% !important;min-width:1210px !important}
 
     /* 오늘: 시간표 */
     $("#periods").addEventListener("click", function(e){
+      /* v2.8.1 — 점심 줄을 누르면 오늘 급식 & 알레르기 팝업 */
+      if(e.target.closest("#lunchRow")){ openLunchModal(); return; }
       var del = e.target.closest("[data-delp]");
       if(del){
         e.stopPropagation();
@@ -9624,7 +10176,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         rec.periods = rec.periods.filter(function(p){ return p.p !== pno; });
         rec.periods.forEach(function(p, i){ p.p = i+1; });
         DB.meta.manualTimetable = TODAY_ISO;
-        save(); renderPeriods(); renderWeek();
+        save(); renderPeriods(); renderWeek(); renderMemo();
         toast(pno + "교시를 지웠어요.");
         return;
       }
@@ -9635,7 +10187,10 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       var p = rec2.periods[i];
       if(!p) return;
       var field = e.target.closest("[data-k]");
-      var key = field ? field.dataset.k : "prog";
+      /* v2.8.1 — 교시를 누르면 오른쪽 수업 필기가 그 교시로 (과목·쪽수·내용을 누르면 그 칸 고치기) */
+      if(!field){ selectPeriod(p.p, true); return; }
+      selectPeriod(p.p, false);
+      var key = field.dataset.k;
       var cell = row.querySelector('[data-k="' + key + '"]');
       if(!cell) return;
       var inp = document.createElement("input");
@@ -9649,7 +10204,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
         if(done) return; done = true;
         var v = inp.value.trim();
         if(key === "pages") v = cleanPages(v);
-        if(ok && v !== p[key]){ p[key] = v; DB.meta.manualTimetable = TODAY_ISO; save(); renderPeriods(); renderWeek(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
+        if(ok && v !== p[key]){ p[key] = v; DB.meta.manualTimetable = TODAY_ISO; save(); renderPeriods(); renderWeek(); renderMemo(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
         else renderPeriods();
       }
       inp.addEventListener("keydown", function(ev){
@@ -9664,7 +10219,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       if(p > TIME.length){ toast("교시는 6교시까지 넣을 수 있어요."); return; }
       rec.periods.push({p:p, sub:"", pages:"", prog:"", t1:TIME[p-1][0], t2:TIME[p-1][1]});
       DB.meta.manualTimetable = TODAY_ISO;
-      save(); renderPeriods();
+      save(); renderPeriods(); renderMemo();
       toast(p + "교시 줄을 추가했어요. 눌러서 적어 주세요.");
     });
     $("#subPeriodBtn").addEventListener("click", function(){ dropLastPeriod(TODAY_ISO, true); });
@@ -9836,6 +10391,7 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       askConfirm("메모 전체 지우기", "필기와 글을 모두 지웁니다. 되돌릴 수 없어요.", clearMemo, "전체 지우기");
     });
     $("#penBtn").addEventListener("click", function(){ memo.tool = "pen"; memo.textMode = false; renderMemoTools(); });
+    if($("#hiBtn")) $("#hiBtn").addEventListener("click", function(){ memo.tool = "hi"; memo.textMode = false; renderMemoTools(); });
     $("#eraserBtn").addEventListener("click", function(){ memo.tool = "eraser"; memo.textMode = false; renderMemoTools(); });
     $("#colorDots").addEventListener("click", function(e){
       var b = e.target.closest("[data-c]"); if(!b) return;
@@ -9847,18 +10403,65 @@ table.stu-table{width:100% !important;min-width:1210px !important}
     });
     $("#textBtn").addEventListener("click", function(){
       memo.textMode = !memo.textMode;
-      if(!memo.textMode){ ensureDay(TODAY_ISO).memo = $("#memoText").value; save(); }
+      if(!memo.textMode){ memoStore().memo = $("#memoText").value; save(); }
       renderMemoTools();
       if(memo.textMode) setTimeout(function(){ $("#memoText").focus(); }, 40);
     });
     $("#memoText").addEventListener("input", function(){
-      ensureDay(TODAY_ISO).memo = this.value;
+      memoStore().memo = this.value;
       $("#memoSaved").textContent = "저장 전";
       renderTags();
     });
     $("#memoText").addEventListener("blur", function(){
-      ensureDay(TODAY_ISO).memo = this.value; save(); $("#memoSaved").textContent = "✓ 저장됨"; renderWeek();
+      memoStore().memo = this.value; save(); $("#memoSaved").textContent = "✓ 저장됨"; renderWeek();
     });
+
+    /* v2.8.1 — 수업 필기 / 생활 메모 탭 · 교시별 쪽수·한 줄 진도 */
+    $$(".memo-tab").forEach(function(b){
+      b.addEventListener("click", function(){ if(b.dataset.mtab !== memo.tab) setMemoTab(b.dataset.mtab); });
+    });
+    if($("#memoPages")){
+      $("#memoPages").addEventListener("input", function(){
+        var p = memoPeriodObj();
+        if(!p) return;
+        p.pages = cleanPages(this.value);
+        DB.meta.manualTimetable = TODAY_ISO;
+        save();
+        updatePeriodRow(p);
+        $("#memoSaved").textContent = "저장 전";
+      });
+      $("#memoPages").addEventListener("blur", function(){
+        var p = memoPeriodObj();
+        if(!p) return;
+        this.value = p.pages || "";
+        updatePeriodRow(p);
+        renderSchedFoot();
+        $("#memoSaved").textContent = "✓ 저장됨";
+      });
+    }
+    if($("#memoProg")){
+      $("#memoProg").addEventListener("input", function(){
+        var p = memoPeriodObj();
+        if(!p) return;
+        p.prog = this.value;
+        DB.meta.manualTimetable = TODAY_ISO;
+        save();
+        updatePeriodRow(p);
+        $("#memoSaved").textContent = "저장 전";
+      });
+      $("#memoProg").addEventListener("keydown", function(e){
+        if(e.key === "Enter"){ e.preventDefault(); this.blur(); }
+      });
+      $("#memoProg").addEventListener("blur", function(){
+        var p = memoPeriodObj();
+        if(!p) return;
+        p.prog = this.value;
+        save();
+        updatePeriodRow(p);
+        renderSchedFoot();
+        $("#memoSaved").textContent = "저장됨";
+      });
+    }
     $("#memoTags").addEventListener("click", function(e){
       var b = e.target.closest("[data-goto]"); if(b) gotoCounsel(Number(b.dataset.goto));
     });
@@ -10271,35 +10874,27 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       });
     }
 
-    /* v2.8.0 — 오늘 급식 바 */
-    if($("#mealChips")) $("#mealChips").addEventListener("click", function(e){
-      var b = e.target.closest("[data-dish]");
-      if(b){
-        var dish = mealShown[Number(b.dataset.dish)];
-        var pop = $("#mealPop");
-        if(pop && !pop.hidden && b.classList.contains("on")){ closeMealPop(); return; }
-        openMealPop(b, dish);
+    /* v2.8.1 — 점심 줄 · 오늘 급식 & 알레르기 팝업 */
+    function goSchoolSettings(){
+      openSettingsGuard();
+      setTimeout(function(){
+        var tab = $('.st-tab[data-pane="sheet"]');
+        if(tab) tab.click();
+        if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = false;
+        if($("#stSchoolQ")) $("#stSchoolQ").focus();
+      }, 120);
+    }
+    if($("#lmClose")) $("#lmClose").addEventListener("click", function(){ closeModal("#lunchModal"); });
+    if($("#lmDone")) $("#lmDone").addEventListener("click", function(){ closeModal("#lunchModal"); });
+    if($("#lunchModal")) $("#lunchModal").addEventListener("click", function(e){
+      if(e.target.closest("[data-meal-retry]")){ loadMealDay(TODAY_ISO, true); renderLunchModal(); return; }
+      if(e.target.closest("[data-air-retry]")){ loadAir(true); renderLunchModal(); return; }
+      if(e.target.closest("[data-meal-settings]")){
+        closeModal("#lunchModal");
+        goSchoolSettings();
         return;
       }
-    });
-    if($("#mealMeta")) $("#mealMeta").addEventListener("click", function(e){
-      if(e.target.closest("[data-meal-retry]")){ loadMealDay(TODAY_ISO, true); return; }
-      if(e.target.closest("[data-meal-settings]")){
-        closeMealPop();
-        openSettingsGuard();
-        setTimeout(function(){
-          var tab = $('.st-tab[data-pane="sheet"]');
-          if(tab) tab.click();
-          if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = false;
-          if($("#stSchoolQ")) $("#stSchoolQ").focus();
-        }, 120);
-      }
-    });
-    document.addEventListener("click", function(e){
-      var pop = $("#mealPop");
-      if(!pop || pop.hidden) return;
-      if(e.target.closest("#mealPop") || e.target.closest("[data-dish]")) return;
-      closeMealPop();
+      if(e.target === $("#lunchModal")) closeModal("#lunchModal");
     });
     /* 설정 · 급식 학교 */
     if($("#stSchoolBtn")) $("#stSchoolBtn").addEventListener("click", function(){
@@ -10322,15 +10917,17 @@ table.stu-table{width:100% !important;min-width:1210px !important}
       delete DB.settings.school;
       save();
       mealCache = {};
+      airCache = {}; airGeo = {}; airBusy = {};
       renderSchoolSettings();
-      renderMealBar();
+      paintLunchRow();
+      loadAir(true);
       toast("급식 학교 연결을 지웠어요 · 예시 급식으로 보여요");
     });
     if($("#stNeisSave")) $("#stNeisSave").addEventListener("click", function(){
       DB.settings.neisKey = String($("#stNeisKey").value || "").trim();
       save();
       mealCache = {};
-      renderMealBar();
+      paintLunchRow();
       if(DB.settings.neisKey && mealSchool()) loadMealDay(TODAY_ISO, true);
       toast(DB.settings.neisKey ? "NEIS 인증키를 저장했어요" : "NEIS 인증키를 지웠어요 · 예시 급식으로 보여요");
     });
