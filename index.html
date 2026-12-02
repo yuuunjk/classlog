@@ -430,11 +430,12 @@ tfoot td .of{font-size:12.5px;color:#6b5e4a;font-weight:600}
 .month-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .monthly-head-right{display:flex;align-items:center;gap:7px}
 .month-pill{font-size:12.5px;font-weight:700;color:#8A6A15;background:#FFF3CE;border-radius:999px;padding:3px 8px;white-space:nowrap}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+/* v2.7.11 — 모든 날짜 칸은 같은 높이(grid-auto-rows). 학사일정이 몇 개든 줄이 늘어나지 않아요 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;grid-template-rows:auto;grid-auto-rows:var(--day-h,96px)}
 .cal .dow{font-size:12.5px;font-weight:700;color:var(--ink-3);text-align:center;padding:1px 0 2px}
 .cal .dow.sun{color:#8e3b34} .cal .dow.sat{color:#3e5d77}
 .day{
-  border-radius:9px;background:#FFFDF6;border:1px solid var(--line-soft);padding:3px 3px 3px;min-height:42px;
+  border-radius:9px;background:#FFFDF6;border:1px solid var(--line-soft);padding:3px 3px 3px;min-height:0;height:100%;overflow:hidden;
   cursor:pointer;position:relative;display:flex;flex-direction:column;gap:1px;transition:.12s;
 }
 .day:hover{border-color:#EBD79F;background:#FFFCF0}
@@ -2714,23 +2715,25 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .dm-evs .ev{font-size:12.5px}
 
 /* ② 월간 달력 날짜 칸 — 출결 점·출석 수를 한 줄로, 그 아래 학사일정 */
+.day .dn,.day .dsum,.day .attrow,.day .devs{flex:0 0 auto}
 .day .attrow{display:flex;align-items:center;gap:4px;margin-top:2px;min-width:0}
 .day .attrow .dots{margin-top:0;flex:0 1 auto}
 .day .attrow .cnt{flex:0 0 auto}
-.day .devs{display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0}
-.day .dev{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%;border-radius:5px;background:#F4F9FF;border:1px solid #D9E7F6;padding:0 5px;font-size:11.5px;font-weight:700;line-height:1.4;color:#33507A}
+.day .devs{display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0;overflow:hidden}
+.day .dev{display:flex;align-items:center;gap:3px;flex:0 0 auto;min-width:0;max-width:100%;border-radius:5px;background:#F4F9FF;border:1px solid #D9E7F6;padding:0 5px;font-size:11.5px;font-weight:700;line-height:1.3;color:#33507A;overflow:hidden}
 .day .dev i{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#7FA8D0}
 .day .dev .evt{flex:0 0 auto;font-weight:700;color:#2C5C8F;font-variant-numeric:tabular-nums}
 .day .dev .dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.day .devmore{align-self:flex-start;font-size:11px;font-weight:700;color:#3F6B96;background:#FBFDFF;border:1px dashed #D9E7F6;border-radius:5px;padding:0 4px;line-height:1.4}
+.day .devmore{flex:0 0 auto;align-self:flex-start;font-size:10.5px;font-weight:700;color:#3F6B96;background:#FBFDFF;border:1px dashed #D9E7F6;border-radius:5px;padding:0 4px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .day.has-ev{background:#FFFDF2}
 i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7FA8D0;vertical-align:middle;margin-right:4px}
 /* 좁은 화면(≤760px) — 글자는 숨기고 파란 점으로만 (누르면 날짜 팝업에 일정이 다 보여요) */
 @media (max-width:760px){
+  .cal{--day-h:58px}
   .day .devs{flex-direction:row;flex-wrap:wrap;gap:2px;margin-top:auto}
   .day .dev{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#8FB2D6;font-size:0;line-height:0;overflow:hidden}
   .day .dev i,.day .dev .dt,.day .dev .evt{display:none}
-  .day .devmore{font-size:9px;padding:0 3px;line-height:1.3;background:transparent;border:0;color:#3F6B96}
+  .day .devmore{align-self:auto;font-size:9px;padding:0 3px;line-height:1.3;background:transparent;border:0;color:#3F6B96}
   .day .attrow{gap:3px}
 }
 
@@ -2747,6 +2750,17 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   .cred-kv{grid-template-columns:42px minmax(0,1fr) 54px 54px;column-gap:6px;row-gap:6px}
   .cred-kv .cred-line .v{font-size:13.5px !important}
 }
+
+/*
+   v2.8.0 — 8탭(평가) · 오늘 급식 알레르기 바 · 건강 열 · 여러 날 연속 토글
+   ────────────────────────────────────────────────────────────
+   ① 평가 탭 (1·2학기 · 단원/수행 · 과목 · 11자 명렬표 · 나이스 엑셀)
+   ② 오늘 맨 위 급식 바 (NEIS · 우리 반 알레르기 경고)
+   ③ 학생기초자료 ‘건강’ 열 (알레르기 19종 번호/이름 → ⑤ 대두)
+   ④ 출결 ‘🔁 여러 날 연속’ 토글 (기본 꺼짐 = 하루)
+
+   v2.7.11 — 월간 일지 날짜 칸 높이 통일 · 학사일정 2줄 + ‘+N개 더’
+   ============================================================ */
 
 /*
    v2.7.10
@@ -2775,6 +2789,258 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
 /* ③ 오늘 알림장·할 일 카드를 세로 flex 로 — 입력 칸은 언제나 카드 맨 아래 */
 .notice-card,.todo-card{display:flex;flex-direction:column}
 .notice-card .todo-add,.todo-card .todo-add{margin-top:auto}
+
+/* =====================================================================
+   v2.8.0 — 8탭(평가) · 오늘 급식 알레르기 바 · 건강(알레르기) 열 ·
+            출결 ‘여러 날 연속’ 토글 · 평가 탭
+   ===================================================================== */
+
+/* ---------- 8 tabs ---------- */
+.tabs8{gap:1px}
+.tabs8 .tab{padding:8px 9px;font-size:13px}
+@media (max-width:1180px){ .tabs8 .tab{padding:8px 6px;font-size:12.5px} }
+@media (max-width:760px){ .tabs8 .tab{font-size:12.5px;padding:7px 6px} }
+@media (max-width:560px){ .tabs8 .tab{font-size:12.5px;padding:6px 5px} }
+@media (max-width:430px){ .tabs8 .tab{padding:6px 2px;font-size:12px;letter-spacing:-.06em} .tabs8 .tab .t-short{font-size:12px} }
+
+/* ---------- 오늘 급식 한 줄 바 ---------- */
+.meal-wrap{position:relative;margin:0 0 12px}
+.meal-bar{display:flex;align-items:center;gap:9px;background:#FFFDF6;border:1px solid var(--line);
+  border-radius:14px;padding:7px 11px;box-shadow:var(--shadow-sm);min-height:46px}
+.meal-lbl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#7C6320;white-space:nowrap;flex:0 0 auto}
+.meal-lbl .ic{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--butter-soft)}
+.meal-chips{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px 0;flex:1 1 auto;min-width:0}
+.meal-chips::-webkit-scrollbar{display:none}
+.meal-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #EDE2C8;background:#FFFCF3;
+  border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:400;color:var(--ink-2);white-space:nowrap;font-family:inherit;line-height:1.35}
+.meal-chip.warn{background:#FFF0DC;border-color:#F2C993;color:#8A4B0B;cursor:pointer;font-weight:600}
+.meal-chip.warn:hover{background:#FFE7CB;border-color:#EBB679}
+.meal-chip.warn.on{background:#FFE0BE;border-color:#E0A45C;box-shadow:0 0 0 2px #FCE3C4}
+.meal-chip.warn i{width:6px;height:6px;border-radius:50%;background:#E58A2B;flex:0 0 auto}
+.meal-chip.warn .al{font-size:11px;color:#B0703A;font-weight:700;letter-spacing:-.02em}
+.meal-meta{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--ink-3);flex:0 0 auto}
+.meal-demo{font-size:11.5px;font-weight:700;color:#9A7B2E;background:#FFF5D8;border:1px solid #F1E0AE;border-radius:999px;padding:1px 7px}
+.meal-msg{font-size:12.5px;font-weight:600;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px}
+.meal-link{border:0;background:transparent;color:#8A6A15;font-size:12px;font-weight:700;cursor:pointer;padding:2px 5px;border-radius:6px;white-space:nowrap;font-family:inherit}
+.meal-link:hover{background:#FFF3CE;color:#6A4E0C}
+
+/* 급식 알레르기 팝오버 — 바깥을 누르거나 메뉴를 다시 누르면 닫혀요 */
+.meal-pop{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:min(430px,calc(100vw - 36px));
+  background:#fff;border:1px solid #F0DDB0;border-radius:16px;box-shadow:0 18px 44px rgba(120,90,20,.20);padding:12px 14px 13px}
+.meal-pop-h{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.meal-pop-h .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:#FFEEDC}
+.meal-pop-al{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.meal-pop-al span{font-size:11.5px;font-weight:700;color:#8A4B0B;background:#FFF0DC;border:1px solid #F2C993;border-radius:999px;padding:1px 8px}
+.meal-pop-sub{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:2px 0 5px}
+.meal-pop-list{display:flex;flex-direction:column;gap:3px;max-height:210px;overflow:auto}
+.meal-pop-stu{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;background:#FFFCF3;border:1px solid #F8EED6}
+.meal-pop-stu .no{font-size:11.5px;color:var(--ink-4);font-weight:700;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+.meal-pop-stu .nm{font-size:12.5px;font-weight:600;color:var(--ink)}
+.meal-pop-stu .hh{margin-left:auto;font-size:11.5px;color:#8A4B0B;font-weight:600;text-align:right;word-break:keep-all}
+.meal-pop-none{font-size:12.5px;color:var(--ink-3);font-weight:600;padding:3px 2px}
+
+/* ---------- 학생기초자료 · 건강(알레르기) 열 ---------- */
+table.stu-table{width:100% !important;min-width:1210px !important}
+@media (max-width:520px){ table.stu-table{width:1210px !important;min-width:1210px !important} }
+.stu-table th:nth-child(1){width:44px !important}
+.stu-table th:nth-child(2){width:96px !important}
+.stu-table th:nth-child(3){width:44px !important}
+.stu-table th:nth-child(4){width:100px !important}
+.stu-table th:nth-child(5){width:140px !important}
+.stu-table th:nth-child(6){width:124px !important}
+.stu-table th:nth-child(7){width:64px !important}
+.stu-table th:nth-child(8){width:124px !important}
+.stu-table th:nth-child(9){width:64px !important}
+.stu-table th:nth-child(10){width:124px !important}
+.stu-table th:nth-child(11){width:70px !important}
+.stu-table th:nth-child(12){width:84px !important}
+.stu-table th:nth-child(13){width:132px !important}
+.stu-table td.hl-health input{width:100%;min-width:118px;border:1px solid transparent;background:transparent;border-radius:7px;
+  padding:5px 6px;font-family:inherit;font-size:12.5px;font-weight:400;color:var(--ink);text-align:left}
+.stu-table td.hl-health input:hover{background:#FFFCF0;border-color:#F5E8C5}
+.stu-table td.hl-health input:focus{outline:none;background:#fff;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.stu-table td.hl-health input::placeholder{color:var(--ink-4)}
+.stu-table td.hl-health.has-tags input{color:#8A4B0B;font-weight:600}
+.hl-hint{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:0 0 6px}
+
+/* ---------- 출결 등록 · 여러 날 연속 토글 ---------- */
+.wz2-seqbox{margin-top:auto;padding-top:9px;border-top:1px dashed #EFE2C2}
+.wz2-switch{display:flex;align-items:center;gap:9px;width:100%;border:1px solid transparent;background:transparent;
+  padding:5px 3px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);text-align:left}
+.wz2-switch:hover{background:#FFFCF0}
+.wz2-switch .sw{width:38px;height:21px;border-radius:999px;background:#E9DFC7;position:relative;transition:.16s;flex:0 0 auto;border:1px solid #E2D6BC}
+.wz2-switch .sw i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:.16s}
+.wz2-switch[aria-pressed="true"] .sw{background:#F2B93F;border-color:#E0A72B}
+.wz2-switch[aria-pressed="true"] .sw i{left:19px}
+.wz2-switch[aria-pressed="true"]{color:#7A5309}
+.wz2-switch[disabled]{opacity:.42;cursor:default}
+.wz2-switch[disabled]:hover{background:transparent}
+.wz2-seqrange{margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wz2-seqinp{width:100px;border:1px solid #EBD070;background:#FFFDF6;border-radius:9px;padding:6px 8px;font-size:12.5px;font-family:inherit;color:var(--ink);font-variant-numeric:tabular-nums}
+.wz2-seqinp:focus{outline:none;background:#fff;box-shadow:0 0 0 2px #FDF0C4}
+.wz2-seqbadge{font-size:12px;font-weight:700;color:#37744B;background:#E9F6EE;border:1px solid #C9E6D3;border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+/* ---------- 설정 · 급식 학교 ---------- */
+.st-school-panel{margin:2px 0 10px;border:1px solid #EFE2C2;background:#FFFDF7;border-radius:12px;padding:9px 10px}
+.st-school-search{display:flex;gap:6px;align-items:center}
+.st-school-search input{flex:1 1 auto;min-width:0;border:1px solid #EBD070;background:#fff;border-radius:10px;padding:7px 9px;font-family:inherit;font-size:13px;color:var(--ink)}
+.st-school-search input:focus{outline:none;box-shadow:0 0 0 2px #FDF0C4}
+.st-school-list{margin-top:7px;display:flex;flex-direction:column;gap:4px;max-height:190px;overflow:auto}
+.st-school-row{display:flex;align-items:center;gap:7px;border:1px solid #F2E7C9;background:#fff;border-radius:10px;padding:6px 8px;cursor:pointer;font-family:inherit;text-align:left;width:100%}
+.st-school-row:hover{background:#FFF6DC;border-color:#EBD070}
+.st-school-row b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.st-school-row span{font-size:11.5px;color:var(--ink-3);font-weight:400;margin-left:auto;white-space:nowrap}
+.st-school-note{font-size:11.5px;color:var(--ink-3);font-weight:600;padding:4px 2px;line-height:1.5}
+
+/* ---------- 평가 탭 ---------- */
+.ev-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFFDF6;border:1px solid var(--line);
+  border-radius:16px;padding:8px 11px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.ev-seg{display:inline-flex;background:#F7EDD3;border:1px solid #F0E2BE;border-radius:11px;padding:2px;gap:2px}
+.ev-seg button{border:0;background:transparent;border-radius:9px;padding:5px 11px;font-family:inherit;font-size:12.5px;font-weight:600;color:#6B5B39;cursor:pointer;white-space:nowrap}
+.ev-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
+.ev-subjwrap{flex:1 1 100%;order:3;min-width:0;overflow-x:auto;scrollbar-width:none;margin-top:1px}
+.ev-subjwrap::-webkit-scrollbar{display:none}
+.ev-subjchips{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.ev-schip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.ev-schip:hover{background:#FFFCF0;border-color:#EFD67A}
+.ev-schip.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A5309}
+.ev-schip b{font-weight:700;color:var(--ink-4);margin-left:3px;font-size:11px}
+.ev-schip.on b{color:#9A7B2E}
+.ev-toolright{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ev-grid{display:grid;grid-template-columns:minmax(230px,296px) minmax(0,1fr);gap:12px;align-items:start}
+.ev-list{padding:12px 12px 10px}
+.ev-list-head{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:9px}
+.ev-list-head .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--butter-soft)}
+.ev-list-head .muted{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600}
+.ev-cards{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 235px);overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.ev-cards::-webkit-scrollbar{width:7px}
+.ev-cards::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.ev-card{display:block;width:100%;text-align:left;border:1px solid var(--line-soft);background:#FFFDF7;border-radius:13px;padding:9px 10px;cursor:pointer;font-family:inherit;transition:.14s}
+.ev-card:hover{border-color:#EFDCAB;background:#FFFCF0}
+.ev-card.on{border-color:#EBCB63;background:#FFF6DC;box-shadow:0 3px 10px rgba(214,168,42,.12)}
+.ev-card-top{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.ev-bdg{font-size:11px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid;white-space:nowrap}
+.ev-bdg.unit{color:#2C5C8F;background:#E9F2FC;border-color:#C9DDF3}
+.ev-bdg.perf{color:#37744B;background:#E9F6EE;border-color:#C9E6D3}
+.ev-card-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.ev-card-date{margin-left:auto;font-size:11px;color:var(--ink-4);font-weight:600;white-space:nowrap}
+.ev-card-title{display:block;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;word-break:keep-all}
+.ev-mini{display:flex;align-items:center;gap:6px;margin-top:6px}
+.ev-mini .bar{flex:1 1 auto;height:5px;border-radius:99px;background:#F1E7CE;overflow:hidden}
+.ev-mini .bar i{display:block;height:100%;background:linear-gradient(90deg,#F7C948,#EFA92B);border-radius:99px}
+.ev-mini b{font-size:11px;color:#8A6A15;font-weight:700;font-variant-numeric:tabular-nums}
+.ev-mini .avg{font-size:11px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums}
+.ev-empty-cards{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:12px 4px;line-height:1.6}
+
+.ev-main{padding:14px 16px 12px;min-height:430px}
+.ev-empty{display:grid;place-items:center;gap:7px;padding:52px 12px;color:var(--ink-4);font-size:13px;text-align:center;line-height:1.6}
+.ev-empty .big{font-size:30px}
+.ev-dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ev-dtitle{min-width:0}
+.ev-dtitle h3{margin:3px 0 0;font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.35;word-break:keep-all}
+.ev-dsub{font-size:12px;color:var(--ink-3);font-weight:600}
+.ev-dacts{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
+.ev-analysis{display:grid;grid-template-columns:minmax(0,0.86fr) minmax(0,1.24fr);gap:9px 12px;background:#FFFCF3;border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px}
+.ev-prog-top{display:flex;align-items:baseline;gap:3px}
+.ev-prog-top b{font-size:24px;font-weight:700;color:#8A6A15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.ev-prog-top span{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.ev-prog-top em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#37744B;background:#E9F6EE;border-radius:999px;padding:1px 8px}
+.ev-bar{height:7px;border-radius:99px;background:#F1E7CE;overflow:hidden;margin-top:7px}
+.ev-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B);transition:width .2s}
+.ev-dist{display:flex;flex-wrap:wrap;gap:5px;align-content:start}
+.ev-dchip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 7px;font-size:11.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.ev-dchip b{font-weight:700;font-variant-numeric:tabular-nums}
+.ev-dchip em{font-style:normal;font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;margin-left:3px;letter-spacing:-.02em}
+.ev-dchip.v-very{color:#2F6B41;background:#E9F6EE;border-color:#C9E6D3}
+.ev-dchip.v-good{color:#2C5C8F;background:#E9F2FC;border-color:#C9DDF3}
+.ev-dchip.v-mid{color:#8A6004;background:#FDF1C2;border-color:#EFD67A}
+.ev-dchip.v-low{color:#99352E;background:#FAD3D0;border-color:#EEA9A3}
+.ev-stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.ev-stat{font-size:12px;color:var(--ink-3);font-weight:600}
+.ev-stat b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:3px}
+.ev-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:1/-1;margin-top:1px}
+.ev-rostwrap{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:9px}
+.ev-rost-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3);font-weight:600;margin-bottom:6px;flex-wrap:wrap}
+.ev-legend{display:inline-flex;gap:9px;margin-left:auto;flex-wrap:wrap}
+.ev-legend span{display:inline-flex;align-items:center;gap:3px}
+.ev-legend b{font-weight:700}
+.ev-rost{display:grid;grid-auto-flow:column;grid-template-rows:repeat(14,auto);grid-auto-columns:minmax(0,1fr);gap:3px 14px}
+.ev-row{display:grid;grid-template-columns:20px minmax(40px,1fr) auto 44px;align-items:center;gap:4px;padding:2px 4px;border-radius:8px}
+.ev-row:hover{background:#FFFCF0}
+.ev-row.graded{background:#FFFDF4}
+.ev-no{font-size:11.5px;color:var(--ink-4);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ev-nm{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-btns{display:inline-flex;gap:2px}
+.ev-g{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
+  font-family:inherit;font-size:12px;font-weight:700;color:#C6B79B;cursor:pointer;line-height:1;padding:0;transition:.1s}
+.ev-g:hover{background:#FFFCF0;border-color:#E8D3A0;color:#8A6A15}
+.ev-g.on[data-g="very"]{background:#E9F6EE;border-color:#AFD9BC;color:#2F6B41}
+.ev-g.on[data-g="good"]{background:#E9F2FC;border-color:#BFD6EF;color:#2C5C8F}
+.ev-g.on[data-g="mid"]{background:#FDF1C2;border-color:#EFD67A;color:#8A6004}
+.ev-g.on[data-g="low"]{background:#FAD3D0;border-color:#EEA9A3;color:#99352E}
+.ev-sc{width:44px;border:1px solid #EDE2C8;background:#FFFDF6;border-radius:8px;padding:3px 5px;font-family:inherit;
+  font-size:12px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.ev-sc::placeholder{color:#D8CBB4}
+.ev-sc:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4;background:#fff}
+.ev-sc::-webkit-outer-spin-button,.ev-sc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ev-sc{-moz-appearance:textfield;appearance:textfield}
+
+/* 평가 등록·과목 관리 팝업 */
+.ev-form .field{margin-bottom:9px}
+.ev-form .field>label{display:block;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:4px}
+.ev-form input[type="text"],.ev-form input[type="date"],.ev-form select{width:100%;border:1px solid var(--line);background:#FFFDF6;
+  border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px;color:var(--ink)}
+.ev-form input:focus,.ev-form select:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4;background:#fff}
+.ev-subj-rows{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;min-height:26px}
+.ev-subj-del{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 5px 4px 10px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.ev-subj-del button{border:0;background:#F5EEDD;border-radius:50%;width:17px;height:17px;display:grid;place-items:center;font-size:11px;color:#8A7A5E;cursor:pointer;padding:0;line-height:1}
+.ev-subj-del button:hover{background:#FAD3D0;color:#99352E}
+.ev-subj-add{display:flex;gap:6px}
+.ev-subj-add input{flex:1 1 auto;min-width:0;border:1px solid #EBD070;background:#fff;border-radius:10px;padding:7px 9px;font-family:inherit;font-size:13px}
+.ev-note{font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.55;margin:4px 0 0}
+
+/* ---------- 평가 등급 — 1안 · 명도 4단계 (따뜻한 브라운-토프) ----------
+   ◎ 매우잘함 → 가장 진한 에스프레소, ○ 잘함 → 모카, △ 보통 → 오트,
+   ✕ 노력요함 → 아이보리 + 얇은 테두리. 채도 높은 색 4개를 쓰지 않아요. */
+.ev-dchip.v-very{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
+.ev-dchip.v-good{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
+.ev-dchip.v-mid{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
+.ev-dchip.v-low{background:#FFFDF7;border-color:#C4B393;border-width:1.5px;color:#7A6A52}
+.ev-dchip.v-very em,.ev-dchip.v-good em{opacity:.72}
+.ev-dchip.v-mid em{opacity:.66}
+.ev-dchip.v-low em{opacity:.72}
+
+.ev-g.on[data-g="very"]{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
+.ev-g.on[data-g="good"]{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
+.ev-g.on[data-g="mid"]{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
+.ev-g.on[data-g="low"]{background:#FFFDF7;border-color:#C4B393;border-width:1.5px;color:#7A6A52}
+.ev-g.on:hover{filter:brightness(1.06)}
+.ev-g.on[data-g="low"]:hover{background:#FFF7E6}
+
+/* 명렬표 범례도 같은 명도 순서로 */
+.ev-legend span:nth-child(1) b{color:#3E2C1A}
+.ev-legend span:nth-child(2) b{color:#8B6F4E}
+.ev-legend span:nth-child(3) b{color:#B79A6E}
+.ev-legend span:nth-child(4) b{color:#7A6A52}
+
+
+@media (max-width:900px){
+  .ev-grid{grid-template-columns:minmax(0,1fr)}
+  .ev-cards{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .ev-analysis{grid-template-columns:minmax(0,1fr)}
+  .ev-main{min-height:0}
+}
+@media (max-width:760px){
+  .ev-rost{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr);gap:2px}
+  .ev-legend{margin-left:0}
+  .ev-toolright{margin-left:0;width:100%}
+  .ev-toolright .btn-mini{flex:1 1 auto;justify-content:center}
+  .ev-dhead{flex-wrap:wrap}
+  .ev-dacts{margin-left:0}
+  .meal-bar{gap:7px;padding:6px 9px}
+  .meal-lbl{font-size:12.5px}
+  .meal-meta .meal-kcal{display:none}
+}
 </style>
 </head>
 <body>
@@ -2791,12 +3057,13 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
-    <nav class="tabs tabs7" role="tablist" aria-label="보기 전환">
+    <nav class="tabs tabs7 tabs8" role="tablist" aria-label="보기 전환">
       <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button">오늘</button>
       <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결</span><span class="t-short">출결</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></button>
       <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button">평가</button>
       <button class="tab" role="tab" aria-selected="false" data-view="info" type="button">정보</button>
       <button class="tab" role="tab" aria-selected="false" data-view="check" type="button">체크리스트</button>
     </nav>
@@ -2829,6 +3096,15 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
 
   <!-- ================= 1. 오늘 일지 ================= -->
   <section class="view active" id="view-today">
+    <!-- v2.8.0 — 오늘 급식 한 줄 바 (급식 알레르기 경고) -->
+    <div class="meal-wrap" id="mealWrap">
+      <div class="meal-bar" id="mealBar">
+        <span class="meal-lbl"><span class="ic">🍱</span>오늘 급식</span>
+        <div class="meal-chips" id="mealChips"></div>
+        <div class="meal-meta" id="mealMeta"></div>
+      </div>
+      <div class="meal-pop" id="mealPop" hidden></div>
+    </div>
     <div class="today-grid">
       <div class="col-left">
 
@@ -3128,6 +3404,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
             <span class="hd-chip green" id="stuLockChip">🔓 잠금 해제 · 5분</span>
             <input type="file" id="stuCsvInput" accept=".csv,text/csv" hidden>
             <button class="btn-mini primary" id="stuCsvBtn" type="button">📥 기기 전용 CSV 불러오기</button>
+            <button class="btn-mini ghost" id="stuCsvOut" type="button" title="지금 보이는 학생기초자료 표를 CSV 로 내려받아요">📤 CSV 내려받기</button>
             <button class="btn-mini ghost" id="stuClearLocal" type="button">🗑️ 연락처 지우기</button>
             <button class="btn-mini ghost" id="stuSync" type="button">🔄 번호·이름 불러오기</button>
             
@@ -3137,7 +3414,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
@@ -3227,7 +3504,77 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     </div>
   </section>
 
-  <!-- ================= 6. 정보 ================= -->
+  <!-- ================= 6. 평가 (v2.8.0) ================= -->
+  <section class="view" id="view-eval">
+    <div class="ev-toolbar">
+      <div class="ev-seg" id="evSemSeg" role="group" aria-label="학기">
+        <button type="button" data-sem="1" class="on" aria-pressed="true">1학기</button>
+        <button type="button" data-sem="2" aria-pressed="false">2학기</button>
+      </div>
+      <div class="filter-chips" id="evTypeChips">
+        <button class="fchip on" data-et="all" type="button">전체 <b id="evCntAll">0</b></button>
+        <button class="fchip" data-et="unit" type="button">📘 단원평가 <b id="evCntUnit">0</b></button>
+        <button class="fchip" data-et="perf" type="button">✏️ 수행평가 <b id="evCntPerf">0</b></button>
+      </div>
+      <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
+      <span class="ev-toolright">
+        <button class="btn-mini ghost" id="evSubjManage" type="button">＋ 과목 추가</button>
+        <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
+      </span>
+    </div>
+
+    <div class="ev-grid">
+      <aside class="card ev-list">
+        <div class="ev-list-head"><span class="ic">📊</span>평가 목록<span class="muted" id="evListCount">0개</span></div>
+        <div class="ev-cards" id="evCards"></div>
+      </aside>
+
+      <section class="card ev-main">
+        <div class="ev-empty" id="evEmpty">
+          <span class="big">📊</span>
+          <b>평가를 고르면 채점표가 열려요</b>
+          <span>왼쪽에서 평가를 누르거나 <b>＋ 새 평가 등록</b>으로 시작해요.</span>
+        </div>
+        <div id="evDetail" hidden>
+          <div class="ev-dhead">
+            <div class="ev-dtitle">
+              <div class="ev-card-top"><span class="ev-bdg unit" id="evBadge">단원</span><span class="ev-dsub" id="evMeta">—</span></div>
+              <h3 id="evTitle">—</h3>
+            </div>
+            <div class="ev-dacts">
+              <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
+            </div>
+          </div>
+
+          <div class="ev-analysis">
+            <div class="ev-prog">
+              <div class="ev-prog-top"><b id="evGraded">0</b><span id="evGradedOf">/0명</span><em id="evPct">0%</em></div>
+              <div class="ev-bar"><i id="evBar" style="width:0%"></i></div>
+            </div>
+            <div class="ev-dist" id="evDist"></div>
+            <div class="ev-stats" id="evStats"></div>
+            <div class="ev-tools">
+              <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
+              <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
+            </div>
+          </div>
+
+          <div class="ev-rostwrap">
+            <div class="ev-rost-head">
+              <span>번호 · 이름 · 등급 · 점수</span>
+              <span class="ev-legend">
+                <span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span>
+                <span>· 점수 칸에서 <b>Enter / Tab</b> → 다음 학생</span>
+              </span>
+            </div>
+            <div class="ev-rost" id="evRost"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= 7. 정보 ================= -->
   <section class="view" id="view-info">
     <div class="info-grid">
       <section class="card">
@@ -3359,6 +3706,21 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
           <div class="wz2-frow">
             <span class="wz2-flbl">목적지</span>
             <input class="wz2-finp" id="wzFieldDest" type="text" maxlength="30" placeholder="예: 제주도 (가족 체험)" aria-label="체험학습 목적지">
+          </div>
+        </div>
+        <!-- v2.8.0 — 여러 날 연속 (기본 꺼짐 = 하루만) -->
+        <div class="wz2-seqbox">
+          <button class="wz2-switch" id="wzSeqBtn" type="button" role="switch" aria-checked="false" aria-pressed="false" title="같은 출결을 여러 날에 한 번에 등록해요">
+            <span class="sw"><i></i></span>
+            <span>🔁 여러 날 연속</span>
+          </button>
+          <div class="wz2-seqrange" id="wzSeqRange" hidden>
+            <input class="wz2-seqinp" id="wzDate" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-02" aria-label="시작일" title="2026-12-05 · 26.12.5 · 12/5 · 1205 어느 쪽으로 써도 돼요">
+            <button class="wz2-cbtn" id="wzDateCal" type="button" aria-label="달력에서 시작일 고르기" title="달력에서 시작일 고르기">📅</button>
+            <span class="wz2-tilde2">~</span>
+            <input class="wz2-seqinp" id="wzEnd" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-04" aria-label="종료일" title="2026-12-04 · 26.12.4 · 12/4 · 1204 어느 쪽으로 써도 돼요">
+            <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 종료일 고르기" title="달력에서 종료일 고르기">📅</button>
+            <span class="wz2-seqbadge" id="wzSeqBadge">주말 제외 3일</span>
           </div>
         </div>
       </section>
@@ -3595,6 +3957,30 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         </div>
       </div>
       <div class="cal-chips" id="stCalChips"></div>
+      <div class="set-sec">🍱 급식 · 학교</div>
+      <div class="set-row">
+        <div class="lb">급식 학교<small>학교를 정하면 오늘 탭에 오늘 급식과 알레르기 경고가 떠요</small></div>
+        <div class="right">
+          <span class="hd-chip" id="stSchoolChip">학교 미설정</span>
+          <button class="btn-mini" id="stSchoolBtn" type="button">🔍 학교 찾기</button>
+          <button class="btn-mini ghost" id="stSchoolClear" type="button" hidden>지우기</button>
+        </div>
+      </div>
+      <div class="st-school-panel" id="stSchoolPanel" hidden>
+        <div class="st-school-search">
+          <input id="stSchoolQ" type="text" placeholder="학교 이름 (예: 잠원초등학교)" aria-label="학교 이름 검색" autocomplete="off">
+          <button class="btn-mini" id="stSchoolGo" type="button">🔍 검색</button>
+        </div>
+        <div class="st-school-list" id="stSchoolList"></div>
+      </div>
+      <div class="set-row">
+        <div class="lb">NEIS 인증키<small>open.neis.go.kr 에서 무료로 받아 넣으면 실제 급식이 보여요 · 없으면 예시 급식</small></div>
+        <div class="right">
+          <input id="stNeisKey" type="text" placeholder="인증키" style="width:min(180px,44vw)" aria-label="NEIS 인증키" autocomplete="off">
+          <button class="btn-mini" id="stNeisSave" type="button">저장</button>
+          <a class="link-btn" href="https://open.neis.go.kr/portal/main.do" target="_blank" rel="noopener">발급</a>
+        </div>
+      </div>
       </div>
       <div class="st-pane" data-pane="misc">
 <div class="set-sec">☁️ 백업 · 저장</div>
@@ -3621,7 +4007,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.7.10</span>
+          <span class="hd-chip blue">v2.8.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -3723,11 +4109,66 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         <div class="field"><label>본인 연락처</label><input id="smPhone" type="text" maxlength="16" placeholder="010-0000-0000" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:10.5px;font-weight:400"></div>
       </div>
       <div class="field"><label>비고</label><input id="smMemo" type="text" maxlength="30" placeholder="예: 전학 3/2 · 도서부" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:10.5px;font-weight:400"></div>
+      <div class="field"><label>건강 (알레르기)</label><input id="smHealth" type="text" maxlength="60" placeholder="예: ⑤ 대두, ⑩ 돼지 · 비염" style="width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:10.5px;font-weight:400">
+        <p class="hl-hint" id="smHealthHint">번호(5 · 5번 · ⑤)나 음식 이름(대두·계란·돼지고기)으로 적으면 ⑤ 대두 처럼 바꿔 드려요 · 이 기기에만 저장돼요</p></div>
     </div>
     <div class="mfoot">
       <button class="btn-ghost" id="smCancel" type="button">취소</button>
       <button class="btn-primary" id="smSave" type="button">추가</button>
     </div>
+  </div>
+</div>
+
+
+<!-- ================= 새 평가 등록 ================= -->
+<div class="modal" id="evModal" aria-hidden="true">
+  <div class="mcard" style="width:min(430px,100%)" role="dialog" aria-modal="true" aria-labelledby="evmTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#EAF6EC,#CFEAD6)">📊</div>
+      <div><h2 id="evmTitle">새 평가 등록</h2><p>학기 · 구분 · 과목 · 평가명을 적어 주세요</p></div>
+      <button class="mx" id="evmClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody ev-form">
+      <div class="field"><label>학기</label>
+        <div class="ev-seg" id="evmSem">
+          <button type="button" data-sem="1" class="on" aria-pressed="true">1학기</button>
+          <button type="button" data-sem="2" aria-pressed="false">2학기</button>
+        </div>
+      </div>
+      <div class="field"><label>구분</label>
+        <div class="ev-seg" id="evmType">
+          <button type="button" data-et="unit" class="on" aria-pressed="true">단원평가</button>
+          <button type="button" data-et="perf" aria-pressed="false">수행평가</button>
+        </div>
+      </div>
+      <div class="field"><label>과목</label><select id="evmSubject" aria-label="평가 과목"></select></div>
+      <div class="field"><label>평가명</label><input id="evmName" type="text" maxlength="40" placeholder="예: 5단원 평면도형의 넓이" aria-label="평가명"></div>
+      <div class="field"><label>날짜</label><input id="evmDate" type="date" aria-label="평가 날짜"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="evmCancel" type="button">취소</button>
+      <button class="btn-primary" id="evmSave" type="button">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 평가 과목 관리 ================= -->
+<div class="modal" id="evSubjModal" aria-hidden="true">
+  <div class="mcard" style="width:min(400px,100%)" role="dialog" aria-modal="true" aria-labelledby="evsTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#F1F1FA,#DCDCEE)">📚</div>
+      <div><h2 id="evsTitle">평가 과목</h2><p>우리 반에 맞게 더하고 지울 수 있어요</p></div>
+      <button class="mx" id="evsClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody ev-form">
+      <div class="ev-subj-rows" id="evSubjRows"></div>
+      <div class="ev-subj-add">
+        <input id="evSubjNew" type="text" maxlength="10" placeholder="과목 이름 (예: 한자)" aria-label="새 과목 이름">
+        <button class="btn-mini" id="evSubjAdd" type="button">+ 추가</button>
+      </div>
+      <p class="ev-note">과목을 지워도 이미 등록한 평가는 그대로 남아요. 평가 등록할 때 과목 목록에서만 빠집니다.</p>
+    </div>
+    <div class="mfoot"><button class="btn-primary" id="evsDone" type="button">확인</button></div>
   </div>
 </div>
 
@@ -3825,24 +4266,24 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
      시드 데이터
      ============================================================ */
   var SEED_STUDENTS = [
-    {no:1,name:"김하준",birth:"2014-03-12",phone:"010-2354-1182",memo:"전학 3/2"},
-    {no:2,name:"이서연",birth:"2014-05-08",phone:"010-4471-2093",memo:""},
-    {no:3,name:"박도윤",birth:"2013-12-21",phone:"010-2287-6640",memo:"안경 착용"},
+    {no:1,name:"김하준",birth:"2014-03-12",phone:"010-2354-1182",memo:"전학 3/2",health:"② 우유, ⑥ 밀"},
+    {no:2,name:"이서연",birth:"2014-05-08",phone:"010-4471-2093",memo:"",health:"⑤ 대두"},
+    {no:3,name:"박도윤",birth:"2013-12-21",phone:"010-2287-6640",memo:"안경 착용",health:"⑩ 돼지, ⑮ 닭"},
     {no:4,name:"최지우",birth:"2014-01-30",phone:"010-3456-7781",memo:""},
-    {no:5,name:"정민서",birth:"2014-07-04",phone:"010-9081-2234",memo:"급식 도우미"},
+    {no:5,name:"정민서",birth:"2014-07-04",phone:"010-9081-2234",memo:"급식 도우미",health:"⑨ 새우"},
     {no:6,name:"강예준",birth:"2014-02-17",phone:"010-5523-8890",memo:""},
-    {no:7,name:"김민준",birth:"2014-09-02",phone:"010-3312-4478",memo:"분수 보충 지도"},
+    {no:7,name:"김민준",birth:"2014-09-02",phone:"010-3312-4478",memo:"분수 보충 지도",health:"① 계란"},
     {no:8,name:"윤시우",birth:"2014-04-25",phone:"010-7745-1120",memo:""},
     {no:9,name:"임하린",birth:"2014-06-11",phone:"010-2234-9087",memo:"도서부"},
-    {no:10,name:"한지호",birth:"2013-11-08",phone:"010-8876-3345",memo:""},
+    {no:10,name:"한지호",birth:"2013-11-08",phone:"010-8876-3345",memo:"",health:"⑤ 대두, ⑲ 잣"},
     {no:11,name:"오채원",birth:"2014-08-19",phone:"010-4456-7712",memo:""},
-    {no:12,name:"서준혁",birth:"2014-03-05",phone:"010-6612-9985",memo:"버스 지연 잦음"},
+    {no:12,name:"서준혁",birth:"2014-03-05",phone:"010-6612-9985",memo:"버스 지연 잦음",health:"② 우유"},
     {no:13,name:"신다은",birth:"2014-10-14",phone:"010-3321-6604",memo:""},
     {no:14,name:"권태윤",birth:"2014-01-09",phone:"010-5547-8813",memo:""},
     {no:15,name:"이서아",birth:"2014-12-02",phone:"010-7789-2240",memo:"체험학습 많음"},
     {no:16,name:"안유찬",birth:"2014-05-27",phone:"010-2019-7765",memo:""},
     {no:17,name:"문지안",birth:"2014-07-23",phone:"010-4451-3320",memo:""},
-    {no:18,name:"백승우",birth:"2013-10-16",phone:"010-9932-4417",memo:"형제 2학년"},
+    {no:18,name:"백승우",birth:"2013-10-16",phone:"010-9932-4417",memo:"형제 2학년",health:"⑧ 게, ⑱ 조개"},
     {no:19,name:"유하윤",birth:"2014-02-28",phone:"010-3318-7792",memo:""},
     {no:20,name:"남도현",birth:"2014-09-15",phone:"010-6674-2201",memo:""},
     {no:21,name:"황서윤",birth:"2014-11-06",phone:"010-5560-8814",memo:""},
@@ -3850,7 +4291,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     {no:23,name:"박지우",birth:"2014-08-08",phone:"010-7702-3356",memo:"몫 개념 보충 중"},
     {no:24,name:"조은결",birth:"2014-06-30",phone:"010-4419-6682",memo:""},
     {no:25,name:"최유준",birth:"2014-03-19",phone:"010-3384-7701",memo:""},
-    {no:26,name:"김나윤",birth:"2014-10-27",phone:"010-5520-4419",memo:"합창부"},
+    {no:26,name:"김나윤",birth:"2014-10-27",phone:"010-5520-4419",memo:"합창부",health:"⑭ 호두"},
     {no:27,name:"이도현",birth:"2014-01-22",phone:"010-8813-2264",memo:"전담 체육"}
   ];
 
@@ -4026,6 +4467,26 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     return out;
   }
 
+  /* v2.8.0 — 예시 학급의 평가 (단원평가·수행평가 두 개) */
+  function demoEvals(){
+    var d1 = parseISO(TODAY_ISO); d1.setDate(d1.getDate() - 6);
+    var d2 = parseISO(TODAY_ISO); d2.setDate(d2.getDate() - 2);
+    var base = [95,88,72,100,64,91,78,83,55,97,86,69,92,74,81,98,60,88,93,76,84,90,58,71,96,82,68];
+    var unitScores = {}, unitGrades = {}, perfGrades = {};
+    SEED_STUDENTS.forEach(function(st, i){
+      var sc = base[i % base.length];
+      unitScores[st.no] = sc;
+      unitGrades[st.no] = sc >= 90 ? "very" : sc >= 80 ? "good" : sc >= 60 ? "mid" : "low";
+    });
+    [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26].forEach(function(no, i){
+      perfGrades[no] = ["very","good","good","mid","very","good","very","mid","good","low","very","good","mid","good","very","mid","good","very","good","mid","low","very","good","mid","very","good"][i];
+    });
+    return [
+      {id:"ev-demo-1", sem:"1", type:"unit", subject:"수학", title:"5단원 평면도형의 넓이", date:iso(d1), grades:unitGrades, scores:unitScores},
+      {id:"ev-demo-2", sem:"1", type:"perf", subject:"국어", title:"토의로 문제 해결하기", date:iso(d2), grades:perfGrades, scores:{}}
+    ];
+  }
+
   function buildDemo(){
     return {
       v:2, mode:"demo",
@@ -4034,6 +4495,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       days:demoDays(),
       counsel:demoCounsel(),
       checks:clone(CHECK_SEED),
+      evals:demoEvals(),
+      evalSubjects:["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"],
       info:{school:[], rooms:[], roomTable:[], jeonTable:[]},
       events:demoEvents(),
       settings:{pw:"1234", lockMin:5, backupMs:3600000, lastBackup: Date.now()},
@@ -4159,6 +4622,118 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   if(!DB.meta.infoSheet) DB.meta.infoSheet = SHEET_INFO;
   if(DB.meta.appUrl == null) DB.meta.appUrl = "";
   if(!Array.isArray(DB.savedMemos)) DB.savedMemos = [];      /* v2.6.0 메모 저장함 */
+  /* v2.8.0 — 평가 탭 */
+  if(!Array.isArray(DB.evals)) DB.evals = [];
+  if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
+
+  /* ============================================================
+     v2.8.0 — 건강(알레르기) 메모
+     NEIS 19가지 알레르기 유발식품 표준 번호를 읽어 ‘⑤ 대두’ 처럼
+     깔끔한 딱지로 바꾸고, 알레르기가 아닌 건강 메모(비염·아토피·기흉…)는
+     그대로 글자로 남깁니다. 번호(5 · 5번 · ⑤ · 1.2.5)와 음식 이름
+     (대두 · 계란 · 돼지고기) 어느 쪽으로 적어도 알아듣습니다.
+     ============================================================ */
+  var ALLERGENS = [
+    {n:1,  short:"계란",   keys:["난류","계란","달걀","알류"]},
+    {n:2,  short:"우유",   keys:["우유","유제품","치즈","버터"]},
+    {n:3,  short:"메밀",   keys:["메밀"]},
+    {n:4,  short:"땅콩",   keys:["땅콩"]},
+    {n:5,  short:"대두",   keys:["대두","콩","두부","된장","간장"]},
+    {n:6,  short:"밀",     keys:["밀가루","소맥","밀","빵","국수"]},
+    {n:7,  short:"고등어", keys:["고등어"]},
+    {n:8,  short:"게",     keys:["꽃게","대게","게"]},
+    {n:9,  short:"새우",   keys:["새우"]},
+    {n:10, short:"돼지",   keys:["돼지고기","돼지","돈육"]},
+    {n:11, short:"복숭아", keys:["복숭아"]},
+    {n:12, short:"토마토", keys:["토마토"]},
+    {n:13, short:"아황산", keys:["아황산류","아황산","이산화황"]},
+    {n:14, short:"호두",   keys:["호두"]},
+    {n:15, short:"닭",     keys:["닭고기","닭","계육"]},
+    {n:16, short:"소고기", keys:["쇠고기","소고기","우육"]},
+    {n:17, short:"오징어", keys:["오징어"]},
+    {n:18, short:"조개",   keys:["조개류","조개","굴","전복","홍합"]},
+    {n:19, short:"잣",     keys:["잣"]}
+  ];
+  var CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳".split("");
+  var HEALTH_NOISE = /(알레르기|알러지|알레르기있음|있음|없음|없슴|주의|해당|식품|음식|제외|반드시|섭취|불가)/g;
+  function allergenByNo(n){ for(var i=0;i<ALLERGENS.length;i++){ if(ALLERGENS[i].n === n) return ALLERGENS[i]; } return null; }
+  function allergenTag(n){ var a = allergenByNo(n); return a ? (CIRCLED[n-1] || (n + "번")) + " " + a.short : ""; }
+  /* 글 → {nums:[5,10], notes:["비염"], text:"⑤ 대두, ⑩ 돼지, 비염"} */
+  function parseHealth(raw){
+    var nums = [], notes = [];
+    function addNum(n){ if(n >= 1 && n <= 19 && nums.indexOf(n) < 0) nums.push(n); }
+    function addNote(t){
+      t = String(t || "").replace(HEALTH_NOISE, " ").replace(/[\s,·、\/]+/g, " ").trim();
+      if(!t) return;
+      if(notes.indexOf(t) < 0) notes.push(t);
+    }
+    var s0 = String(raw == null ? "" : raw);
+    /* 원문자 ①~⑳ → 숫자 */
+    s0 = s0.replace(/[①-⑳]/g, function(ch){ var i = CIRCLED.indexOf(ch); return i >= 0 ? (" " + (i + 1) + " ") : " "; });
+    /* 괄호 안 번호(1.2.5.6.10)는 풀어서 읽어요 */
+    s0 = s0.replace(/\(([0-9\s.,·\/]{1,80})\)/g, " $1 ");
+    /* 1.2.5 → 1,2,5 (여러 번 돌려 1.2.5.6 도) */
+    for(var g = 0; g < 4; g++) s0 = s0.replace(/(\d)\s*[.·\/]\s*(\d)/g, "$1,$2");
+    var tokens = s0.split(/[,、;|\n]+/);
+    tokens.forEach(function(tok){
+      tok = String(tok || "").replace(/\s+/g, " ").trim();
+      if(!tok) return;
+      if(/^[-–—~]+$/.test(tok)) return;
+      var lead = tok.match(/^(\d{1,2})\s*(?:번|호)?\s*[.):]?\s*/);
+      if(lead){
+        addNum(Number(lead[1]));
+        tok = tok.slice(lead[0].length).trim();
+        if(!tok) return;
+      }
+      var rest = tok, found = false;
+      /* 긴 이름부터 (돼지고기 → 돼지, 아황산류 → 아황산) */
+      for(var i = 0; i < ALLERGENS.length; i++){
+        var a = ALLERGENS[i];
+        for(var j = 0; j < a.keys.length; j++){
+          var k = a.keys[j];
+          if(rest.indexOf(k) >= 0){
+            addNum(a.n); found = true;
+            rest = rest.split(k).join(" ");
+          }
+        }
+      }
+      rest = rest.replace(HEALTH_NOISE, " ").replace(/\s+/g, " ").trim();
+      if(rest) addNote(rest);
+      else if(!found && !lead) addNote(tok);
+    });
+    nums.sort(function(a, b){ return a - b; });
+    var parts = nums.map(allergenTag);
+    if(notes.length) parts = parts.concat([notes.join(" · ")]);
+    return {nums:nums, notes:notes, text:parts.join(", ")};
+  }
+  function healthText(raw){ return parseHealth(raw).text; }
+  function healthNums(raw){ return parseHealth(raw).nums; }
+  /* 이 기기에만 있는 개인정보(연락처·주소)를 얹은 학생 한 줄 */
+  function stuMerged(st){
+    if(!st) return {};
+    var localMap = loadLocalStuMap();
+    var loc = localMap[stuLocalKey(st)] || localMap["no::" + st.no] || {};
+    return Object.assign({}, st, loc);
+  }
+  /* 급식 메뉴 알레르기 번호와 겹치는 우리 반 학생 */
+  function mealWatchStudents(codes){
+    var out = [];
+    DB.students.forEach(function(st0){
+      var st = stuMerged(st0);
+      var nums = healthNums(st.health || "");
+      var hit = nums.filter(function(n){ return codes.indexOf(n) >= 0; });
+      if(hit.length) out.push({no:st.no, name:st.name, health:st.health || "", hit:hit, nums:nums});
+    });
+    return out;
+  }
+  function classAllergenMap(){
+    var m = {};
+    DB.students.forEach(function(st0){
+      var st = stuMerged(st0);
+      healthNums(st.health || "").forEach(function(n){ (m[n] = m[n] || []).push(st.no); });
+    });
+    return m;
+  }
 
   /* ============================================================
      학생기초자료 12칸 — 번호 / 이름 / 성별 / 생년월일 / 도로명주소 / 본인연락처 /
@@ -4166,7 +4741,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
      (v2.0.2 까지 저장해 둔 phone·비고만 있는 기록도 같은 모양으로 맞춥니다)
      ============================================================ */
   var STU_FIELDS = ["no","name","gender","birth","addr","selfPhone",
-    "fatherName","fatherPhone","motherName","motherPhone","sibling","memo"];
+    "fatherName","fatherPhone","motherName","motherPhone","sibling","memo","health"];
   function normStudent(s, i){
     s = s || {};
     var self = (s.selfPhone != null && s.selfPhone !== "") ? s.selfPhone : (s.phone || "");
@@ -4182,7 +4757,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       motherName: String(s.motherName || "").trim(),
       motherPhone: String(s.motherPhone || "").trim(),
       sibling: String(s.sibling || "").trim(),
-      memo: String(s.memo || "").trim()
+      memo: String(s.memo || "").trim(),
+      health: healthText(s.health || s.allergy || "")
     };
   }
   if(DB.students) DB.students = DB.students.map(normStudent).filter(function(s){ return s.name; });
@@ -4422,6 +4998,30 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     (DB.counsel || []).forEach(function(r){ if(r && r.id != null) ids[r.id] = true; });
     remList.forEach(function(r){ if(r && (r.id == null || !ids[r.id])) DB.counsel.push(r); });
   }
+  function mergeCloudEvals(remEvals, remSubjects){
+    if(Array.isArray(remSubjects) && remSubjects.length) DB.evalSubjects = remSubjects.map(String);
+    if(!Array.isArray(remEvals) || !remEvals.length) return;
+    DB.evals = DB.evals || [];
+    var byId = {};
+    DB.evals.forEach(function(r){ if(r && r.id != null) byId[String(r.id)] = r; });
+    remEvals.forEach(function(rr){
+      if(!rr || rr.id == null || !rr.title) return;
+      var cur = byId[String(rr.id)];
+      if(!cur){
+        DB.evals.push({id:rr.id, sem:String(rr.sem || "1"), type:(rr.type === "perf" ? "perf" : "unit"),
+          subject:String(rr.subject || ""), title:String(rr.title || ""), date:String(rr.date || ""),
+          grades:(rr.grades || {}), scores:(rr.scores || {})});
+        return;
+      }
+      if(rr.title) cur.title = rr.title;
+      if(rr.subject) cur.subject = rr.subject;
+      if(rr.date) cur.date = rr.date;
+      if(rr.type) cur.type = (rr.type === "perf" ? "perf" : "unit");
+      if(rr.sem) cur.sem = String(rr.sem);
+      if(rr.grades && Object.keys(rr.grades).length) cur.grades = rr.grades;
+      if(rr.scores && Object.keys(rr.scores).length) cur.scores = rr.scores;
+    });
+  }
   function mergeCloudChecks(remChecks){
     if(!Array.isArray(remChecks) || !remChecks.length) return;
     DB.checks = DB.checks || [];
@@ -4492,6 +5092,9 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     if(Array.isArray(remSettings.pattern) && remSettings.pattern.length >= 4) DB.settings.pattern = remSettings.pattern;
     if(Number(remSettings.lockMin) > 0) DB.settings.lockMin = Number(remSettings.lockMin);
     if(Number(remSettings.backupMs) > 0) DB.settings.backupMs = Number(remSettings.backupMs);
+    /* v2.8.0 — 급식 학교·NEIS 인증키는 비어 있을 때만 백업에서 채워요 */
+    if(!DB.settings.school && remSettings.school && remSettings.school.code) DB.settings.school = remSettings.school;
+    if(!DB.settings.neisKey && remSettings.neisKey) DB.settings.neisKey = String(remSettings.neisKey);
   }
   function mergeCloudMeta(remMeta){
     if(!remMeta || typeof remMeta !== "object") return;
@@ -4529,6 +5132,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     DB.days = days;
     mergeCloudCounsel(rem.counsel, fresh);
     mergeCloudChecks(rem.checks);
+    mergeCloudEvals(rem.evals, rem.evalSubjects);
     mergeCloudInfo(rem.info);
     mergeCloudSettings(rem.settings);
     mergeCloudMeta(rem.meta);
@@ -4725,6 +5329,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     if(name === "check") renderCheck();
     if(name === "info") renderInfo();
     if(name === "counsel") renderCounsel();
+    if(name === "eval") renderEval();
     if(name === "today"){ updateScrollHints(); requestAnimationFrame(updateScrollHints); }
     window.scrollTo({top:0, behavior:"auto"});
   }
@@ -4768,6 +5373,218 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     renderNotices();
     renderTasks();
     renderMemoTools();
+    renderMealBar();
+  }
+
+
+  /* ============================================================
+     v2.8.0 — 오늘 급식 바 (NEIS 급식식단정보) + 우리 반 알레르기 경고
+     ------------------------------------------------------------
+     · ⚙️ 설정에 학교(교육청 코드·학교 코드)와 NEIS 인증키를 넣으면
+       오늘 날짜의 실제 급식과 알레르기 유발식품 번호를 읽어 옵니다.
+     · 아직 학교를 정하지 않았거나 예시 학급으로 둘러보는 중이면
+       바로 확인해 볼 수 있게 예시 급식을 보여 줍니다.
+     · 우리 반 학생의 건강(알레르기)과 겹치는 메뉴는 주황색으로 칠하고,
+       누르면 어떤 알레르기·누가 주의해야 하는지 보여 줘요.
+     ============================================================ */
+  var DEMO_MEAL = {
+    kcal: "612 kcal",
+    dishes: [
+      {name:"현미밥", codes:[]},
+      {name:"쇠고기무국", codes:[5,6,16]},
+      {name:"돼지갈비찜", codes:[5,6,10,13]},
+      {name:"계란말이", codes:[1]},
+      {name:"배추김치", codes:[9]}
+    ]
+  };
+  var mealCache = {};        /* 'YYYY-MM-DD' → {loading|state, dishes, kcal, at, msg} */
+  var mealShown = [];        /* 지금 바에 그려진 메뉴 (팝오버가 참조) */
+  var stSchoolRows = [];
+
+  function neisKey(){ return String((DB.settings && DB.settings.neisKey) || "").trim(); }
+  function mealSchool(){
+    var sc = DB.settings && DB.settings.school;
+    return (sc && sc.code && sc.office) ? sc : null;
+  }
+  function mealIsDemo(){ return DB.mode !== "mine" || !mealSchool() || !neisKey(); }
+
+  function mealDishesOf(ddish){
+    return String(ddish || "").split(/<br\s*\/?>/i).map(function(line){
+      return line.replace(/\s+/g, " ").trim();
+    }).filter(Boolean).map(function(line){
+      var m = line.match(/^(.*?)\s*\(([\d.\s]{1,40})\)\s*$/);
+      var name = (m ? m[1] : line).trim();
+      var codes = [];
+      if(m){
+        m[2].split(/[.\s]+/).forEach(function(t){
+          var n = parseInt(t, 10);
+          if(n >= 1 && n <= 19 && codes.indexOf(n) < 0) codes.push(n);
+        });
+      }
+      return {name:name, codes:codes};
+    }).filter(function(d){ return d.name; });
+  }
+  function mealRowsOf(json){
+    var arr = json && json.mealServiceDietInfo;
+    if(!Array.isArray(arr)){
+      return {rows:[], code:(json && json.RESULT && json.RESULT.CODE) || "", msg:(json && json.RESULT && json.RESULT.MESSAGE) || ""};
+    }
+    var rows = [];
+    arr.forEach(function(sec){ if(sec && Array.isArray(sec.row)) rows = sec.row; });
+    return {rows:rows, code:"", msg:""};
+  }
+  function loadMealDay(iso, force){
+    var key = neisKey(), sc = mealSchool();
+    if(!key || !sc) return;
+    var cur = mealCache[iso];
+    if(cur && !force && (cur.loading || (cur.at && Date.now() - cur.at < 60000))) return;
+    mealCache[iso] = {loading:true};
+    var url = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=10" +
+      "&ATPT_OFCDC_SC_CODE=" + encodeURIComponent(sc.office) +
+      "&SD_SCHUL_CODE=" + encodeURIComponent(sc.code) +
+      "&MLSV_YMD=" + String(iso).replace(/-/g, "") +
+      "&KEY=" + encodeURIComponent(key);
+    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      var res = mealRowsOf(j);
+      if(res.rows && res.rows.length){
+        var row = res.rows[0];
+        mealCache[iso] = {state:"ok", dishes:mealDishesOf(row.DDISH_NM), kcal:String(row.CAL_INFO || "").replace(/\s*Kcal/i, " kcal"), at:Date.now()};
+      } else if(res.code === "INFO-200"){
+        mealCache[iso] = {state:"none", at:Date.now()};
+      } else {
+        mealCache[iso] = {state:"error", msg:(res.msg || "응답을 읽지 못했어요"), at:Date.now()};
+      }
+    }).catch(function(){
+      mealCache[iso] = {state:"error", msg:"인터넷 연결을 확인해 주세요", at:Date.now()};
+    }).then(function(){
+      try{ renderMealBar(); }catch(e){}
+    });
+  }
+  function mealSettingsLink(){
+    return '<button class="meal-link" type="button" data-meal-settings>⚙️ 학교 설정</button>';
+  }
+  function renderMealBar(){
+    var chips = $("#mealChips"), meta = $("#mealMeta");
+    if(!chips || !meta) return;
+    var demo = mealIsDemo();
+    var st = mealCache[TODAY_ISO];
+    var dishes = null, kcal = "", note = "";
+    if(demo){
+      dishes = DEMO_MEAL.dishes; kcal = DEMO_MEAL.kcal;
+      meta.innerHTML = '<span class="meal-demo">예시</span>' + (kcal ? '<span class="meal-kcal">' + esc(kcal) + '</span>' : '') + mealSettingsLink();
+    } else if(!st || st.loading){
+      chips.innerHTML = '<span class="meal-msg">🍚 오늘 급식을 불러오는 중…</span>';
+      meta.innerHTML = '<span class="meal-kcal">' + esc(mealSchool().name) + '</span>';
+      loadMealDay(TODAY_ISO);
+      mealShown = [];
+      return;
+    } else if(st.state === "none"){
+      chips.innerHTML = '<span class="meal-msg">오늘은 급식이 없어요 <b style="font-weight:600;color:var(--ink-4)">(주말·휴업일)</b></span>';
+      meta.innerHTML = '<span class="meal-kcal">' + esc(mealSchool().name) + '</span>' + mealSettingsLink();
+      mealShown = [];
+      return;
+    } else if(st.state === "error"){
+      chips.innerHTML = '<span class="meal-msg">급식 정보를 불러오지 못했어요 · ' + esc(st.msg || "") + '</span>';
+      meta.innerHTML = '<button class="meal-link" type="button" data-meal-retry>↻ 다시</button>' + mealSettingsLink();
+      mealShown = [];
+      return;
+    } else {
+      dishes = st.dishes; kcal = st.kcal; note = mealSchool().name;
+      meta.innerHTML = (note ? '<span class="meal-kcal">' + esc(note) + '</span>' : '') + (kcal ? '<span class="meal-kcal">' + esc(kcal) + '</span>' : '');
+    }
+    mealShown = dishes.slice();
+    var map = classAllergenMap();
+    chips.innerHTML = dishes.map(function(d, i){
+      var hit = (d.codes || []).filter(function(n){ return map[n] && map[n].length; });
+      if(!hit.length) return '<span class="meal-chip">' + esc(d.name) + '</span>';
+      var who = {};
+      hit.forEach(function(n){ (map[n] || []).forEach(function(no){ who[no] = 1; }); });
+      return '<button class="meal-chip warn" type="button" data-dish="' + i + '" title="알레르기 주의 ' + Object.keys(who).length + '명 — 눌러서 확인">' +
+        '<i></i>' + esc(d.name) + '<span class="al">' + hit.map(function(n){ return CIRCLED[n-1] || (n + "번"); }).join(" ") + '</span></button>';
+    }).join("");
+    if(!dishes.length) chips.innerHTML = '<span class="meal-msg">오늘 급식 메뉴가 비어 있어요</span>';
+    if($("#mealPop") && !$("#mealPop").hidden) closeMealPop();
+  }
+  function closeMealPop(){
+    var pop = $("#mealPop");
+    if(pop){ pop.hidden = true; pop.innerHTML = ""; }
+    $$("#mealChips .meal-chip.warn").forEach(function(b){ b.classList.remove("on"); });
+  }
+  function openMealPop(chip, dish){
+    var pop = $("#mealPop"), wrap = $("#mealWrap");
+    if(!pop || !wrap || !dish) return;
+    var watch = mealWatchStudents(dish.codes || []);
+    var map = classAllergenMap();
+    var hitCodes = (dish.codes || []).filter(function(n){ return map[n] && map[n].length; });
+    pop.innerHTML =
+      '<div class="meal-pop-h"><span class="ic">⚠️</span>' + esc(dish.name) + '</div>' +
+      '<div class="meal-pop-al">' + hitCodes.map(function(n){ return '<span>' + esc(allergenTag(n)) + '</span>'; }).join("") + '</div>' +
+      '<div class="meal-pop-sub">' + (watch.length ? '우리 반 ' + watch.length + '명이 주의해야 해요' : '우리 반에서 주의할 학생은 없어요') + '</div>' +
+      (watch.length ? '<div class="meal-pop-list">' + watch.map(function(w){
+        return '<div class="meal-pop-stu"><span class="no">' + w.no + '</span><span class="nm">' + esc(w.name) + '</span><span class="hh">' + esc(w.health || "") + '</span></div>';
+      }).join("") + '</div>' : '');
+    pop.hidden = false;
+    var cr = chip.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    var w = pop.offsetWidth || 320;
+    var left = Math.max(0, Math.min(cr.left - wr.left - 10, wrap.clientWidth - w));
+    pop.style.left = Math.round(left) + "px";
+    $$("#mealChips .meal-chip.warn").forEach(function(b){ b.classList.toggle("on", b === chip); });
+  }
+
+  /* ---------- 설정 · 급식 학교 ---------- */
+  function renderSchoolSettings(){
+    var sc = mealSchool();
+    if($("#stSchoolChip")) $("#stSchoolChip").textContent = sc ? sc.name : "학교 미설정";
+    if($("#stSchoolClear")) $("#stSchoolClear").hidden = !sc;
+    if($("#stNeisKey") && document.activeElement !== $("#stNeisKey")) $("#stNeisKey").value = neisKey();
+    if($("#stSchoolBtn")) $("#stSchoolBtn").textContent = sc ? "🔍 학교 바꾸기" : "🔍 학교 찾기";
+  }
+  function searchSchools(q){
+    var list = $("#stSchoolList");
+    if(!list) return;
+    if(!neisKey()){
+      list.innerHTML = '<div class="st-school-note">NEIS 인증키를 먼저 넣어 주세요. <b>open.neis.go.kr</b> 에서 무료로 받을 수 있어요.</div>';
+      return;
+    }
+    q = String(q || "").trim();
+    if(!q){ list.innerHTML = '<div class="st-school-note">학교 이름을 넣고 검색해 주세요.</div>'; return; }
+    list.innerHTML = '<div class="st-school-note">찾는 중…</div>';
+    var url = "https://open.neis.go.kr/hub/schoolInfo?Type=json&pIndex=1&pSize=30&SCHUL_NM=" +
+      encodeURIComponent(q) + "&KEY=" + encodeURIComponent(neisKey());
+    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      var arr = j && j.schoolInfo, rows = [];
+      if(Array.isArray(arr)) arr.forEach(function(sec){ if(sec && Array.isArray(sec.row)) rows = sec.row; });
+      stSchoolRows = rows;
+      if(!rows.length){
+        var msg = (j && j.RESULT && j.RESULT.MESSAGE) || "";
+        list.innerHTML = '<div class="st-school-note">검색 결과가 없어요.' + (msg ? ' (' + esc(msg) + ')' : ' 학교 이름을 조금 더 넣어 보세요.') + '</div>';
+        return;
+      }
+      list.innerHTML = rows.map(function(r, i){
+        return '<button type="button" class="st-school-row" data-school="' + i + '"><b>' + esc(r.SCHUL_NM || "") + '</b><span>' +
+          esc((r.ATPT_OFCDC_SC_NM || "") + (r.ORG_RDNMA ? " · " + r.ORG_RDNMA : "")) + '</span></button>';
+      }).join("");
+    }).catch(function(){
+      list.innerHTML = '<div class="st-school-note">학교를 찾지 못했어요 · 인터넷 연결과 인증키를 확인해 주세요.</div>';
+    });
+  }
+  function pickSchool(i){
+    var r = stSchoolRows[i];
+    if(!r) return;
+    DB.settings.school = {
+      name:String(r.SCHUL_NM || "").trim(),
+      office:String(r.ATPT_OFCDC_SC_CODE || "").trim(),
+      officeName:String(r.ATPT_OFCDC_SC_NM || "").trim(),
+      code:String(r.SD_SCHUL_CODE || "").trim(),
+      addr:String(r.ORG_RDNMA || "").trim()
+    };
+    save();
+    mealCache = {};
+    renderSchoolSettings();
+    if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = true;
+    renderMealBar();
+    loadMealDay(TODAY_ISO, true);
+    toast("🍱 " + DB.settings.school.name + " 급식을 연결했어요");
   }
 
   /* － 교시 — 단축수업 때 마지막 교시를 하나 뺍니다 (1교시는 남겨 둠) */
@@ -5469,14 +6286,16 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       } else {
         inner += '<span class="dsum">휴일</span>';
       }
-      /* 그 날 학사일정 — 두 개까지 노란 딱지로, 넘으면 +N */
+      /* 그 날 학사일정 — 칸 높이를 지키려고 두 개까지만, 넘으면 ‘+N개 더’ (v2.7.11)
+         · 누르면 날짜 팝업에 그 날 일정이 전부 나옵니다 */
       var dayEvs = eventsOn(key);
       if(dayEvs.length){
+        var restEv = dayEvs.length - 2;
         inner += '<div class="devs">' + dayEvs.slice(0, 2).map(function(ev){
           return '<span class="dev" title="' + esc((ev.time || "종일") + " " + ev.title) + '"><i></i>' +
             (ev.time ? '<b class="evt">' + esc(ev.time) + '</b>' : '') +
             '<span class="dt">' + esc(ev.title) + '</span></span>';
-        }).join("") + (dayEvs.length > 2 ? '<span class="devmore">+' + (dayEvs.length - 2) + '</span>' : '') + '</div>';
+        }).join("") + (restEv > 0 ? '<span class="devmore" title="학사일정 ' + restEv + '개 더 · 날짜를 누르면 전부 보여요">+' + restEv + '개 더</span>' : '') + '</div>';
       }
       cls += dayEvs.length ? " has-ev" : "";
       return '<div class="' + cls + '" data-day="' + key + '" role="button" tabindex="0" aria-label="' + koDate(key) + ' 일지 열기">' + inner + '</div>';
@@ -6066,11 +6885,13 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     {k:"motherName",cls:"",       ph:"—"},
     {k:"motherPhone",cls:"",      ph:"—"},
     {k:"sibling",   cls:"",       ph:"—"},
-    {k:"memo",      cls:"wide",   ph:"—"}
+    {k:"memo",      cls:"wide",   ph:"—"},
+    {k:"health",    cls:"wide",   ph:"알레르기·건강 메모"}
   ];
   var STU_LABELS = {name:"이름", gender:"성별", birth:"생년월일", addr:"도로명주소", selfPhone:"본인연락처",
     fatherName:"부이름", fatherPhone:"부연락처", motherName:"모이름", motherPhone:"모연락처",
-    sibling:"본교형제자매", memo:"비고"};
+    sibling:"본교형제자매", memo:"비고", health:"건강"};
+
 
   function renderStudents(){
     if(!stuUnlocked){ showLockScreen(); return; }
@@ -6088,11 +6909,39 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         '<td class="tl nm-cell" title="이름을 누르면 이 줄에 음영"><span class="ro-nm">' + esc(st.name) + '</span></td>' +
         STU_COLS.slice(1).map(function(c){
           var v = String(st[c.k] || "");
+          if(c.k === "health"){
+            var hn = healthNums(v);
+            return '<td class="ro-cell tl hl-health' + (hn.length ? ' has-tags' : '') + '">' +
+              '<input type="text" data-k="health" value="' + esc(v) + '" placeholder="' + esc(c.ph) + '" aria-label="' + esc(st.name) + ' 건강 메모" title="알레르기 번호나 음식 이름으로 적어 주세요 · 이 기기에 저장돼요">' +
+            '</td>';
+          }
           return '<td class="ro-cell' + (c.cls === "wide" ? ' tl' : '') + '">' + (v ? esc(v) : '<span class="ro-empty">—</span>') + '</td>';
         }).join("") +
       '</tr>';
     }).join("");
     $("#stuSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
+  }
+  function csvCell(v){
+    var t = String(v == null ? "" : v);
+    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  /* 지금 보이는 학생기초자료 표를 CSV 로 — 건강(알레르기) 열까지 (이 기기에서만) */
+  function exportStudentsCsv(){
+    var head = ["번호","이름","성별","생년월일","도로명주소","본인연락처","부이름","부연락처","모이름","모연락처","본교형제자매","비고","건강"];
+    var rows = [head.join(",")];
+    DB.students.forEach(function(st0){
+      var st = stuMerged(st0);
+      rows.push(STU_FIELDS.map(function(k){ return csvCell(st[k]); }).join(","));
+    });
+    var csv = "\ufeff" + rows.join("\r\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = "학생기초자료_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 400);
+    toast("📤 학생기초자료 " + DB.students.length + "명을 CSV 로 내려받았어요");
   }
   /* 이름을 눌러 고른 학생 줄에 음영 (다시 누르면 해제) */
   function setStuSel(no){
@@ -6553,8 +7402,307 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     $("#cBody").focus();
   }
 
+
   /* ============================================================
-     ⑥ 정보
+     ⑥ 평가 (v2.8.0)
+     ------------------------------------------------------------
+     · 1·2학기 · 단원/수행 · 과목으로 나눠 평가를 등록하고
+       왼쪽 목록에서 고르면 오른쪽에 채점표가 열립니다.
+     · 오른쪽 위: 채점 진행(N/27명 · %), 등급 분포(◎○△✕), 점수 평균·최고·최저
+     · 오른쪽 아래: 11자 명렬표(왼쪽 1~14번 · 오른쪽 15~27번) —
+       한 줄에 번호·이름·◎○△✕ 버튼·점수 칸. 점수 칸에서 Enter/Tab 이면
+       다음 번호 학생으로 넘어가 빠르게 채점할 수 있어요.
+     ============================================================ */
+  var EVAL_DEFAULT_SUBJECTS = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
+  var EVAL_GRADES = [
+    {k:"very", mark:"◎", label:"매우잘함"},
+    {k:"good", mark:"○", label:"잘함"},
+    {k:"mid",  mark:"△", label:"보통"},
+    {k:"low",  mark:"✕", label:"노력요함"}
+  ];
+  var evSem = "1", evType = "all", evSubjFilter = "all", evSelId = null;
+  var evModal = {sem:"1", type:"unit", subject:""};
+
+  function evalSubjects(){
+    if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = EVAL_DEFAULT_SUBJECTS.slice();
+    return DB.evalSubjects;
+  }
+  function evals(){ if(!Array.isArray(DB.evals)) DB.evals = []; return DB.evals; }
+  function evalById(id){
+    var l = evals();
+    for(var i=0;i<l.length;i++){ if(l[i] && String(l[i].id) === String(id)) return l[i]; }
+    return null;
+  }
+  function evTypeLabel(t){ return t === "perf" ? "수행" : "단원"; }
+  function evSemLabel(sem){ return String(sem || "1") === "2" ? "2학기" : "1학기"; }
+  function evGradeOf(r, no){ return (r && r.grades && r.grades[no]) || ""; }
+  function evScoreOf(r, no){
+    var v = (r && r.scores) ? r.scores[no] : null;
+    return (v == null || v === "") ? null : Number(v);
+  }
+  function evDateLabel(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return "날짜 없음";
+    return mdLabel(k) + " (" + DOW[parseISO(k).getDay()] + ")";
+  }
+  function evFiltered(){
+    return evals().filter(function(r){
+      if(!r) return false;
+      if(String(r.sem || "1") !== evSem) return false;
+      if(evType !== "all" && (r.type || "unit") !== evType) return false;
+      if(evSubjFilter !== "all" && r.subject !== evSubjFilter) return false;
+      return true;
+    }).sort(function(a, b){
+      var d = String(b.date || "").localeCompare(String(a.date || ""));
+      if(d) return d;
+      return String(b.id).localeCompare(String(a.id));
+    });
+  }
+  function evTotals(r){
+    var total = DB.students.length, graded = 0;
+    var counts = {very:0, good:0, mid:0, low:0}, scores = [];
+    DB.students.forEach(function(st){
+      var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
+      if(g){ graded++; if(counts[g] != null) counts[g]++; }
+      else if(sc != null){ graded++; }
+      if(sc != null) scores.push(sc);
+    });
+    var avg = null, hi = null, lo = null;
+    if(scores.length){
+      avg = scores.reduce(function(a, b){ return a + b; }, 0) / scores.length;
+      hi = Math.max.apply(null, scores);
+      lo = Math.min.apply(null, scores);
+    }
+    return {total:total, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo,
+            pct: total ? Math.round(graded / total * 1000) / 10 : 0};
+  }
+
+  function renderEval(){
+    var subs = evalSubjects();
+    var semList = evals().filter(function(r){ return r && String(r.sem || "1") === evSem; });
+    if($("#evCntAll")) $("#evCntAll").textContent = semList.length;
+    if($("#evCntUnit")) $("#evCntUnit").textContent = semList.filter(function(r){ return (r.type || "unit") === "unit"; }).length;
+    if($("#evCntPerf")) $("#evCntPerf").textContent = semList.filter(function(r){ return (r.type || "unit") === "perf"; }).length;
+    $$("#evSemSeg [data-sem]").forEach(function(b){
+      var on = b.dataset.sem === evSem;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#evTypeChips [data-et]").forEach(function(b){
+      b.classList.toggle("on", b.dataset.et === evType);
+    });
+    var subHtml = '<button type="button" class="ev-schip' + (evSubjFilter === "all" ? " on" : "") + '" data-sub="all">전체</button>';
+    subHtml += subs.map(function(sub){
+      var n = semList.filter(function(r){ return r.subject === sub; }).length;
+      return '<button type="button" class="ev-schip' + (evSubjFilter === sub ? " on" : "") + '" data-sub="' + esc(sub) + '">' + esc(sub) + '<b>' + n + '</b></button>';
+    }).join("");
+    if($("#evSubjects")) $("#evSubjects").innerHTML = subHtml;
+
+    var list = evFiltered();
+    if($("#evListCount")) $("#evListCount").textContent = list.length + "개";
+    var keep = evSelId && list.some(function(r){ return String(r.id) === String(evSelId); });
+    if(!keep) evSelId = list.length ? list[0].id : null;
+    if($("#evCards")){
+      $("#evCards").innerHTML = list.length ? list.map(evCardHtml).join("")
+        : '<div class="ev-empty-cards">이 학기에 등록한 평가가 없어요.<br>＋ 새 평가 등록으로 더해 보세요.</div>';
+    }
+    renderEvalDetail();
+  }
+
+  function evCardHtml(r){
+    var t = evTotals(r);
+    var avg = (t.avg != null) ? ('평균 ' + (Math.round(t.avg * 10) / 10)) : "";
+    return '<button type="button" class="ev-card' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
+      '<span class="ev-card-top"><span class="ev-bdg ' + ((r.type || "unit") === "perf" ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
+        '<span class="ev-card-sub">' + esc(r.subject || "") + '</span>' +
+        '<span class="ev-card-date">' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—") + '</span></span>' +
+      '<span class="ev-card-title">' + esc(r.title || "") + '</span>' +
+      '<span class="ev-mini"><span class="bar"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
+        '<b>' + t.graded + '/' + t.total + '</b>' + (avg ? '<span class="avg">' + avg + '</span>' : '') + '</span>' +
+    '</button>';
+  }
+
+  function refreshEvCard(r){
+    if(!r) return;
+    var el = null;
+    $$("#evCards [data-evc]").forEach(function(b){ if(String(b.dataset.evc) === String(r.id)) el = b; });
+    if(!el) return;
+    var t = evTotals(r), mini = el.querySelector(".ev-mini");
+    if(mini) mini.innerHTML = '<span class="bar"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
+      '<b>' + t.graded + '/' + t.total + '</b>' +
+      (t.avg != null ? '<span class="avg">평균 ' + (Math.round(t.avg * 10) / 10) + '</span>' : '');
+  }
+
+  function renderEvalDetail(){
+    var r = evalById(evSelId);
+    var empty = $("#evEmpty"), det = $("#evDetail");
+    if(!r){
+      if(empty) empty.hidden = false;
+      if(det) det.hidden = true;
+      return;
+    }
+    if(empty) empty.hidden = true;
+    if(det) det.hidden = false;
+    if($("#evBadge")){
+      $("#evBadge").textContent = evTypeLabel(r.type);
+      $("#evBadge").className = "ev-bdg " + ((r.type || "unit") === "perf" ? "perf" : "unit");
+    }
+    if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
+    if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
+    updateEvAnalysis(r);
+    if($("#evRost")){
+      $("#evRost").innerHTML = DB.students.map(function(st){ return evRowHtml(r, st); }).join("") ||
+        '<div class="ev-empty-cards">학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.</div>';
+    }
+  }
+
+  function updateEvAnalysis(r){
+    if(!r) return;
+    var t = evTotals(r);
+    if($("#evGraded")) $("#evGraded").textContent = t.graded;
+    if($("#evGradedOf")) $("#evGradedOf").textContent = "/" + t.total + "명";
+    if($("#evPct")) $("#evPct").textContent = t.pct + "%";
+    if($("#evBar")) $("#evBar").style.width = Math.min(100, t.pct) + "%";
+    if($("#evDist")){
+      $("#evDist").innerHTML = EVAL_GRADES.map(function(G){
+        var c = t.counts[G.k] || 0;
+        var pc = t.total ? Math.round(c / t.total * 1000) / 10 : 0;
+        return '<span class="ev-dchip v-' + G.k + '"><b>' + G.mark + '</b> ' + G.label + ' <b>' + c + '</b><em>' + pc + '%</em></span>';
+      }).join("");
+    }
+    if($("#evStats")){
+      $("#evStats").innerHTML = (t.avg != null
+        ? '<span class="ev-stat">평균<b>' + (Math.round(t.avg * 10) / 10) + '</b></span>' +
+          '<span class="ev-stat">최고<b>' + t.hi + '</b></span>' +
+          '<span class="ev-stat">최저<b>' + t.lo + '</b></span>'
+        : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>') +
+        '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
+    }
+  }
+
+  function evRowHtml(r, st){
+    var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
+    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + '">' +
+      '<span class="ev-no">' + st.no + '</span>' +
+      '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
+      '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
+        return '<button type="button" class="ev-g' + (g === G.k ? " on" : "") + '" data-g="' + G.k + '" data-no="' + st.no +
+          '" aria-pressed="' + (g === G.k) + '" aria-label="' + esc(st.name + " " + G.label) + '" title="' + G.label + '">' + G.mark + '</button>';
+      }).join("") + '</span>' +
+      '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
+        (s == null ? "" : s) + '" placeholder="점" aria-label="' + esc(st.name) + ' 점수">' +
+    '</div>';
+  }
+
+  function evSetGrade(no, g){
+    var r = evalById(evSelId);
+    if(!r) return;
+    r.grades = r.grades || {};
+    if(r.grades[no] === g) delete r.grades[no];
+    else r.grades[no] = g;
+    save();
+    renderEval();
+  }
+  function evSetScore(no, val){
+    var r = evalById(evSelId);
+    if(!r) return;
+    r.scores = r.scores || {};
+    var v = String(val == null ? "" : val).trim();
+    if(v === ""){ delete r.scores[no]; save(); return; }
+    var n = Number(v);
+    if(!isFinite(n)) return;
+    n = Math.max(0, Math.min(100, n));
+    r.scores[no] = n;
+    save();
+  }
+  function evNextInput(cur, back){
+    var inputs = $$("#evRost .ev-sc");
+    var i = inputs.indexOf(cur);
+    if(i < 0) return;
+    var t = back ? inputs[i - 1] : inputs[i + 1];
+    if(t){ t.focus(); try{ t.select(); }catch(e){} }
+    else cur.blur();
+  }
+
+  function syncEvModalSegs(){
+    $$("#evmSem [data-sem]").forEach(function(b){
+      var on = b.dataset.sem === evModal.sem;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#evmType [data-et]").forEach(function(b){
+      var on = b.dataset.et === evModal.type;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function openEvModal(){
+    var subs = evalSubjects();
+    evModal.sem = evSem;
+    evModal.type = (evType === "all" ? "unit" : evType);
+    evModal.subject = (evSubjFilter !== "all" ? evSubjFilter : (subs[0] || ""));
+    if($("#evmName")) $("#evmName").value = "";
+    if($("#evmDate")) $("#evmDate").value = TODAY_ISO;
+    if($("#evmSubject")){
+      $("#evmSubject").innerHTML = subs.length
+        ? subs.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join("")
+        : '<option value="">과목을 먼저 추가해 주세요</option>';
+      $("#evmSubject").value = evModal.subject;
+    }
+    syncEvModalSegs();
+    openModal("#evModal");
+    setTimeout(function(){ if($("#evmName")) $("#evmName").focus(); }, 60);
+  }
+  function saveEvModal(){
+    var name = String(($("#evmName") && $("#evmName").value) || "").trim();
+    if(!name){ toast("평가명을 적어 주세요."); if($("#evmName")) $("#evmName").focus(); return; }
+    var subj = String(($("#evmSubject") && $("#evmSubject").value) || (evalSubjects()[0] || "국어")).trim();
+    var rec = {
+      id:"ev" + Date.now(),
+      sem:(evModal.sem || "1"),
+      type:(evModal.type || "unit"),
+      subject:subj,
+      title:name,
+      date:(($("#evmDate") && $("#evmDate").value) || TODAY_ISO),
+      grades:{}, scores:{}, madeAt:Date.now()
+    };
+    evals().push(rec);
+    evSem = rec.sem; evType = "all"; evSubjFilter = "all"; evSelId = rec.id;
+    save();
+    closeModal("#evModal");
+    renderEval();
+    toast("📊 ‘" + name + "’ 평가를 등록했어요");
+  }
+
+  function renderEvSubjRows(){
+    if(!$("#evSubjRows")) return;
+    var subs = evalSubjects();
+    $("#evSubjRows").innerHTML = subs.length ? subs.map(function(x, i){
+      return '<span class="ev-subj-del">' + esc(x) + '<button type="button" data-subdel="' + i + '" aria-label="' + esc(x) + ' 과목 지우기">✕</button></span>';
+    }).join("") : '<span class="ev-note">등록된 과목이 없어요 · 아래에 더해 주세요.</span>';
+  }
+  function exportEvalCsv(){
+    var r = evalById(evSelId);
+    if(!r){ toast("평가를 먼저 골라 주세요."); return; }
+    var rows = [["학기","구분","과목","평가명","날짜","번호","이름","등급","점수"].join(",")];
+    DB.students.forEach(function(st){
+      var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
+      var gl = (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).label || "";
+      rows.push([evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
+        st.no, st.name, gl, (sc == null ? "" : sc)].map(csvCell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    var d = new Date();
+    var safe = String(r.title || "평가").replace(/[\\/:*?"<>|]/g, "").slice(0, 30);
+    a.href = URL.createObjectURL(blob);
+    a.download = "평가_" + evSemLabel(r.sem) + "_" + (r.subject || "") + "_" + safe + "_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 400);
+    toast("📥 나이스에 올릴 수 있는 엑셀(CSV)로 내려받았어요");
+  }
+
+  /* ============================================================
+     ⑦ 정보
      ============================================================ */
   var revealed = {};
   var credTarget = {cat:"school", id:null};
@@ -6787,6 +7935,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       /* 예시 학급을 둘러보던 중이면, 처음 시트를 받을 때 예시 기록을 지웁니다 */
       if(DB.mode !== "mine"){
         DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; clearTimetableMarks();
+        DB.evals = []; DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
         /* v2.6.2 — 예시 체크 표시도 함께 지워요. 남겨 두면 새 기기가 “기록이 있다”고 착각해
            드라이브의 진짜 백업을 빈 상태로 덮어씁니다. */
         (DB.checks || []).forEach(function(c){ if(c){ c.marks = []; c.excludes = []; } });
@@ -7156,6 +8305,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   }
 
   function openSettingsModal(){
+    renderSchoolSettings();
     if(typeof showSettingsPane === "function") showSettingsPane("lock");
     $("#stLock").value = String(DB.settings.lockMin);
     $("#stBackup").value = String(DB.settings.backupMs);
@@ -7488,32 +8638,34 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   }
 
   function renderWizard(){
+    /* v2.8.0 — ‘여러 날 연속’ 토글 (2. 출결 · 세부 맨 아래) */
+    var canSeq = !wz.editing && wz.status !== "field";
+    if(!canSeq) wz.seq = false;
+    if(wz.seq && (!wz.end || wz.end < wz.date)) wz.end = wz.date;
+
+    var range = $("#wzSeqRange");
+    if(range) range.hidden = !wz.seq;
     var dEl = $("#wzDate");
     if(dEl && document.activeElement !== dEl) dEl.value = wz.date;
     var eEl = $("#wzEnd");
-    if(eEl){ eEl.hidden = false; if(document.activeElement !== eEl) eEl.value = wz.end; }
-    var endFld = $("#wzEndFld");
-    if(endFld) endFld.hidden = !wz.seq;
-    var tilde = $("#wzTilde");
-    if(tilde) tilde.hidden = !wz.seq;
+    if(eEl && document.activeElement !== eEl) eEl.value = wz.end;
 
     var sq = $("#wzSeqBtn");
     if(sq){
-      sq.classList.toggle("on", wz.seq);
+      sq.classList.toggle("on", !!wz.seq);
+      sq.setAttribute("aria-checked", wz.seq ? "true" : "false");
       sq.setAttribute("aria-pressed", wz.seq ? "true" : "false");
-      sq.textContent = wz.seq ? "🔁 연속 ON" : "🔁 연속";
-      sq.disabled = !!wz.editing || wz.status === "field";
-      sq.title = wz.editing ? "기록 하나를 고칠 때는 연속을 쓸 수 없어요"
+      sq.disabled = !canSeq;
+      sq.title = wz.editing ? "기록 하나를 고칠 때는 여러 날을 쓸 수 없어요"
                : wz.status === "field" ? "체험학습은 아래 기간 칸에서 정해요"
-               : "여러 날을 한 번에 등록해요";
+               : "같은 출결을 여러 날에 한 번에 등록해요";
     }
     var dates = wzDates();
     var badge = $("#wzSeqBadge");
     if(badge){
       badge.hidden = !wz.seq;
-      if(wz.seq) badge.textContent = "주말 제외 " + dates.length + "일";
+      if(wz.seq) badge.textContent = dates.length ? "주말 제외 " + dates.length + "일" : "주말뿐이라 등록할 날이 없어요";
     }
-    if(wz.seq && wz.status === "field") wz.seq = false;
     /* 연속을 끄면 ‘종료일’ 달력은 더 고를 게 없어요 */
     if(wzCal.tgt && wzCalTargets().map(function(t){ return t[0]; }).indexOf(wzCal.tgt) < 0) closeWzCal();
 
@@ -7617,9 +8769,10 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       : (sorted.length === 1 ? (sorted[0] + ". " + esc(nameOf(sorted[0])))
         : (sorted[0] + ". " + esc(nameOf(sorted[0])) + " 외 " + (sorted.length - 1) + "명 (" + sorted.length + "명)"));
     var stuFull = sorted.map(function(no){ return no + ". " + nameOf(no); }).join(", ");
-    var perTxt = (wz.seq && dates.length > 1)
-      ? (mmddDow(wz.date) + " ~ " + mmddDow(wz.end) + " · " + dates.length + "일")
-      : mmddDow(wz.date);
+    var perTxt = mmddDow(wz.date);
+    if(wz.seq){
+      perTxt = mmddDow(wz.date) + (wz.end && wz.end > wz.date ? " ~ " + mmddDow(wz.end) : "") + " · " + dates.length + "일";
+    }
     /* v2.7.3 — 체험학습은 적어 둔 기간을 보여 줍니다(날짜 칸과 기간이 다를 수 없게) */
     if(wz.status === "field"){
       var pfS = parseShortDateToken(String(wz.fieldStart || "").trim());
@@ -7669,6 +8822,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   /* v2.7.10 — 위쪽 날짜 칸을 없애서, 미니 달력은 `2. 출결 · 세부` 의 체험학습 기간 칸에서만 열립니다 */
   function wzCalTargets(){
     if(wz.status === "field") return [["fstart","기간 시작"],["fend","기간 끝"]];
+    if(wz.seq && !wz.editing) return [["date","시작일"],["end","종료일"]];
     return [];
   }
   function wzCalIsoOf(tgt){
@@ -7691,7 +8845,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     if(!valid.length) return;
     if(valid.indexOf(tgt) < 0) tgt = valid[0];
     wzCal.tgt = tgt;
-    wzCal.anchor = anchor || $("#wzFieldCalStart") || null;
+    wzCal.anchor = anchor || $("#wzDateCal") || $("#wzFieldCalStart") || null;
     var base = wzCalIsoOf(tgt) || TODAY_ISO;
     var d = parseISO(base);
     wzCal.y = d.getFullYear(); wzCal.m = d.getMonth();
@@ -7710,7 +8864,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
   function placeWzCal(){
     var cal = $("#wzCal"), panel = $("#wizard .wz2-panel");
     if(!cal || cal.hidden || !panel) return;
-    var anc = wzCal.anchor || $("#wzFieldCalStart");
+    var anc = wzCal.anchor || $("#wzDateCal") || $("#wzFieldCalStart");
     if(!anc) return;
     var ar = anc.getBoundingClientRect();
     var pr = panel.getBoundingClientRect();
@@ -9066,7 +10220,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
               iAddr = col("도로명주소","주소"), iPh = col("본인연락처","학생연락처","연락처"),
               iFa = col("부이름","부성명"), iFaP = col("부연락처"),
               iMo = col("모이름","모성명"), iMoP = col("모연락처"),
-              iSib = col("형제자매"), iNote = col("비고");
+              iSib = col("형제자매"), iNote = col("비고"), iHealth = col("건강","알레르기");
           var lmap = loadLocalStuMap();
           var cnt = 0;
           rows.slice(1).forEach(function(r){
@@ -9092,6 +10246,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
               sibling: iSib >= 0 ? (r[iSib] || "") : "",
               memo: iNote >= 0 ? (r[iNote] || "") : ""
             };
+            if(iHealth >= 0 && String(r[iHealth] || "").trim()) existing.health = healthText(r[iHealth]);
             lmap[stuLocalKey(existing)] = data;
             lmap["no::" + existing.no] = data;
             cnt++;
@@ -9104,6 +10259,9 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
         reader.readAsArrayBuffer(file);
       });
     }
+    if($("#stuCsvOut")){
+      $("#stuCsvOut").addEventListener("click", function(){ exportStudentsCsv(); });
+    }
     if($("#stuClearLocal")){
       $("#stuClearLocal").addEventListener("click", function(){
         localStorage.removeItem(LOCAL_STU_KEY);
@@ -9113,6 +10271,69 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       });
     }
 
+    /* v2.8.0 — 오늘 급식 바 */
+    if($("#mealChips")) $("#mealChips").addEventListener("click", function(e){
+      var b = e.target.closest("[data-dish]");
+      if(b){
+        var dish = mealShown[Number(b.dataset.dish)];
+        var pop = $("#mealPop");
+        if(pop && !pop.hidden && b.classList.contains("on")){ closeMealPop(); return; }
+        openMealPop(b, dish);
+        return;
+      }
+    });
+    if($("#mealMeta")) $("#mealMeta").addEventListener("click", function(e){
+      if(e.target.closest("[data-meal-retry]")){ loadMealDay(TODAY_ISO, true); return; }
+      if(e.target.closest("[data-meal-settings]")){
+        closeMealPop();
+        openSettingsGuard();
+        setTimeout(function(){
+          var tab = $('.st-tab[data-pane="sheet"]');
+          if(tab) tab.click();
+          if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = false;
+          if($("#stSchoolQ")) $("#stSchoolQ").focus();
+        }, 120);
+      }
+    });
+    document.addEventListener("click", function(e){
+      var pop = $("#mealPop");
+      if(!pop || pop.hidden) return;
+      if(e.target.closest("#mealPop") || e.target.closest("[data-dish]")) return;
+      closeMealPop();
+    });
+    /* 설정 · 급식 학교 */
+    if($("#stSchoolBtn")) $("#stSchoolBtn").addEventListener("click", function(){
+      var p = $("#stSchoolPanel");
+      if(p) p.hidden = !p.hidden;
+      if(p && !p.hidden){
+        if(!$("#stSchoolList").innerHTML.trim()) searchSchools("");
+        setTimeout(function(){ if($("#stSchoolQ")) $("#stSchoolQ").focus(); }, 60);
+      }
+    });
+    if($("#stSchoolGo")) $("#stSchoolGo").addEventListener("click", function(){ searchSchools($("#stSchoolQ").value); });
+    if($("#stSchoolQ")) $("#stSchoolQ").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); searchSchools(this.value); }
+    });
+    if($("#stSchoolList")) $("#stSchoolList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-school]");
+      if(b) pickSchool(Number(b.dataset.school));
+    });
+    if($("#stSchoolClear")) $("#stSchoolClear").addEventListener("click", function(){
+      delete DB.settings.school;
+      save();
+      mealCache = {};
+      renderSchoolSettings();
+      renderMealBar();
+      toast("급식 학교 연결을 지웠어요 · 예시 급식으로 보여요");
+    });
+    if($("#stNeisSave")) $("#stNeisSave").addEventListener("click", function(){
+      DB.settings.neisKey = String($("#stNeisKey").value || "").trim();
+      save();
+      mealCache = {};
+      renderMealBar();
+      if(DB.settings.neisKey && mealSchool()) loadMealDay(TODAY_ISO, true);
+      toast(DB.settings.neisKey ? "NEIS 인증키를 저장했어요" : "NEIS 인증키를 지웠어요 · 예시 급식으로 보여요");
+    });
     $("#stuRelock").addEventListener("click", function(){ lockStudents(false); });
     $("#stuSync").addEventListener("click", function(){ pullSheet("roster"); });
     $("#stuBody").addEventListener("change", function(e){
@@ -9122,6 +10343,13 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       var st = byNo(no); if(!st) return;
       var k = inp.dataset.k, v = inp.value.trim();
       if(k === "name" && !v){ inp.value = st.name; toast("이름은 비워 둘 수 없어요."); return; }
+      if(k === "health"){
+        var canon = healthText(v);
+        st.health = canon;
+        save(); renderStudents(); scheduleLock();
+        toast(canon ? "건강 메모를 ‘" + canon + "’ 로 저장했어요." : st.name + " 건강 메모를 지웠어요.");
+        return;
+      }
       st[k] = v;
       save(); renderStudents();
       toast(st.name + " 기초자료를 저장했어요.");
@@ -9141,19 +10369,133 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       setStuSel(stuSelNo === no ? null : no);
     });
     if($("#stuAdd")) $("#stuAdd").addEventListener("click", function(){
-      $("#smName").value = ""; $("#smBirth").value = ""; $("#smPhone").value = ""; $("#smMemo").value = "";
+      $("#smName").value = ""; $("#smBirth").value = ""; $("#smPhone").value = ""; $("#smMemo").value = ""; if($("#smHealth")) $("#smHealth").value = "";
       openModal("#stuModal");
       setTimeout(function(){ $("#smName").focus(); }, 60);
     });
+    if($("#smHealth")){
+      $("#smHealth").addEventListener("change", function(){
+        var canon = healthText(this.value);
+        if(canon && canon !== this.value){ this.value = canon; }
+      });
+    }
     $("#smClose").addEventListener("click", function(){ closeModal("#stuModal"); });
     $("#smCancel").addEventListener("click", function(){ closeModal("#stuModal"); });
     $("#smSave").addEventListener("click", function(){
       var name = $("#smName").value.trim();
       if(!name){ toast("이름을 적어 주세요."); $("#smName").focus(); return; }
       var no = DB.students.length + 1;
-      DB.students.push(normStudent({no:no, name:name, birth:$("#smBirth").value.trim(), selfPhone:$("#smPhone").value.trim(), memo:$("#smMemo").value.trim()}, no-1));
+      DB.students.push(normStudent({no:no, name:name, birth:$("#smBirth").value.trim(), selfPhone:$("#smPhone").value.trim(), memo:$("#smMemo").value.trim(), health:$("#smHealth") ? $("#smHealth").value.trim() : ""}, no-1));
       save(); closeModal("#stuModal"); renderStudents(); renderCheck(); renderToday();
       toast(name + "(" + no + "번)을 명단에 추가했어요.");
+    });
+
+    /* 평가 (v2.8.0) */
+    if($("#evSemSeg")) $("#evSemSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sem]"); if(!b) return;
+      evSem = b.dataset.sem; evSelId = null; renderEval();
+    });
+    if($("#evTypeChips")) $("#evTypeChips").addEventListener("click", function(e){
+      var b = e.target.closest("[data-et]"); if(!b) return;
+      evType = b.dataset.et; evSelId = null; renderEval();
+    });
+    if($("#evSubjects")) $("#evSubjects").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sub]"); if(!b) return;
+      evSubjFilter = b.dataset.sub; evSelId = null; renderEval();
+    });
+    if($("#evCards")) $("#evCards").addEventListener("click", function(e){
+      var b = e.target.closest("[data-evc]"); if(!b) return;
+      evSelId = b.dataset.evc;
+      renderEval();
+    });
+    if($("#evRost")){
+      $("#evRost").addEventListener("click", function(e){
+        var b = e.target.closest("[data-g]"); if(!b) return;
+        evSetGrade(Number(b.dataset.no), b.dataset.g);
+      });
+      $("#evRost").addEventListener("input", function(e){
+        var inp = e.target.closest(".ev-sc"); if(!inp) return;
+        evSetScore(Number(inp.dataset.no), inp.value);
+        var r = evalById(evSelId);
+        if(r){
+          updateEvAnalysis(r);
+          refreshEvCard(r);
+          var row = inp.closest(".ev-row");
+          if(row) row.classList.toggle("graded", !!evGradeOf(r, Number(inp.dataset.no)) || evScoreOf(r, Number(inp.dataset.no)) != null);
+        }
+      });
+      $("#evRost").addEventListener("keydown", function(e){
+        var inp = e.target.closest(".ev-sc"); if(!inp) return;
+        if(e.key === "Enter" || e.key === "Tab"){
+          e.preventDefault();
+          evSetScore(Number(inp.dataset.no), inp.value);
+          evNextInput(inp, e.shiftKey);
+        }
+      });
+    }
+    if($("#evFillAll")) $("#evFillAll").addEventListener("click", function(){
+      var r = evalById(evSelId); if(!r) return;
+      askConfirm("전체 ◎ 채우기", "우리 반 " + DB.students.length + "명을 모두 ‘매우잘함(◎)’으로 채웁니다. 이미 넣은 등급과 점수는 덮어써요.", function(){
+        r.grades = {};
+        DB.students.forEach(function(st){ r.grades[st.no] = "very"; });
+        delete r.scores;
+        r.scores = {};
+        save(); renderEval();
+        toast("📊 " + DB.students.length + "명을 ◎ 로 채웠어요");
+      }, "채우기");
+    });
+    if($("#evCsv")) $("#evCsv").addEventListener("click", exportEvalCsv);
+    if($("#evDelBtn")) $("#evDelBtn").addEventListener("click", function(){
+      var r = evalById(evSelId); if(!r) return;
+      askConfirm("평가 삭제", "‘" + (r.title || "이름 없는 평가") + "’ 평가와 채점을 지웁니다.", function(){
+        DB.evals = evals().filter(function(x){ return String(x.id) !== String(r.id); });
+        evSelId = null;
+        save(); renderEval();
+        toast("평가를 지웠어요");
+      }, "지우기");
+    });
+    if($("#evNew")) $("#evNew").addEventListener("click", openEvModal);
+    if($("#evmClose")) $("#evmClose").addEventListener("click", function(){ closeModal("#evModal"); });
+    if($("#evmCancel")) $("#evmCancel").addEventListener("click", function(){ closeModal("#evModal"); });
+    if($("#evmSave")) $("#evmSave").addEventListener("click", saveEvModal);
+    if($("#evmName")) $("#evmName").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); saveEvModal(); } });
+    if($("#evmSem")) $("#evmSem").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sem]"); if(!b) return;
+      evModal.sem = b.dataset.sem; syncEvModalSegs();
+    });
+    if($("#evmType")) $("#evmType").addEventListener("click", function(e){
+      var b = e.target.closest("[data-et]"); if(!b) return;
+      evModal.type = b.dataset.et; syncEvModalSegs();
+    });
+    if($("#evSubjManage")) $("#evSubjManage").addEventListener("click", function(){
+      renderEvSubjRows();
+      openModal("#evSubjModal");
+      setTimeout(function(){ if($("#evSubjNew")) $("#evSubjNew").focus(); }, 60);
+    });
+    if($("#evsClose")) $("#evsClose").addEventListener("click", function(){ closeModal("#evSubjModal"); });
+    if($("#evsDone")) $("#evsDone").addEventListener("click", function(){ closeModal("#evSubjModal"); renderEval(); });
+    if($("#evSubjRows")) $("#evSubjRows").addEventListener("click", function(e){
+      var b = e.target.closest("[data-subdel]"); if(!b) return;
+      var subs = evalSubjects().slice();
+      var gone = subs[Number(b.dataset.subdel)];
+      subs.splice(Number(b.dataset.subdel), 1);
+      DB.evalSubjects = subs;
+      save(); renderEvSubjRows(); renderEval();
+      toast("과목 ‘" + gone + "’ 을 목록에서 뺐어요 · 이미 등록한 평가는 그대로예요");
+    });
+    if($("#evSubjAdd")) $("#evSubjAdd").addEventListener("click", function(){
+      var v = String(($("#evSubjNew") && $("#evSubjNew").value) || "").trim();
+      if(!v){ if($("#evSubjNew")) $("#evSubjNew").focus(); return; }
+      var subs = evalSubjects().slice();
+      if(subs.indexOf(v) >= 0){ toast("‘" + v + "’ 은 이미 있어요."); return; }
+      subs.push(v);
+      DB.evalSubjects = subs;
+      if($("#evSubjNew")) $("#evSubjNew").value = "";
+      save(); renderEvSubjRows(); renderEval();
+      toast("과목 ‘" + v + "’ 을 더했어요");
+    });
+    if($("#evSubjNew")) $("#evSubjNew").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); if($("#evSubjAdd")) $("#evSubjAdd").click(); }
     });
 
     /* 상담 (v2.6.0) */
@@ -9489,6 +10831,50 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       if(wz.sub === "인정") wz.reason = "";
       renderWizard();
     });
+    /* v2.8.0 — ‘여러 날 연속’ 토글 · 시작일/종료일 칸 */
+    if($("#wzSeqBtn")) $("#wzSeqBtn").addEventListener("click", function(){
+      if(this.disabled) return;
+      wz.seq = !wz.seq;
+      if(wz.seq && (!wz.end || wz.end < wz.date)) wz.end = wz.date;
+      if(!wz.seq) closeWzCal();
+      renderWizard();
+    });
+    if($("#wzDateCal")) $("#wzDateCal").addEventListener("click", function(){ openWzCal("date", this); });
+    if($("#wzEndCal")) $("#wzEndCal").addEventListener("click", function(){ openWzCal("end", this); });
+    if($("#wzDate")){
+      $("#wzDate").addEventListener("input", function(){
+        var iso = parseLooseDate(this.value, wz.date);
+        if(!iso) return;
+        wz.date = iso;
+        if(!wz.end || wz.end < iso){ wz.end = iso; if($("#wzEnd") && document.activeElement !== $("#wzEnd")) $("#wzEnd").value = iso; }
+        wzAfterDateEdit();
+      });
+      $("#wzDate").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
+      $("#wzDate").addEventListener("change", function(){
+        var iso = parseLooseDate(this.value, wz.date) || wz.date;
+        this.value = iso;
+        wz.date = iso;
+        if(!wz.end || wz.end < iso) wz.end = iso;
+        renderWizard();
+      });
+    }
+    if($("#wzEnd")){
+      $("#wzEnd").addEventListener("input", function(){
+        var iso = parseLooseDate(this.value, wz.date);
+        if(!iso) return;
+        if(iso < wz.date){ wz.date = iso; if($("#wzDate") && document.activeElement !== $("#wzDate")) $("#wzDate").value = iso; }
+        wz.end = iso;
+        wzAfterDateEdit();
+      });
+      $("#wzEnd").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); this.blur(); } });
+      $("#wzEnd").addEventListener("change", function(){
+        var iso = parseLooseDate(this.value, wz.date) || wz.date;
+        if(iso < wz.date) iso = wz.date;
+        this.value = iso;
+        wz.end = iso;
+        renderWizard();
+      });
+    }
     $("#wzFieldKind").addEventListener("click", function(e){
       var b = e.target.closest("[data-fkind]"); if(!b) return;
       wz.fieldKind = b.dataset.fkind;
@@ -9623,6 +11009,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
           clearTimetableMarks();
           DB.counsel = [];
           DB.events = [];
+          DB.evals = [];
+          DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
           DB.checks = DB.checks.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[]}; });
           save(); renderAll(); renderDemoBar();
           toast("예시를 지웠어요 · ⚙️ 설정에서 웹앱 주소를 넣고 시트에서 불러와 주세요.");
@@ -9818,6 +11206,7 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
     if(currentView === "att") renderAtt();
     if(currentView === "students") renderStudents();
     if(currentView === "counsel") renderCounsel();
+    if(currentView === "eval") renderEval();
     if(currentView === "info") renderInfo();
     if(currentView === "check") renderCheck();
     renderBackupLabels();
@@ -9919,7 +11308,8 @@ i.dow-ev{display:inline-block;width:6px;height:6px;border-radius:50%;background:
       webReload:reloadWebApp, autoTimetable:autoTimetable, applyTimetable:applyAutoTimetable,
       parseTimetable:parseTimetable, stuSelect:setStuSel,
       pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; },
-      flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; }
+      flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; },
+      evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); }
     };
   }
 
