@@ -2874,6 +2874,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   word-break:normal !important;padding:7px 10px !important}
 .stu-table td.ro-cell:nth-child(5),.stu-table td.ro-cell:nth-child(12){white-space:nowrap !important;word-break:normal !important;line-height:1.4 !important}
 .stu-table td.ro-nm,.stu-table td.nm-cell{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important}
+/* v2.9.2 다듬기 — 학생기초자료 ‘이름’ 칸이 옆 칸보다 아주 살짝 더 숨 쉬게 (한 줄 유지·가로 스크롤 그대로) */
+.stu-table td.nm-cell{padding:7px 12px !important}
+.stu-table th:nth-child(2){padding-left:12px !important;padding-right:12px !important}
 .stu-table td.hl-health input{min-width:132px}
 .table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
 .table-wrap::-webkit-scrollbar{height:9px}
@@ -3514,7 +3517,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 
 /* ---------- ① 헤더 정리 + 오른쪽 세로 메뉴 (오른손 사용) ---------- */
 .top{grid-template-columns:minmax(0,1fr) max-content !important}
-body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:56px}
+body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:56px}
 @media (min-width:961px){
   /* v2.9.2 — 레일은 왼쪽으로: 본문은 왼쪽 여백만큼 비켜 앉아요 */
   .wrap{padding-left:calc(var(--rail-w) + var(--rail-gap)) !important;padding-right:22px !important}
@@ -3528,12 +3531,12 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .rail::-webkit-scrollbar{display:none}
 .rail .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   flex:0 0 auto;min-height:var(--rail-tab-h,56px);padding:5px 2px;border:0;border-radius:13px;background:transparent;
-  font-size:11px;font-weight:700;color:#6B6049;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
+  font-size:13px;font-weight:600;color:#4A4338;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
 .rail .tab:hover{background:#FFF7E3;color:#3B3324}
-.rail .tab.active{background:#3B3324;color:#FFF6DC;box-shadow:0 6px 16px rgba(59,51,36,.26)}
+.rail .tab.active{background:#3B3324;color:#FFF6DC;font-weight:700;box-shadow:0 6px 16px rgba(59,51,36,.26)}
 .rail .r-ic{font-size:var(--rail-ic,18px);line-height:1;display:flex;align-items:center;justify-content:center;height:22px}
 .rail .r-tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1180px){ body{--rail-w:98px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:10.5px} }
+@media (max-width:1180px){ body{--rail-w:108px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:12px} }
 /* 좁은 화면 — 화면 아래 가로 바 (가로 스크롤 없이 9칸) */
 @media (max-width:960px){
   .wrap{padding-left:22px !important;padding-right:22px !important;padding-bottom:82px !important}
@@ -3670,7 +3673,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .rail-tools{display:flex;gap:5px;flex:0 0 auto;padding:0 0 8px}
 .rail-tool{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   border:1px solid #EBDCB0;background:#FFF7E2;border-radius:11px;padding:6px 2px;cursor:pointer;
-  font-family:inherit;font-size:10.5px;font-weight:700;color:#6B6049;white-space:nowrap;
+  font-family:inherit;font-size:12px;font-weight:700;color:#4A4338;white-space:nowrap;
   letter-spacing:-.04em;line-height:1;transition:background .12s,border-color .12s,color .12s}
 .rail-tool:hover{background:#FFF0C4;border-color:#E3CF98;color:#3B3324}
 .rail-tool:active{transform:translateY(1px)}
@@ -3681,9 +3684,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .rail{top:16px;bottom:18px;max-height:none;display:flex;flex-direction:column;
     justify-content:space-between;gap:0;padding:8px 7px 9px}
   .rail .tab{flex:1 1 0;min-height:34px}
-  /* v2.9.2 — 헤더는 레일 위쪽 폭까지 쓰고(레일만큼 들여쓰지 않음), 본문 카드만 레일만큼 비켜 앉아요.
+  /* v2.9.2 — 헤더 왼쪽 끝은 본문(.wrap) 카드와 같은 시작선에 섭니다(레일 쪽으로 당기지 않음).
      레일 시작 높이는 layoutRail()이 본문 첫 카드 줄에 맞춰 정합니다. */
-  header.top{margin-left:calc(-1 * (var(--rail-w) + var(--rail-gap)))}
 }
 
 /* v2.9.2 — 점심 줄 시간(12:10 · 13:00)을 위아래 교시와 한 줄에: 교시 줄과 같은 5칸(끝 22px 삭제칸 포함)
@@ -3697,7 +3699,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .wz2-seqdates .wz2-seqinp{flex:1 1 0;min-width:0;width:auto;padding:4px 3px;font-size:11.5px;text-align:center;letter-spacing:-.01em}
 .wz2-seqdates .wz2-cbtn{width:22px;height:22px;font-size:11px;border-radius:7px}
 @media (min-width:961px) and (max-width:1180px){
-  .wrap{padding-left:calc(var(--rail-w) + 34px) !important}
+  /* v2.9.2 — 레일을 조금 넓힌 만큼 간격을 줄여, 본문 시작선은 예전과 같은 자리에 둡니다 */
+  .wrap{padding-left:calc(var(--rail-w) + 24px) !important}
 }
 /* 좁은 화면 — 잠금·설정은 화면 오른쪽 위에 작게, 아래 가로 바는 9칸 그대로 */
 @media (max-width:960px){
@@ -13957,8 +13960,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
      ============================================================ */
   /* v2.9.2 — 레일은 화면 위·아래 끝까지 풀높이(CSS)로 고정합니다.
      예전 판이 남겨 둔 인라인 top·높이만 지워 주고, 폰·세로 화면은 아래 가로 바(CSS)가 맞아요.
-     데스크톱은 헤더 바로 아래 본문 첫 카드와 같은 줄에서 레일이 시작하고,
-     헤더는 레일 왼쪽선에 맞춰 왼쪽으로 펼칩니다. */
+     데스크톱은 헤더 왼쪽 끝도 본문 카드와 같은 시작선에 서고, 레일은 그 카드 윗줄에서 시작합니다. */
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
@@ -13974,13 +13976,6 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if(first){
       var y = first.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
       if(y > 40) rail.style.top = Math.round(y) + "px";
-    }
-    if(top){
-      /* margin-left는 더해지지 않고 덮어쓰이므로, 여백을 0으로 둔 자리에서 재서 레일 왼쪽선까지 당깁니다 */
-      var target = rail.getBoundingClientRect().left;
-      top.style.marginLeft = "0px";
-      var cur = top.getBoundingClientRect().left;
-      top.style.marginLeft = (Math.round((target - cur) * 100) / 100) + "px";
     }
   }
 
