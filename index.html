@@ -3533,7 +3533,9 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   flex:0 0 auto;min-height:var(--rail-tab-h,56px);padding:5px 2px;border:0;border-radius:13px;background:transparent;
   font-size:13px;font-weight:600;color:#4A4338;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
 .rail .tab:hover{background:#FFF7E3;color:#3B3324}
-.rail .tab.active{background:#3B3324;color:#FFF6DC;font-weight:700;box-shadow:0 6px 16px rgba(59,51,36,.26)}
+/* v2.9.3 — 선택한 탭: 검은 먹색 대신 파스텔 옐로우 톤에 맞춘 버터·허니 옐로우 */
+.rail .tab.active{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border:1.5px solid #DFB852;
+  color:#4A3818;font-weight:700;box-shadow:0 2px 8px rgba(180,140,40,.18)}
 .rail .r-ic{font-size:var(--rail-ic,18px);line-height:1;display:flex;align-items:center;justify-content:center;height:22px}
 .rail .r-tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1180px){ body{--rail-w:108px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:12px} }
@@ -3698,9 +3700,12 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .wz2-seqdates{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
 .wz2-seqdates .wz2-seqinp{flex:1 1 0;min-width:0;width:auto;padding:4px 3px;font-size:11.5px;text-align:center;letter-spacing:-.01em}
 .wz2-seqdates .wz2-cbtn{width:22px;height:22px;font-size:11px;border-radius:7px}
-@media (min-width:961px) and (max-width:1180px){
-  /* v2.9.2 — 레일을 조금 넓힌 만큼 간격을 줄여, 본문 시작선은 예전과 같은 자리에 둡니다 */
-  .wrap{padding-left:calc(var(--rail-w) + 24px) !important}
+@media (min-width:961px){
+  /* v2.9.3 — 왼쪽 세로 메뉴 오른쪽 끝 ↔ 본문 카드 시작선 = 22px (1안)
+     레일은 화면 왼쪽 14px 에서 시작하므로 본문은 (14 + 레일폭 + 22)px 에서 시작하면 딱 22px.
+     .wrap 은 max-width 1320px 로 가운데 정렬이라 화면이 넓어지면 좌우 여백((100vw-1320px)/2)이
+     생기므로, 그만큼 왼쪽 여백에서 빼서 어떤 폭에서도 간격이 22px 로 유지되게 합니다. */
+  .wrap{padding-left:max(0px, calc(var(--rail-w) + 36px - max(0px, (100vw - 1320px) / 2))) !important}
 }
 /* 좁은 화면 — 잠금·설정은 화면 오른쪽 위에 작게, 아래 가로 바는 9칸 그대로 */
 @media (max-width:960px){
@@ -3769,6 +3774,16 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .sd-total{margin-left:0;padding-left:0;flex-basis:100%}
   .sd-total .sd-v{font-size:14px}
 }
+
+/* =====================================================================
+   v2.9.3 — 오늘 시간표 시간·삭제 버튼 줄 맞춤
+   ① 교시·점심 시간을 칸 안 왼쪽 정렬 + 숫자 폭 고정(tabular-nums) → 시작선이 1px 도 안 틀어짐
+      (점심 줄은 글자 사이 간격이 inherit 되지 않아 미세하게 밀렸음 → letter-spacing 0 으로 통일)
+   ② 삭제(×) 버튼은 칸 오른쪽 끝에 붙여 모든 교시 줄이 같은 자리
+   ===================================================================== */
+#periods .p-time{text-align:left !important;letter-spacing:0 !important;font-variant-numeric:tabular-nums}
+#periods .lunch-row .p-time{text-align:left !important;letter-spacing:0 !important}
+#periods .period .rowx{justify-self:end;margin-left:auto}
 </style>
 </head>
 <body>
@@ -4050,7 +4065,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
             </div>
             <button class="btn-mini" id="attAddBtn" type="button">＋ 출결 등록</button>
             <button class="btn-mini ghost" id="attCsvBtn" type="button">📥 CSV</button>
-            <button class="btn-mini ghost" id="attPageSizeBtn" type="button" title="한 쪽에 보여 줄 기록 수">10건씩 보기</button>
+            <button class="btn-mini ghost" id="attPageSizeBtn" type="button" title="한 쪽에 보여 줄 기록 수">5건씩 보기</button>
           </div>
         </div>
         <div class="filter-chips" id="attFilters"></div>
@@ -4871,7 +4886,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.9.2</span>
+          <span class="hd-chip blue">v2.9.3</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -7990,8 +8005,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   function saveCalMonth(){
     try{ sessionStorage.setItem("classlog.cal", JSON.stringify({y: attMonth.y, m: attMonth.m})); }catch(e){}
   }
-  /* v2.7.0 — 출결 기록 쪽수 넘기기 (기본 10줄씩 · 전체 보기로 바꿀 수 있어요) */
-  var attPage = 1, attPageSize = 10;
+  /* v2.7.0 — 출결 기록 쪽수 넘기기 (v2.9.3 부터 기본 5줄씩 · 전체 보기로 바꿀 수 있어요) */
+  var attPage = 1, attPageSize = 5;
 
   function allAttendance(){
     var out = [];
@@ -12757,7 +12772,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       renderAtt();
     });
     if($("#attPageSizeBtn")) $("#attPageSizeBtn").addEventListener("click", function(){
-      attPageSize = attPageSize > 0 ? 0 : 10;
+      attPageSize = attPageSize > 0 ? 0 : 5;
       attPage = 1;
       renderAtt();
       toast(attPageSize > 0 ? "한 쪽에 " + attPageSize + "건씩 보여 드려요." : "한 쪽에 전체 기록을 보여 드려요.");
