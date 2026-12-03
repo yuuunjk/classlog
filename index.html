@@ -3503,6 +3503,130 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 @media (max-width:760px){
   .ev-rost{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;gap:3px}
 }
+
+/* =====================================================================
+   v2.9.0 — ① 오른쪽 세로 메뉴  ② 날씨·미세먼지 한 줄  ③ 점심 줄 한 줄
+            ④ 평가 3줄 카드 · 단원 통계  ⑤ 채점표 이름 옆 점수 칸
+   ===================================================================== */
+
+/* ---------- ① 헤더 정리 + 오른쪽 세로 메뉴 (오른손 사용) ---------- */
+.top{grid-template-columns:minmax(0,1fr) max-content !important}
+body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:48px}
+@media (min-width:961px){
+  .wrap{padding-right:calc(var(--rail-w) + var(--rail-gap)) !important}
+}
+.rail{position:fixed;right:14px;top:var(--rail-top);width:var(--rail-w);
+  max-height:calc(100vh - var(--rail-top) - 14px);
+  display:flex;flex-direction:column;gap:2px;padding:8px 7px;
+  background:#FFFDF6;border:1px solid var(--line);border-radius:24px;
+  box-shadow:0 16px 36px rgba(186,146,58,.16);z-index:55;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  flex:0 0 auto;min-height:var(--rail-tab-h,48px);padding:5px 2px;border:0;border-radius:13px;background:transparent;
+  font-size:10.5px;font-weight:700;color:#6B6049;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
+.rail .tab:hover{background:#FFF7E3;color:#3B3324}
+.rail .tab.active{background:#3B3324;color:#FFF6DC;box-shadow:0 6px 16px rgba(59,51,36,.26)}
+.rail .r-ic{font-size:var(--rail-ic,19px);line-height:1}
+.rail .r-tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1180px){ body{--rail-w:98px;--rail-gap:20px;--rail-ic:13.5px;--rail-tab-h:46px} .rail .tab{font-size:10px} }
+/* 좁은 화면 — 화면 아래 가로 바 (가로 스크롤 없이 9칸) */
+@media (max-width:960px){
+  .wrap{padding-right:22px !important;padding-bottom:82px !important}
+  .rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:none;
+    flex-direction:row;align-items:stretch;gap:1px;padding:5px;border-radius:20px;
+    box-shadow:0 10px 26px rgba(186,146,58,.22)}
+  .rail .tab{flex:1 1 0;min-width:0;min-height:46px;height:46px;padding:4px 0;gap:2px;
+    font-size:9.5px;border-radius:12px;letter-spacing:-.05em}
+  .rail .r-ic{font-size:15px}
+  .rail .t-full{display:none}
+  .rail .t-short{display:inline}
+}
+@media (max-width:400px){ .rail .tab{font-size:9px} .rail .r-ic{font-size:15px} }
+
+/* ---------- ② 날씨 · 미세먼지 한 줄 요약 바 ---------- */
+.wxbar{display:flex;align-items:center;gap:9px;min-width:0;background:#FFFDF6;border:1px solid var(--line);
+  border-radius:14px;padding:7px 12px;box-shadow:var(--shadow-sm);
+  font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.wx-ic{font-size:16px;flex:0 0 auto;line-height:1}
+.wx-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;white-space:nowrap}
+.wx-tx b{font-weight:700;color:var(--ink)}
+.wx-tx .wx-t{font-weight:700;color:#8A5A08}
+.wx-tx .wx-mut{color:var(--ink-3);font-weight:600}
+.wx-sep{color:#D8CBAE;font-weight:500;margin:0 2px}
+.wx-air{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12.5px;color:#6B6049;margin-left:6px}
+.wx-air i{width:7px;height:7px;border-radius:50%;background:#C0B49C;flex:0 0 auto}
+.wx-air.good{color:#1F6B42}.wx-air.good i{background:#3E9A63}
+.wx-air.normal{color:#8A6004}.wx-air.normal i{background:#E7B93E}
+.wx-air.bad{color:#9A5A08}.wx-air.bad i{background:#E08A22}
+.wx-air.very{color:#99352E}.wx-air.very i{background:#C0392B}
+@media (max-width:560px){ .wxbar{font-size:12.5px;padding:6px 10px;gap:7px} .wx-air{font-size:11.5px} .wx-tx .wx-mut{display:none} }
+
+/* ---------- ③ 점심 줄 — 다른 교시와 같은 한 줄 · 같은 1px 구분선 ---------- */
+.lunch-row{cursor:pointer;text-align:left;background:transparent;border:1px solid transparent;
+  border-bottom:1px solid #EDE3CE !important;border-radius:10px}
+.lunch-row:hover{background:#FFFCF0;border-color:#F7ECCD;border-bottom-color:#EDE3CE !important}
+.lunch-row .p-no{background:#FFF4D2;font-size:13px}
+.lr-open{display:inline-flex;align-items:center;gap:5px;border:1px solid #F1E2B4;background:#FFFBF0;
+  color:#8A6100;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.lunch-row:hover .lr-open{background:#FFF3CE;border-color:#E5C878}
+.lunch-row .p-time span{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
+.lr-x{display:block;width:18px}
+.lunch-row:last-child{border-bottom:none !important}
+@media (max-width:560px){ .lr-open{padding:3px 9px;font-size:12px} }
+
+/* ---------- ④ 메모 도구 모음 — 좁아져도 잘리지 않고 두 줄로 ---------- */
+.memo-tools{flex-wrap:wrap}
+.memo-tools .tool-seg{flex-wrap:wrap;overflow:visible}
+.memo-tools .tool-right{margin-left:auto}
+
+/* ---------- ⑤ 평가 목록 — 수행 3줄 카드 ---------- */
+.ev-srow.ev-3l{height:auto;min-height:0;padding:7px 9px 8px}
+.ev-srow.ev-3l .l1{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.35}
+.ev-srow.ev-3l .st{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-srow.ev-3l .l2,.ev-srow.ev-3l .l3{display:block;margin-top:3px;font-size:11px;line-height:1.35;
+  font-weight:600;color:#7D7159;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.ev-srow.ev-3l .l2 .k,.ev-srow.ev-3l .l3 .k{color:#A0917A;font-weight:700}
+.ev-srow.ev-3l .l3 b{color:#8A6A15;font-weight:700}
+.ev-srow.ev-3l .gr i{font-style:normal;font-weight:700;margin-left:5px}
+.ev-srow.ev-3l .gr i.g-very{color:#3E2C1A}
+.ev-srow.ev-3l .gr i.g-good{color:#8B6F4E}
+.ev-srow.ev-3l .gr i.g-mid{color:#B79A6E}
+.ev-srow.ev-3l .gr i.g-low{color:#7A6A52}
+.ev-srow.ev-3l.on{background:#FFF6DC}
+
+/* ---------- ⑥ 채점표 — 단원평가는 이름 바로 옆에 점수 칸 ---------- */
+.ev-row.unit-only{grid-template-columns:20px 88px 58px minmax(0,1fr) !important;gap:6px}
+.ev-row.unit-only .ev-nm{overflow:hidden;text-overflow:ellipsis}
+#evFillAll[hidden]{display:none !important}
+
+/* ---------- ⑦ 주간 일지 — 과목명 가운데 정렬 ---------- */
+.wd-subj{align-items:center !important}
+.wd-subj span{text-align:center !important}
+
+/* ---------- ⑨ .hwpx 수행평가 가져오기 ---------- */
+.ev-hx-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.ev-hx-f{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.ev-hx-f select{border:1px solid var(--line);background:#FFFDF6;border-radius:9px;padding:5px 8px;font-family:inherit;font-size:12.5px;color:var(--ink)}
+.ev-hx-sem{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:2px 8px}
+.ev-hx-status{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:2px 0 7px;line-height:1.55}
+.ev-hx-files{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ev-hx-file{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-family:inherit;
+  font-size:11.5px;font-weight:600;color:var(--ink-2);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-hx-file:hover{background:#FFFCF0;border-color:#EFD67A}
+.ev-hx-file.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A5309}
+.ev-hx-list{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.ev-hx-row{display:flex;gap:8px;align-items:flex-start;border:1px solid #F0E4C6;background:#FFFDF6;border-radius:11px;padding:8px 10px;cursor:pointer}
+.ev-hx-row.on{background:#FFFAE8;border-color:#EBCB63}
+.ev-hx-row input{margin:3px 0 0;flex:0 0 auto;accent-color:#E7B93E}
+.ev-hx-row .tx{min-width:0;flex:1 1 auto;display:block}
+.ev-hx-row .t1{display:block;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-hx-row .t2,.ev-hx-row .t3{display:block;font-size:11px;color:#7D7159;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ev-hx-none{font-size:11.5px;color:var(--ink-3);font-weight:600;padding:8px 2px;line-height:1.65}
+
+/* ---------- ⑧ 설정 — 보관본 버튼 줄 ---------- */
+.set-row .right .btn-mini{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3519,38 +3643,25 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
-    <nav class="tabs tabs7 tabs8 tabs9" role="tablist" aria-label="보기 전환">
-      <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button">오늘</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="t-full">출결</span><span class="t-short">출결</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-view="record" type="button">기록</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button">상담</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button">평가</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="info" type="button">정보</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="check" type="button">체크리스트</button>
-    </nav>
     <div class="top-right">
-      <button class="btn-soft" id="backupBtn" type="button" title="자동 백업 주기 바꾸기 · 지금 백업" aria-haspopup="true" aria-expanded="false" aria-controls="backupPop">☁️ <span class="lbl" id="backupLbl">자동 백업 1시간</span></button>
-      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒</button>
+      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒 <span class="lbl">잠금</span></button>
       <button class="btn-soft" id="settingsBtn" type="button" aria-label="설정">⚙️ <span class="lbl">설정</span></button>
     </div>
   </header>
 
-  <!-- 헤더 ☁️ 자동 백업 — 주기 바꾸기 · 지금 백업 -->
-  <div class="pop" id="backupPop" role="dialog" aria-label="자동 백업 설정" hidden>
-    <div class="pop-h">☁️ 자동 백업</div>
-    <div class="pop-row" id="backupChoices">
-      <button type="button" data-ms="1800000">30분</button>
-      <button type="button" data-ms="3600000">1시간</button>
-      <button type="button" data-ms="7200000">2시간</button>
-      <button type="button" data-ms="10800000">3시간</button>
-    </div>
-    <div class="pop-foot">
-      <button class="pop-now" id="backupNowBtn" type="button">☁️ 지금 백업</button>
-      <span class="pop-note" id="backupPopNote">마지막 —</span>
-    </div>
-  </div>
+  <!-- v2.9.0 — 오른손으로 쓰기 편한 오른쪽 세로 메뉴 (헤더 아래 본문 시작선부터) -->
+  <nav class="rail" id="rail" role="tablist" aria-label="보기 전환">
+    <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button"><span class="r-ic">📋</span><span class="r-tx">오늘</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="r-ic">📅</span><span class="r-tx"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="r-ic">👥</span><span class="r-tx">출결</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="students" type="button"><span class="r-ic">🎓</span><span class="r-tx"><span class="t-full">학생기초자료</span><span class="t-short">기초자료</span></span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="record" type="button"><span class="r-ic">🖍️</span><span class="r-tx">기록</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="counsel" type="button"><span class="r-ic">💬</span><span class="r-tx">상담</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button"><span class="r-ic">📊</span><span class="r-tx">평가</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="info" type="button"><span class="r-ic">📚</span><span class="r-tx">교무자료</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="check" type="button"><span class="r-ic">✅</span><span class="r-tx"><span class="t-full">체크리스트</span><span class="t-short">체크</span></span></button>
+  </nav>
+  <span id="backupLbl" hidden></span>
 
   <div class="demo-bar" id="demoBar" hidden>
     <span id="demoBarText">🌼 지금은 예시 학급으로 둘러보는 중이에요</span>
@@ -3582,6 +3693,12 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
             </div>
           </div>
         </section>
+
+        <!-- v2.9.0 ② 날씨 · 미세먼지 한 줄 요약 (Open-Meteo · 학교/잠원동 기준) -->
+        <div class="wxbar" id="wxBar" role="status" aria-live="polite">
+          <span class="wx-ic" aria-hidden="true">🌤️</span>
+          <span class="wx-tx" id="wxText">오늘 날씨를 불러오는 중…</span>
+        </div>
 
         <section class="card sched-card">
           <div class="card-head">
@@ -3712,7 +3829,6 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
           <div class="tag-strip" id="memoTagStrip">
             <span class="tag-lbl">🔖 학생 태그</span>
             <span id="memoTags" style="display:flex;gap:4px;flex-wrap:wrap"></span>
-            <button class="link-btn" id="tagToCounsel" type="button">상담기록에서 보기 ›</button>
             <button class="link-btn" id="tagToRecord" type="button">누가기록에서 보기 ›</button>
           </div>
         </section>
@@ -3752,10 +3868,6 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
         </div>
         <div class="cal" id="monthCal"></div>
         <div class="week-foot" style="margin-top:9px">
-          <div class="mini">
-            <span><i class="cd att"></i>출석</span><span><i class="cd late"></i>지각</span>
-            <span><i class="cd early"></i>조퇴</span><span><i class="cd abs"></i>결석</span><span><i class="cd field"></i>체험</span>
-          </div>
           <div><i class="dow-ev"></i>표시는 업무 캘린더 학사일정</div>
         </div>
       </section>
@@ -4055,6 +4167,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       </div>
       <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
       <span class="ev-toolright">
+        <button class="btn-mini ghost" id="evHwpxBtn" type="button" title="드라이브의 수행평가 계획 .hwpx 표를 읽어 수행평가 목록을 만듭니다">📄 .hwpx 수행평가</button>
         <button class="btn-mini ghost" id="evMissBtn" type="button" title="이 학기에서 아직 채점하지 않은 평가를 학생별로 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
         <button class="btn-mini ghost" id="evSubjManage" type="button">✏️ 과목 수정</button>
         <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
@@ -4080,6 +4193,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
               <h3 id="evTitle">—</h3>
             </div>
             <div class="ev-dacts">
+              <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
+              <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
           </div>
@@ -4091,10 +4206,6 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
             </div>
             <div class="ev-dist" id="evDist"></div>
             <div class="ev-stats" id="evStats"></div>
-            <div class="ev-tools">
-              <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
-              <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
-            </div>
           </div>
 
           <div class="ev-rostwrap">
@@ -4438,6 +4549,14 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
         <button class="st-tab" type="button" role="tab" aria-selected="false" data-pane="misc">💾 백업·관리</button>
       </div>
       <div class="st-pane on" data-pane="lock">
+<div class="set-sec">🏫 학급</div>
+      <div class="set-row">
+        <div class="lb">학급 이름<small>헤더 배지와 잠금 화면·보관본에 이 이름이 쓰여요 (예: 6학년 2반)</small></div>
+        <div class="right">
+          <input id="stClassName" type="text" maxlength="20" placeholder="6학년 2반" style="width:min(150px,44vw)" aria-label="학급 이름">
+          <button class="btn-mini" id="stClassNameSave" type="button">저장</button>
+        </div>
+      </div>
 <div class="set-sec">🔐 잠금</div>
       <div class="set-row">
         <div class="lb">앱 전체 잠금<small>앱을 열거나 자동 잠금 시간이 지나면 전체 화면을 잠가요</small></div>
@@ -4565,11 +4684,30 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
           <span class="hd-chip blue">localStorage</span>
         </div>
       </div>
+        <div class="set-sec">📦 만년 일지 · 학년도 마감</div>
+      <div class="set-row">
+        <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 나중에 앱이 바뀌어도 그대로 열리고 인쇄돼요</small></div>
+        <div class="right">
+          <button class="btn-mini" id="stArchiveHtml" type="button">📦 학년도 마감 · 영구 보관본(.html) 내보내기</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="lb">원본 백업(JSON)<small>기록 전체를 .json 파일 하나로 보관해요</small></div>
+        <div class="right">
+          <button class="btn-mini ghost" id="stJsonOut" type="button">🗄️ JSON 원본 내려받기</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="lb">새 학년도 시작<small>학생·출결·일지·평가를 바우고 학급 이름·과목·서식은 그대로 둔어요</small></div>
+        <div class="right">
+          <button class="btn-mini ghost" id="stNewYear" type="button">🌱 새 학년도 시작(초기화)</button>
+        </div>
+      </div>
         <div class="set-sec">🔄 앱 업데이트</div>
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.8.4</span>
+          <span class="hd-chip blue">v2.9.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -4705,11 +4843,38 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       </div>
       <div class="field"><label>과목</label><select id="evmSubject" aria-label="평가 과목"></select></div>
       <div class="field"><label>평가명</label><input id="evmName" type="text" maxlength="40" placeholder="예: 5단원 평면도형의 넓이" aria-label="평가명"></div>
+      <div class="field" id="evmContentF" hidden><label>평가 내용 <small style="font-weight:600;color:#B0A288">수행평가 카드 2줄째</small></label><input id="evmContent" type="text" maxlength="90" placeholder="예: 추정에 맞는 근거를 들어 토의하기" aria-label="평가 내용"></div>
+      <div class="field" id="evmMethodF" hidden><label>평가 방법 <small style="font-weight:600;color:#B0A288">수행평가 카드 3줄째</small></label><input id="evmMethod" type="text" maxlength="40" placeholder="예: 토의 관찰" aria-label="평가 방법"></div>
       <div class="field"><label>날짜</label><input id="evmDate" type="date" aria-label="평가 날짜"></div>
     </div>
     <div class="mfoot">
       <button class="btn-ghost" id="evmCancel" type="button">취소</button>
       <button class="btn-primary" id="evmSave" type="button">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 수행평가 계획 .hwpx 가져오기 (v2.9.0) ================= -->
+<div class="modal" id="evHwpxModal" aria-hidden="true">
+  <div class="mcard" style="width:min(660px,100%)" role="dialog" aria-modal="true" aria-labelledby="evhTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#EFF4FB,#D7E4F3)">📄</div>
+      <div><h2 id="evhTitle">수행평가 계획 .hwpx</h2><p>드라이브 폴더의 한글 파일에서 평가 항목을 읽어요</p></div>
+      <button class="mx" id="evHwpxClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody ev-form">
+      <div class="ev-hx-top">
+        <label class="ev-hx-f">과목 <select id="evHwpxSubj" aria-label="평가 과목"></select></label>
+        <span class="ev-hx-sem" id="evHwpxSem">2학기</span>
+        <button class="btn-mini ghost" id="evHwpxReload" type="button">↻ 목록 다시</button>
+      </div>
+      <div class="ev-hx-status" id="evHwpxStatus">드라이브 폴더를 읽는 중…</div>
+      <div class="ev-hx-files" id="evHwpxFiles"></div>
+      <div class="ev-hx-list" id="evHwpxList"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="evHwpxCancel" type="button">닫기</button>
+      <button class="btn-primary" id="evHwpxAdd" type="button">선택한 0개 등록</button>
     </div>
   </div>
 </div>
@@ -6227,6 +6392,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       airCache[key] = {state:"error", at:Date.now()};
     }).then(function(){
       paintLunchRow();
+      paintWxBar();
       if($("#lunchModal") && $("#lunchModal").classList.contains("open")) renderLunchModal();
     });
   }
@@ -6245,13 +6411,90 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     '</span>';
   }
 
-  /* ---------- 점심 줄 (4·5교시 사이) ---------- */
+  /* ============================================================
+     v2.9.0 ② 날씨 · 미세먼지 한 줄 요약 바 (출결 현황 · 오늘 시간표 사이)
+     ------------------------------------------------------------
+     · Open-Meteo forecast API — 무료·인증키 없음·CORS 허용
+     · 지역은 미세먼지와 같은 airRegion() (학교 주소 → 시·군·구, 없으면 서울 서초구)
+     · 지금 기온 · 최고/최저 · 하늘 상태 + 미세/초미세 등급을 한 줄로
+     ============================================================ */
+  var wxCache = {};   /* 'lat,lon' → {loading|state, temp, feels, code, hi, lo, at} */
+  var WMO_WORD = {0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"안개",
+    51:"이슬비",53:"이슬비",55:"이슬비",56:"어는 이슬비",57:"어는 이슬비",
+    61:"비",63:"비",65:"강한 비",66:"어는 비",67:"어는 비",71:"눈",73:"눈",75:"많은 눈",77:"싸락눈",
+    80:"소나기",81:"소나기",82:"강한 소나기",85:"소낙눈",86:"소낙눈",95:"뇌우",96:"뇌우",99:"뇌우"};
+  function wxIcon(code){
+    if(code == null) return "🌤️";
+    var c = Number(code);
+    if(c >= 95) return "⛈️";
+    if(c >= 71 && c <= 86) return "🌨️";
+    if(c >= 51 && c <= 67) return "🌧️";
+    if(c === 45 || c === 48) return "🌫️";
+    if(c === 3) return "☁️";
+    if(c === 1 || c === 2) return "⛅";
+    return "☀️";
+  }
+  function wxRound(v){ return (v == null || isNaN(v)) ? null : Math.round(Number(v)); }
+  function loadWx(force){
+    var host = $("#wxText");
+    if(!host) return;
+    var r = airRegion(), key = airKey(r), cur = wxCache[key];
+    if(cur && !force && (cur.loading || (cur.at && Date.now() - cur.at < 600000))) return;
+    wxCache[key] = {loading:true};
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + Number(r.lat).toFixed(4) +
+      "&longitude=" + Number(r.lon).toFixed(4) +
+      "&current=temperature_2m,apparent_temperature,weather_code" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Asia%2FSeoul&forecast_days=1";
+    fetch(url).then(function(res){ return res.json(); }).then(function(j){
+      var c = (j && j.current) || {}, d = (j && j.daily) || {};
+      var hi = (d.temperature_2m_max && d.temperature_2m_max[0] != null) ? Number(d.temperature_2m_max[0]) : null;
+      var lo = (d.temperature_2m_min && d.temperature_2m_min[0] != null) ? Number(d.temperature_2m_min[0]) : null;
+      var pop = (d.precipitation_probability_max && d.precipitation_probability_max[0] != null) ? Number(d.precipitation_probability_max[0]) : null;
+      wxCache[key] = {state:"ok", temp:(c.temperature_2m == null ? null : Number(c.temperature_2m)),
+        feels:(c.apparent_temperature == null ? null : Number(c.apparent_temperature)),
+        code:(c.weather_code == null ? null : Number(c.weather_code)),
+        hi:hi, lo:lo, pop:pop, at:Date.now()};
+    }).catch(function(){
+      wxCache[key] = {state:"error", at:Date.now()};
+    }).then(paintWxBar);
+  }
+  function paintWxBar(){
+    var host = $("#wxText"), ic = $("#wxBar .wx-ic");
+    if(!host) return;
+    var r = airRegion(), cur = wxCache[airKey(r)], a = airCache[airKey(r)];
+    var h = '<b>' + esc(r.label) + '</b>';
+    if(cur && cur.state === "ok" && cur.temp != null){
+      var word = WMO_WORD[cur.code] || "";
+      h += ' <span class="wx-t">' + wxRound(cur.temp) + '℃</span>' +
+        (cur.hi != null && cur.lo != null ? ' <span class="wx-mut">(최고 ' + wxRound(cur.hi) + '° / 최저 ' + wxRound(cur.lo) + '°)</span>' : '') +
+        (word ? ' <span class="wx-sep">·</span> ' + word : '') +
+        (cur.pop != null && cur.pop >= 30 ? ' <span class="wx-mut">☂ ' + wxRound(cur.pop) + '%</span>' : '');
+      if(ic) ic.textContent = wxIcon(cur.code);
+    } else if(cur && cur.state === "error"){
+      h += ' <span class="wx-mut">날씨 정보를 못 불러왔어요</span>';
+      if(ic) ic.textContent = "🌤️";
+    } else {
+      h += ' <span class="wx-mut">날씨 확인 중…</span>';
+    }
+    if(a && a.state === "ok"){
+      var g1 = pmGrade("pm10", a.pm10), g2 = pmGrade("pm25", a.pm25);
+      h += ' <span class="wx-sep">·</span>' +
+        '<span class="wx-air ' + g1.cls + '" title="미세먼지 PM10 ' + (a.pm10 == null ? "—" : Math.round(a.pm10)) + ' ㎍/㎥"><i></i>미세 ' + g1.word + '</span>' +
+        '<span class="wx-air ' + g2.cls + '" title="초미세먼지 PM2.5 ' + (a.pm25 == null ? "—" : Math.round(a.pm25)) + ' ㎍/㎥"><i></i>초미세 ' + g2.word + '</span>';
+    } else if(a && a.state === "error"){
+      h += ' <span class="wx-sep">·</span><span class="wx-mut">미세 정보 없음</span>';
+    }
+    host.innerHTML = h;
+  }
+
+  /* ---------- 점심 줄 (4·5교시 사이) — 다른 교시와 같은 한 줄 ---------- */
   function lunchTime(){
     var rec = dayOf(TODAY_ISO);
     var ps = rec ? normPeriods(rec.periods) : [];
     var a = "", b = "";
     ps.forEach(function(p){ if(p.p === 4 && p.t2) a = p.t2; if(p.p === 5 && p.t1) b = p.t1; });
-    return (a || "12:10") + "~" + (b || "13:00");
+    return {t1:a || "12:10", t2:b || "13:00"};
   }
   function mealWarnList(){
     var data = mealData();
@@ -6282,10 +6525,13 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       '<b>⚠️ 알레르기 ' + w.nos.length + '명</b><span class="lr-al-d"> · ' + esc(names) + '</span></span>';
   }
   function lunchRowHtml(){
-    return '<span class="lr-ic" aria-hidden="true">🍱</span>' +
-      '<span class="lr-lbl">점심</span>' +
-      '<span class="lr-mid">' + lunchSummaryHtml() + airBadgeHtml() + '</span>' +
-      '<span class="lr-time">' + esc(lunchTime()) + '</span>' +
+    var t = lunchTime();
+    /* v2.9.0 ① 점심 줄은 ‘오늘 급식 보기’ 하나만 — 알레르기·미세먼지 딱지는 줄에서 빼고 팝업에만 둡니다.
+       시간은 다른 교시처럼 두 줄(시작/끝)로, 구분선도 같은 1px 실선 하나로 맞춥니다. */
+    return '<span class="p-no" aria-hidden="true" style="font-size:13px">🍱</span>' +
+      '<span class="p-subwrap"><span class="p-sub">점심</span></span>' +
+      '<span class="lr-open">오늘 급식 보기</span>' +
+      '<span class="p-time"><span>' + esc(t.t1) + '</span><span>' + esc(t.t2) + '</span></span>' +
       '<span class="lr-x" aria-hidden="true"></span>';
   }
   function paintLunchRow(){
@@ -6296,7 +6542,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   function refreshLunch(){
     if(!mealIsDemo() && !mealCache[TODAY_ISO]) loadMealDay(TODAY_ISO);
     loadAir();
+    loadWx();
     paintLunchRow();
+    paintWxBar();
   }
 
   /* ---------- 오늘 급식 & 알레르기 팝업 ---------- */
@@ -6434,12 +6682,14 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     };
     save();
     mealCache = {};
-    airCache = {}; airGeo = {}; airBusy = {};
+    airCache = {}; airGeo = {}; airBusy = {}; wxCache = {};
     renderSchoolSettings();
     if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = true;
     paintLunchRow();
+    paintWxBar();
     loadMealDay(TODAY_ISO, true);
     loadAir(true);
+    loadWx(true);
     toast("🍱 " + DB.settings.school.name + " 급식을 연결했어요");
   }
 
@@ -6461,7 +6711,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     var rec = dayOf(TODAY_ISO);
     var ps = rec ? normPeriods(rec.periods) : [];
     var selNo = (typeof memo === "object" && memo) ? Number(memo.pno) : 0;
-    var lunchHtml = '<button class="lunch-row" id="lunchRow" type="button" aria-label="오늘 급식 · 알레르기 · 미세먼지 보기">' + lunchRowHtml() + '</button>';
+    var lunchHtml = '<button class="period lunch-row" id="lunchRow" type="button" aria-label="오늘 급식 보기">' + lunchRowHtml() + '</button>';
     if(!ps.length){
       $("#periods").innerHTML = '<div class="dm-empty">시간표가 비어 있어요 · <b>📥 자동 채우기</b> 또는 <b>＋ 교시</b>로 넣어 주세요.</div>' + lunchHtml;
       $("#periods").classList.remove("past-all");
@@ -7307,22 +7557,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       var rec = dayOf(key);
       var isSchool = wd !== 0 && wd !== 6;
       var inner = '<span class="dn">' + dt.getDate() + '</span>';
-      /* v2.7.9 — 월간 일지는 시간표(N교시)·할 일(🔔)·알림장(📢)·메모 대신
-         출결 요약과 업무 캘린더 학사일정만 보여 줍니다 */
-      if(isSchool && rec){
-        var c = attCounts(key);
-        var marks = ["late","early","abs","field"].filter(function(k){ return c[k] > 0; });
-        inner += '<div class="attrow"><span class="dots">';
-        if(!marks.length){ inner += '<i class="att"></i>'; }
-        else { marks.forEach(function(k){ for(var n=0;n<c[k];n++) inner += '<i class="' + k + '"></i>'; }); }
-        inner += '</span><span class="cnt' + (marks.length ? " warn" : "") + '">출 ' + (DB.students.length - c.abs) + '</span></div>';
-      } else if(isSchool && key > TODAY_ISO){
-        inner += '<span class="dsum">예정</span>';
-      } else if(isSchool){
-        inner += '<span class="dsum">일지 없음</span>';
-      } else {
-        inner += '<span class="dsum">휴일</span>';
-      }
+      /* v2.9.0 ⑪ 월간 일지 — 날짜 칸에는 출결 요람·배지를 두지 않고
+         학사일정만 보여 줍니다. 날짜를 누르면 그날 일지 팝업이 열려요. */
       /* 그 날 학사일정 — 칸 높이를 지키려고 두 개까지만, 넘으면 ‘+N개 더’ (v2.7.11)
          · 누르면 날짜 팝업에 그 날 일정이 전부 나옵니다 */
       var dayEvs = eventsOn(key);
@@ -8806,13 +9042,22 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       else if(sc != null){ graded++; }
       if(sc != null) scores.push(sc);
     });
-    var avg = null, hi = null, lo = null;
+    var avg = null, hi = null, lo = null, mode = null;
     if(scores.length){
       avg = scores.reduce(function(a, b){ return a + b; }, 0) / scores.length;
       hi = Math.max.apply(null, scores);
       lo = Math.min.apply(null, scores);
+      /* v2.9.0 ⑤ 가장 많은 인원이 속한 점수대(10점 단위) — 동률이면 높은 구간 */
+      var bands = {};
+      scores.forEach(function(sc){
+        var b = Math.min(100, Math.floor(Number(sc) / 10) * 10);
+        bands[b] = (bands[b] || 0) + 1;
+      });
+      Object.keys(bands).map(Number).sort(function(a, b){ return b - a; }).forEach(function(b){
+        if(!mode || bands[b] > mode.n) mode = {band:b, n:bands[b], label:(b >= 100 ? "100점" : b + "점대")};
+      });
     }
-    return {total:total, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo,
+    return {total:total, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo, mode:mode, scores:scores,
             pct: total ? Math.round(graded / total * 1000) / 10 : 0};
   }
 
@@ -8898,14 +9143,32 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   }
 
   function evCardHtml(r){
-    var t = evTotals(r);
+    var t = evTotals(r), perf = evIsPerf(r);
     var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—";
-    return '<button type="button" class="ev-srow' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
-      '<span class="wrap-line"><span class="ev-bdg ' + ((r.type || "unit") === "perf" ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
-        '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span>' +
-        '<span class="sm">' + esc(date) + ' · ' + t.graded + '/' + t.total + '</span></span>' +
-      '<span class="sb"><i style="width:' + Math.min(100, t.pct) + '%"></i></span>' +
-    '</button>';
+    var l1 = '<span class="l1"><span class="ev-bdg ' + (perf ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
+      '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span></span>';
+    var body;
+    if(perf){
+      /* v2.9.0 ⑦ 수행평가는 줄바꿈 없는 3줄 카드 — [수행] 단원명 / 내용 / 방법·인원·등급비율 */
+      var pcts = EVAL_GRADES.map(function(G){
+        var c = t.counts[G.k] || 0;
+        var pc = t.total ? Math.round(c / t.total * 100) : 0;
+        return '<i class="g-' + G.k + '">' + G.mark + ' ' + pc + '%</i>';
+      }).join("");
+      body = '<span class="l2"><span class="k">내용</span> ' + esc(r.content || "—") + '</span>' +
+        '<span class="l3"><span class="k">방법</span> ' + esc(r.method || "—") + ' <span class="k">·</span> ' +
+          t.graded + '/' + t.total + '명 <span class="k">·</span><span class="gr">' + pcts + '</span></span>';
+    } else {
+      /* ⑤ 단원평가는 등급 배지 없이 — 평균 점수(또는 개수)와 최다 구간만 */
+      body = '<span class="l2">' +
+        (t.avg != null ? '<b>평균 ' + (Math.round(t.avg * 10) / 10) + '점</b>' : '<b>' + t.graded + '/' + t.total + '명</b>' +
+          '<span class="k"> · 점수 칸을 채우면 평균이 나와요</span>') +
+        (t.mode ? ' <span class="k">·</span> 최다 구간 <b>' + esc(t.mode.label) + '(' + t.mode.n + '명)</b>' : '') +
+        '</span>' +
+        '<span class="l3"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 채점 ' + t.graded + '/' + t.total + '명</span>';
+    }
+    return '<button type="button" class="ev-srow ev-3l' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
+      l1 + body + '</button>';
   }
 
   function refreshEvCard(r){
@@ -8913,14 +9176,10 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     var el = null;
     $$("#evCards [data-evc]").forEach(function(b){ if(String(b.dataset.evc) === String(r.id)) el = b; });
     if(!el) return;
-    var t = evTotals(r);
-    var sm = el.querySelector(".sm");
-    if(sm){
-      var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "—";
-      sm.textContent = date + " · " + t.graded + "/" + t.total;
-    }
-    var bar = el.querySelector(".sb i");
-    if(bar) bar.style.width = Math.min(100, t.pct) + "%";
+    var tmp = document.createElement("div");
+    tmp.innerHTML = evCardHtml(r);
+    var fresh = tmp.firstElementChild;
+    if(fresh && el.parentNode) el.parentNode.replaceChild(fresh, el);
   }
 
   function renderEvalDetail(){
@@ -8969,6 +9228,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     if($("#evLegendRt")) $("#evLegendRt").hidden = !evIsPerf(r);
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = evIsPerf(r) ? "inline-flex" : "none";
+    if($("#evFillAll")) $("#evFillAll").hidden = !evIsPerf(r);
     if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = evIsPerf(r) ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
@@ -8997,10 +9257,13 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       $("#evStats").innerHTML = (t.avg != null
         ? '<span class="ev-stat">평균<b>' + (Math.round(t.avg * 10) / 10) + '</b></span>' +
           '<span class="ev-stat">최고<b>' + t.hi + '</b></span>' +
-          '<span class="ev-stat">최저<b>' + t.lo + '</b></span>'
+          '<span class="ev-stat">최저<b>' + t.lo + '</b></span>' +
+          (t.mode ? '<span class="ev-stat">최다 구간<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
         : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>') +
         '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
     }
+    /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
+    if($("#evFillAll")) $("#evFillAll").hidden = !isPerfEval;
   }
 
   function evRowHtml(r, st){
@@ -9078,6 +9341,10 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    /* v2.9.0 ⑦ 평가 내용·방법 칸은 수행평가일 때만 */
+    var perf = evModal.type === "perf";
+    if($("#evmContentF")) $("#evmContentF").hidden = !perf;
+    if($("#evmMethodF")) $("#evmMethodF").hidden = !perf;
   }
   function openEvModal(){
     var subs = evalSubjects();
@@ -9085,6 +9352,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     evModal.type = (evType === "all" ? "unit" : evType);
     evModal.subject = (evSubjFilter !== "all" ? evSubjFilter : (subs[0] || ""));
     if($("#evmName")) $("#evmName").value = "";
+    if($("#evmContent")) $("#evmContent").value = "";
+    if($("#evmMethod")) $("#evmMethod").value = "";
     if($("#evmDate")) $("#evmDate").value = TODAY_ISO;
     if($("#evmSubject")){
       $("#evmSubject").innerHTML = subs.length
@@ -9106,6 +9375,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       type:(evModal.type || "unit"),
       subject:subj,
       title:name,
+      content:(evModal.type === "perf" && $("#evmContent") ? String($("#evmContent").value || "").trim() : ""),
+      method:(evModal.type === "perf" && $("#evmMethod") ? String($("#evmMethod").value || "").trim() : ""),
       date:(($("#evmDate") && $("#evmDate").value) || TODAY_ISO),
       grades:{}, scores:{}, madeAt:Date.now()
     };
@@ -9210,6 +9481,202 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 400);
     toast("📥 나이스에 올릴 수 있는 엑셀(CSV)로 내려받았어요");
+  }
+
+  /* ============================================================
+     v2.9.0 ⑦ 구글 드라이브 .hwpx 수행평가 계획 → 수행평가 목록 자동 생성
+     ------------------------------------------------------------
+     · Apps Script action=evalfiles  : 폴더의 .hwpx 목록 (이름에 ‘평가’ 먼저)
+       action=evalhwpx&id=...        : 고른 파일의 표(행·칸 글자)를 돌려줌
+     · 예전 배포본이면 action=files / timetable 로 대신 읽습니다(자동 대체).
+     · 표에서 단원(영역)·내용·방법 열을 찾아 3줄 카드에 그대로 넣어요.
+     ============================================================ */
+  var evHwpx = {files:null, file:null, items:[], sel:{}, subj:"", busy:false};
+
+  function evhStatus(msg){ if($("#evHwpxStatus")) $("#evHwpxStatus").innerHTML = msg; }
+  function evhNorm(s){ return String(s == null ? "" : s).replace(/\s+/g, "").replace(/[.,·:;]/g, ""); }
+  function evhFindCol(cells, re){
+    for(var i = 0; i < cells.length; i++){ if(re.test(evhNorm(cells[i]))) return i; }
+    return -1;
+  }
+  /* 표 여러 개 중 수행평가 계획다운 표(단원·내용·방법 머리글)를 찾아 항목을 뽑습니다 */
+  function evhParseTables(tables){
+    var out = [], seen = {};
+    (tables || []).forEach(function(tb){
+      var rows = (tb && tb.rows) || [];
+      if(rows.length < 2) return;
+      var hIdx = -1, col = {u:-1, c:-1, m:-1, basis:-1};
+      for(var i = 0; i < Math.min(6, rows.length); i++){
+        var r = rows[i] || [];
+        var u = evhFindCol(r, /^(단원|영역|제재|주제|대단원|소단원)/);
+        var c = evhFindCol(r, /(평가내용|평가요소|내용|평가기준)/);
+        var m = evhFindCol(r, /(평가방법|방법|평가유형|유형)/);
+        if(u >= 0 && (c >= 0 || m >= 0)){ hIdx = i; col = {u:u, c:c, m:m}; break; }
+      }
+      var start = hIdx >= 0 ? hIdx + 1 : 0;
+      for(var k = start; k < rows.length; k++){
+        var cells = rows[k] || [];
+        if(!cells.length) continue;
+        var unit = col.u >= 0 ? cleanCell(cells[col.u]) : "";
+        var content = col.c >= 0 ? cleanCell(cells[col.c]) : "";
+        var method = col.m >= 0 ? cleanCell(cells[col.m]) : "";
+        if(hIdx < 0){
+          /* 머리글이 없으면 — 단원이 든 칸·긴 글(내용)·짧은 방법 낱말로 추정 */
+          var all = cells.map(cleanCell);
+          unit = all.filter(function(x){ return /단원|영역|제재/.test(x); })[0] || "";
+          method = all.filter(function(x){ return /^(관찰|발표|토의|토론|실기|산출물|포트폴리오|글쓰기|보고서|면담|자기평가|동료평가|체크리스트)$/.test(x); })[0] || "";
+          var longest = all.slice().sort(function(a, b){ return b.length - a.length; })[0] || "";
+          content = longest !== unit && longest !== method ? longest : "";
+        }
+        unit = String(unit || "").replace(/\s+/g, " ").trim();
+        content = String(content || "").replace(/\s+/g, " ").trim();
+        method = String(method || "").replace(/\s+/g, " ").trim();
+        if(!unit || !content) continue;
+        if(/^(단원|영역|내용|방법|평가내용|평가방법|구분|순서|번호)$/.test(evhNorm(unit))) continue;
+        if(content.length < 4) continue;
+        var title = unit;
+        if(!/단원/.test(title) && /^\d+/.test(title)) title = title + "단원";
+        var key = evhNorm(title + "|" + content);
+        if(seen[key]) continue;
+        seen[key] = 1;
+        out.push({title:title, content:content, method:method});
+      }
+    });
+    return out.slice(0, 40);
+  }
+  function evhRenderFiles(){
+    var files = evHwpx.files || [];
+    if($("#evHwpxFiles")){
+      $("#evHwpxFiles").innerHTML = files.map(function(f, i){
+        var on = evHwpx.file && evHwpx.file.id === f.id;
+        return '<button type="button" class="ev-hx-file' + (on ? " on" : "") + '" data-evhf="' + i + '" title="' + esc(f.name) + '">📄 ' + esc(f.name.replace(/\.hwpx$/i, "")) + '</button>';
+      }).join("");
+    }
+  }
+  function evhRenderList(){
+    var host = $("#evHwpxList");
+    if(!host) return;
+    var items = evHwpx.items || [];
+    if(!items.length){
+      host.innerHTML = '<div class="ev-hx-none">읽은 평가 항목이 없어요 · 표에 <b>단원 · 평가 내용 · 평가 방법</b> 칸이 있는 .hwpx 를 골라 주세요.</div>';
+    } else {
+      host.innerHTML = items.map(function(it, i){
+        var on = !!evHwpx.sel[i];
+        return '<label class="ev-hx-row' + (on ? " on" : "") + '"><input type="checkbox" data-evhs="' + i + '"' + (on ? " checked" : "") + '>' +
+          '<span class="tx"><span class="t1">[수행] ' + esc(it.title) + '</span>' +
+          '<span class="t2">내용: ' + esc(it.content) + '</span>' +
+          '<span class="t3">방법: ' + esc(it.method || "—") + '</span></span></label>';
+      }).join("");
+    }
+    var n = Object.keys(evHwpx.sel).filter(function(k){ return evHwpx.sel[k]; }).length;
+    if($("#evHwpxAdd")){ $("#evHwpxAdd").textContent = "선택한 " + n + "개 등록"; $("#evHwpxAdd").disabled = !n; }
+  }
+  function evhLoadFile(id, name){
+    if(evHwpx.busy) return;
+    evHwpx.busy = true;
+    evHwpx.file = {id:id, name:name || ""};
+    evhRenderFiles();
+    evhStatus("‘" + esc(name || "파일") + "’ 표를 읽는 중…");
+    var cb = "__classlogEvh" + (++sheetSeq);
+    var base = sheetUrl() + (sheetUrl().indexOf("?") >= 0 ? "&" : "?") + "action=evalhwpx&id=" + encodeURIComponent(id) + "&callback=" + cb;
+    jsonpGet(base, cb, function(d){
+      if(d && d.ok === false && /unknown action/i.test(String(d.error || ""))){
+        /* 예전 배포본 — timetable 액션이 같은 파일의 표를 돌려줍니다 */
+        var cb2 = "__classlogEvh" + (++sheetSeq);
+        var base2 = sheetUrl() + (sheetUrl().indexOf("?") >= 0 ? "&" : "?") + "action=timetable&id=" + encodeURIComponent(id) + "&callback=" + cb2;
+        jsonpGet(base2, cb2, function(d2){
+          evHwpx.busy = false;
+          if(!d2 || d2.ok === false){ evhStatus("⚠️ " + esc((d2 && d2.error) || "표를 읽지 못했어요")); return; }
+          evhUseTables(d2.tables || []);
+        });
+        return;
+      }
+      evHwpx.busy = false;
+      if(!d || d.ok === false){ evhStatus("⚠️ " + esc((d && d.error) || "표를 읽지 못했어요")); return; }
+      evhUseTables(d.tables || []);
+    });
+  }
+  function evhUseTables(tables){
+    var items = evhParseTables(tables);
+    /* 이미 등록한 평가와 같은 항목은 빼고 보여 줍니다 */
+    var have = {};
+    evals().forEach(function(r){ if(r) have[evhNorm((r.title || "") + "|" + (r.content || ""))] = 1; });
+    items = items.filter(function(it){ return !have[evhNorm(it.title + "|" + it.content)]; });
+    evHwpx.items = items;
+    evHwpx.sel = {};
+    items.forEach(function(_, i){ evHwpx.sel[i] = true; });
+    evhStatus(items.length ? "표에서 <b>" + items.length + "개</b>를 찾았어요 · 등록할 항목을 골라 주세요" : "새로 추가할 수행평가 항목이 없어요");
+    evhRenderList();
+  }
+  function evhListFiles(){
+    if(!sheetUrl()){ evhStatus("⚙️ 설정 → 📄 구글 시트 연동에 웹앱 주소를 넣어 주세요"); return; }
+    evHwpx.files = null; evHwpx.items = []; evHwpx.sel = {};
+    evhStatus("드라이브 폴더를 읽는 중…");
+    evhRenderList();
+    var cb = "__classlogEvf" + (++sheetSeq);
+    var base = sheetUrl() + (sheetUrl().indexOf("?") >= 0 ? "&" : "?") + "action=evalfiles&callback=" + cb;
+    jsonpGet(base, cb, function(d){
+      var files = null;
+      if(d && d.ok !== false && d.files) files = d.files;
+      if(!files || (d && d.ok === false && /unknown action/i.test(String(d.error || "")))){
+        /* 예전 배포본 — files 액션에서 .hwpx 만 골라 이름에 ‘평가’가 든 것을 먼저 */
+        var cb2 = "__classlogEvf" + (++sheetSeq);
+        var base2 = sheetUrl() + (sheetUrl().indexOf("?") >= 0 ? "&" : "?") + "action=files&callback=" + cb2;
+        jsonpGet(base2, cb2, function(d2){
+          if(!d2 || d2.ok === false){ evhStatus("⚠️ " + esc((d2 && d2.error) || "폴더를 읽지 못했어요 · 웹앱 주소와 배포 권한을 확인해 주세요")); return; }
+          evhUseFiles((d2.files || []).filter(function(f){ return f.kind === "hwpx"; }));
+        });
+        return;
+      }
+      evhUseFiles(files);
+    });
+  }
+  function evhUseFiles(list){
+    list = (list || []).filter(function(f){ return /^hwpx$/.test(f.kind || "hwpx"); });
+    list.sort(function(a, b){
+      var ae = /평가/.test(a.name), be = /평가/.test(b.name);
+      if(ae !== be) return ae ? -1 : 1;
+      return String(a.name).localeCompare(String(b.name));
+    });
+    evHwpx.files = list.slice(0, 30);
+    evhRenderFiles();
+    if(!evHwpx.files.length){
+      evhStatus("폴더에 .hwpx 파일이 없어요 · 수행평가 계획을 한글에서 <b>.hwpx</b> 로 저장해 드라이브 폴더에 두면 읽을 수 있어요");
+      return;
+    }
+    evhStatus(evHwpx.files.length + "개 .hwpx · 파일을 누르면 표를 읽습니다");
+    var pick = evHwpx.files.filter(function(f){ return /평가/.test(f.name); })[0] || evHwpx.files[0];
+    if(pick) evhLoadFile(pick.id, pick.name);
+  }
+  function openEvHwpx(){
+    var subs = evalSubjects();
+    if($("#evHwpxSubj")){
+      $("#evHwpxSubj").innerHTML = subs.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join("");
+      $("#evHwpxSubj").value = evHwpx.subj || (evSubjFilter !== "all" ? evSubjFilter : (subs[0] || ""));
+    }
+    if($("#evHwpxSem")) $("#evHwpxSem").textContent = evSemLabel(evSem);
+    openModal("#evHwpxModal");
+    evhListFiles();
+  }
+  function addEvHwpx(){
+    var items = evHwpx.items || [];
+    var subj = String(($("#evHwpxSubj") && $("#evHwpxSubj").value) || "");
+    var added = 0;
+    items.forEach(function(it, i){
+      if(!evHwpx.sel[i]) return;
+      evals().push({
+        id:"ev" + Date.now() + i, sem:evSem, type:"perf", subject:subj, title:it.title,
+        content:it.content, method:it.method || "", date:TODAY_ISO,
+        grades:{}, scores:{}, madeAt:Date.now(), src:(evHwpx.file && evHwpx.file.name) || ""
+      });
+      added++;
+    });
+    if(!added){ toast("등록할 항목을 먼저 골라 주세요."); return; }
+    evType = "perf"; evSubjFilter = "all";
+    save();
+    closeModal("#evHwpxModal");
+    renderEval();
+    toast("📄 수행평가 " + added + "개를 .hwpx에서 만들었어요");
   }
 
   /* ============================================================
@@ -9758,6 +10225,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   function renderSettingsSummary(){
     var spw = $("#stPw");
     if(spw && document.activeElement !== spw && spw.value !== String(DB.settings.pw)) spw.value = DB.settings.pw;
+    var scn = $("#stClassName");
+    if(scn && document.activeElement !== scn) scn.value = DB.className || "";
     var be = $("#backupEveryChip"); if(be) be.textContent = backupIntervalLabel();
     var bl = $("#backupLastChip"); if(bl) bl.textContent = "마지막 " + timeLabel(DB.settings.lastBackup);
     var tc = $("#sheetTabsChip");
@@ -10877,6 +11346,206 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     pushCloudState(!manual);
   }
 
+  /* ============================================================
+     v2.9.0 ⑩ 만년 일지 · 학년도 마감
+     ------------------------------------------------------------
+     · 영구 보관본(.html) — 지금 기록 전체를 한 개의 자기완결 HTML로 묶어
+       앱이 나중에 바뀌어도 그대로 열리고 인쇄됩니다(같은 폴더에 두면 바로 열림).
+     · JSON 원본 — 다시 살릴 때 쓰는 날 것 그대로의 백업.
+     · 새 학년도 시작 — 학생·출결·일지·평가를 바우고 설정·과목·서식은 남김.
+     ============================================================ */
+  function saveTextFile(name, text, type){
+    try{
+      var blob = new Blob([text], {type:type || "text/plain;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 800);
+      return true;
+    }catch(e){ return false; }
+  }
+  function saveClassName(){
+    var v = String(($("#stClassName") && $("#stClassName").value) || "").trim();
+    if(!v){ toast("학급 이름을 적어 주세요."); return; }
+    DB.className = v.slice(0, 20);
+    save();
+    if($("#classBadge")) $("#classBadge").textContent = DB.className;
+    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = DB.className + " 학급일지";
+    renderSettingsSummary();
+    toast("🏫 학급 이름을 ‘" + DB.className + "’(으)로 바꿨어요");
+  }
+  /* 보관본(.html)의 인쇄용 서식 — 이 파일 하나만으로 열리고 인쇄될 수 있게 */
+  var ARCHIVE_CSS = [
+    '@page{size:A4;margin:14mm 12mm}',
+    '*{box-sizing:border-box}',
+    'body{margin:0;padding:26px 22px 40px;background:#FFFCF3;color:#2E2718;',
+    'font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-size:12px;line-height:1.6;letter-spacing:-.02em}',
+    '.cv{text-align:center;border:2px solid #F2DFA2;border-radius:20px;background:linear-gradient(180deg,#FFFDF4,#FFF6DA);padding:26px 18px 20px;margin-bottom:18px}',
+    '.cv .daisy{font-size:34px;line-height:1}',
+    '.cv h1{margin:6px 0 4px;font-size:24px;letter-spacing:-.04em}',
+    '.cv .sub{margin:0;font-size:13px;font-weight:700;color:#8A6A15}',
+    '.cv .meta{margin:6px 0 0;font-size:11.5px;color:#8B7E66}',
+    'section{margin:0 0 18px;page-break-inside:auto}',
+    'section>h2{font-size:15px;margin:0 0 8px;padding:7px 11px;border-radius:10px;background:#FFF3CE;border:1px solid #F2DFA2;letter-spacing:-.03em}',
+    'section>h2 small{font-size:11px;font-weight:600;color:#9A8A66;margin-left:4px}',
+    'table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:11.5px}',
+    'th,td{border:1px solid #E9DFC6;padding:5px 7px;text-align:left;vertical-align:top}',
+    'th{background:#FFF8E4;font-weight:700;color:#6B5B39}',
+    'td.c{text-align:center;white-space:nowrap}',
+    '.day,.cs,.ev1{page-break-inside:avoid;margin:0 0 10px;padding:9px 11px;border:1px solid #EFE4C8;border-radius:11px;background:#fff}',
+    '.day h3,.cs h3,.ev1 h3{margin:0 0 5px;font-size:13px;letter-spacing:-.03em}',
+    '.day .tt{margin:0 0 6px}',
+    '.day .tt td.w{width:28px;color:#8A6A15;font-weight:700}',
+    '.day .tt td.w2{width:88px;font-weight:700}',
+    '.pg{color:#8B7E66;font-size:10.5px}',
+    '.ln{margin:3px 0;font-size:11.5px;color:#4B4030}',
+    '.ln b{color:#6B5B39;margin-right:5px}',
+    '.ln.memo b{display:block;margin-bottom:2px}',
+    '.ink{margin-top:6px;border:1px solid #F0E6CC;border-radius:9px;padding:4px}',
+    '.ink img{display:block;width:100%;height:auto}',
+    '.pin{font-size:10.5px;font-weight:700;color:#99352E;background:#FAD3D0;border-radius:999px;padding:1px 7px}',
+    '.none{color:#A0917A;font-size:11.5px;margin:2px 0 8px}',
+    'footer{margin-top:22px;padding-top:10px;border-top:1px dashed #E4D6B2;font-size:11px;color:#8B7E66;text-align:center}',
+    '@media print{body{padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '.cv{border-width:1.5px;page-break-after:auto}section>h2{page-break-after:avoid}.day,.cs,.ev1{box-shadow:none}}'
+  ].join("\n");
+
+  function exportArchiveHtml(){
+    var b = schoolYearBounds(TODAY_ISO);
+    var sy = b.start.slice(0, 4);
+    var made = NOW_D.getFullYear() + "-" + pad(NOW_D.getMonth()+1) + "-" + pad(NOW_D.getDate()) +
+      " " + pad(NOW_D.getHours()) + ":" + pad(NOW_D.getMinutes());
+    var E = esc;
+    var h = "";
+    h += "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+      "<title>" + E(sy + "학년도 " + (DB.className || "우리 반") + " 학급일지 최종본") + "</title>" +
+      "<style>" + ARCHIVE_CSS + "</style></head><body>";
+    h += "<header class=\"cv\"><div class=\"daisy\">🌼</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
+      "<p class=\"sub\">" + E(sy) + "학년도 마감 · 영구 보관본</p>" +
+      "<p class=\"meta\">학생 " + DB.students.length + "명 · 일지 " + Object.keys(DB.days || {}).length +
+      "일 · 상담 " + (DB.counsel || []).length + "건 · 평가 " + evals().length + "개 · 누가기록 " + records().length + "건</p>" +
+      "<p class=\"meta\">만든 날 " + E(made) + "</p></header>";
+    /* 1. 학생 명단 */
+    h += "<section><h2>1. 학생 명단</h2><table><thead><tr><th>번호</th><th>이름</th><th>성별</th></tr></thead><tbody>" +
+      DB.students.slice().sort(function(a,b){ return a.no-b.no; }).map(function(s){
+        return "<tr><td class=\"c\">" + s.no + "</td><td>" + E(s.name) + "</td><td class=\"c\">" + E(s.gender || "") + "</td></tr>";
+      }).join("") + "</tbody></table></section>";
+    /* 2. 출결 */
+    var att = [];
+    Object.keys(DB.days || {}).sort().forEach(function(k){
+      ((DB.days[k] || {}).attendance || []).forEach(function(a){
+        att.push({date:k, no:a.no, name:nameOf(a.no), s:a.s, sub:a.sub || "", reason:a.reason || "", docs:a.docs || ""});
+      });
+    });
+    h += "<section><h2>2. 출결 기록 <small>" + att.length + "건</small></h2>";
+    h += att.length ? "<table><thead><tr><th>날짜</th><th>번호</th><th>이름</th><th>상태</th><th>세부</th><th>사유</th><th>서류</th></tr></thead><tbody>" +
+      att.map(function(a){
+        return "<tr><td class=\"c\">" + E(mdLabel(a.date)) + "</td><td class=\"c\">" + a.no + "</td><td>" + E(a.name) + "</td><td class=\"c\">" +
+          E((STATUS[a.s] || {}).label || a.s) + "</td><td>" + E(a.sub) + "</td><td>" + E(a.reason) + "</td><td class=\"c\">" + E(a.docs ? "제출" : "") + "</td></tr>";
+      }).join("") + "</tbody></table>" : "<p class=\"none\">기록 없음</p>";
+    h += "</section>";
+    /* 3. 일지 */
+    var days = Object.keys(DB.days || {}).sort();
+    h += "<section><h2>3. 날짜별 일지 <small>" + days.length + "일</small></h2>";
+    if(!days.length) h += "<p class=\"none\">기록 없음</p>";
+    days.forEach(function(k, i){
+      var rec = DB.days[k] || {};
+      h += "<article class=\"day\"><h3>" + E(koDate(k)) + "</h3>";
+      var ps = normPeriods(rec.periods || []);
+      if(ps.length){
+        h += "<table class=\"tt\"><tbody>" + ps.map(function(p){
+          return "<tr><td class=\"c w\">" + p.p + "</td><td class=\"w2\">" + E(p.sub || "") + "</td><td>" + E(p.prog || "") +
+            (p.pages ? " <span class=\"pg\">p." + E(p.pages) + "</span>" : "") + "</td></tr>";
+        }).join("") + "</tbody></table>";
+      }
+      if((rec.attendance || []).length){
+        h += "<p class=\"ln\"><b>출결</b> " + rec.attendance.map(function(a){
+          return E(nameOf(a.no) + " " + ((STATUS[a.s]||{}).label || a.s) + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : ""));
+        }).join(", ") + "</p>";
+      }
+      if((rec.notices || []).length) h += "<p class=\"ln\"><b>알림장</b> " + rec.notices.map(function(n){ return E(n.t) + (n.due ? " (기한 " + E(n.due) + ")" : ""); }).join(", ") + "</p>";
+      if((rec.tasks || []).length) h += "<p class=\"ln\"><b>할 일</b> " + rec.tasks.map(function(t){ return (t.done ? "✓ " : "□ ") + E(t.t) + (t.tm ? " " + E(t.tm) : ""); }).join(", ") + "</p>";
+      if(rec.memo) h += "<p class=\"ln memo\"><b>메모</b> " + E(rec.memo).replace(/\n/g, "<br>") + "</p>";
+      var ink = hasVisibleStrokes(rec.strokes, 560, 210);
+      if(ink) h += "<div class=\"ink\"><img alt=\"손글씨 메모\" src=\"" + strokesThumb(rec.strokes, 640, 240) + "\"></div>";
+      h += "</article>";
+    });
+    h += "</section>";
+    /* 4. 상담 */
+    h += "<section><h2>4. 상담 기록 <small>" + (DB.counsel || []).length + "건</small></h2>";
+    h += (DB.counsel || []).length ? counselSorted().map(function(r){
+      return "<article class=\"cs\"><h3>" + E(counselDateLabel(r)) + " · " + E(nameOf(r.no)) + " · " + E(counselMethodOf(r)) +
+        (isFollow(r) ? " <span class=\"pin\">📌 후속 필요</span>" : "") + "</h3><p>" + E(r.body).replace(/\n/g, "<br>") + "</p></article>";
+    }).join("") : "<p class=\"none\">기록 없음</p>";
+    h += "</section>";
+    /* 5. 평가 */
+    h += "<section><h2>5. 평가 기록 <small>" + evals().length + "개</small></h2>";
+    h += evals().length ? evals().map(function(r){
+      var t = evTotals(r);
+      var head = "<article class=\"ev1\"><h3>[" + (evIsPerf(r) ? "수행" : "단원") + "] " + E(r.subject || "") + " · " + E(evSemLabel(r.sem)) + " · " + E(r.title || "") + "</h3>";
+      var sub = evIsPerf(r)
+        ? (r.content ? "<p class=\"ln\"><b>내용</b> " + E(r.content) + "</p>" : "") + (r.method ? "<p class=\"ln\"><b>방법</b> " + E(r.method) + "</p>" : "")
+        : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
+          "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>";
+      var rows = DB.students.slice().sort(function(a,b){ return a.no-b.no; }).map(function(st){
+        var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
+        return "<tr><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
+          (evIsPerf(r) ? "<td class=\"c\">" + E(g ? (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark || "" : "") + "</td>" : "") +
+          "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
+      }).join("");
+      return head + sub + "<table><thead><tr><th>번호</th><th>이름</th>" + (evIsPerf(r) ? "<th>등급</th>" : "") + "<th>점수</th></tr></thead><tbody>" + rows + "</tbody></table></article>";
+    }).join("") : "<p class=\"none\">기록 없음</p>";
+    h += "</section>";
+    /* 6. 누가기록 */
+    var recs = recSorted(records());
+    h += "<section><h2>6. 학생별 누가기록 <small>" + recs.length + "건</small></h2>";
+    h += recs.length ? recs.map(function(x){
+      return "<p class=\"ln\"><b>" + E(recDateLabel(x.date)) + " · " + E(nameOf(x.no)) + " · " + E(recCatOf(x.cat).label) + "</b> " + E(recPlain(x.text)) + "</p>";
+    }).join("") : "<p class=\"none\">기록 없음</p>";
+    h += "</section>";
+    /* 7. 체크리스트 */
+    h += "<section><h2>7. 체크리스트</h2>";
+    h += (DB.checks && DB.checks.length) ? "<table><thead><tr><th>항목</th><th class=\"c\">완료</th><th class=\"c\">제외</th></tr></thead><tbody>" +
+      DB.checks.map(function(c){ return "<tr><td>" + E(c.title || "") + "</td><td class=\"c\">" + (c.marks || []).length + "명</td><td class=\"c\">" + (c.excludes || []).length + "명</td></tr>"; }).join("") + "</tbody></table>"
+      : "<p class=\"none\">기록 없음</p>";
+    h += "</section>";
+    h += "<footer>🌼 " + E((DB.className || "우리 반")) + " · " + E(sy) + "학년도 학급일지 최종본 · " + E(made) + "<br>" +
+      "이 파일은 인쇄용 보관본입니다. 안에 든 기록은 아래 JSON에도 그대로 들어 있어요.</footer>";
+    h += "<script type=\"application/json\" id=\"classlog-archive-data\">" +
+      JSON.stringify({v:2, kind:"classlog-archive", year:sy, made:made, className:DB.className, db:DB}).replace(/<\//g, "<\\/") +
+      "<\/script></body></html>";
+    var name = sy + "학년도_학급일지_최종본.html";
+    if(saveTextFile(name, h, "text/html;charset=utf-8")) toast("📦 " + name + " 로 보관본을 내려받았어요");
+    else toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
+  }
+  function exportJsonBackup(){
+    var b = schoolYearBounds(TODAY_ISO), sy = b.start.slice(0,4);
+    var raw = JSON.stringify({v:2, kind:"classlog-backup", made:new Date().toISOString(), db:DB}, null, 2);
+    if(saveTextFile(sy + "학년도_학급일지_원본.json", raw, "application/json;charset=utf-8"))
+      toast("🗄️ JSON 원본을 내려받았어요");
+    else toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
+  }
+  function startNewSchoolYear(){
+    askConfirm("🌱 새 학년도 시작",
+      "학생 명단·출결·일지·평가·누가기록·상담을 비웁니다. 학급 이름·과목·서식·설정은 그대로 남아요.\n계속하기 전에 📦 보관본(.html)이나 🗄️ JSON을 먼저 내려받아 두세요.",
+      function(){
+        DB.students = [];
+        DB.days = {};
+        DB.evals = [];
+        DB.records = [];
+        DB.counsel = [];
+        DB.savedMemos = [];
+        DB.mode = "mine";
+        clearTimetableMarks();
+        save();
+        renderAll();
+        renderSettingsSummary();
+        toast("🌱 새 학년도를 시작했어요 · 학생 명단부터 다시 넣어 주세요");
+      }, "새 학년도 시작");
+  }
+
   function renderBackupLabels(){
     var next = Math.max(0, DB.settings.backupMs - (Date.now() - DB.settings.lastBackup));
     var min = Math.ceil(next / 60000);
@@ -11424,9 +12093,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       });
     }
     $("#memoTags").addEventListener("click", function(e){
-      var b = e.target.closest("[data-goto]"); if(b) gotoCounsel(Number(b.dataset.goto));
+      /* v2.9.0 ③ 생활 메모의 #학생 태그는 상담기록이 아니라 누가기록으로 이어집니다 */
+      var b = e.target.closest("[data-goto]"); if(b) gotoRecord(Number(b.dataset.goto));
     });
-    $("#tagToCounsel").addEventListener("click", function(){ gotoCounsel(null); });
     if($("#tagToRecord")) $("#tagToRecord").addEventListener("click", function(){
       var tags = $$("#memoTags [data-goto]");
       gotoRecord(tags.length ? Number(tags[0].dataset.goto) : null);
@@ -11882,10 +12551,11 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       delete DB.settings.school;
       save();
       mealCache = {};
-      airCache = {}; airGeo = {}; airBusy = {};
+      airCache = {}; airGeo = {}; airBusy = {}; wxCache = {};
       renderSchoolSettings();
       paintLunchRow();
       loadAir(true);
+      loadWx(true);
       toast("급식 학교 연결을 지웠어요 · 예시 급식으로 보여요");
     });
     if($("#stNeisSave")) $("#stNeisSave").addEventListener("click", function(){
@@ -12012,6 +12682,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
     }
     if($("#evFillAll")) $("#evFillAll").addEventListener("click", function(){
       var r = evalById(evSelId); if(!r) return;
+      if(!evIsPerf(r)){ toast("‘전체 ◎ 채우기’는 수행평가에서만 써요."); return; }
       askConfirm("전체 ◎ 채우기", "우리 반 " + DB.students.length + "명을 모두 ‘매우잘함(◎)’으로 채웁니다. 이미 넣은 등급과 점수는 덮어써요.", function(){
         r.grades = {};
         DB.students.forEach(function(st){ r.grades[st.no] = "very"; });
@@ -12051,6 +12722,24 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       }, "지우기");
     });
     if($("#evNew")) $("#evNew").addEventListener("click", openEvModal);
+    /* v2.9.0 ⑦ .hwpx 수행평가 계획 가져오기 */
+    if($("#evHwpxBtn")) $("#evHwpxBtn").addEventListener("click", openEvHwpx);
+    if($("#evHwpxClose")) $("#evHwpxClose").addEventListener("click", function(){ closeModal("#evHwpxModal"); });
+    if($("#evHwpxCancel")) $("#evHwpxCancel").addEventListener("click", function(){ closeModal("#evHwpxModal"); });
+    if($("#evHwpxReload")) $("#evHwpxReload").addEventListener("click", evhListFiles);
+    if($("#evHwpxSubj")) $("#evHwpxSubj").addEventListener("change", function(){ evHwpx.subj = this.value; });
+    if($("#evHwpxFiles")) $("#evHwpxFiles").addEventListener("click", function(e){
+      var b = e.target.closest("[data-evhf]"); if(!b) return;
+      var f = (evHwpx.files || [])[Number(b.dataset.evhf)];
+      if(f) evhLoadFile(f.id, f.name);
+    });
+    if($("#evHwpxList")) $("#evHwpxList").addEventListener("change", function(e){
+      var c = e.target.closest("[data-evhs]"); if(!c) return;
+      evHwpx.sel[Number(c.dataset.evhs)] = !!c.checked;
+      var row = c.closest(".ev-hx-row"); if(row) row.classList.toggle("on", !!c.checked);
+      evhRenderList();
+    });
+    if($("#evHwpxAdd")) $("#evHwpxAdd").addEventListener("click", addEvHwpx);
     if($("#evmClose")) $("#evmClose").addEventListener("click", function(){ closeModal("#evModal"); });
     if($("#evmCancel")) $("#evmCancel").addEventListener("click", function(){ closeModal("#evModal"); });
     if($("#evmSave")) $("#evmSave").addEventListener("click", saveEvModal);
@@ -12790,21 +13479,14 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
       toast("자동 백업 주기를 " + backupIntervalLabel() + "(으)로 바꿨어요.");
     });
     $("#stBackupNow").addEventListener("click", function(){ backupNow(true); });
-    $("#backupBtn").addEventListener("click", function(e){
-      e.stopPropagation();
-      toggleBackupPop();
+    /* v2.9.0 — 학급 이름 · 학년도 마감 보관본 · 새 학년도 시작 */
+    if($("#stClassNameSave")) $("#stClassNameSave").addEventListener("click", saveClassName);
+    if($("#stClassName")) $("#stClassName").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); saveClassName(); }
     });
-    document.addEventListener("click", function(e){
-      var pop = $("#backupPop");
-      if(!pop || pop.hidden) return;
-      if(e.target.closest("#backupPop") || e.target.closest("#backupBtn")) return;
-      toggleBackupPop(false);
-    });
-    $("#backupChoices").addEventListener("click", function(e){
-      var b = e.target.closest("[data-ms]"); if(!b) return;
-      setBackupInterval(Number(b.dataset.ms));
-    });
-    $("#backupNowBtn").addEventListener("click", function(){ toggleBackupPop(false); backupNow(true); });
+    if($("#stArchiveHtml")) $("#stArchiveHtml").addEventListener("click", exportArchiveHtml);
+    if($("#stJsonOut")) $("#stJsonOut").addEventListener("click", exportJsonBackup);
+    if($("#stNewYear")) $("#stNewYear").addEventListener("click", startNewSchoolYear);
     window.addEventListener("resize", function(){ var p = $("#backupPop"); if(p && !p.hidden) toggleBackupPop(false); });
     if($("#webReloadBtn")) $("#webReloadBtn").addEventListener("click", reloadWebApp);
 
@@ -12866,6 +13548,19 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   /* ============================================================
      renderAll · 시작
      ============================================================ */
+  /* v2.9.0 — 오른쪽 메뉴 레일은 헤더 아래 본문 시작선(=잠금·설정 버튼 아랫선)에 맞춰 시작해요.
+     화면 높이가 작아도 레일이 아래로 넘치지 않게 높이를 제한하고, 넘치면 레일 안에서 굴립니다. */
+  function layoutRail(){
+    var rail = $("#rail");
+    if(!rail) return;
+    if(window.matchMedia("(max-width:960px)").matches) return;   /* 폰은 아래쪽 가로 바 — CSS 가 맡음 */
+    var head = document.querySelector("header.top");
+    var bottom = head ? head.getBoundingClientRect().bottom : 86;
+    var y = Math.max(56, Math.round(bottom));
+    rail.style.top = y + "px";
+    rail.style.maxHeight = Math.max(220, window.innerHeight - y - 14) + "px";
+  }
+
   function renderAll(){
     renderToday();
     renderDemoBar();
@@ -12913,6 +13608,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 
   function boot(){
     $("#classBadge").textContent = DB.className;
+    layoutRail();
+    window.addEventListener("resize", layoutRail);
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(layoutRail);
     if(DB.settings.appLock) showAppLock();
     $("#todayLabel").textContent = NOW_D.getFullYear() + "년 " + koDate(TODAY_ISO);
     renderCalState();
