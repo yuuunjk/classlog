@@ -4000,6 +4000,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .seat-ctl .ctl-right{margin-left:0;width:100%}
   .seat-ctl .ctl-right .btn-shuffle,.seat-ctl .ctl-right .btn-seat-save{flex:1 1 0;justify-content:center}
   .seat-scene{height:430px}
+  .seat-scene.is-free{height:470px}
   .seat-scene .seat-teacher{display:none}
   .seat-board{width:74%;top:8px;height:62px}
   .seat-board-in p{font-size:12.5px}
@@ -4156,6 +4157,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
 .seat-scene{position:relative;height:470px;border:1px solid #E7D8B2;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,#E8F6EE 0%,#E3F2EA 24%,#DFEFE6 28%,#F8E7CB 28.5%,#F6E3C4 100%)}
+.seat-scene.is-free{height:540px}
 .seat-scene .wall{position:absolute;left:0;right:0;top:0;height:100px;background:linear-gradient(180deg,#E9F7F0 0%,#E2F2E9 78%,#DCEFE4 100%)}
 .seat-scene .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#D9C09A;opacity:.5}
 .seat-scene .floor{position:absolute;left:0;right:0;top:100px;bottom:0;
@@ -4168,7 +4170,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   background:radial-gradient(120% 140% at 30% 0%,#2A7A56 0%,#206646 55%,#1B5C40 100%);box-shadow:inset 0 0 18px rgba(0,0,0,.28);
   display:grid;place-items:center}
 .seat-board-in p{margin:0;color:#F3FBF5;font-size:14.5px;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.18)}
-.seat-teacher{position:absolute;left:16px;top:30px;width:104px;height:58px;border-radius:4px 4px 8px 8px;
+.seat-teacher{position:absolute;left:16px;top:52px;width:104px;height:58px;border-radius:4px 4px 8px 8px;
   background:linear-gradient(180deg,#E8BFAA 0%,#DAA78C 52%,#C9927A 100%);border:1px solid #C08A6E;
   box-shadow:inset 0 1px 0 #FBE4D6, 0 4px 8px rgba(120,75,50,.16);display:grid;place-items:center}
 .seat-teacher::before{content:"";position:absolute;left:-7px;right:-7px;top:-7px;height:8px;border-radius:3px;
@@ -16231,7 +16233,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if($("#ssmRecList")){
       $("#ssmRecList").innerHTML = recs.length ? recs.map(function(r){
         var c = recCatOf(r.cat);
-        return '<div class="log-row"><span class="log-date">' + esc(recDateLabel(r.date).replace(/\(\S\)$/, "").trim().replace(/\s.*/, "")) + '</span>' +
+        return '<div class="log-row"><span class="log-date">' + esc(String(r.date || "").slice(5).replace("-", ".")) + '</span>' +
           '<span class="rc-badge b-' + c.k + '">' + esc(c.label) + '</span>' +
           '<span class="log-txt">' + esc(r.text || "") + '</span></div>';
       }).join("") : '<div class="ssm-empty">아직 누가기록이 없어요.<br>기록 탭에서 이 학생 기록을 남겨 보세요.</div>';
@@ -16244,7 +16246,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if($("#ssmCnList")){
       $("#ssmCnList").innerHTML = cns.length ? cns.map(function(r){
         var isPar = targetOfCounsel(r) === "parent";
-        return '<div class="cn-row"><span class="log-date">' + esc(counselDateLabel(r).replace(/\(\S\)$/,"").trim()) + '</span>' +
+        return '<div class="cn-row"><span class="log-date">' + esc(String(counselISO(r) || "").slice(5).replace("-", ".")) + '</span>' +
           '<div class="cn-in"><div class="cn-pills">' +
             '<span class="c-tag ' + (isPar ? "t-parent" : "t-student") + '">' + (isPar ? "학부모" : "학생") + '</span>' +
             '<span class="c-tag t-type">' + esc(counselMethodOf(r)) + '</span>' +
@@ -16416,6 +16418,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if(mode === "free"){ host.innerHTML = seatFreeHtml(desks, S); seatFreeScale(); }
     else if(mode === "group") host.innerHTML = seatGroupHtml(desks, S);
     else host.innerHTML = seatPairHtml(desks, S);
+    var scene = document.querySelector(".seat-scene");
+    if(scene) scene.classList.toggle("is-free", mode === "free");
     bindSeatDrag();
     renderSeatStatus(S);
   }
@@ -16482,6 +16486,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var w = plan.clientWidth || 640;
     var sc = Math.min(1, Math.max(.42, w / 640));
     free.style.transform = "scale(" + sc + ")";
+    free.style.transformOrigin = "top " + (w > 660 ? "left" : "left");
+    free.style.marginLeft = (w > 660 ? Math.round((w - 640 * sc) / 2) : 0) + "px";
     free.dataset.scale = sc;
     return sc;
   }
