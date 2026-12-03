@@ -3513,9 +3513,10 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .top{grid-template-columns:minmax(0,1fr) max-content !important}
 body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:56px}
 @media (min-width:961px){
-  .wrap{padding-right:calc(var(--rail-w) + var(--rail-gap)) !important}
+  /* v2.9.2 — 레일은 왼쪽으로: 본문은 왼쪽 여백만큼 비켜 앉아요 */
+  .wrap{padding-left:calc(var(--rail-w) + var(--rail-gap)) !important;padding-right:22px !important}
 }
-.rail{position:fixed;right:14px;top:var(--rail-top);width:var(--rail-w);
+.rail{position:fixed;left:14px;right:auto;top:var(--rail-top);width:var(--rail-w);
   max-height:calc(100vh - var(--rail-top) - 14px);
   display:flex;flex-direction:column;gap:2px;padding:8px 7px;
   background:#FFFDF6;border:1px solid var(--line);border-radius:24px;
@@ -3532,7 +3533,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 @media (max-width:1180px){ body{--rail-w:98px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:10.5px} }
 /* 좁은 화면 — 화면 아래 가로 바 (가로 스크롤 없이 9칸) */
 @media (max-width:960px){
-  .wrap{padding-right:22px !important;padding-bottom:82px !important}
+  .wrap{padding-left:22px !important;padding-right:22px !important;padding-bottom:82px !important}
   .rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:none;
     flex-direction:row;align-items:stretch;gap:1px;padding:5px;border-radius:20px;
     box-shadow:0 10px 26px rgba(186,146,58,.22)}
@@ -3656,6 +3657,98 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
 /* ---------- ⑧ 설정 — 보관본 버튼 줄 ---------- */
 .set-row .right .btn-mini{white-space:nowrap}
+
+/* =====================================================================
+   v2.9.2 — ① 오른쪽 세로 메뉴 풀높이 + 잠금·설정  ② 설정 › 학사일정 4칸
+            ③ 주간 일지 위 수업일수 한 줄  ④ 단원평가 ‘기초’ 평균 제외
+   ===================================================================== */
+
+/* ---------- ① 레일: 화면 위·아래 끝까지, 맨 위 잠금·설정 ---------- */
+.rail-tools{display:flex;gap:5px;flex:0 0 auto;padding:0 0 8px}
+.rail-tool{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:1px solid #EBDCB0;background:#FFF7E2;border-radius:11px;padding:6px 2px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;font-weight:700;color:#6B6049;white-space:nowrap;
+  letter-spacing:-.04em;line-height:1;transition:background .12s,border-color .12s,color .12s}
+.rail-tool:hover{background:#FFF0C4;border-color:#E3CF98;color:#3B3324}
+.rail-tool:active{transform:translateY(1px)}
+.rail-tool .rt-ic{font-size:14px;line-height:1;display:block;flex:0 0 auto}
+.rail-div{display:block;flex:0 0 auto;height:1px;background:#EFE3C6;margin:0 3px 7px}
+.rail-tabs{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:0}
+@media (min-width:961px){
+  .rail{top:16px;bottom:18px;max-height:none;display:flex;flex-direction:column;
+    justify-content:space-between;gap:0;padding:8px 7px 9px}
+  .rail .tab{flex:1 1 0;min-height:34px}
+}
+@media (min-width:961px) and (max-width:1180px){
+  .wrap{padding-left:calc(var(--rail-w) + 34px) !important}
+}
+/* 좁은 화면 — 잠금·설정은 화면 오른쪽 위에 작게, 아래 가로 바는 9칸 그대로 */
+@media (max-width:960px){
+  .top{padding-right:116px}
+  .rail-tools{position:fixed;right:10px;top:9px;left:auto;width:auto;padding:0;gap:5px;z-index:56}
+  .rail-tool{flex:0 0 auto;flex-direction:row;gap:3px;padding:7px 10px;border-radius:12px;background:#fff;border-color:var(--line);
+    font-size:12px;box-shadow:0 4px 12px rgba(186,146,58,.14)}
+  .rail-tool .rt-ic{font-size:14px}
+  .rail-div{display:none}
+  .rail-tabs{display:flex;flex-direction:row;align-items:stretch;gap:1px;flex:1 1 auto;min-width:0}
+}
+
+/* ---------- ② 설정 › 학사일정(수업일수 계산) ---------- */
+.st-acad{margin:2px 0 12px;padding:11px 12px 12px;border:1px solid #F2E4C0;border-radius:14px;
+  background:linear-gradient(180deg,#FFFDF6 0%,#FFFBF0 100%);box-shadow:inset 0 1px 0 #FFFFFF}
+.st-acad-head{display:flex;align-items:center;gap:6px;margin-bottom:9px;min-width:0}
+.st-acad-ic{width:21px;height:21px;border-radius:7px;background:#FFF3CE;border:1px solid #F3E2AE;
+  display:grid;place-items:center;font-size:12px;flex:0 0 auto}
+.st-acad-title{font-size:12.5px;font-weight:700;color:#5E5340;letter-spacing:.01em;white-space:nowrap}
+.st-acad-title small{font-size:11.5px;font-weight:600;color:var(--ink-4);margin-left:4px;letter-spacing:-.01em}
+.st-acad-chips{margin-left:auto;display:flex;gap:4px;flex:0 0 auto}
+.st-acad-chip{font-size:11px;font-weight:700;color:#3F6B4C;background:#EDF7EF;border:1px solid #D7EBDC;
+  border-radius:999px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-acad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.st-acad-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.st-acad-field>span{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:-.01em}
+.st-acad-date{display:flex;align-items:center;gap:4px;height:32px;border:1px solid var(--line);background:#fff;
+  border-radius:9px;padding:0 8px 0 9px;transition:.12s}
+.st-acad-date input{flex:1;min-width:0;height:100%;border:0;background:transparent;padding:0;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.st-acad-date input:focus{outline:none}
+.st-acad-date input::-webkit-calendar-picker-indicator{width:15px;height:15px;opacity:.55;cursor:pointer}
+.st-acad-date:focus-within{border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.st-acad-note{margin:9px 0 0;font-size:11.5px;font-weight:500;color:var(--ink-4);
+  letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){
+  .st-acad-grid{grid-template-columns:1fr}
+  .st-acad-note{white-space:normal;line-height:1.5;letter-spacing:-.02em}
+}
+
+/* ---------- ③ 주간 일지 위 — 수업일수 한 줄 바 ---------- */
+.sd-bar{display:flex;align-items:center;margin:0 0 12px;padding:8px 16px;min-height:44px;
+  background:linear-gradient(90deg,#FFFAE8 0%,#FFFDF7 52%,#FFFAE8 100%);
+  border:1px solid #F1E2B6;border-radius:14px;
+  box-shadow:0 3px 10px rgba(186,146,58,.06);
+  font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
+.sd-badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#7C6320;
+  background:#FFF3CE;border:1px solid #F2DFA2;border-radius:999px;padding:3px 9px;margin-right:13px;flex:0 0 auto}
+.sd-item{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.sd-k{color:var(--ink-3);font-weight:700}
+.sd-v{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.sd-done{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--att-ink);
+  background:var(--att-bg);border:1px solid #CDE7D5;border-radius:999px;padding:1px 7px;margin-left:1px}
+.sd-rem{color:var(--amber-deep);font-weight:700;font-variant-numeric:tabular-nums}
+.sd-dot{color:#D8C9A6;font-weight:700;margin:0 11px;flex:0 0 auto}
+.sd-meter{width:56px;height:5px;border-radius:999px;background:#F7E7BE;overflow:hidden;margin:0 8px 0 7px;flex:0 0 auto}
+.sd-meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F9D470,#E9A21B)}
+.sd-total{margin-left:auto;gap:7px;padding-left:12px}
+.sd-total .sd-v{font-size:15.5px;font-weight:700;color:#8A5F04;line-height:1}
+.sd-end{font-size:11.5px;font-weight:600;color:var(--ink-4);letter-spacing:-.03em}
+@media (max-width:760px){
+  .sd-bar{flex-wrap:wrap;row-gap:5px;padding:9px 12px;font-size:12px;white-space:normal}
+  .sd-badge{margin-right:8px}
+  .sd-dot{margin:0 7px}
+  .sd-meter{width:44px}
+  .sd-total{margin-left:0;padding-left:0;flex-basis:100%}
+  .sd-total .sd-v{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -3672,14 +3765,16 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
-    <div class="top-right">
-      <button class="btn-soft" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기">🔒 <span class="lbl">잠금</span></button>
-      <button class="btn-soft" id="settingsBtn" type="button" aria-label="설정">⚙️ <span class="lbl">설정</span></button>
-    </div>
   </header>
 
-  <!-- v2.9.0 — 오른손으로 쓰기 편한 오른쪽 세로 메뉴 (헤더 아래 본문 시작선부터) -->
+  <!-- v2.9.2 — 오른쪽 세로 메뉴: 화면 위·아래 끝까지 풀높이, 맨 위에 🔒 잠금 · ⚙️ 설정 -->
   <nav class="rail" id="rail" role="tablist" aria-label="보기 전환">
+    <div class="rail-tools">
+      <button class="rail-tool" id="appLockBtn" type="button" title="앱 지금 잠그기" aria-label="앱 잠그기"><span class="rt-ic">🔒</span><span class="rt-tx">잠금</span></button>
+      <button class="rail-tool" id="settingsBtn" type="button" title="설정" aria-label="설정"><span class="rt-ic">⚙️</span><span class="rt-tx">설정</span></button>
+    </div>
+    <span class="rail-div" aria-hidden="true"></span>
+    <div class="rail-tabs">
     <button class="tab active" role="tab" aria-selected="true" data-view="today" type="button"><span class="r-ic">📋</span><span class="r-tx">오늘</span></button>
     <button class="tab" role="tab" aria-selected="false" data-view="week" type="button"><span class="r-ic">📅</span><span class="r-tx"><span class="t-full">주간·월간</span><span class="t-short">주·월간</span></span></button>
     <button class="tab" role="tab" aria-selected="false" data-view="att" type="button"><span class="r-ic">👥</span><span class="r-tx">출결</span></button>
@@ -3689,6 +3784,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     <button class="tab" role="tab" aria-selected="false" data-view="eval" type="button"><span class="r-ic">📊</span><span class="r-tx">평가</span></button>
     <button class="tab" role="tab" aria-selected="false" data-view="info" type="button"><span class="r-ic">📚</span><span class="r-tx">교무자료</span></button>
     <button class="tab" role="tab" aria-selected="false" data-view="check" type="button"><span class="r-ic">✅</span><span class="r-tx"><span class="t-full">체크리스트</span><span class="t-short">체크</span></span></button>
+    </div>
   </nav>
   <span id="backupLbl" hidden></span>
 
@@ -3867,6 +3963,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
   <!-- ================= 2. 주간·월간 일지 ================= -->
   <section class="view" id="view-week">
+    <!-- v2.9.2 ③ 주간 일지 위 — 수업일수 한 줄 (renderSchoolDayBar 가 채웁니다) -->
+    <div class="sd-bar" id="sdBar" aria-label="수업일수 요약"></div>
     <section class="card">
       <div class="card-head">
         <div class="card-title"><span class="ic">📅</span>주간 일지 요약 <span class="muted" id="weekRange">11월 23일 ~ 11월 27일</span></div>
@@ -4632,6 +4730,21 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       </div>
       </div>
       <div class="st-pane" data-pane="sheet">
+      <!-- v2.9.2 ② 학사일정 4칸 — 주말·공휴일·재량휴업일을 빼고 학기별 수업일수를 계산해요 -->
+      <div class="st-acad">
+        <div class="st-acad-head">
+          <span class="st-acad-ic">📅</span>
+          <span class="st-acad-title">학사일정<small>(수업일수 계산)</small></span>
+          <span class="st-acad-chips"><span class="st-acad-chip" id="stAcadChip1">1학기 0일</span><span class="st-acad-chip" id="stAcadChip2">2학기 0일</span></span>
+        </div>
+        <div class="st-acad-grid">
+          <label class="st-acad-field"><span>1학기 시작일</span><span class="st-acad-date"><input id="stAcadS1" type="date" aria-label="1학기 시작일"></span></label>
+          <label class="st-acad-field"><span>여름방학식</span><span class="st-acad-date"><input id="stAcadSummer" type="date" aria-label="여름방학식"></span></label>
+          <label class="st-acad-field"><span>2학기 개학식</span><span class="st-acad-date"><input id="stAcadS2" type="date" aria-label="2학기 개학식"></span></label>
+          <label class="st-acad-field"><span>종업·졸업식</span><span class="st-acad-date"><input id="stAcadEnd" type="date" aria-label="종업·졸업식"></span></label>
+        </div>
+        <p class="st-acad-note">주말·공휴일·업무 캘린더의 재량휴업·휴업 일정을 빼고 학기별 수업일수를 자동으로 세요</p>
+      </div>
 <div class="set-sec sync-sec">
         <span>📄 구글 시트 연동</span>
         <span class="sync-btns">
@@ -4736,7 +4849,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.9.1</span>
+          <span class="hd-chip blue">v2.9.2</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5006,14 +5119,15 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     abs:["병결","경조사","인정","미인정"],
     late:["병지각","경조사","미인정"],
     early:["병조퇴","경조사","미인정"],
-    field:["가족여행","현장체험","문화체험","개인 사정"]
+    /* v2.9.2 — 체험학습 사유: 가족여행 · 친인척방문 · 견학 · 체험 */
+    field:["가족여행","친인척방문","견학","체험"]
   };
   var REASONS = {
     att:[],
     abs:["고열","감기","기침","복통","장염","몸살","독감"],
     late:["늦잠","버스 지연","병원","가정사정"],
     early:["병원","몸살","치과","가정사정"],
-    field:["가족여행","현장체험","문화체험","개인 사정"]
+    field:["가족여행","친인척방문","견학","체험"]
   };
   var SUBJ = ["국어","수학","영어","사회","과학","도덕","체육","음악","미술","실과","창체"];
   var TIME = [["09:00","09:40"],["09:50","10:30"],["10:40","11:20"],["11:30","12:10"],["13:00","13:40"],["13:50","14:30"]];
@@ -5405,6 +5519,15 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
   /* v2.8.2 — 기록(학생별 누가기록) */
   if(!Array.isArray(DB.records)) DB.records = [];
+  /* v2.9.2 — 체험학습 사유가 가족여행·친인척방문·견학·체험으로 바뀌었어요.
+     예전 기본 목록을 그대로 쓰던 기기는 새 목록으로 옮깁니다(직접 고친 목록은 그대로). */
+  (function(){
+    var fr = DB.settings.freqReasons;
+    if(!fr || !Array.isArray(fr.field)) return;
+    var oldField = ["가족여행", "현장체험", "문화체험", "개인 사정"];
+    var same = fr.field.length === oldField.length && fr.field.every(function(v, i){ return v === oldField[i]; });
+    if(same) fr.field = ["가족여행", "친인척방문", "견학", "체험"];
+  })();
 
   /* ============================================================
      v2.8.0 — 건강(알레르기) 메모
@@ -5924,6 +6047,13 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     /* v2.8.0 — 급식 학교·NEIS 인증키는 비어 있을 때만 백업에서 채워요 */
     if(!DB.settings.school && remSettings.school && remSettings.school.code) DB.settings.school = remSettings.school;
     if(!DB.settings.neisKey && remSettings.neisKey) DB.settings.neisKey = String(remSettings.neisKey);
+    /* v2.9.2 — 학사일정(1학기 시작·여름방학식·2학기 개학식·종업·졸업식)도 드라이브 백업에 살아요 */
+    if(remSettings.acad && typeof remSettings.acad === "object"){
+      DB.settings.acad = DB.settings.acad || {};
+      ["s1", "summer", "s2", "end"].forEach(function(k){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(String(remSettings.acad[k] || ""))) DB.settings.acad[k] = String(remSettings.acad[k]);
+      });
+    }
   }
   function mergeCloudMeta(remMeta){
     if(!remMeta || typeof remMeta !== "object") return;
@@ -7565,6 +7695,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     $("#weekMini").innerHTML = [["att","출석"],["late","지각"],["early","조퇴"],["abs","결석"],["field","체험"]]
       .map(function(r){ return '<span><i class="cd ' + r[0] + '"></i>' + r[1] + '</span>'; }).join("");
 
+    renderSchoolDayBar();
     renderMonth();
   }
 
@@ -9056,7 +9187,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   /* v2.9.1 — 단원평가 단계(기초·기본·심화) 읽기·통계 */
   function evTierOf(r, no){ return (r && r.tiers && r.tiers[no]) || ""; }
   function evTierStats(r){
-    var list = EVAL_TIERS.map(function(T){ return {k:T.k, label:T.label, n:0, sum:0, scored:0, avg:null}; });
+    var list = EVAL_TIERS.map(function(T){ return {k:T.k, label:T.label, n:0, sum:0, scored:0, avg:null, inAvg:T.k !== "found"}; });
     var any = false;
     DB.students.forEach(function(st){
       var k = evTierOf(r, st.no);
@@ -9068,7 +9199,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       var sc = evScoreOf(r, st.no);
       if(sc != null){ slot.sum += sc; slot.scored++; }
     });
-    list.forEach(function(o){ o.avg = o.scored ? o.sum / o.scored : null; });
+    /* v2.9.2 ④ — 기초 반은 인원만 세고 평균은 내지 않아요(전체 평균에서도 빠짐) */
+    list.forEach(function(o){ o.avg = (o.inAvg && o.scored) ? o.sum / o.scored : null; });
     return {any:any, list:list};
   }
   function evTierLine(r){
@@ -9098,21 +9230,25 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   }
   function evTotals(r){
     var total = DB.students.length, graded = 0;
-    var counts = {very:0, good:0, mid:0, low:0}, scores = [];
+    var counts = {very:0, good:0, mid:0, low:0}, scores = [], statScores = [];
     DB.students.forEach(function(st){
       var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
       if(g){ graded++; if(counts[g] != null) counts[g]++; }
       else if(sc != null){ graded++; }
-      if(sc != null) scores.push(sc);
+      if(sc != null){
+        scores.push(sc);
+        /* v2.9.2 ④ — 기초 단계 학생은 평균·최고·최저·최다 구간에서 빼요 */
+        if(evTierOf(r, st.no) !== "found") statScores.push(sc);
+      }
     });
     var avg = null, hi = null, lo = null, mode = null;
-    if(scores.length){
-      avg = scores.reduce(function(a, b){ return a + b; }, 0) / scores.length;
-      hi = Math.max.apply(null, scores);
-      lo = Math.min.apply(null, scores);
+    if(statScores.length){
+      avg = statScores.reduce(function(a, b){ return a + b; }, 0) / statScores.length;
+      hi = Math.max.apply(null, statScores);
+      lo = Math.min.apply(null, statScores);
       /* v2.9.0 ⑤ 가장 많은 인원이 속한 점수대(10점 단위) — 동률이면 높은 구간 */
       var bands = {};
-      scores.forEach(function(sc){
+      statScores.forEach(function(sc){
         var b = Math.min(100, Math.floor(Number(sc) / 10) * 10);
         bands[b] = (bands[b] || 0) + 1;
       });
@@ -9121,6 +9257,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       });
     }
     return {total:total, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo, mode:mode, scores:scores,
+            statN:statScores.length, foundScored:scores.length - statScores.length,
             pct: total ? Math.round(graded / total * 1000) / 10 : 0};
   }
 
@@ -9224,8 +9361,9 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     } else {
       /* ⑤ 단원평가는 등급 배지 없이 — 평균 점수(또는 개수)와 최다 구간만 */
       body = '<span class="l2">' +
-        (t.avg != null ? '<b>평균 ' + (Math.round(t.avg * 10) / 10) + '점</b>' : '<b>' + t.graded + '/' + t.total + '명</b>' +
-          '<span class="k"> · 점수 칸을 채우면 평균이 나와요</span>') +
+        (t.avg != null ? '<b>평균 ' + (Math.round(t.avg * 10) / 10) + '점</b>'
+          : t.scores.length ? '<b>평균 -</b><span class="k"> · 기초만 채점돼 있어요</span>'
+          : '<b>' + t.graded + '/' + t.total + '명</b><span class="k"> · 점수 칸을 채우면 평균이 나와요</span>') +
         (t.mode ? ' <span class="k">·</span> 최다 구간 <b>' + esc(t.mode.label) + '(' + t.mode.n + '명)</b>' : '') +
         '</span>' +
         (evTierStats(r).any ? '<span class="l4">' + evTierLine(r) + '</span>' : '') +
@@ -9329,7 +9467,9 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           '<span class="ev-stat">최고<b>' + t.hi + '</b></span>' +
           '<span class="ev-stat">최저<b>' + t.lo + '</b></span>' +
           (t.mode ? '<span class="ev-stat">최다 구간<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
-        : (isPerfEval ? '' : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>')) +
+        : (isPerfEval ? '' : (t.scores.length
+            ? '<span class="ev-stat">평균<b>-</b></span><span class="ev-stat">기초만 채점되어 평균에서 뺐어요</span>'
+            : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>'))) +
         tierStat +
         '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
     }
@@ -10321,6 +10461,130 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     el.textContent = label;
   }
 
+  /* ============================================================
+     v2.9.2 — 📅 학사일정 · 수업일수
+     설정에서 1학기 시작일 · 여름방학식 · 2학기 개학식 · 종업·졸업식을 정하면
+     주말 · 공휴일 · 업무 캘린더의 재량휴업·휴업 일정을 빼고 학기별 수업일수를 세요.
+     ============================================================ */
+  /* 매년 같은 양력 공휴일 */
+  var KR_HOLIDAY_FIXED = {
+    "01-01":"신정", "03-01":"삼일절", "05-01":"노동절", "05-05":"어린이날",
+    "06-06":"현충일", "07-17":"제헌절", "08-15":"광복절", "10-03":"개천절",
+    "10-09":"한글날", "12-25":"성탄절"
+  };
+  /* 음력 연휴 · 대체공휴일 · 선거일 — 2026학년도 기준 (다른 해는 양력 공휴일만 자동 적용) */
+  var KR_HOLIDAY_DATE = {
+    "2026-02-16":"설날 연휴", "2026-02-17":"설날", "2026-02-18":"설날 연휴",
+    "2026-03-02":"대체공휴일(삼일절)", "2026-05-24":"부처님오신날", "2026-05-25":"대체공휴일(부처님오신날)",
+    "2026-06-03":"전국동시지방선거일", "2026-08-17":"대체공휴일(광복절)",
+    "2026-09-24":"추석 연휴", "2026-09-25":"추석", "2026-10-05":"대체공휴일(개천절)",
+    "2027-01-01":"신정"
+  };
+  /* 3월~2월이 한 학년도 — 오늘이 1·2월이면 지난해 3월부터가 이번 학년도 */
+  function acadYearBase(){
+    var m = parseISO(TODAY_ISO).getMonth() + 1;
+    return m >= 3 ? parseISO(TODAY_ISO).getFullYear() : parseISO(TODAY_ISO).getFullYear() - 1;
+  }
+  function acadDates(){
+    var a = (DB.settings && DB.settings.acad) || {};
+    var y = acadYearBase();
+    var ok = function(v, d){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : d; };
+    return {
+      s1: ok(a.s1, y + "-03-03"),
+      summer: ok(a.summer, y + "-07-24"),
+      s2: ok(a.s2, y + "-08-18"),
+      end: ok(a.end, (y + 1) + "-01-08")
+    };
+  }
+  function isHolidayISO(key){
+    return KR_HOLIDAY_DATE[key] || KR_HOLIDAY_FIXED[String(key).slice(5)] || "";
+  }
+  /* 업무 캘린더에 ‘재량휴업·휴업·방학·개교기념·공휴일’ 일정이 있으면 쉬는 날로 (방학식은 수업일) */
+  function isCalendarClosedDay(key){
+    return (DB.events || []).some(function(e){
+      if(!e || e.date !== key) return false;
+      var t = String(e.title || "");
+      if(!t || /방학식/.test(t)) return false;
+      return /재량|휴업|방학|개교기념|공휴일/.test(t);
+    });
+  }
+  function isSchoolDayISO(key){
+    var wd = parseISO(key).getDay();
+    if(wd === 0 || wd === 6) return false;
+    if(isHolidayISO(key)) return false;
+    if(isCalendarClosedDay(key)) return false;
+    return true;
+  }
+  function countSchoolDays(from, to){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(from || "")) || !/^\d{4}-\d{2}-\d{2}$/.test(String(to || ""))) return 0;
+    var a = parseISO(from), b = parseISO(to);
+    if(b < a) return 0;
+    var n = 0, d = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    while(d <= b){ if(isSchoolDayISO(iso(d))) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  }
+  function schoolDayInfo(){
+    var A = acadDates(), t = TODAY_ISO;
+    var s1N = countSchoolDays(A.s1, A.summer);
+    var s2N = countSchoolDays(A.s2, A.end);
+    var s1Done = 0, s2Done = 0, phase = "before";
+    if(t >= A.s1 && t <= A.summer){ s1Done = countSchoolDays(A.s1, t); phase = "s1"; }
+    else if(t > A.summer && t < A.s2){ s1Done = s1N; phase = "between"; }
+    else if(t >= A.s2 && t <= A.end){ s1Done = s1N; s2Done = countSchoolDays(A.s2, t); phase = "s2"; }
+    else if(t > A.end){ s1Done = s1N; s2Done = s2N; phase = "after"; }
+    else { phase = "before"; }
+    var remain = Math.max(0, (s1N - s1Done) + (s2N - s2Done));
+    return {A:A, s1N:s1N, s2N:s2N, s1Done:s1Done, s2Done:s2Done, phase:phase, remain:remain};
+  }
+  function renderSchoolDayBar(){
+    var el = $("#sdBar");
+    if(!el) return;
+    var s = schoolDayInfo(), A = s.A;
+    if(!s.s1N && !s.s2N){
+      el.innerHTML = '<span class="sd-badge">📅 수업일수</span>' +
+        '<span class="sd-item"><span class="sd-k">⚙️ 설정 → ☁️ 시트·캘린더에서 학사일정을 넣으면 학기별 수업일수가 나와요</span></span>';
+      return;
+    }
+    var meter = function(d, n){
+      var p = n ? Math.max(0, Math.min(100, Math.round(d / n * 100))) : 0;
+      return '<span class="sd-meter" aria-hidden="true"><i style="width:' + p + '%"></i></span>';
+    };
+    var sem = function(label, n, done, running){
+      if(!n) return '<span class="sd-item"><span class="sd-k">' + label + '</span><span class="sd-v">—</span></span>';
+      if(running) return '<span class="sd-item"><span class="sd-k">' + label + '</span><span class="sd-v">' + n + '일 중 ' + done + '일째</span>' +
+        meter(done, n) + '<span class="sd-rem">남은 ' + Math.max(0, n - done) + '일</span></span>';
+      if(done >= n) return '<span class="sd-item"><span class="sd-k">' + label + '</span><span class="sd-v">' + n + '일</span><span class="sd-done">✓ 완료</span></span>';
+      return '<span class="sd-item"><span class="sd-k">' + label + '</span><span class="sd-v">' + n + '일</span></span>';
+    };
+    el.innerHTML = '<span class="sd-badge">📅 수업일수</span>' +
+      sem("1학기", s.s1N, s.s1Done, s.phase === "s1") +
+      '<span class="sd-dot">·</span>' +
+      sem("2학기", s.s2N, s.s2Done, s.phase === "s2") +
+      '<span class="sd-item sd-total"><span class="sd-k">전체 남은 수업</span><span class="sd-v">' + s.remain + '일</span>' +
+        '<span class="sd-end">(종업·졸업 ' + mdLabel(A.end) + ')</span></span>';
+  }
+  function renderAcadSettings(){
+    var A = acadDates();
+    [ ["stAcadS1","s1"], ["stAcadSummer","summer"], ["stAcadS2","s2"], ["stAcadEnd","end"] ].forEach(function(p){
+      var inp = $("#" + p[0]);
+      if(inp && document.activeElement !== inp && inp.value !== A[p[1]]) inp.value = A[p[1]];
+    });
+    var c1 = $("#stAcadChip1"), c2 = $("#stAcadChip2");
+    if(c1) c1.textContent = "1학기 " + countSchoolDays(A.s1, A.summer) + "일";
+    if(c2) c2.textContent = "2학기 " + countSchoolDays(A.s2, A.end) + "일";
+  }
+  function saveAcadDates(){
+    var A = acadDates();
+    var v = function(id, cur){ var el = $("#" + id); return (el && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value : cur; };
+    DB.settings.acad = {
+      s1: v("stAcadS1", A.s1), summer: v("stAcadSummer", A.summer),
+      s2: v("stAcadS2", A.s2), end: v("stAcadEnd", A.end)
+    };
+    save();
+    renderAcadSettings();
+    renderSchoolDayBar();
+  }
+
   function renderSettingsSummary(){
     var spw = $("#stPw");
     if(spw && document.activeElement !== spw && spw.value !== String(DB.settings.pw)) spw.value = DB.settings.pw;
@@ -10385,6 +10649,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
   function openSettingsModal(){
     renderSchoolSettings();
+    renderAcadSettings();
     if(typeof showSettingsPane === "function") showSettingsPane("lock");
     $("#stLock").value = String(DB.settings.lockMin);
     $("#stBackup").value = String(DB.settings.backupMs);
@@ -13454,6 +13719,13 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
     /* 설정·백업 — ⚙️ 설정은 숫자 비밀번호로 잠겨 있어요 */
     $("#settingsBtn").addEventListener("click", openSettingsGuard);
+    /* v2.9.2 — 학사일정 4칸을 고치면 바로 수업일수를 다시 세요 */
+    ["stAcadS1", "stAcadSummer", "stAcadS2", "stAcadEnd"].forEach(function(id){
+      var inp = $("#" + id);
+      if(!inp) return;
+      inp.addEventListener("change", saveAcadDates);
+      inp.addEventListener("input", saveAcadDates);
+    });
     if($("#stTabs")) $("#stTabs").addEventListener("click", function(e){
       var b = e.target.closest("[data-pane]"); if(!b) return;
       showSettingsPane(b.dataset.pane);
@@ -13651,22 +13923,13 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   /* ============================================================
      renderAll · 시작
      ============================================================ */
-  /* v2.9.0 — 오른쪽 메뉴 레일은 헤더 아래 본문 시작선(=잠금·설정 버튼 아랫선)에 맞춰 시작해요.
-     화면 높이가 작아도 레일이 아래로 넘치지 않게 높이를 제한하고, 넘치면 레일 안에서 굴립니다. */
+  /* v2.9.2 — 레일은 화면 위·아래 끝까지 풀높이(CSS)로 고정합니다.
+     예전 판이 남겨 둔 인라인 top·높이만 지워 주고, 폰·세로 화면은 아래 가로 바(CSS)가 맞아요. */
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
-    if(window.matchMedia("(max-width:960px)").matches){
-      /* 폰·세로 화면 — 아래쪽 가로 바(CSS)가 맞음. 데스크톱에서 잡았던 인라인 top/높이를 지웁니다 */
-      rail.style.top = "";
-      rail.style.maxHeight = "";
-      return;
-    }
-    var head = document.querySelector("header.top");
-    var bottom = head ? head.getBoundingClientRect().bottom : 86;
-    var y = Math.max(56, Math.round(bottom));
-    rail.style.top = y + "px";
-    rail.style.maxHeight = Math.max(220, window.innerHeight - y - 14) + "px";
+    rail.style.top = "";
+    rail.style.maxHeight = "";
   }
 
   function renderAll(){
