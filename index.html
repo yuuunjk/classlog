@@ -2962,7 +2962,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .ev-bar{height:7px;border-radius:99px;background:#F1E7CE;overflow:hidden;margin-top:7px}
 .ev-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B);transition:width .2s}
 .ev-dist{display:flex;flex-wrap:wrap;gap:5px;align-content:start}
-.ev-dchip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 7px;font-size:11.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.ev-dchip{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:3px 6px;font-size:10.5px;font-weight:600;border:1px solid;white-space:nowrap}
 .ev-dchip b{font-weight:700;font-variant-numeric:tabular-nums}
 .ev-dchip em{font-style:normal;font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;margin-left:3px;letter-spacing:-.02em}
 .ev-dchip.v-very{color:#2F6B41;background:#E9F6EE;border-color:#C9E6D3}
@@ -9270,7 +9270,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:
           '<span class="ev-stat">최고<b>' + t.hi + '</b></span>' +
           '<span class="ev-stat">최저<b>' + t.lo + '</b></span>' +
           (t.mode ? '<span class="ev-stat">최다 구간<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
-        : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>') +
+        : (isPerfEval ? '' : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>')) +
         '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
