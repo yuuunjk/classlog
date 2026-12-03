@@ -12754,7 +12754,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     '.tabbar,.toolbar,.mchips,.hit,.qnone{display:none!important}',
     '.panel{display:none!important}.panel.on{display:block!important}',
     'body.printall .panel{display:block!important}',
-    'body.printall .cov{page-break-after:always}',
+    'body.printall .cov{page-break-after:always;margin-top:78mm}',
+    'body.printall .panel.empty{display:none!important}',
     'body.printall .panel+.panel{page-break-before:always}',
     '.card,.rrow,table.g tr,.bcard{page-break-inside:avoid}',
     '.mhead{page-break-after:avoid}',
@@ -12983,7 +12984,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         diary += "</article>";
       });
     }
-    h += "<section class=\"panel on\" id=\"p-diary\" role=\"tabpanel\" aria-label=\"일지·시간표\">" + diary +
+    h += "<section class=\"panel on" + (days.length ? "" : " empty") + "\" id=\"p-diary\" role=\"tabpanel\" aria-label=\"일지·시간표\">" + diary +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 일지가 없어요.</p></section>";
 
     /* 2. 출결 */
@@ -13000,7 +13001,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
             E(sc) + "</td><td>" + E(a.sub) + "</td><td>" + E(a.reason) + "</td><td class=\"c\">" + (a.docs ? "제출" : "<span class=\"pg\">미제출</span>") + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : "<p class=\"none\">기록 없음</p>";
-    h += "<section class=\"panel\" id=\"p-att\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"출결\">" + at +
+    h += "<section class=\"panel" + (att.length ? "" : " empty") + "\" id=\"p-att\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"출결\">" + at +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 출결이 없어요.</p></section>";
 
     /* 3. 학생기초자료 */
@@ -13013,7 +13014,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
             "</td><td class=\"c\">" + E(s.gender || "") + "</td>" + (hasHealth ? "<td>" + E(s.health || "") + "</td>" : "") + "</tr>";
         }).join("") + "</tbody></table></div>"
       : "<p class=\"none\">기록 없음</p>";
-    h += "<section class=\"panel\" id=\"p-stu\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"학생기초자료\">" + stu +
+    h += "<section class=\"panel" + (stuList.length ? "" : " empty") + "\" id=\"p-stu\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"학생기초자료\">" + stu +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 학생이 없어요.</p></section>";
 
     /* 4. 누가기록 */
@@ -13024,7 +13025,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         "<span class=\"cat " + cat.k + "\">" + E(cat.label) + "</span><span class=\"rd\">" + E(recDateLabel(x.date)) + "</span>" +
         "<b class=\"rn\">" + E(nameOf(x.no)) + "</b><span class=\"rt\">" + E(recPlain(x.text)) + "</span></div>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "<section class=\"panel\" id=\"p-rec\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"누가기록\">" + rc +
+    h += "<section class=\"panel" + (recs.length ? "" : " empty") + "\" id=\"p-rec\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"누가기록\">" + rc +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 누가기록이 없어요.</p></section>";
 
     /* 5. 상담 */
@@ -13035,7 +13036,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         "<h3>" + E(counselDateLabel(r)) + " · " + E(nameOf(r.no)) + " · " + E(meth) + (topic ? " · " + E(topic) : "") +
         (isFollow(r) ? " <span class=\"pin2\">📌 후속 필요</span>" : "") + "</h3><p class=\"body\">" + E(r.body) + "</p></article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "<section class=\"panel\" id=\"p-coun\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"상담\">" + cn +
+    h += "<section class=\"panel" + (cs.length ? "" : " empty") + "\" id=\"p-coun\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"상담\">" + cn +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 상담이 없어요.</p></section>";
 
     /* 6. 평가 */
@@ -13066,7 +13067,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         (stuList.length > half ? evTable(stuList.slice(half)) : "") + "</div>" : "";
       return head + sub + tables + "</article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "<section class=\"panel\" id=\"p-eval\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"평가\">" + evs +
+    h += "<section class=\"panel" + (ev.length ? "" : " empty") + "\" id=\"p-eval\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"평가\">" + evs +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 평가가 없어요.</p></section>";
 
     /* 7. 회의 · 예산 */
@@ -13103,7 +13104,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
             "</td><td>" + E(it.memo || "") + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : "<p class=\"none\">지출 내역 없음</p>";
-    h += "<section class=\"panel\" id=\"p-work\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"회의·예산\">" + wk +
+    h += "<section class=\"panel" + ((mtAllList.length || BD.items.length || BD.cats.length) ? "" : " empty") + "\" id=\"p-work\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"회의·예산\">" + wk +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 회의·예산 기록이 없어요.</p></section>";
 
     /* 8. 체크리스트 */
@@ -13116,7 +13117,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           "</td><td class=\"c\">" + marks.length + "명</td><td class=\"c\">" + ex.length + "명</td></tr>";
       }).join("") + "</tbody></table></div>" : "<p class=\"none\">기록 없음</p>";
     ck += "<p class=\"note\">체크리스트는 항목별 완료·제외 인원입니다. 학생별 표시는 앱의 체크리스트 탭에서 볼 수 있어요.</p>";
-    h += "<section class=\"panel\" id=\"p-check\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"체크리스트\">" + ck +
+    h += "<section class=\"panel" + (checks.length ? "" : " empty") + "\" id=\"p-check\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"체크리스트\">" + ck +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 체크리스트가 없어요.</p></section>";
 
     h += "</main>";
