@@ -5114,7 +5114,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       </div>
         <div class="set-sec">📦 만년 일지 · 학년도 마감</div>
       <div class="set-row">
-        <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 나중에 앱이 바뀌어도 그대로 열리고 인쇄돼요</small></div>
+        <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 8개 탭으로 나눠 보고 탭별로 인쇄할 수 있으며, 나중에 앱이 바뀌어도 그대로 열려요</small></div>
         <div class="right">
           <button class="btn-mini" id="stArchiveHtml" type="button">📦 학년도 마감 · 영구 보관본(.html) 내보내기</button>
         </div>
@@ -12653,175 +12653,480 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     renderSettingsSummary();
     toast("🏫 학급 이름을 ‘" + DB.className + "’(으)로 바꿨어요");
   }
-  /* 보관본(.html)의 인쇄용 서식 — 이 파일 하나만으로 열리고 인쇄될 수 있게 */
+  /* 보관본(.html)의 서식 — 이 파일 하나만으로 열리고 인쇄될 수 있게(외부 요청 0) */
   var ARCHIVE_CSS = [
-    '@page{size:A4;margin:14mm 12mm}',
+    '@page{size:A4;margin:12mm 10mm}',
+    ':root{--paper:#FFFCF3;--card:#FFFDF7;--line:#F0E4C4;--line2:#E9DFC6;--butter:#FFF3CE;--honey:#EBCB6B;--ink:#2E2718;--ink2:#4B4030;--muted:#8B7E66;--gold:#8A6A15;--pin:#99352E;--pinbg:#FAD3D0}',
     '*{box-sizing:border-box}',
-    'body{margin:0;padding:26px 22px 40px;background:#FFFCF3;color:#2E2718;',
-    'font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-size:12px;line-height:1.6;letter-spacing:-.02em}',
-    '.cv{text-align:center;border:2px solid #F2DFA2;border-radius:20px;background:linear-gradient(180deg,#FFFDF4,#FFF6DA);padding:26px 18px 20px;margin-bottom:18px}',
-    '.cv .daisy{font-size:34px;line-height:1}',
-    '.cv h1{margin:6px 0 4px;font-size:24px;letter-spacing:-.04em}',
-    '.cv .sub{margin:0;font-size:13px;font-weight:700;color:#8A6A15}',
-    '.cv .meta{margin:6px 0 0;font-size:11.5px;color:#8B7E66}',
-    'section{margin:0 0 18px;page-break-inside:auto}',
-    'section>h2{font-size:15px;margin:0 0 8px;padding:7px 11px;border-radius:10px;background:#FFF3CE;border:1px solid #F2DFA2;letter-spacing:-.03em}',
-    'section>h2 small{font-size:11px;font-weight:600;color:#9A8A66;margin-left:4px}',
-    'table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:11.5px}',
-    'th,td{border:1px solid #E9DFC6;padding:5px 7px;text-align:left;vertical-align:top}',
-    'th{background:#FFF8E4;font-weight:700;color:#6B5B39}',
-    'td.c{text-align:center;white-space:nowrap}',
-    '.day,.cs,.ev1{page-break-inside:avoid;margin:0 0 10px;padding:9px 11px;border:1px solid #EFE4C8;border-radius:11px;background:#fff}',
-    '.day h3,.cs h3,.ev1 h3{margin:0 0 5px;font-size:13px;letter-spacing:-.03em}',
-    '.day .tt{margin:0 0 6px}',
-    '.day .tt td.w{width:28px;color:#8A6A15;font-weight:700}',
-    '.day .tt td.w2{width:88px;font-weight:700}',
-    '.pg{color:#8B7E66;font-size:10.5px}',
-    '.ln{margin:3px 0;font-size:11.5px;color:#4B4030}',
+    'html{-webkit-text-size-adjust:100%}',
+    'body{margin:0;padding:0 0 46px;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:12.5px;line-height:1.6;letter-spacing:-.02em}',
+    '.wrap{max-width:1080px;margin:0 auto;padding:0 18px}',
+    '.cov{max-width:1044px;margin:20px auto 12px;text-align:center;border:2px solid #F2DFA2;border-radius:20px;background:linear-gradient(180deg,#FFFDF4,#FFF6DA);padding:20px 18px 16px}',
+    '.cov .daisy{font-size:28px;line-height:1}',
+    '.cov h1{margin:4px 0 2px;font-size:23px;letter-spacing:-.04em}',
+    '.cov .sub{margin:0;font-size:13px;font-weight:700;color:var(--gold)}',
+    '.cov .meta{margin:4px 0 0;font-size:11.5px;color:var(--muted)}',
+    '.tabbar{position:sticky;top:0;z-index:30;background:rgba(255,252,243,.97);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '.tabbar-in{max-width:1104px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:9px 18px;scrollbar-width:none}',
+    '.tabbar-in::-webkit-scrollbar{display:none}',
+    '.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:700;color:#6B5B39;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;flex:0 0 auto}',
+    '.tab:hover{background:#FFFBEC}',
+    '.tab.on{background:linear-gradient(180deg,#FFF8E4,#FFEFC2);border-color:var(--honey);color:#5A4410;box-shadow:0 2px 6px rgba(190,150,40,.18)}',
+    '.tab .n{font-size:10.5px;font-weight:700;color:#A08A55}',
+    '.tab.on .n{color:var(--gold)}',
+    '.toolbar{max-width:1104px;margin:0 auto;padding:10px 18px 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+    '.search{flex:1 1 260px;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px}',
+    '.search>span{font-size:12px;opacity:.7}',
+    '.search input{flex:1;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--ink);outline:none;min-width:0}',
+    '.search .hit{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}',
+    '.pbtns{display:flex;gap:6px}',
+    '.pbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;color:#6B5B39;cursor:pointer;white-space:nowrap}',
+    '.pbtn:hover{background:var(--butter)}',
+    '.panel{display:none}',
+    '.panel.on{display:block}',
+    '.ph{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:15px;font-weight:800;letter-spacing:-.03em}',
+    '.ph small{font-size:11px;font-weight:700;color:var(--muted)}',
+    '.mchips{display:flex;gap:5px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}',
+    '.mchips::-webkit-scrollbar{display:none}',
+    '.mchip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11.5px;font-weight:700;color:#7A6A48;cursor:pointer}',
+    '.mchip b{font-size:10px;color:#A08A55;margin-left:3px}',
+    '.mchip.on{background:var(--butter);border-color:var(--honey);color:#5A4410}',
+    '.mchip.on b{color:var(--gold)}',
+    '.mhead{margin:14px 0 7px;font-size:13px;font-weight:800;color:var(--gold);display:flex;align-items:baseline;gap:6px}',
+    '.mhead small{font-size:10.5px;font-weight:700;color:var(--muted)}',
+    '.card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 11px;margin:0 0 9px;page-break-inside:avoid}',
+    '.card h3{margin:0 0 5px;font-size:13px;letter-spacing:-.03em}',
+    '.tt{width:100%;border-collapse:collapse;margin:0 0 5px;font-size:11.5px}',
+    '.tt td{border-bottom:1px solid #F5EEDC;padding:2px 4px;vertical-align:top}',
+    '.tt tr:last-child td{border-bottom:0}',
+    '.tt td.w{width:26px;color:var(--gold);font-weight:700;text-align:center}',
+    '.tt td.w2{width:86px;font-weight:700}',
+    '.pg{color:var(--muted);font-size:10.5px}',
+    '.ln{margin:3px 0;font-size:11.5px;color:var(--ink2)}',
     '.ln b{color:#6B5B39;margin-right:5px}',
-    '.ln.memo b{display:block;margin-bottom:2px}',
+    '.ln.memo b{display:block;margin-bottom:1px}',
     '.ink{margin-top:6px;border:1px solid #F0E6CC;border-radius:9px;padding:4px}',
     '.ink img{display:block;width:100%;height:auto}',
-    '.pin{font-size:10.5px;font-weight:700;color:#99352E;background:#FAD3D0;border-radius:999px;padding:1px 7px}',
-    '.none{color:#A0917A;font-size:11.5px;margin:2px 0 8px}',
-    'footer{margin-top:22px;padding-top:10px;border-top:1px dashed #E4D6B2;font-size:11px;color:#8B7E66;text-align:center}',
+    '.tblwrap{overflow-x:auto}',
+    'table.g{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:11.5px}',
+    'table.g th,table.g td{border:1px solid var(--line2);padding:5px 7px;text-align:left;vertical-align:top}',
+    'table.g th{background:#FFF8E4;font-weight:700;color:#6B5B39;white-space:nowrap}',
+    'table.g td.c{text-align:center;white-space:nowrap}',
+    'table.g td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}',
+    'table.g tbody tr:hover td{background:#FFFBEC}',
+    '.stats{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 10px}',
+    '.stat{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;color:#6B5B39}',
+    '.stat b{font-weight:800;color:var(--ink);margin-left:3px}',
+    '.stat.pin{border-color:#F0BDB8;background:#FFF1F0;color:var(--pin)}',
+    '.rrow{display:flex;gap:7px;align-items:baseline;border-bottom:1px solid #F6EEDB;padding:6px 2px;font-size:11.5px}',
+    '.rrow:last-child{border-bottom:0}',
+    '.rrow .rd{color:var(--muted);white-space:nowrap;font-size:11px}',
+    '.rrow .rn{font-weight:800;color:#6B5B39;white-space:nowrap}',
+    '.rrow .rt{color:var(--ink2);flex:1;min-width:0}',
+    '.cat{font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;white-space:nowrap;background:#FFF3CE;color:#8A6A15;border:1px solid #F2DFA2}',
+    '.cat.peer{background:#EAF4FF;color:#3D6B93;border-color:#D3E6F7}',
+    '.cat.study{background:#EAF7EC;color:#3F7A4C;border-color:#D6EBD9}',
+    '.cat.talent{background:#FFF0E4;color:#9A5A1E;border-color:#F7DFC7}',
+    '.cat.guide{background:#FDECEC;color:#9A3B38;border-color:#F5D3D1}',
+    '.pin2{font-size:10px;font-weight:800;color:var(--pin);background:var(--pinbg);border-radius:999px;padding:1px 7px}',
+    '.body{margin:0;white-space:pre-wrap;font-size:11.5px;color:var(--ink2)}',
+    '.ev-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 5px;font-size:13px}',
+    '.badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;background:var(--butter);border:1px solid #F2DFA2;color:var(--gold)}',
+    '.badge.perf{background:#EAF4FF;border-color:#D3E6F7;color:#3D6B93}',
+    '.ev2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}',
+    '.ev2 table.g{margin:0}',
+    'table.g.ev th:first-child,table.g.ev td:first-child{width:34px}',
+    'table.g.ev th:last-child,table.g.ev td:last-child{width:44px}',
+    '.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0 0 10px}',
+    '.bcard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 11px}',
+    '.bcard .bn{font-size:12px;font-weight:800;color:#6B5B39;margin:0 0 3px}',
+    '.bcard .brow{font-size:11.5px;color:var(--ink2)}',
+    '.bcard .brow b{font-weight:800}',
+    '.bar{height:6px;border-radius:999px;background:#F7EEDA;overflow:hidden;margin-top:6px}',
+    '.bar i{display:block;height:100%;background:linear-gradient(90deg,#F6D77E,#E3B94F);border-radius:999px}',
+    '.note{margin:0 0 10px;font-size:11px;color:var(--muted)}',
+    '.none{margin:2px 0 10px;font-size:11.5px;color:#A0917A}',
+    'footer{margin-top:24px;padding-top:10px;border-top:1px dashed #E4D6B2;font-size:11px;color:var(--muted);text-align:center}',
+    '@media (max-width:720px){.ev2{grid-template-columns:1fr}}',
+    '@media (max-width:640px){.cov h1{font-size:19px}.toolbar{padding:8px 12px 2px}.wrap{padding:0 12px}.tabbar-in{padding:8px 12px}.pbtns{width:100%}.pbtn{flex:1}}',
     '@media print{body{padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
-    '.cv{border-width:1.5px;page-break-after:auto}section>h2{page-break-after:avoid}.day,.cs,.ev1{box-shadow:none}}'
+    '.cov{max-width:none;margin:0 0 10px;border-width:1.5px}',
+    '.tabbar,.toolbar,.mchips,.hit,.qnone{display:none!important}',
+    '.panel{display:none!important}.panel.on{display:block!important}',
+    'body.printall .panel{display:block!important}',
+    'body.printall .cov{page-break-after:always}',
+    'body.printall .panel+.panel{page-break-before:always}',
+    '.card,.rrow,table.g tr,.bcard{page-break-inside:avoid}',
+    '.mhead{page-break-after:avoid}',
+    'table.g{font-size:10.5px}table.g th,table.g td{padding:3px 5px}',
+    '.card{padding:7px 9px;margin:0 0 7px}.tt{font-size:10.5px}}'
+  ].join("\n");
+
+  /* 보관본(.html) 안에서 움직이는 부분 — 탭 · 검색 · 인쇄 (바깥 파일 없이) */
+  var ARCHIVE_JS = [
+    '(function(){',
+    '  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));',
+    '  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));',
+    '  var q = document.getElementById("q"), hit = document.getElementById("hit");',
+    '  var active = "diary", month = "all", store = {};',
+    '  function panel(){ return document.getElementById("p-" + active); }',
+    '  function paint(){',
+    '    var p = panel(); if(!p) return;',
+    '    var v = String(q && q.value || "").trim().toLowerCase();',
+    '    var n = 0, i;',
+    '    if(active === "diary"){',
+    '      var ds = p.querySelectorAll(".day");',
+    '      for(i = 0; i < ds.length; i++){',
+    '        var el = ds[i];',
+    '        var okM = (month === "all" || el.getAttribute("data-m") === month);',
+    '        var okQ = !v || (el.getAttribute("data-s") || "").toLowerCase().indexOf(v) >= 0;',
+    '        var on = okM && okQ;',
+    '        el.style.display = on ? "" : "none";',
+    '        if(on && v) n++;',
+    '      }',
+    '      var hs = p.querySelectorAll(".mhead");',
+    '      for(i = 0; i < hs.length; i++) hs[i].style.display = (month === "all" && !v) ? "" : "none";',
+    '      var ms = p.querySelectorAll(".mchip");',
+    '      for(i = 0; i < ms.length; i++) ms[i].classList.toggle("on", ms[i].getAttribute("data-m") === month);',
+    '    } else {',
+    '      var its = p.querySelectorAll("[data-s]");',
+    '      for(i = 0; i < its.length; i++){',
+    '        var e2 = its[i];',
+    '        var ok = !v || (e2.getAttribute("data-s") || "").toLowerCase().indexOf(v) >= 0;',
+    '        e2.style.display = ok ? "" : "none";',
+    '        if(ok && v) n++;',
+    '      }',
+    '    }',
+    '    if(hit) hit.textContent = v ? (n ? n + "\uac74" : "\uc5c6\uc74c") : "";',
+    '    var nores = p.querySelector(".qnone");',
+    '    if(nores) nores.style.display = (v && !n) ? "" : "none";',
+    '  }',
+    '  function setTab(id, quiet){',
+    '    var ok = false, i;',
+    '    for(i = 0; i < panels.length; i++){ if(panels[i].id === "p-" + id) ok = true; }',
+    '    if(!ok) id = "diary";',
+    '    if(q) store[active] = q.value;',
+    '    active = id;',
+    '    for(i = 0; i < tabs.length; i++){',
+    '      var t = tabs[i], on = t.getAttribute("data-tab") === id;',
+    '      t.classList.toggle("on", on);',
+    '      t.setAttribute("aria-selected", on ? "true" : "false");',
+    '    }',
+    '    for(i = 0; i < panels.length; i++){',
+    '      var pn = panels[i], on2 = pn.id === "p-" + id;',
+    '      pn.classList.toggle("on", on2);',
+    '      pn.setAttribute("aria-hidden", on2 ? "false" : "true");',
+    '    }',
+    '    if(q) q.value = store[id] || "";',
+    '    paint();',
+    '    try{ if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id); }catch(e){}',
+    '    if(!quiet) window.scrollTo(0, 0);',
+    '  }',
+    '  for(var i = 0; i < tabs.length; i++){',
+    '    tabs[i].addEventListener("click", function(){ setTab(this.getAttribute("data-tab")); });',
+    '  }',
+    '  document.addEventListener("click", function(e){',
+    '    var t = e.target;',
+    '    while(t && t !== document){',
+    '      if(t.classList && t.classList.contains("mchip")){ month = t.getAttribute("data-m") || "all"; paint(); return; }',
+    '      t = t.parentNode;',
+    '    }',
+    '  });',
+    '  if(q){',
+    '    q.addEventListener("input", paint);',
+    '    q.addEventListener("keydown", function(e){ if(e.key === "Escape"){ q.value = ""; paint(); } });',
+    '  }',
+    '  var saved = null;',
+    '  var pNow = document.getElementById("pNow"), pAll = document.getElementById("pAll");',
+    '  if(pNow) pNow.addEventListener("click", function(){ window.print(); });',
+    '  if(pAll) pAll.addEventListener("click", function(){',
+    '    saved = { q: q ? q.value : "", month: month };',
+    '    if(q) q.value = "";',
+    '    month = "all"; paint();',
+    '    document.body.classList.add("printall");',
+    '    window.setTimeout(function(){ window.print(); }, 40);',
+    '  });',
+    '  window.addEventListener("afterprint", function(){',
+    '    document.body.classList.remove("printall");',
+    '    if(saved){ if(q) q.value = saved.q; month = saved.month; saved = null; paint(); }',
+    '  });',
+    '  window.addEventListener("hashchange", function(){',
+    '    var id = String(location.hash || "").replace("#", "");',
+    '    if(id && id !== active) setTab(id, true);',
+    '  });',
+    '  setTab(String(location.hash || "").replace("#", "") || "diary", true);',
+    '})();'
   ].join("\n");
 
   function exportArchiveHtml(){
     var b = schoolYearBounds(TODAY_ISO);
     var sy = b.start.slice(0, 4);
-    var made = NOW_D.getFullYear() + "-" + pad(NOW_D.getMonth()+1) + "-" + pad(NOW_D.getDate()) +
-      " " + pad(NOW_D.getHours()) + ":" + pad(NOW_D.getMinutes());
+    var mk = new Date();
+    var made = mk.getFullYear() + "-" + pad(mk.getMonth()+1) + "-" + pad(mk.getDate()) +
+      " " + pad(mk.getHours()) + ":" + pad(mk.getMinutes());
     var E = esc;
-    var h = "";
-    h += "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">" +
-      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-      "<title>" + E(sy + "학년도 " + (DB.className || "우리 반") + " 학급일지 최종본") + "</title>" +
-      "<style>" + ARCHIVE_CSS + "</style></head><body>";
-    h += "<header class=\"cv\"><div class=\"daisy\">🌼</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
-      "<p class=\"sub\">" + E(sy) + "학년도 마감 · 영구 보관본</p>" +
-      "<p class=\"meta\">학생 " + DB.students.length + "명 · 일지 " + Object.keys(DB.days || {}).length +
-      "일 · 상담 " + (DB.counsel || []).length + "건 · 평가 " + evals().length + "개 · 누가기록 " + records().length + "건</p>" +
-      "<p class=\"meta\">만든 날 " + E(made) + "</p></header>";
-    /* 1. 학생 명단 */
-    h += "<section><h2>1. 학생 명단</h2><table><thead><tr><th>번호</th><th>이름</th><th>성별</th></tr></thead><tbody>" +
-      DB.students.slice().sort(function(a,b){ return a.no-b.no; }).map(function(s){
-        return "<tr><td class=\"c\">" + s.no + "</td><td>" + E(s.name) + "</td><td class=\"c\">" + E(s.gender || "") + "</td></tr>";
-      }).join("") + "</tbody></table></section>";
-    /* 2. 출결 */
+    /* 검색용 글자 — 화면에 보이는 그대로를 한 줄로 */
+    function S(v){ return E(String(v == null ? "" : v).replace(/\s+/g, " ").trim()).toLowerCase(); }
+    function dS(v){ return ' data-s="' + S(v) + '"'; }
+
+    var stuList = (DB.students || []).slice().sort(function(a, c){ return a.no - c.no; });
+    var hasHealth = stuList.some(function(s){ return String(s.health || "").trim(); });
+    var days = Object.keys(DB.days || {}).sort();
+
+    /* 출결 — 날짜순 한 줄씩 */
     var att = [];
     Object.keys(DB.days || {}).sort().forEach(function(k){
       ((DB.days[k] || {}).attendance || []).forEach(function(a){
         att.push({date:k, no:a.no, name:nameOf(a.no), s:a.s, sub:a.sub || "", reason:a.reason || "", docs:a.docs || ""});
       });
     });
-    h += "<section><h2>2. 출결 기록 <small>" + att.length + "건</small></h2>";
-    h += att.length ? "<table><thead><tr><th>날짜</th><th>번호</th><th>이름</th><th>상태</th><th>세부</th><th>사유</th><th>서류</th></tr></thead><tbody>" +
-      att.map(function(a){
-        return "<tr><td class=\"c\">" + E(mdLabel(a.date)) + "</td><td class=\"c\">" + a.no + "</td><td>" + E(a.name) + "</td><td class=\"c\">" +
-          E((STATUS[a.s] || {}).label || a.s) + "</td><td>" + E(a.sub) + "</td><td>" + E(a.reason) + "</td><td class=\"c\">" + E(a.docs ? "제출" : "") + "</td></tr>";
-      }).join("") + "</tbody></table>" : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 3. 일지 */
-    var days = Object.keys(DB.days || {}).sort();
-    h += "<section><h2>3. 날짜별 일지 <small>" + days.length + "일</small></h2>";
-    if(!days.length) h += "<p class=\"none\">기록 없음</p>";
-    days.forEach(function(k, i){
-      var rec = DB.days[k] || {};
-      h += "<article class=\"day\"><h3>" + E(koDate(k)) + "</h3>";
-      var ps = normPeriods(rec.periods || []);
-      if(ps.length){
-        h += "<table class=\"tt\"><tbody>" + ps.map(function(p){
-          return "<tr><td class=\"c w\">" + p.p + "</td><td class=\"w2\">" + E(p.sub || "") + "</td><td>" + E(p.prog || "") +
-            (p.pages ? " <span class=\"pg\">p." + E(p.pages) + "</span>" : "") + "</td></tr>";
-        }).join("") + "</tbody></table>";
-      }
-      if((rec.attendance || []).length){
-        h += "<p class=\"ln\"><b>출결</b> " + rec.attendance.map(function(a){
-          return E(nameOf(a.no) + " " + ((STATUS[a.s]||{}).label || a.s) + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : ""));
-        }).join(", ") + "</p>";
-      }
-      if((rec.notices || []).length) h += "<p class=\"ln\"><b>알림장</b> " + rec.notices.map(function(n){ return E(n.t) + (n.due ? " (기한 " + E(n.due) + ")" : ""); }).join(", ") + "</p>";
-      if((rec.tasks || []).length) h += "<p class=\"ln\"><b>할 일</b> " + rec.tasks.map(function(t){ return (t.done ? "✓ " : "□ ") + E(t.t) + (t.tm ? " " + E(t.tm) : ""); }).join(", ") + "</p>";
-      if(rec.memo) h += "<p class=\"ln memo\"><b>메모</b> " + E(rec.memo).replace(/\n/g, "<br>") + "</p>";
-      if(rec.work && String(rec.work.memo || "").trim()) h += "<p class=\"ln memo\"><b>업무 메모</b> " + E(rec.work.memo).replace(/\n/g, "<br>") + "</p>";
-      var ink = hasVisibleStrokes(rec.strokes, 560, 210);
-      if(ink) h += "<div class=\"ink\"><img alt=\"손글씨 메모\" src=\"" + strokesThumb(rec.strokes, 640, 240) + "\"></div>";
-      h += "</article>";
+    var ac = {abs:0, late:0, early:0, field:0, docs:0};
+    att.forEach(function(a){
+      var bk = bucketOf(a.s, a.sub);
+      if(ac[bk] != null) ac[bk]++;
+      if(!a.docs) ac.docs++;
     });
-    h += "</section>";
-    /* 4. 상담 */
-    h += "<section><h2>4. 상담 기록 <small>" + (DB.counsel || []).length + "건</small></h2>";
-    h += (DB.counsel || []).length ? counselSorted().map(function(r){
-      return "<article class=\"cs\"><h3>" + E(counselDateLabel(r)) + " · " + E(nameOf(r.no)) + " · " + E(counselMethodOf(r)) +
-        (isFollow(r) ? " <span class=\"pin\">📌 후속 필요</span>" : "") + "</h3><p>" + E(r.body).replace(/\n/g, "<br>") + "</p></article>";
+
+    var recs = recSorted(records());
+    var cs = counselSorted();
+    var ev = evals();
+    var BD = budget();
+    var wms = workMemoItems(), mts = meetingItems();
+    var mtAllList = wms.concat(mts).sort(function(a, c){ return a.date === c.date ? 0 : (a.date < c.date ? 1 : -1); });
+    var checks = DB.checks || [];
+
+    var h = "";
+    h += "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+      "<title>" + E(sy + "학년도 " + (DB.className || "우리 반") + " 학급일지 최종본") + "</title>" +
+      "<style>" + ARCHIVE_CSS + "</style></head><body>";
+
+    /* 표지 */
+    h += "<header class=\"cov\"><div class=\"daisy\">🌼</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
+      "<p class=\"sub\">" + E(sy) + "학년도 마감 · 영구 보관본</p>" +
+      "<p class=\"meta\">학생 " + stuList.length + "명 · 일지 " + days.length + "일 · 출결 " + att.length + "건 · 누가기록 " + recs.length +
+      "건 · 상담 " + cs.length + "건 · 평가 " + ev.length + "개 · 회의 " + mtAllList.length + "건 · 지출 " + BD.items.length + "건</p>" +
+      "<p class=\"meta\">만든 날 " + E(made) + " · 위 탭을 눌러 골라 보고, 필요한 탭만 인쇄할 수 있어요</p></header>";
+
+    /* 탭 */
+    var TABS = [
+      {id:"diary", label:"📅 일지·시간표", n:days.length},
+      {id:"att",   label:"📋 출결", n:att.length},
+      {id:"stu",   label:"🤠 학생기초자료", n:stuList.length},
+      {id:"rec",   label:"✏️ 누가기록", n:recs.length},
+      {id:"coun",  label:"💬 상담", n:cs.length},
+      {id:"eval",  label:"📊 평가", n:ev.length},
+      {id:"work",  label:"📒 회의·예산", n:mtAllList.length + BD.items.length},
+      {id:"check", label:"✅ 체크리스트", n:checks.length}
+    ];
+    h += "<nav class=\"tabbar\" role=\"tablist\" aria-label=\"보관본 탭\"><div class=\"tabbar-in\">" +
+      TABS.map(function(t, i){
+        return "<button class=\"tab" + (i === 0 ? " on" : "") + "\" type=\"button\" role=\"tab\" data-tab=\"" + t.id +
+          "\" aria-selected=\"" + (i === 0 ? "true" : "false") + "\">" + t.label + "<span class=\"n\">" + t.n + "</span></button>";
+      }).join("") + "</div></nav>";
+
+    /* 검색 · 인쇄 */
+    h += "<div class=\"toolbar\"><div class=\"search\"><span aria-hidden=\"true\">🔍</span>" +
+      "<input id=\"q\" type=\"search\" placeholder=\"이 탭에서 찾기 — 학생 이름·내용\" aria-label=\"이 탭에서 찾기\" autocomplete=\"off\">" +
+      "<span class=\"hit\" id=\"hit\"></span></div>" +
+      "<div class=\"pbtns\"><button class=\"pbtn\" id=\"pNow\" type=\"button\" title=\"지금 보고 있는 탭만 인쇄해요\">🖨️ 현재 탭 인쇄</button>" +
+      "<button class=\"pbtn\" id=\"pAll\" type=\"button\" title=\"여덟 탭을 모두 차례로 인쇄해요\">🖨️ 전체 인쇄</button></div></div>";
+
+    h += "<main class=\"wrap\">";
+
+    /* 1. 일지 · 시간표 */
+    var diary = "";
+    if(!days.length) diary = "<p class=\"none\">기록 없음</p>";
+    else {
+      var mkeys = [];
+      days.forEach(function(k){ var m = k.slice(0, 7); if(mkeys.indexOf(m) < 0) mkeys.push(m); });
+      function mLabel(m){ return Number(m.slice(5, 7)) + "월"; }
+      function mCount(m){ return days.filter(function(k){ return k.slice(0, 7) === m; }).length; }
+      diary += "<div class=\"mchips\"><button class=\"mchip on\" type=\"button\" data-m=\"all\">전체 <b>" + days.length + "</b></button>" +
+        mkeys.map(function(m){ return "<button class=\"mchip\" type=\"button\" data-m=\"" + m + "\">" + mLabel(m) + " <b>" + mCount(m) + "</b></button>"; }).join("") +
+        "</div>";
+      var lastM = "";
+      days.forEach(function(k){
+        var rec = DB.days[k] || {};
+        var m = k.slice(0, 7);
+        if(m !== lastM){
+          diary += "<div class=\"mhead\" data-m=\"" + m + "\">" + mLabel(m) + " <small>기록 " + mCount(m) + "일</small></div>";
+          lastM = m;
+        }
+        var ps = normPeriods(rec.periods || []);
+        var words = [koDate(k)];
+        ps.forEach(function(p){ words.push(p.p + " " + (p.sub || "") + " " + (p.prog || "") + " " + (p.pages || "")); });
+        (rec.attendance || []).forEach(function(a){ words.push(nameOf(a.no) + " " + ((STATUS[a.s] || {}).label || a.s) + " " + (a.sub || "") + " " + (a.reason || "")); });
+        (rec.notices || []).forEach(function(nt){ words.push(nt.t || ""); });
+        (rec.tasks || []).forEach(function(tk){ words.push(tk.t || ""); });
+        if(rec.memo) words.push(rec.memo);
+        if(rec.work && rec.work.memo) words.push(rec.work.memo);
+
+        diary += "<article class=\"card day\" data-m=\"" + m + "\"" + dS(words.join(" ")) + "><h3>" + E(koDate(k)) + "</h3>";
+        if(ps.length){
+          diary += "<table class=\"tt\"><tbody>" + ps.map(function(p){
+            return "<tr><td class=\"w\">" + p.p + "</td><td class=\"w2\">" + E(p.sub || "") + "</td><td>" + E(p.prog || "") +
+              (p.pages ? " <span class=\"pg\">p." + E(p.pages) + "</span>" : "") + "</td></tr>";
+          }).join("") + "</tbody></table>";
+        }
+        if((rec.attendance || []).length){
+          diary += "<p class=\"ln\"><b>출결</b> " + rec.attendance.map(function(a){
+            return E(nameOf(a.no) + " " + ((STATUS[a.s]||{}).label || a.s) + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : ""));
+          }).join(", ") + "</p>";
+        }
+        if((rec.notices || []).length) diary += "<p class=\"ln\"><b>알림장</b> " + rec.notices.map(function(n){ return E(n.t) + (n.due ? " (기한 " + E(n.due) + ")" : ""); }).join(", ") + "</p>";
+        if((rec.tasks || []).length) diary += "<p class=\"ln\"><b>할 일</b> " + rec.tasks.map(function(t){ return (t.done ? "✓ " : "□ ") + E(t.t) + (t.tm ? " " + E(t.tm) : ""); }).join(", ") + "</p>";
+        if(rec.memo) diary += "<p class=\"ln memo\"><b>메모</b> " + E(rec.memo).replace(/\n/g, "<br>") + "</p>";
+        if(rec.work && String(rec.work.memo || "").trim()) diary += "<p class=\"ln memo\"><b>업무 메모</b> " + E(rec.work.memo).replace(/\n/g, "<br>") + "</p>";
+        var ink = hasVisibleStrokes(rec.strokes, 560, 210);
+        if(ink) diary += "<div class=\"ink\"><img alt=\"손글씨 메모\" src=\"" + strokesThumb(rec.strokes, 640, 240) + "\"></div>";
+        diary += "</article>";
+      });
+    }
+    h += "<section class=\"panel on\" id=\"p-diary\" role=\"tabpanel\" aria-label=\"일지·시간표\">" + diary +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 일지가 없어요.</p></section>";
+
+    /* 2. 출결 */
+    var at = "<div class=\"ph\">📋 출결 기록 <small>" + att.length + "건</small></div>";
+    at += "<div class=\"stats\"><span class=\"stat\">결석<b>" + ac.abs + "</b></span><span class=\"stat\">지각<b>" + ac.late +
+      "</b></span><span class=\"stat\">조퇴<b>" + ac.early + "</b></span><span class=\"stat\">체험학습<b>" + ac.field +
+      "</b></span><span class=\"stat" + (ac.docs ? " pin" : "") + "\">서류 미제출<b>" + ac.docs + "</b></span></div>";
+    at += att.length
+      ? "<div class=\"tblwrap\"><table class=\"g\"><thead><tr><th>날짜</th><th>번호</th><th>이름</th><th>상태</th><th>세부</th><th>사유</th><th>서류</th></tr></thead><tbody>" +
+        att.map(function(a){
+          var sc = (STATUS[a.s] || {}).label || a.s;
+          return "<tr" + dS(mdLabel(a.date) + " " + a.no + " " + a.name + " " + sc + " " + a.sub + " " + a.reason + " " + (a.docs ? "제출" : "미제출")) + ">" +
+            "<td class=\"c\">" + E(mdLabel(a.date)) + "</td><td class=\"c\">" + a.no + "</td><td>" + E(a.name) + "</td><td class=\"c\">" +
+            E(sc) + "</td><td>" + E(a.sub) + "</td><td>" + E(a.reason) + "</td><td class=\"c\">" + (a.docs ? "제출" : "<span class=\"pg\">미제출</span>") + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : "<p class=\"none\">기록 없음</p>";
+    h += "<section class=\"panel\" id=\"p-att\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"출결\">" + at +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 출결이 없어요.</p></section>";
+
+    /* 3. 학생기초자료 */
+    var stu = "<div class=\"ph\">🤠 학생기초자료 <small>" + stuList.length + "명</small></div>";
+    stu += "<p class=\"note\">번호·이름·성별만 담았어요. 생년월일·주소·연락처 같은 민감 정보는 기기에만 두는 정보라 보관본에 넣지 않았습니다.</p>";
+    stu += stuList.length
+      ? "<div class=\"tblwrap\"><table class=\"g\"><thead><tr><th>번호</th><th>이름</th><th>성별</th>" + (hasHealth ? "<th>건강</th>" : "") + "</tr></thead><tbody>" +
+        stuList.map(function(s){
+          return "<tr" + dS(s.no + " " + s.name + " " + (s.gender || "") + " " + (s.health || "")) + "><td class=\"c\">" + s.no + "</td><td>" + E(s.name) +
+            "</td><td class=\"c\">" + E(s.gender || "") + "</td>" + (hasHealth ? "<td>" + E(s.health || "") + "</td>" : "") + "</tr>";
+        }).join("") + "</tbody></table></div>"
+      : "<p class=\"none\">기록 없음</p>";
+    h += "<section class=\"panel\" id=\"p-stu\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"학생기초자료\">" + stu +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 학생이 없어요.</p></section>";
+
+    /* 4. 누가기록 */
+    var rc = "<div class=\"ph\">✏️ 학생별 누가기록 <small>" + recs.length + "건</small></div>";
+    rc += recs.length ? recs.map(function(x){
+      var cat = recCatOf(x.cat);
+      return "<div class=\"rrow\"" + dS(recDateLabel(x.date) + " " + nameOf(x.no) + " " + cat.label + " " + recPlain(x.text)) + ">" +
+        "<span class=\"cat " + cat.k + "\">" + E(cat.label) + "</span><span class=\"rd\">" + E(recDateLabel(x.date)) + "</span>" +
+        "<b class=\"rn\">" + E(nameOf(x.no)) + "</b><span class=\"rt\">" + E(recPlain(x.text)) + "</span></div>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 5. 평가 */
-    h += "<section><h2>5. 평가 기록 <small>" + evals().length + "개</small></h2>";
-    h += evals().length ? evals().map(function(r){
+    h += "<section class=\"panel\" id=\"p-rec\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"누가기록\">" + rc +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 누가기록이 없어요.</p></section>";
+
+    /* 5. 상담 */
+    var cn = "<div class=\"ph\">💬 상담 기록 <small>" + cs.length + "건</small></div>";
+    cn += cs.length ? cs.map(function(r){
+      var topic = counselTopicOf(r), meth = counselMethodOf(r);
+      return "<article class=\"card\"" + dS(counselDateLabel(r) + " " + nameOf(r.no) + " " + meth + " " + topic + " " + r.body) + ">" +
+        "<h3>" + E(counselDateLabel(r)) + " · " + E(nameOf(r.no)) + " · " + E(meth) + (topic ? " · " + E(topic) : "") +
+        (isFollow(r) ? " <span class=\"pin2\">📌 후속 필요</span>" : "") + "</h3><p class=\"body\">" + E(r.body) + "</p></article>";
+    }).join("") : "<p class=\"none\">기록 없음</p>";
+    h += "<section class=\"panel\" id=\"p-coun\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"상담\">" + cn +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 상담이 없어요.</p></section>";
+
+    /* 6. 평가 */
+    var evs = "<div class=\"ph\">📊 평가 기록 <small>" + ev.length + "개</small></div>";
+    evs += ev.length ? ev.map(function(r){
       var t = evTotals(r);
-      var head = "<article class=\"ev1\"><h3>[" + (evIsPerf(r) ? "수행" : "단원") + "] " + E(r.subject || "") + " · " + E(evSemLabel(r.sem)) + " · " + E(r.title || "") + "</h3>";
-      var sub = evIsPerf(r)
+      var perf = evIsPerf(r);
+      var head = "<article class=\"card\"><div class=\"ev-h\"><span class=\"badge" + (perf ? " perf" : "") + "\">" + (perf ? "수행" : "단원") + "</span>" +
+        "<b>" + E(r.subject || "") + "</b><span>" + E(evSemLabel(r.sem)) + " · " + E(r.title || "") + "</span></div>";
+      var sub = perf
         ? (r.content ? "<p class=\"ln\"><b>내용</b> " + E(r.content) + "</p>" : "") + (r.method ? "<p class=\"ln\"><b>방법</b> " + E(r.method) + "</p>" : "")
         : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
           "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>" +
           (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : "");
-      var rows = DB.students.slice().sort(function(a,b){ return a.no-b.no; }).map(function(st){
-        var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
-        return "<tr><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
-          (evIsPerf(r) ? "<td class=\"c\">" + E(g ? (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark || "" : "") + "</td>" : "") +
-          (evIsPerf(r) ? "" : "<td class=\"c\">" + E((EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "") + "</td>") +
-          "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
-      }).join("");
-      return head + sub + "<table><thead><tr><th>번호</th><th>이름</th>" + (evIsPerf(r) ? "<th>등급</th>" : "<th>단계</th>") + "<th>점수</th></tr></thead><tbody>" + rows + "</tbody></table></article>";
+      function evTable(list){
+        return "<table class=\"g ev\"><thead><tr><th>번호</th><th>이름</th>" + (perf ? "<th>등급</th>" : "<th>단계</th>") + "<th>점수</th></tr></thead><tbody>" +
+          list.map(function(st){
+            var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
+            var gLabel = g ? (((EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark) || "") : "";
+            var tLabel = (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "";
+            return "<tr" + dS(st.no + " " + st.name + " " + gLabel + " " + tLabel + " " + (sc == null ? "" : sc)) + "><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
+              (perf ? "<td>" + E(gLabel) + "</td>" : "<td>" + E(tLabel) + "</td>") +
+              "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
+          }).join("") + "</tbody></table>";
+      }
+      var half = Math.ceil(stuList.length / 2);
+      var tables = stuList.length ? "<div class=\"ev2\">" + evTable(stuList.slice(0, half)) +
+        (stuList.length > half ? evTable(stuList.slice(half)) : "") + "</div>" : "";
+      return head + sub + tables + "</article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 6. 누가기록 */
-    var recs = recSorted(records());
-    h += "<section><h2>6. 학생별 누가기록 <small>" + recs.length + "건</small></h2>";
-    h += recs.length ? recs.map(function(x){
-      return "<p class=\"ln\"><b>" + E(recDateLabel(x.date)) + " · " + E(nameOf(x.no)) + " · " + E(recCatOf(x.cat).label) + "</b> " + E(recPlain(x.text)) + "</p>";
+    h += "<section class=\"panel\" id=\"p-eval\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"평가\">" + evs +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 평가가 없어요.</p></section>";
+
+    /* 7. 회의 · 예산 */
+    var wk = "<div class=\"ph\">🗣️ 회의 · 업무 메모 <small>" + mtAllList.length + "건</small></div>";
+    wk += mtAllList.length ? mtAllList.map(function(x){
+      var isWork = x.kind === "work";
+      return "<article class=\"card\"" + dS(mtDateLabel(x.date) + " " + (isWork ? "업무 메모" : "회의 " + (x.title || "")) + " " + (x.text || "")) + ">" +
+        "<h3>" + E(mtDateLabel(x.date)) + " · " + (isWork ? "💼 업무 메모" : "🗣️ 회의" + (x.title ? " · " + E(x.title) : "")) + "</h3>" +
+        "<p class=\"body\">" + (String(x.text || "").trim() ? E(x.text) : "<span class=\"none\">손글씨만 있음</span>") + "</p></article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 7. 체크리스트 */
-    h += "<section><h2>7. 체크리스트</h2>";
-    h += (DB.checks && DB.checks.length) ? "<table><thead><tr><th>항목</th><th class=\"c\">완료</th><th class=\"c\">제외</th></tr></thead><tbody>" +
-      DB.checks.map(function(c){ return "<tr><td>" + E(c.title || "") + "</td><td class=\"c\">" + (c.marks || []).length + "명</td><td class=\"c\">" + (c.excludes || []).length + "명</td></tr>"; }).join("") + "</tbody></table>"
-      : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 8. 교무수첩 — 회의 · 업무 메모 */
-    var wms = workMemoItems(), mts = meetingItems();
-    var mtAllList = wms.concat(mts).sort(function(a, b){ return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
-    h += "<section><h2>8. 교무수첩 — 회의 · 업무 메모 <small>" + mtAllList.length + "건</small></h2>";
-    h += mtAllList.length ? mtAllList.map(function(x){
-      return "<article class=\"cs\"><h3>" + E(mtDateLabel(x.date)) + " · " + (x.kind === "work" ? "업무 메모" : "회의" + (x.title ? " · " + E(x.title) : "")) + "</h3>" +
-        "<p>" + (String(x.text || "").trim() ? E(x.text).replace(/\n/g, "<br>") : "<span class='none'>손글씨만 있음</span>") + "</p></article>";
-    }).join("") : "<p class=\"none\">기록 없음</p>";
-    h += "</section>";
-    /* 9. 예산 */
-    var BD = budget();
-    h += "<section><h2>9. 교무수첩 — 예산 <small>지출 " + BD.items.length + "건</small></h2>";
-    h += BD.cats.length ? "<table><thead><tr><th>항목</th><th class=\"c\">배정액</th><th class=\"c\">지출액</th><th class=\"c\">남은 잔액</th><th class=\"c\">집행률</th></tr></thead><tbody>" +
-      BD.cats.map(function(c){
-        var a = Number(c.amount) || 0, sp = budSpent(c.id);
-        return "<tr><td>" + E(c.name) + "</td><td class=\"c\">" + won(a) + "원</td><td class=\"c\">" + won(sp) + "원</td><td class=\"c\">" + won(a - sp) + "원</td><td class=\"c\">" + (a > 0 ? Math.round(sp / a * 100) : 0) + "%</td></tr>";
-      }).join("") + "</tbody></table>" : "<p class=\"none\">항목 없음</p>";
-    h += BD.items.length ? "<table><thead><tr><th>날짜</th><th>항목</th><th>품명</th><th class=\"c\">단가</th><th class=\"c\">수량</th><th class=\"c\">금액</th><th>구매처</th><th class=\"c\">처리</th><th>비고</th></tr></thead><tbody>" +
-      BD.items.slice().sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); }).map(function(it){
-        return "<tr><td class=\"c\">" + E(mdLabel(it.date)) + "</td><td>" + E(budCatName(it.cat)) + "</td><td>" + E(it.name || "") +
-          "</td><td class=\"c\">" + ((Number(it.unitPrice) || 0) > 0 ? won(it.unitPrice) + "원" : "—") + "</td><td class=\"c\">" + ((Number(it.qty) || 0) > 0 ? String(Number(it.qty)) : "—") +
-          "</td><td class=\"c\">" + won(it.amount) + "원</td><td>" + E(it.vendor || "") +
-          "</td><td class=\"c\">" + (it.status === "done" ? "완료" : "미완료") + "</td><td>" + E(it.memo || "") + "</td></tr>";
-      }).join("") + "</tbody></table>" : "<p class=\"none\">지출 내역 없음</p>";
-    h += "</section>";
+
+    var allocAll = 0, spentAll = 0;
+    var cats = BD.cats.map(function(c){
+      var a = Number(c.amount) || 0, sp = budSpent(c.id);
+      allocAll += a; spentAll += sp;
+      return {c:c, a:a, sp:sp};
+    });
+    wk += "<div class=\"ph\">💰 예산 <small>항목 " + BD.cats.length + " · 지출 " + BD.items.length + "건</small></div>";
+    wk += cats.length ? "<div class=\"bgrid\">" + cats.map(function(o){
+      var left = o.a - o.sp, p = o.a > 0 ? Math.max(0, Math.round(o.sp / o.a * 100)) : (o.sp > 0 ? 100 : 0);
+      return "<div class=\"bcard\"" + dS(o.c.name + " " + won(o.a) + " " + won(o.sp) + " " + won(left)) + "><p class=\"bn\">" + E(o.c.name) + "</p>" +
+        "<div class=\"brow\">배정 <b>" + won(o.a) + "</b>원 · 지출 <b>" + won(o.sp) + "</b>원</div>" +
+        "<div class=\"brow\">남은 잔액 <b>" + won(left) + "</b>원 · 집행률 <b>" + p + "%</b></div>" +
+        "<div class=\"bar\"><i style=\"width:" + Math.min(100, p) + "%\"></i></div></div>";
+    }).join("") + "</div>" : "<p class=\"none\">항목 없음</p>";
+    if(cats.length) wk += "<p class=\"ln\"><b>합계</b> 배정 " + won(allocAll) + "원 · 지출 " + won(spentAll) + "원 · 남은 " + won(allocAll - spentAll) + "원</p>";
+    wk += BD.items.length
+      ? "<div class=\"tblwrap\"><table class=\"g\"><thead><tr><th>날짜</th><th>항목</th><th>품명</th><th class=\"r\">단가</th><th class=\"c\">수량</th><th class=\"r\">금액</th><th>구매처</th><th class=\"c\">처리</th><th>비고</th></tr></thead><tbody>" +
+        BD.items.slice().sort(function(a, c){ return String(a.date).localeCompare(String(c.date)); }).map(function(it){
+          return "<tr" + dS(mdLabel(it.date) + " " + budCatName(it.cat) + " " + (it.name || "") + " " + (it.vendor || "") + " " + (it.memo || "") + " " + (it.status === "done" ? "완료" : "미완료")) + ">" +
+            "<td class=\"c\">" + E(mdLabel(it.date)) + "</td><td>" + E(budCatName(it.cat)) + "</td><td>" + E(it.name || "") +
+            "</td><td class=\"r\">" + ((Number(it.unitPrice) || 0) > 0 ? won(it.unitPrice) + "원" : "—") + "</td><td class=\"c\">" + ((Number(it.qty) || 0) > 0 ? String(Number(it.qty)) : "—") +
+            "</td><td class=\"r\">" + won(it.amount) + "원</td><td>" + E(it.vendor || "") + "</td><td class=\"c\">" + (it.status === "done" ? "완료" : "미완료") +
+            "</td><td>" + E(it.memo || "") + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : "<p class=\"none\">지출 내역 없음</p>";
+    h += "<section class=\"panel\" id=\"p-work\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"회의·예산\">" + wk +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 회의·예산 기록이 없어요.</p></section>";
+
+    /* 8. 체크리스트 */
+    var ck = "<div class=\"ph\">✅ 체크리스트 <small>" + checks.length + "개</small></div>";
+    ck += checks.length ? "<div class=\"tblwrap\"><table class=\"g\"><thead><tr><th>항목</th><th class=\"c\">완료</th><th class=\"c\">제외</th></tr></thead><tbody>" +
+      checks.map(function(c){
+        var marks = c.marks || [], ex = c.excludes || [];
+        var names = marks.map(function(no){ return nameOf(no); }).join(" ");
+        return "<tr" + dS((c.title || "") + " " + names + " " + ex.map(function(no){ return nameOf(no); }).join(" ")) + "><td>" + E(c.title || "") +
+          "</td><td class=\"c\">" + marks.length + "명</td><td class=\"c\">" + ex.length + "명</td></tr>";
+      }).join("") + "</tbody></table></div>" : "<p class=\"none\">기록 없음</p>";
+    ck += "<p class=\"note\">체크리스트는 항목별 완료·제외 인원입니다. 학생별 표시는 앱의 체크리스트 탭에서 볼 수 있어요.</p>";
+    h += "<section class=\"panel\" id=\"p-check\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"체크리스트\">" + ck +
+      "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 체크리스트가 없어요.</p></section>";
+
+    h += "</main>";
+
     h += "<footer>🌼 " + E((DB.className || "우리 반")) + " · " + E(sy) + "학년도 학급일지 최종본 · " + E(made) + "<br>" +
-      "이 파일은 인쇄용 보관본입니다. 안에 든 기록은 아래 JSON에도 그대로 들어 있어요.</footer>";
+      "이 파일은 탭으로 나눈 보관본입니다. 인터넷 없이 이 파일 하나로 열리고 인쇄되며, 안에 든 기록은 아래 JSON에도 그대로 들어 있어요.</footer>";
     h += "<script type=\"application/json\" id=\"classlog-archive-data\">" +
       JSON.stringify({v:2, kind:"classlog-archive", year:sy, made:made, className:DB.className, db:DB}).replace(/<\//g, "<\\/") +
-      "<\/script></body></html>";
+      "<\/script>";
+    h += "<script>" + ARCHIVE_JS + "<\/script></body></html>";
     var name = sy + "학년도_학급일지_최종본.html";
     if(saveTextFile(name, h, "text/html;charset=utf-8")) toast("📦 " + name + " 로 보관본을 내려받았어요");
     else toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
@@ -15172,7 +15477,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; },
       evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); },
       records:records, renderRecord:renderRecord, openRecord:function(){ showView("record"); },
-      openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups
+      openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups,
+      exportArchive:exportArchiveHtml
     };
   }
 
