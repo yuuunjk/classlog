@@ -2445,7 +2445,10 @@ mark.hl-bold,.hl-cell .hl-view mark.hl-bold{font-weight:700}
 .wz2-search span{font-size:12.5px;opacity:.75}
 .wz2-search input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:600;color:#2E261B;padding:2px 0}
 .wz2-search input:focus{outline:none}
-.wz2-stugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;overflow:auto;align-content:start;flex:1;min-height:0;padding-right:2px}
+.wz2-stugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;overflow:auto;align-content:start;flex:1;min-height:0;padding-right:2px;
+  /* v2.9.2 — 번호는 가로(Z)가 아니라 세로 열 순서로: 1열 1~9 · 2열 10~18 · 3열 19~27 */
+  grid-auto-flow:column;grid-template-rows:repeat(9,auto);--wz-cols:3}
+@media (max-width:480px){ .wz2-stugrid{--wz-cols:2;grid-template-rows:repeat(14,auto);max-height:280px} }
 .wz2-stu{font-family:inherit;font-size:12.5px;font-weight:600;text-align:left;border:1px solid #E6DAC0;background:#FFFDF8;border-radius:9px;padding:5px 6px;display:flex;align-items:center;gap:4px;color:#2E261B;cursor:pointer;min-width:0}
 .wz2-stu:hover{background:#FFFBEE;border-color:#E2CE96}
 .wz2-stu .no{font-size:11.5px;color:#8A7A60;min-width:14px;flex:0 0 auto;text-align:right}
@@ -3678,7 +3681,15 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .rail{top:16px;bottom:18px;max-height:none;display:flex;flex-direction:column;
     justify-content:space-between;gap:0;padding:8px 7px 9px}
   .rail .tab{flex:1 1 0;min-height:34px}
+  /* v2.9.2 — 헤더는 레일 위쪽 폭까지 쓰고(레일만큼 들여쓰지 않음), 본문 카드만 레일만큼 비켜 앉아요.
+     레일 시작 높이는 layoutRail()이 본문 첫 카드 줄에 맞춰 정합니다. */
+  header.top{margin-left:calc(-1 * (var(--rail-w) + var(--rail-gap)))}
 }
+
+/* v2.9.2 — 점심 줄 시간(12:10 · 13:00)을 위아래 교시와 한 줄에: 교시 줄과 같은 5칸(끝 22px 삭제칸 포함)
+   예전 areas(6칸)를 지워 6번째 칸이 생기지 않게 하고, 빈 칸(lr-x)은 삭제 버튼 자리와 같은 22px로 둡니다. */
+.lunch-row{grid-template-areas:none !important;padding:5px 8px;column-gap:8px !important}
+.lunch-row .lr-x{grid-area:auto;width:22px}
 @media (min-width:961px) and (max-width:1180px){
   .wrap{padding-left:calc(var(--rail-w) + 34px) !important}
 }
@@ -7041,9 +7052,9 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   }
 
   /* ---------------- 메모 (v2.8.1 — ✏️ 수업 필기 / 📝 생활 메모) ---------------- */
-  var memo = {tool:"pen", color:"#2E2B28", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
+  var memo = {tool:"pen", color:"#4a4a4a", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
   /* v2.8.3 — 색은 검 · 빨 · 파 순서, 기본은 진한 차콜 */
-  var COLORS = ["#2E2B28", "#C0392B", "#2F4D8A"];
+  var COLORS = ["#4a4a4a", "#C0392B", "#2F4D8A"];
 
   function memoRecord(){ return dayOf(TODAY_ISO); }
 
@@ -10425,6 +10436,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       var tx = $("#demoBarText");
       if(tx) tx.innerHTML = "🌼 지금은 <b>예시 학급(" + DB.students.length + "명)</b>으로 둘러보는 중이에요 · 실제 반 기록은 구글 시트에서 불러와요";
     }
+    /* 예시 안내 줄이 나타나고 사라질 때 본문 시작선이 움직이므로 레일도 따라 맞춥니다 */
+    if(typeof layoutRail === "function") layoutRail();
   }
 
   function monthText(){
@@ -11034,12 +11047,23 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         (a ? '<span class="sdot ' + a.s + '" title="' + esc(STATUS[a.s].label) + '"></span>' : '') +
       '</button>';
     }).join("") || '<div class="wz2-note" style="grid-column:1/-1;padding:8px 2px">검색 결과가 없어요.</div>';
+    /* v2.9.2 — 번호는 왼쪽 위에서 아래로(1~9 · 10~18 · 19~27) 세로 열 순서로 채워요 */
+    fitWzStuGrid(list.length);
     $("#wzPicked").innerHTML = wz.nos.length
       ? '<span class="plbl">선택 ' + wz.nos.length + '명</span>' + wz.nos.slice().sort(function(a,b){ return a-b; }).map(function(no){
           return '<span class="wz2-chip">' + no + '. ' + esc(nameOf(no)) + '<button type="button" data-unpick="' + no + '" aria-label="' + esc(nameOf(no)) + ' 선택 해제">✕</button></span>';
         }).join("")
       : '<span class="plbl">학생을 누르면 여기에 모여요</span>';
     $("#wzPickHint").textContent = wz.nos.length ? wz.nos.length + "명 선택됨" : "여러 명 가능";
+  }
+
+  /* v2.9.2 — 학생 격자를 세로 열 순서로: 줄 수 = ceil(학생 수 / 열 수) (3열 1~9 · 10~18 · 19~27 / 2열 1~14 · 15~27) */
+  function fitWzStuGrid(n){
+    var host = $("#wzStudents");
+    if(!host) return;
+    var cols = parseInt(getComputedStyle(host).getPropertyValue("--wz-cols"), 10) || 3;
+    var rows = Math.max(1, Math.ceil((n || 0) / cols));
+    host.style.gridTemplateRows = "repeat(" + rows + ", auto)";
   }
 
   function renderWzStatus(){
@@ -13924,12 +13948,32 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
      renderAll · 시작
      ============================================================ */
   /* v2.9.2 — 레일은 화면 위·아래 끝까지 풀높이(CSS)로 고정합니다.
-     예전 판이 남겨 둔 인라인 top·높이만 지워 주고, 폰·세로 화면은 아래 가로 바(CSS)가 맞아요. */
+     예전 판이 남겨 둔 인라인 top·높이만 지워 주고, 폰·세로 화면은 아래 가로 바(CSS)가 맞아요.
+     데스크톱은 헤더 바로 아래 본문 첫 카드와 같은 줄에서 레일이 시작하고,
+     헤더는 레일 왼쪽선에 맞춰 왼쪽으로 펼칩니다. */
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
     rail.style.top = "";
     rail.style.maxHeight = "";
+    var top = document.querySelector("header.top");
+    if(top) top.style.marginLeft = "";
+    var wzw = $("#wizard");
+    if(wzw && wzw.classList.contains("open")) fitWzStuGrid($$("#wzStudents .wz2-stu").length);
+    if(window.innerWidth <= 960) return;   /* 폰·세로 화면은 아래 가로 바가 맞아요 */
+    var host = document.querySelector(".view.active") || document.getElementById("view-today");
+    var first = host ? host.firstElementChild : null;
+    if(first){
+      var y = first.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+      if(y > 40) rail.style.top = Math.round(y) + "px";
+    }
+    if(top){
+      /* margin-left는 더해지지 않고 덮어쓰이므로, 여백을 0으로 둔 자리에서 재서 레일 왼쪽선까지 당깁니다 */
+      var target = rail.getBoundingClientRect().left;
+      top.style.marginLeft = "0px";
+      var cur = top.getBoundingClientRect().left;
+      top.style.marginLeft = (Math.round((target - cur) * 100) / 100) + "px";
+    }
   }
 
   function renderAll(){
@@ -14001,6 +14045,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     renderBackupLabels();
     renderSettingsSummary();
     renderDemoBar();
+    layoutRail();   /* v2.9.2 — 본문이 다 그려진 뒤 레일 시작선·헤더 왼쪽선을 다시 맞춥니다 */
     updateClockLabel();
     /* v2.6.4 — 새로고침(당겨서 새로고침) 뒤에도 보던 탭 그대로: 자료는 새로 받고 화면만 유지 */
     try{
