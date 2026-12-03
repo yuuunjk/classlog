@@ -3511,7 +3511,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 
 /* ---------- ① 헤더 정리 + 오른쪽 세로 메뉴 (오른손 사용) ---------- */
 .top{grid-template-columns:minmax(0,1fr) max-content !important}
-body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:50px}
+body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:56px}
 @media (min-width:961px){
   .wrap{padding-right:calc(var(--rail-w) + var(--rail-gap)) !important}
 }
@@ -3523,26 +3523,26 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:
   overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  flex:0 0 auto;min-height:var(--rail-tab-h,50px);padding:5px 2px;border:0;border-radius:13px;background:transparent;
-  font-size:10.5px;font-weight:700;color:#6B6049;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
+  flex:0 0 auto;min-height:var(--rail-tab-h,56px);padding:5px 2px;border:0;border-radius:13px;background:transparent;
+  font-size:11px;font-weight:700;color:#6B6049;white-space:nowrap;line-height:1.15;letter-spacing:-.03em;overflow:hidden}
 .rail .tab:hover{background:#FFF7E3;color:#3B3324}
 .rail .tab.active{background:#3B3324;color:#FFF6DC;box-shadow:0 6px 16px rgba(59,51,36,.26)}
-.rail .r-ic{font-size:var(--rail-ic,14px);line-height:1.15;display:block;height:17px}
+.rail .r-ic{font-size:var(--rail-ic,18px);line-height:1;display:flex;align-items:center;justify-content:center;height:22px}
 .rail .r-tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1180px){ body{--rail-w:98px;--rail-gap:20px;--rail-ic:13.5px;--rail-tab-h:48px} .rail .tab{font-size:10px} }
+@media (max-width:1180px){ body{--rail-w:98px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:10.5px} }
 /* 좁은 화면 — 화면 아래 가로 바 (가로 스크롤 없이 9칸) */
 @media (max-width:960px){
   .wrap{padding-right:22px !important;padding-bottom:82px !important}
   .rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:none;
     flex-direction:row;align-items:stretch;gap:1px;padding:5px;border-radius:20px;
     box-shadow:0 10px 26px rgba(186,146,58,.22)}
-  .rail .tab{flex:1 1 0;min-width:0;min-height:46px;height:46px;padding:4px 0;gap:3px;
+  .rail .tab{flex:1 1 0;min-width:0;min-height:48px;height:48px;padding:4px 0;gap:3px;
     font-size:9.5px;border-radius:12px;letter-spacing:-.05em}
-  .rail .r-ic{font-size:15px;height:18px}
+  .rail .r-ic{font-size:17px;height:20px}
   .rail .t-full{display:none}
   .rail .t-short{display:inline}
 }
-@media (max-width:400px){ .rail .tab{font-size:9px} .rail .r-ic{font-size:15px} }
+@media (max-width:400px){ .rail .tab{font-size:9px} .rail .r-ic{font-size:16px;height:19px} }
 
 /* ---------- ② 날씨 · 미세먼지 한 줄 요약 바 ---------- */
 .wxbar{display:flex;align-items:center;gap:9px;min-width:0;background:#FFFDF6;border:1px solid var(--line);
@@ -4717,7 +4717,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.9.0</span>
+          <span class="hd-chip blue">v2.9.1</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
