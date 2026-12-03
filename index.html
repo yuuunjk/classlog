@@ -16426,12 +16426,23 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     bindSeatDrag();
     renderSeatStatus(S);
   }
+  function seatGroupIdx(i, n, gn){
+    /* 인원을 모둠 수로 고르게: 27명·6모둠 → 5·5·5·4·4·4 */
+    var base = Math.floor(n / gn), rem = n % gn, acc = 0;
+    for(var g = 0; g < gn; g++){
+      acc += base + (g < rem ? 1 : 0);
+      if(i < acc) return g + 1;
+    }
+    return gn;
+  }
   function seatDefaultDesks(mode){
+    var n = DB.students.length, gn = Math.max(2, Math.min(6, Math.ceil(n / 4)));
     return DB.students.slice().sort(function(a, b){ return a.no - b.no; }).map(function(st, i){
       var d = {no:st.no};
-      if(mode === "group") d.g = Math.floor(i / Math.ceil(DB.students.length / 6)) + 1;
+      if(mode === "group") d.g = seatGroupIdx(i, n, gn);
       if(mode === "free"){
         d.x = 14 + (i % 5) * 122; d.y = 10 + Math.floor(i / 5) * 62;
+        d.g = seatGroupIdx(i, n, gn);
       }
       return d;
     });
@@ -16556,8 +16567,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       });
     } else if(mode === "group"){
       var gn = Math.max(2, Math.min(6, Math.ceil(nos.length / 4)));
-      var per = Math.ceil(nos.length / gn);
-      desks = nos.map(function(no, i){ return {no:no, g:Math.floor(i / per) + 1, n:(i % per) + 1, x:(i % 2) * 16, y:Math.floor(i / 2) * 22}; });
+      desks = nos.map(function(no, i){ return {no:no, g:seatGroupIdx(i, nos.length, gn), n:(i % Math.ceil(nos.length / gn)) + 1, x:(i % 2) * 16, y:Math.floor(i / 2) * 22}; });
     } else {
       desks = nos.map(function(no){ return {no:no}; });
     }
