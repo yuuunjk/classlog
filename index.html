@@ -3690,6 +3690,12 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
    예전 areas(6칸)를 지워 6번째 칸이 생기지 않게 하고, 빈 칸(lr-x)은 삭제 버튼 자리와 같은 22px로 둡니다. */
 .lunch-row{grid-template-areas:none !important;padding:5px 8px;column-gap:8px !important}
 .lunch-row .lr-x{grid-area:auto;width:22px}
+
+/* v2.9.2 — 🔁 여러 날 연속: 시작일(📅) ~ 종료일(📅)이 두 줄로 접히지 않고 한 줄에 들어가게 컴팩트하게 */
+.wz2-seqrange{flex-wrap:wrap;gap:5px 6px}
+.wz2-seqdates{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
+.wz2-seqdates .wz2-seqinp{flex:1 1 0;min-width:0;width:auto;padding:4px 3px;font-size:11.5px;text-align:center;letter-spacing:-.01em}
+.wz2-seqdates .wz2-cbtn{width:22px;height:22px;font-size:11px;border-radius:7px}
 @media (min-width:961px) and (max-width:1180px){
   .wrap{padding-left:calc(var(--rail-w) + 34px) !important}
 }
@@ -4507,11 +4513,13 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
             <span>🔁 여러 날 연속</span>
           </button>
           <div class="wz2-seqrange" id="wzSeqRange" hidden>
-            <input class="wz2-seqinp" id="wzDate" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-02" aria-label="시작일" title="2026-12-05 · 26.12.5 · 12/5 · 1205 어느 쪽으로 써도 돼요">
-            <button class="wz2-cbtn" id="wzDateCal" type="button" aria-label="달력에서 시작일 고르기" title="달력에서 시작일 고르기">📅</button>
-            <span class="wz2-tilde2">~</span>
-            <input class="wz2-seqinp" id="wzEnd" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-04" aria-label="종료일" title="2026-12-04 · 26.12.4 · 12/4 · 1204 어느 쪽으로 써도 돼요">
-            <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 종료일 고르기" title="달력에서 종료일 고르기">📅</button>
+            <span class="wz2-seqdates">
+              <input class="wz2-seqinp" id="wzDate" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-02" aria-label="시작일" title="2026-12-05 · 26.12.5 · 12/5 · 1205 어느 쪽으로 써도 돼요">
+              <button class="wz2-cbtn" id="wzDateCal" type="button" aria-label="달력에서 시작일 고르기" title="달력에서 시작일 고르기">📅</button>
+              <span class="wz2-tilde2">~</span>
+              <input class="wz2-seqinp" id="wzEnd" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-04" aria-label="종료일" title="2026-12-04 · 26.12.4 · 12/4 · 1204 어느 쪽으로 써도 돼요">
+              <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 종료일 고르기" title="달력에서 종료일 고르기">📅</button>
+            </span>
             <span class="wz2-seqbadge" id="wzSeqBadge">주말 제외 3일</span>
           </div>
         </div>
