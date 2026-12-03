@@ -10744,7 +10744,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       /* 항목을 지워도 그 밑 지출은 ‘(지운 항목)’으로 남으므로 따로 세어 알려 준다 */
       var orphan = B.items.filter(function(it){ return !B.cats.some(function(c){ return c.id === it.cat; }); });
       var orphanSum = orphan.reduce(function(s, it){ return s + (Number(it.amount) || 0); }, 0);
-      $("#budFoot").innerHTML = "전체 배정 <b>" + won(totalAlloc) + "원</b> · 지출 <b>" + won(totalSpent) + "원</b> · 남은 <b>" + won(totalAlloc - totalSpent) + "원</b> · 지출 " + B.items.length + "건" +
+      $("#budFoot").innerHTML = "전체 배정 <b>" + won(totalAlloc) + "원</b> · 지출 <b>" + won(totalSpent) + "원</b> · 남은 <b>" + won(totalAlloc - totalSpent) + "원</b> · 지출 " + (B.items.length - orphan.length) + "건" +
         (orphan.length ? ' · 지운 항목 <b>' + orphan.length + '건 ' + won(orphanSum) + '원</b>' : '');
     }
   }
