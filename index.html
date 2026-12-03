@@ -16508,6 +16508,14 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   function seatStats(S){
     var desks = seatCurrentDesks();
     var pairs = [], groups = {}, fresh = 0, total = 0;
+    /* 지금 저장된 자리가 마지막 기록 그 자체면 그 회차는 ‘지난 짝’에서 빼고 세요 */
+    var last = seatPending ? null : S.history[S.history.length - 1], lastKeys = {};
+    if(last && Array.isArray(last.pairs)) last.pairs.forEach(function(p){ lastKeys[seatKey(p[0], p[1])] = 1; });
+    function isFresh(a, b){
+      var n = seatPast(S, a, b);
+      if(lastKeys[seatKey(a, b)]) n -= 1;
+      return n <= 0;
+    }
     if(S.cur.mode === "group" || (seatPending && S.cur.mode === "group")){
       var gm = {};
       desks.forEach(function(d){ if(d.no != null) (gm[d.g || 1] = gm[d.g || 1] || []).push(d.no); });
@@ -16515,18 +16523,19 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         var list = gm[g];
         for(var i = 0; i < list.length; i++) for(var j = i + 1; j < list.length; j++){
           total++;
-          if(!seatPast(S, list[i], list[j])) fresh++;
+          if(isFresh(list[i], list[j])) fresh++;
         }
       });
     } else {
       for(var i = 0; i < desks.length; i += 2){
         if(desks[i] && desks[i + 1] && desks[i].no != null && desks[i + 1].no != null){
           total++;
-          if(!seatPast(S, desks[i].no, desks[i + 1].no)) fresh++;
+          if(isFresh(desks[i].no, desks[i + 1].no)) fresh++;
         }
       }
     }
-    return {fresh:fresh, total:total};
+    var pastN = Object.keys(S.past).length + Object.keys(S.pastG).length;
+    if(last && Array.isArray(last.pairs)) pastN = Math.max(0, pastN - last.pairs.length);    return {fresh:fresh, total:total, pastN:pastN};
   }
   function renderSeatStatus(S){
     var host = $("#seatStatus");
@@ -16535,8 +16544,9 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var pct = st.total ? Math.round(st.fresh / st.total * 100) : 0;
     var cyc = !st.total ? "" : (st.fresh === 0
       ? '<span class="spill">🔄 짝을 한 바퀴 돌아 가장 오래된 짝부터 다시 시작했어요</span>'
-      : ((S.history.length || Object.keys(S.past).length) ? '<span class="spill">🕘 이전 짝 ' + (Object.keys(S.past).length + Object.keys(S.pastG).length) + '쌍 반영 · 새 짝 ' + pct + '%</span>'
-        : '<span class="spill">🆕 아직 짝 기록이 없어 첫 자리예요</span>'));
+      : ((st.pastN > 0) ? '<span class="spill">🕘 이전 짝 ' + st.pastN + '쌍 반영 · 새 짝 ' + pct + '%</span>'
+        : (S.history.length ? '<span class="spill">🕘 이번 자리가 첫 기록 · 새 짝 ' + pct + '%</span>'
+          : '<span class="spill">🆕 아직 짝 기록이 없어 첫 자리예요</span>')));
     var desks = seatCurrentDesks();
     var groups = {};
     desks.forEach(function(d){ if(d.g) groups[d.g] = 1; });
