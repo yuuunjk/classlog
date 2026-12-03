@@ -3982,11 +3982,13 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .bud-filter .bf-lb{font-size:11.5px;font-weight:800;color:#8A7A60;margin-right:2px;white-space:nowrap}
 .bud-filter .fchip{height:27px}
 #budHeadNote .bn2{display:inline}
+#budHeadNote .bn2::before{content:" · "}
 @media (max-width:560px){
   #view-info .card-head{flex-wrap:wrap;row-gap:6px}
   #view-info .card-head .card-title{flex-wrap:wrap;white-space:normal;min-width:0}
   #budHeadNote{flex:1 1 100%;order:3;text-align:left;white-space:normal;line-height:1.4;font-size:11.5px;margin-left:0}
   #budHeadNote .bn2{display:block}
+  #budHeadNote .bn2::before{content:none}
   .bud-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .bud-card{padding:9px 10px}
   .bud-left{font-size:16.5px}
@@ -11213,7 +11215,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       : '<button class="bud-card add" data-budcadd="1" type="button">＋ 항목 추가</button>');
 
     if($("#budHeadNote")) $("#budHeadNote").innerHTML =
-      '<span class="bn1">배정 ' + won(totalAlloc) + '원 · 지출 ' + won(totalSpent) + '원</span> · <span class="bn2">남은 ' + won(totalAlloc - totalSpent) + '원</span>';
+      '<span class="bn1">배정 ' + won(totalAlloc) + '원 · 지출 ' + won(totalSpent) + '원</span><span class="bn2">남은 ' + won(totalAlloc - totalSpent) + '원</span>';
     if($("#budCat")){
       var sel = $("#budCat"), cur = sel.value;
       sel.innerHTML = B.cats.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join("");
@@ -16599,8 +16601,9 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       for(var g = 0; g < groupN; g++) buckets.push([]);
       sts.slice().sort(function(a, b){ return (prev[b.no] ? prev[b.no].i : -1) - (prev[a.no] ? prev[a.no].i : -1); }).forEach(function(s){
         var bestG = -1, bestScore = -1e9;
+        var minLen = Math.min.apply(null, buckets.map(function(b){ return b.length; }));
         buckets.forEach(function(list, gi){
-          if(list.length >= target) return;
+          if(list.length > minLen) return;
           var sc = 0, blocked = false;
           list.forEach(function(m){
             if(seatAvoided(S, s.no, m.no)) blocked = true;
