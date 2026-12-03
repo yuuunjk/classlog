@@ -3606,7 +3606,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 #evFillAll[hidden]{display:none !important}
 /* 수행평가 채점표는 등급 버튼이 붙어 줄이 길어요 — 1280 폭에서는 2열로 내려 잘리지 않게 */
 @media (min-width:1260px) and (max-width:1439px){
-  .ev-rost.is-perf{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(14,auto)}
+  .ev-rost.is-perf, .ev-rost.is-unit{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(14,auto)}
 }
 /* 이름 바로 옆에 등급 버튼·재시험·점수 칸이 차례로 — 줄마다 같은 자리에 */
 .ev-row.has-rt{grid-template-columns:20px 88px auto 24px 58px !important;gap:5px}
@@ -9267,6 +9267,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     else if(evMissFilter === "retest") rosters = rosters.filter(function(st){ return evRetestOf(r, st.no); });
     if($("#evRost")){
       $("#evRost").classList.toggle("is-perf", evIsPerf(r));
+      $("#evRost").classList.toggle("is-unit", !evIsPerf(r));
       $("#evRost").innerHTML = rosters.length
         ? rosters.map(function(st){ return evRowHtml(r, st); }).join("")
         : '<div class="ev-miss-none">' + (evMissFilter === "miss" ? "🎉 미실시한 학생이 없어요 — 모두 채점했어요."
