@@ -3584,6 +3584,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
 /* ---------- ⑤ 평가 목록 — 수행 3줄 카드 ---------- */
 .ev-grid{grid-template-columns:minmax(230px,312px) minmax(0,1fr)}
+/* v2.9.1 — 좁은 화면(≤900)에서는 평가 목록 아래로 채점표가 내려오게 (v2.9.0 규칙이 미디어쿼리를 덮어쓰던 것 고침) */
+@media (max-width:900px){ .ev-grid{grid-template-columns:minmax(0,1fr)} }
 .ev-srow.ev-3l{height:auto;min-height:0;padding:7px 9px 8px}
 .ev-srow.ev-3l .l1{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.35}
 .ev-srow.ev-3l .st{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);
