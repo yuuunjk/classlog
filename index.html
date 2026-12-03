@@ -3611,6 +3611,23 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 /* 이름 바로 옆에 등급 버튼·재시험·점수 칸이 차례로 — 줄마다 같은 자리에 */
 .ev-row.has-rt{grid-template-columns:20px 88px auto 24px 58px !important;gap:5px}
 
+/* ---------- ⑩ v2.9.1 단원평가 — 이름 옆 기초·기본·심화 알약 + 점수 칸 ---------- */
+.ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 48px minmax(0,1fr) !important;gap:5px}
+.ev-row.unit-only .ev-sc{width:48px;padding:7px 5px}
+.ev-tiers{display:inline-flex;gap:3px;flex:0 0 auto}
+.ev-t{height:22px;padding:0 6px;border-radius:999px;border:1px solid #EFE2C2;background:#fff;
+  font-family:inherit;font-size:10.5px;font-weight:700;color:#8B7D64;letter-spacing:-.04em;
+  cursor:pointer;line-height:1;white-space:nowrap;transition:.1s}
+.ev-t:hover{background:#FFFCF0;border-color:#E8D3A0;color:#8A6A15}
+.ev-t.on[data-t="found"]{background:#FFF9E6;border-color:#E7CE8A;color:#8A6004}
+.ev-t.on[data-t="basic"]{background:#FBEBBE;border-color:#E2C377;color:#7A5309;box-shadow:0 1px 3px rgba(214,168,42,.18)}
+.ev-t.on[data-t="deep"]{background:#3B3324;border-color:#3B3324;color:#FFF6DC;box-shadow:0 2px 6px rgba(59,51,36,.22)}
+.ev-tavg{font-style:normal;color:#8A6A15;font-weight:700;margin-left:2px;font-variant-numeric:tabular-nums}
+.ev-srow.ev-3l .l4{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;
+  font-weight:600;color:#7D7159;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.ev-srow.ev-3l .l4 .k{color:#A0917A;font-weight:700}
+.ev-srow.ev-3l .l4 b{color:#8A6A15;font-weight:700}
+
 /* ---------- ⑦ 주간 일지 — 과목명 가운데 정렬 ---------- */
 .wd-subj{align-items:center !important}
 .wd-subj span{text-align:center !important}
@@ -5229,17 +5246,19 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var d1 = parseISO(TODAY_ISO); d1.setDate(d1.getDate() - 6);
     var d2 = parseISO(TODAY_ISO); d2.setDate(d2.getDate() - 2);
     var base = [95,88,72,100,64,91,78,83,55,97,86,69,92,74,81,98,60,88,93,76,84,90,58,71,96,82,68];
-    var unitScores = {}, unitGrades = {}, perfGrades = {};
+    var unitScores = {}, unitGrades = {}, unitTiers = {}, perfGrades = {};
     SEED_STUDENTS.forEach(function(st, i){
       var sc = base[i % base.length];
       unitScores[st.no] = sc;
       unitGrades[st.no] = sc >= 90 ? "very" : sc >= 80 ? "good" : sc >= 60 ? "mid" : "low";
+      /* v2.9.1 — 예시 학급 단원평가에도 기초/기본/심화 단계를 넣어 둡니다 */
+      unitTiers[st.no] = sc >= 88 ? "deep" : sc >= 76 ? "basic" : "found";
     });
     [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26].forEach(function(no, i){
       perfGrades[no] = ["very","good","good","mid","very","good","very","mid","good","low","very","good","mid","good","very","mid","good","very","good","mid","low","very","good","mid","very","good"][i];
     });
     return [
-      {id:"ev-demo-1", sem:"1", type:"unit", subject:"수학", title:"5단원 평면도형의 넓이", date:iso(d1), grades:unitGrades, scores:unitScores},
+      {id:"ev-demo-1", sem:"1", type:"unit", subject:"수학", title:"5단원 평면도형의 넓이", date:iso(d1), grades:unitGrades, scores:unitScores, tiers:unitTiers},
       {id:"ev-demo-2", sem:"1", type:"perf", subject:"국어", title:"토의로 문제 해결하기", date:iso(d2), grades:perfGrades, scores:{}}
     ];
   }
@@ -8993,6 +9012,12 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     {k:"mid",  mark:"△", label:"보통"},
     {k:"low",  mark:"✕", label:"노력요함"}
   ];
+  /* v2.9.1 — 단원평가 학생별 단계: 기초 / 기본 / 심화 (◎○△✕ 등급과 별개) */
+  var EVAL_TIERS = [
+    {k:"found", label:"기초"},
+    {k:"basic", label:"기본"},
+    {k:"deep",  label:"심화"}
+  ];
   var evSem = "1", evType = "all", evSubjFilter = "all", evSelId = null;
   var evModal = {sem:"1", type:"unit", subject:""};
   /* v2.8.3 — 과목별 아코디언 목록(펼친 과목 기억) · 지금 학기 */
@@ -9026,6 +9051,32 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   function evDone(r, no){ return !!(evGradeOf(r, no) || evScoreOf(r, no) != null); }
   function evRetestOf(r, no){ return !!(r && r.retest && r.retest[no]); }
   function evIsPerf(r){ return (r && r.type) === "perf"; }
+  /* v2.9.1 — 단원평가 단계(기초·기본·심화) 읽기·통계 */
+  function evTierOf(r, no){ return (r && r.tiers && r.tiers[no]) || ""; }
+  function evTierStats(r){
+    var list = EVAL_TIERS.map(function(T){ return {k:T.k, label:T.label, n:0, sum:0, scored:0, avg:null}; });
+    var any = false;
+    DB.students.forEach(function(st){
+      var k = evTierOf(r, st.no);
+      if(!k) return;
+      var slot = null;
+      list.forEach(function(o){ if(o.k === k) slot = o; });
+      if(!slot) return;
+      any = true; slot.n++;
+      var sc = evScoreOf(r, st.no);
+      if(sc != null){ slot.sum += sc; slot.scored++; }
+    });
+    list.forEach(function(o){ o.avg = o.scored ? o.sum / o.scored : null; });
+    return {any:any, list:list};
+  }
+  function evTierLine(r){
+    var ts = evTierStats(r);
+    if(!ts.any) return "";
+    return ts.list.filter(function(o){ return o.n > 0; }).map(function(o){
+      return esc(o.label) + " <b>" + o.n + "명</b>" +
+        (o.avg == null ? "" : '<em class="ev-tavg">(' + o.avg.toFixed(1) + ')</em>');
+    }).join(' <span class="k">·</span> ');
+  }
   function evDateLabel(k){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return "날짜 없음";
     return mdLabel(k) + " (" + DOW[parseISO(k).getDay()] + ")";
@@ -9175,6 +9226,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           '<span class="k"> · 점수 칸을 채우면 평균이 나와요</span>') +
         (t.mode ? ' <span class="k">·</span> 최다 구간 <b>' + esc(t.mode.label) + '(' + t.mode.n + '명)</b>' : '') +
         '</span>' +
+        (evTierStats(r).any ? '<span class="l4">' + evTierLine(r) + '</span>' : '') +
         '<span class="l3"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 채점 ' + t.graded + '/' + t.total + '명</span>';
     }
     return '<button type="button" class="ev-srow ev-3l' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
@@ -9240,7 +9292,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = evIsPerf(r) ? "inline-flex" : "none";
     if($("#evFillAll")) $("#evFillAll").hidden = !evIsPerf(r);
-    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = evIsPerf(r) ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 점수";
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = evIsPerf(r) ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 단계 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -9254,6 +9306,10 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     /* v2.8.4 — 단원평가는 등급 분포(◎/○/△/✕ %) 배지를 쓰지 않고 점수 통계만 보여 줍니다.
        수행평가에서만 등급 비율 알약을 그대로 씁니다. */
     var isPerfEval = evIsPerf(r);
+    var tierStat = (!isPerfEval && evTierStats(r).any) ? evTierStats(r).list.filter(function(o){ return o.n > 0; }).map(function(o){
+      return '<span class="ev-stat">' + esc(o.label) + '<b>' + o.n + '명</b>' +
+        (o.avg == null ? '' : '<em class="ev-tavg">(' + o.avg.toFixed(1) + ')</em>') + '</span>';
+    }).join("") : "";
     if($("#evDist")){
       $("#evDist").hidden = !isPerfEval;
       $("#evDist").innerHTML = isPerfEval ? EVAL_GRADES.map(function(G){
@@ -9271,6 +9327,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           '<span class="ev-stat">최저<b>' + t.lo + '</b></span>' +
           (t.mode ? '<span class="ev-stat">최다 구간<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
         : (isPerfEval ? '' : '<span class="ev-stat">점수 칸을 채우면 평균·최고·최저가 나와요</span>')) +
+        tierStat +
         '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
@@ -9279,15 +9336,20 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
   function evRowHtml(r, st){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
-    var perf = evIsPerf(r), rt = evRetestOf(r, st.no);
-    return '<div class="ev-row' + ((g || s != null) ? " graded" : "") + (perf ? " has-rt" : " unit-only") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
+    var perf = evIsPerf(r), rt = evRetestOf(r, st.no), tier = evTierOf(r, st.no);
+    return '<div class="ev-row' + ((g || s != null || tier) ? " graded" : "") + (perf ? " has-rt" : " unit-only") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
-      /* v2.8.3 — 단원평가는 등급 버튼 없이 점수 칸만 */
+      /* v2.9.1 — diff: 단원평가는 이름 옆에 ‘기초·기본·심화’ 알약(다시 누르면 해제), 수행평가는 ◎○△✕ 그대로 */
       (perf ? '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
         return '<button type="button" class="ev-g' + (g === G.k ? " on" : "") + '" data-g="' + G.k + '" data-no="' + st.no +
           '" aria-pressed="' + (g === G.k) + '" aria-label="' + esc(st.name + " " + G.label) + '" title="' + G.label + '">' + G.mark + '</button>';
-      }).join("") + '</span>' : '') +
+      }).join("") + '</span>'
+        : '<span class="ev-tiers">' + EVAL_TIERS.map(function(T){
+          var on = tier === T.k;
+          return '<button type="button" class="ev-t' + (on ? " on" : "") + '" data-t="' + T.k + '" data-no="' + st.no +
+            '" aria-pressed="' + on + '" title="' + T.label + (on ? " — 누르면 해제" : " 단계로 표시") + '" aria-label="' + esc(st.name + " " + T.label) + '">' + T.label + '</button>';
+        }).join("") + '</span>') +
       (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
         '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
@@ -9319,6 +9381,29 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     else r.retest[no] = true;
     save();
     renderEval();
+  }
+  /* v2.9.1 — 단원평가 학생별 단계(기초/기본/심화) 원터치 토글 · 다시 누르면 해제 */
+  function evSetTier(no, k){
+    var r = evalById(evSelId);
+    if(!r || evIsPerf(r)) return;
+    r.tiers = r.tiers || {};
+    if(r.tiers[no] === k) delete r.tiers[no];
+    else r.tiers[no] = k;
+    save();
+    updateEvAnalysis(r);
+    refreshEvCard(r);
+    var row = null;
+    $$("#evRost .ev-row").forEach(function(el){ if(Number(el.dataset.row) === Number(no)) row = el; });
+    if(row){
+      var cur = evTierOf(r, no);
+      $$(".ev-t", row).forEach(function(b){
+        var on = b.dataset.t === cur;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.title = on ? (b.textContent + " — 누르면 해제") : (b.textContent + " 단계로 표시");
+      });
+      row.classList.toggle("graded", !!cur || evScoreOf(r, no) != null);
+    }
   }
   function evSetScore(no, val){
     var r = evalById(evSelId);
@@ -9476,12 +9561,12 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   function exportEvalCsv(){
     var r = evalById(evSelId);
     if(!r){ toast("평가를 먼저 골라 주세요."); return; }
-    var rows = [["학기","구분","과목","평가명","날짜","번호","이름","등급","점수"].join(",")];
+    var rows = [["학기","구분","과목","평가명","날짜","번호","이름","등급","점수","단계"].join(",")];
     DB.students.forEach(function(st){
       var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
       var gl = (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).label || "";
       rows.push([evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
-        st.no, st.name, gl, (sc == null ? "" : sc)].map(csvCell).join(","));
+        st.no, st.name, gl, (sc == null ? "" : sc), (evTierOf(r, st.no) ? (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "" : "")].map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a");
@@ -11499,14 +11584,16 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       var sub = evIsPerf(r)
         ? (r.content ? "<p class=\"ln\"><b>내용</b> " + E(r.content) + "</p>" : "") + (r.method ? "<p class=\"ln\"><b>방법</b> " + E(r.method) + "</p>" : "")
         : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
-          "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>";
+          "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>" +
+          (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : "");
       var rows = DB.students.slice().sort(function(a,b){ return a.no-b.no; }).map(function(st){
         var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
         return "<tr><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
           (evIsPerf(r) ? "<td class=\"c\">" + E(g ? (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark || "" : "") + "</td>" : "") +
+          (evIsPerf(r) ? "" : "<td class=\"c\">" + E((EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "") + "</td>") +
           "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
       }).join("");
-      return head + sub + "<table><thead><tr><th>번호</th><th>이름</th>" + (evIsPerf(r) ? "<th>등급</th>" : "") + "<th>점수</th></tr></thead><tbody>" + rows + "</tbody></table></article>";
+      return head + sub + "<table><thead><tr><th>번호</th><th>이름</th>" + (evIsPerf(r) ? "<th>등급</th>" : "<th>단계</th>") + "<th>점수</th></tr></thead><tbody>" + rows + "</tbody></table></article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
     h += "</section>";
     /* 6. 누가기록 */
@@ -12667,6 +12754,8 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       $("#evRost").addEventListener("click", function(e){
         var rt = e.target.closest("[data-rt]");
         if(rt){ evToggleRetest(Number(rt.dataset.rt)); return; }
+        var tb = e.target.closest("[data-t]");
+        if(tb){ evSetTier(Number(tb.dataset.no), tb.dataset.t); return; }
         var b = e.target.closest("[data-g]"); if(!b) return;
         evSetGrade(Number(b.dataset.no), b.dataset.g);
       });
@@ -12679,7 +12768,7 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           refreshEvCard(r);
           renderEvFilters(r);
           var row = inp.closest(".ev-row");
-          if(row) row.classList.toggle("graded", !!evGradeOf(r, Number(inp.dataset.no)) || evScoreOf(r, Number(inp.dataset.no)) != null);
+          if(row) row.classList.toggle("graded", !!evGradeOf(r, Number(inp.dataset.no)) || evScoreOf(r, Number(inp.dataset.no)) != null || !!evTierOf(r, Number(inp.dataset.no)));
         }
       });
       $("#evRost").addEventListener("keydown", function(e){
