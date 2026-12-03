@@ -13564,7 +13564,12 @@ body{--rail-w:106px;--rail-gap:26px;--rail-top:96px;--rail-ic:14px;--rail-tab-h:
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
-    if(window.matchMedia("(max-width:960px)").matches) return;   /* 폰은 아래쪽 가로 바 — CSS 가 맡음 */
+    if(window.matchMedia("(max-width:960px)").matches){
+      /* 폰·세로 화면 — 아래쪽 가로 바(CSS)가 맞음. 데스크톱에서 잡았던 인라인 top/높이를 지웁니다 */
+      rail.style.top = "";
+      rail.style.maxHeight = "";
+      return;
+    }
     var head = document.querySelector("header.top");
     var bottom = head ? head.getBoundingClientRect().bottom : 86;
     var y = Math.max(56, Math.round(bottom));
