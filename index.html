@@ -8964,6 +8964,38 @@ body.app-locked{overflow:hidden}
     return out;
   }
 
+  /* v3.1.0 — 주간 일지의 주차를 학기별로 (주간학습안내와 같은 셈)
+     설정 › 학사일정의 개학식이 든 주가 1학기·2학기 1주, 그다음 주가 2주 …
+     학사일정을 안 넣었거나 그 주가 방학이면 빈 값을 돌려주고 부르는 쪽이 ‘n월 n주’로 보여 줍니다. */
+  function acadYearKeyOf(key){
+    var d = parseISO(key);
+    return (d.getMonth() + 1) >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+  }
+  function sameAcadYear(key, y){
+    return !!key && acadYearKeyOf(key) === y;
+  }
+  function weekDiffMon(fromKey, toKey){
+    return Math.round((mondayOf(parseISO(toKey)) - mondayOf(parseISO(fromKey))) / 604800000);
+  }
+  function semesterWeekLabel(monKey){
+    var a = (DB.settings && DB.settings.acad) || {};
+    var ok = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""; };
+    var y = acadYearKeyOf(monKey);
+    var s1 = ok(a.s1), summer = ok(a.summer), s2 = ok(a.s2), end = ok(a.end);
+    var mon = mondayOf(parseISO(monKey));
+    var startMon = function(k){ return mondayOf(parseISO(k)); };
+    /* 2학기 — 개학식이 든 주부터 종업·졸업식이 든 주까지 */
+    if(sameAcadYear(s2, y) && mon >= startMon(s2) && (!sameAcadYear(end, y) || mon <= startMon(end)))
+      return "2학기 " + (weekDiffMon(s2, monKey) + 1) + "주";
+    /* 1학기 — 1학기 시작일이 든 주부터 여름방학식이 든 주까지 */
+    if(sameAcadYear(s1, y) && mon >= startMon(s1) && (!sameAcadYear(summer, y) || mon <= startMon(summer)))
+      return "1학기 " + (weekDiffMon(s1, monKey) + 1) + "주";
+    /* 방학 — 학기 주차 대신 어느 방학인지 */
+    if(sameAcadYear(summer, y) && sameAcadYear(s2, y) && mon > startMon(summer) && mon < startMon(s2)) return "여름방학";
+    if(sameAcadYear(end, y) && mon > startMon(end)) return "겨울방학";
+    return "";
+  }
+
   function renderWeek(){
     var ds = weekDates(weekOffset);
     var first = parseISO(ds[0]), last = parseISO(ds[4]);
@@ -8974,7 +9006,8 @@ body.app-locked{overflow:hidden}
     var firstDayWd = new Date(ty, tm, 1).getDay();
     var firstThu = 1 + ((4 - firstDayWd + 7) % 7);
     var weekNo = Math.floor((thu.getDate() - firstThu) / 7) + 1;
-    $("#weekLabel").textContent = (tm+1) + "월 " + weekNo + "주";
+    /* v3.1.0 — 학사일정 개학식 기준 학기별 주차(2학기 16주). 없으면 지금처럼 n월 n주 */
+    $("#weekLabel").textContent = semesterWeekLabel(ds[0]) || ((tm+1) + "월 " + weekNo + "주");
 
     $("#weekDays").innerHTML = ds.map(function(key){
       var d = parseISO(key);
