@@ -17372,7 +17372,12 @@ body.app-locked{overflow:hidden}
       if(drag) return;                                       /* 두 번째 손가락은 무시 */
       if(e.pointerType === "mouse" && e.button !== 0) return; /* 오른쪽·가운데 버튼 제외 */
       var el = e.target && e.target.closest ? e.target.closest(".seat-free .seat-desk") : null;
-      if(!el || !plan.contains(el)) return;
+      if(!el || !plan.contains(el)){
+        /* 짝꿍형·모둠형에서는 책상을 끌어 옮길 수 없어요 — 누를 때 어디서 옮기는지 알려 줍니다 */
+        var d0 = e.target && e.target.closest ? e.target.closest(".seat-desk") : null;
+        if(d0 && plan.contains(d0) && seating().cur.mode !== "free") toast("💡 자유배치에서 책상을 끌어 옮길 수 있어요");
+        return;
+      }
       if(seatStudentView){
         toast("👩‍🏫 교사용 시점에서 자리를 옮길 수 있어요");
         return;
