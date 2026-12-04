@@ -4299,6 +4299,13 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .seat-card .seat-editbar::-webkit-scrollbar{display:none}
   .seat-card .seat-editbar > *{flex:0 0 auto}
 }
+/* 아주 좁은 화면 — 옆으로 더 넘어간다는 것을 오른쪽 그라데이션으로 */
+@media (max-width:520px){
+  .seat-card .seat-ctl .ctl-tools{-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.12) 100%);
+    mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.12) 100%)}
+  .seat-card .seat-editbar{-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.12) 100%);
+    mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.12) 100%)}
+}
 
 /* =====================================================================
    v2.12.0 — 10건 일괄 반영
