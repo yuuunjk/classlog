@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="학급일지">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=310">
+<link rel="apple-touch-icon" href="./icon-180.png?v=310">
 <title>우리 반 학급일지</title>
 <style>
 
@@ -4546,7 +4546,7 @@ body.app-locked{overflow:hidden}
 
   <header class="top">
     <div class="brand">
-      <div class="brand-icon"><img src="icon-192.png" alt="학급일지"></div>
+      <div class="brand-icon"><img src="icon-192.png?v=310" alt="학급일지"></div>
       <div class="brand-txt">
         <div class="brand-line">
           <h1>학급일지</h1>
@@ -17311,16 +17311,7 @@ body.app-locked{overflow:hidden}
       ".btn-primary{background:linear-gradient(180deg," + def.butterSoft + "," + def.butter + ");border-color:" + def.amber + ";color:" + def.ink + "}" +
       ".theme-card.on{border-color:" + def.amber + ";background:" + def.butterSoft + "}";
   }
-  function themeDaisy(def){
-    return '<svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><g transform="translate(32,30)">' +
-      '<g fill="' + def.petal + '" stroke="' + def.petalLine + '" stroke-width="2">' +
-      [0,45,90,135,180,225,270,315].map(function(a){
-        return '<ellipse rx="6.4" ry="13.6" transform="rotate(' + a + ') translate(0,-13)"/>';
-      }).join("") + '</g>' +
-      '<circle r="9.4" fill="' + def.core + '" stroke="' + def.coreLine + '" stroke-width="1.8"/>' +
-      '<circle cx="-3" cy="-2" r="1.3" fill="#3A2A16"/><circle cx="3" cy="-2" r="1.3" fill="#3A2A16"/>' +
-      '<path d="M-3 2.4 Q0 5 3 2.4" fill="none" stroke="#3A2A16" stroke-width="1.5" stroke-linecap="round"/></g></svg>';
-  }
+  /* v3.1.0 아이콘 1-D1 — 예전 브랜드 데이지 그림(themeDaisy)은 앱 아이콘으로 바뀌면서 없앴습니다. */
   function applyTheme(k){
     var def = themeDef(k);
     if(!BASE_CSS){
@@ -17339,16 +17330,11 @@ body.app-locked{overflow:hidden}
       if(el.textContent !== css) el.textContent = css;
     }
     THEME_RULE = def.rule;
-    /* 브랜드 데이지도 같은 톤으로 */
+    /* v3.1.0 아이콘 1-D1 — 화면 톤(6색)을 바꿔도 브랜드 그림은 앱 아이콘 그대로 둡니다 */
     var bi = document.querySelector(".brand-icon");
     if(bi){
       if(brandHtmlCache == null) brandHtmlCache = bi.innerHTML;
-      var img = bi.querySelector("img");
-      if(def.k === "yellow"){
-        if(!img && brandHtmlCache) bi.innerHTML = brandHtmlCache;
-      } else {
-        bi.innerHTML = themeDaisy(def);
-      }
+      else if(bi.innerHTML !== brandHtmlCache) bi.innerHTML = brandHtmlCache;
     }
     try{ if(typeof fitCanvases === "function") fitCanvases(); }catch(e){}
     try{ document.querySelector('meta[name="theme-color"]') && document.querySelector('meta[name="theme-color"]').setAttribute("content", def.bg || "#FFFCF3"); }catch(e){}
