@@ -10525,6 +10525,7 @@ body.app-locked{overflow:hidden}
 
   function unlockStudents(pw, isPattern){
     /* v3.1.0 r11 — 설정 비번을 잊어도 비상 비번 1004 는 늘 통합니다 (설정 잠금과 같은 규칙) */
+    if(!isPattern && !String(pw == null ? "" : pw).trim()) return;   /* 네 자리를 채워 이미 열린 뒤 빈 확인은 조용히 넘김 */
     var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern))
                        : (String(pw) === String(DB.settings.pw) || String(pw) === EMERGENCY_PW);
     if(!ok){
@@ -14658,7 +14659,7 @@ body.app-locked{overflow:hidden}
       var nPer = week.days.reduce(function(a, x){ return a + x.items.length; }, 0);
       $("#atStatus").innerHTML = "✓ <b>" + esc(d.file ? d.file.name : f.name) + "</b> · " +
         rows.length + "행 × " + maxCols + "열 · " + kindTxt + " · " +
-        week.label + " 주 <b>" + nDay + "일 · " + nPer + "교시</b>" + (nDay ? "" : " — 채울 칸이 없어요");
+        wk.label + " 주 <b>" + nDay + "일 · " + nPer + "교시</b>" + (nDay ? "" : " — 채울 칸이 없어요");
       $("#atPreview").innerHTML = week.days.map(function(day){
         return '<div class="file-row"><span class="kind' + (day.items.length ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
           (day.items.length
