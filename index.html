@@ -16950,6 +16950,8 @@ body.app-locked{overflow:hidden}
   function renderSeating(){
     var host = $("#seatPlan");
     if(!host) return;
+    /* v2.12.0 — 명단이 늦게 들어온 기기에서도 지금 자리(사진 배치)를 한 번은 깔아 둡니다 */
+    try{ seatApplyLayout(); }catch(e){}
     var S = seating();
     var mode = S.cur.mode || "pair";
     $$("#seatModeSeg button").forEach(function(b){
