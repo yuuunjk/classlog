@@ -100,11 +100,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 /* ---------------- header ---------------- */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto max-content;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand-icon{
-  width:46px;height:46px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;font-size:23.5px;
-  background:linear-gradient(150deg,#FFF3C4,#FBDD8C);
-  box-shadow:0 6px 14px rgba(219,168,42,.22), inset 0 1px 0 #FFFDF4;
-}
 .brand-txt{min-width:0}
 .brand-line{display:flex;align-items:center;gap:7px;min-width:0}
 .brand h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.04em;line-height:1.2;white-space:nowrap}
@@ -793,7 +788,6 @@ details.code pre{margin:0;padding:9px 11px;background:#3B3427;color:#F6E9C8;font
 @media (max-width:760px){
   .wrap{padding:12px 14px 22px}
   .brand h1{font-size:18px}
-  .brand-icon{width:40px;height:40px;border-radius:14px;font-size:20.5px}
   .brand p{font-size:12.5px}
   .tab{font-size:13px;padding:7px 4px}
   .today-bottom{grid-template-columns:1fr}
@@ -1204,6 +1198,19 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .set-row input:focus,.set-row select:focus{outline:none;border-color:#EBD070;background:#fff}
 .set-note{font-size:12.5px;font-weight:400;color:var(--ink-4);line-height:1.6;margin:8px 0 0}
 
+/* ☁️ 드라이브 백업 골라서 복원 (v3.1.0) */
+#bkPickModal{z-index:9400}   /* 설정 창 위에 뜨고, 확인창(9500) 아래 */
+.bk-list{display:flex;flex-direction:column;gap:5px;max-height:min(48vh,340px);overflow:auto;padding:1px}
+.bk-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#FFFCF3;border:1px solid var(--line-soft);border-radius:11px;padding:8px 10px;cursor:pointer;font-family:inherit;transition:.12s}
+.bk-item:hover{background:#FFF7E2;border-color:#EFDCAB}
+.bk-item .bwhen{display:flex;flex-direction:column;min-width:0}
+.bk-item .bd{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.bk-item .bm{font-size:12px;font-weight:500;color:var(--ink-4);margin-top:1px}
+.bk-item .bnow{font-size:11.5px;font-weight:700;color:#37744B;background:#EAF6EC;border:1px solid #CFEAD6;border-radius:7px;padding:2px 6px;flex:0 0 auto}
+.bk-item .bgo{margin-left:auto;font-size:12px;font-weight:700;color:#8A5603;background:#FFF0BE;border:1px solid #EBCB63;border-radius:8px;padding:3px 8px;flex:0 0 auto}
+.bk-empty{font-size:12.5px;font-weight:600;color:var(--ink-4);text-align:center;padding:24px 10px;line-height:1.7}
+.bk-empty b{display:block;font-size:13px;color:var(--ink-3);font-weight:700;margin-bottom:2px}
+
 /* ---------------- apps script / auto timetable modal ---------------- */
 .file-list{border:1px solid var(--line-soft);border-radius:11px;overflow:hidden;background:#FFFDF6}
 .file-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-top:1px solid #FBF4E2;font-size:12.5px;font-weight:600;color:var(--ink-2)}
@@ -1509,8 +1516,6 @@ table.stu-table{min-width:1420px !important;}
 .stu-table td.ro-cell:nth-child(12){white-space:nowrap !important;}
 
 /* v2.1.0: 시간표 세로 시작점 맞춤, 앱아이콘, 학교계정 간격, 알림장·할일 상단 확대 + 메모 축소·크게보기, 서류 제출 체크 */
-.brand-icon{overflow:hidden;padding:0 !important;}
-.brand-icon img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
 .period{grid-template-columns:24px minmax(76px, max-content) minmax(0, 1fr) 46px 22px !important;gap:8px !important;}
 .cred-line{gap:10px !important;margin-top:5px !important;}
 .cred-line .k{width:34px !important;font-size:12.5px !important;color:#8D7E63 !important;}
@@ -2970,8 +2975,6 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .ev-prog-top b{font-size:16px;font-weight:700;color:#8A6A15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.2}
 .ev-prog-top span{font-size:11px;color:var(--ink-3);font-weight:600}
 .ev-prog-top em{margin-left:4px;font-style:normal;font-size:10.5px;font-weight:700;color:#37744B;background:#E9F6EE;border-radius:999px;padding:0 6px;line-height:1.7}
-.ev-bar{width:76px;height:4px;border-radius:99px;background:#F1E7CE;overflow:hidden;flex:0 0 auto}
-.ev-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B);transition:width .2s}
 .ev-dist{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
 .ev-dist:empty{display:none}
 .ev-dchip{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:1px 6px;font-size:10px;line-height:1.55;font-weight:600;border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -3129,7 +3132,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   .ev-grid{grid-template-columns:minmax(0,1fr)}
   .ev-cards{display:flex;flex-direction:column;max-height:none;gap:6px}
   .ev-cards{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-  .ev-dinfo{grid-template-columns:minmax(0,1fr)}
+  #evDetail .ev-dinfo{grid-template-columns:minmax(0,1fr)}   /* v3.1.0 r7 — 좁은 화면은 1열 */
   .ev-main{min-height:0}
 }
 @media (max-width:760px){
@@ -3505,7 +3508,6 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
             ② 채점표 명단 3열(1~9 · 10~18 · 19~27) · 이름·점수 칸 확대
    ===================================================================== */
 /* ① 단원평가 — ◎/○/△/✕ 비율 알약은 감춥니다 (v3.1.0 r4: 현황 줄은 수행·단원 모두 한 줄 그대로) */
-.ev-analysis.unit-mode .ev-bar{width:96px}
 
 /* ② 채점표 — 이름과 점수 칸을 키워 잘못 누르지 않게 */
 .ev-row{gap:5px;padding:4px 5px;border-radius:9px}
@@ -4563,10 +4565,11 @@ body.app-locked{overflow:hidden}
 .mt-body-wrap{margin-top:3px}
 .mt-ink{display:block;width:100%;max-width:520px;height:auto;border:1px solid #F0E6CC;border-radius:10px;padding:4px;background:#fff}
 /* ⑩ 평가 상세 머리 — 실시일 · 단원 · 내용 · 방법 */
-/* v3.1.0 r4 — 실시일·단원·평가 내용·평가 방법은 라벨 폭을 고정한 2열 표로 */
-.ev-dinfo{margin-top:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+/* v3.1.0 r7 — 평가 방법(왼쪽 좁은 열) · 평가 내용(오른쪽 넓은 열) */
+.ev-dinfo{margin:0 0 9px;display:grid;grid-template-columns:minmax(132px,180px) minmax(0,1fr);gap:3px 18px;font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
 .ev-dinfo:empty{display:none}
 .ev-dinfo .di{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;gap:7px;min-width:0}
+.ev-dinfo .di.sp2{grid-column:1/-1}
 .ev-dinfo span.k{font-size:10px;font-weight:800;color:var(--ink-3);white-space:nowrap}
 .ev-dinfo span.v{font-weight:800;color:#6B5B39;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .ev-dinfo b{font-weight:800;color:#6B5B39}
@@ -4593,7 +4596,6 @@ body.app-locked{overflow:hidden}
 
   <header class="top">
     <div class="brand">
-      <div class="brand-icon"><img src="icon-192.png?v=311" alt="학급일지"></div>
       <div class="brand-txt">
         <div class="brand-line">
           <h1>학급일지</h1>
@@ -5191,7 +5193,6 @@ body.app-locked{overflow:hidden}
             <div class="ev-dtitle">
               <div class="ev-card-top"><span class="ev-bdg unit" id="evBadge">단원</span><span class="ev-dsub" id="evMeta">—</span></div>
               <h3 id="evTitle">—</h3>
-              <div class="ev-dinfo" id="evDInfo"></div>
             </div>
             <div class="ev-dacts">
               <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
@@ -5199,11 +5200,11 @@ body.app-locked{overflow:hidden}
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
           </div>
+          <div class="ev-dinfo" id="evDInfo"></div>
 
           <div class="ev-analysis">
             <div class="ev-prog">
               <div class="ev-prog-top"><b id="evGraded">0</b><span id="evGradedOf">/0명</span><em id="evPct">0%</em></div>
-              <div class="ev-bar"><i id="evBar" style="width:0%"></i></div>
             </div>
             <div class="ev-stats" id="evStats"></div>
             <div class="ev-dist" id="evDist"></div>
@@ -5809,12 +5810,31 @@ body.app-locked{overflow:hidden}
 <div class="modal" id="confirmModal" aria-hidden="true">
   <div class="mcard" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
     <div class="mhead">
-      <div class="micon" style="background:linear-gradient(150deg,#FDF1EF,#F8DAD5)">🗑️</div>
+      <div class="micon" id="cfIcon" style="background:linear-gradient(150deg,#FDF1EF,#F8DAD5)">🗑️</div>
       <div><h2 id="cfTitle">지울까요?</h2><p id="cfMsg">이 내용을 지웁니다.</p></div>
     </div>
     <div class="mfoot">
       <button class="btn-ghost" id="cfCancel" type="button">취소</button>
       <button class="btn-danger" id="cfOk" type="button">지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ☁️ 드라이브 백업 골라서 복원 ================= -->
+<div class="modal" id="bkPickModal" aria-hidden="true">
+  <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="bkPickTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#EDF3FD,#DCE8FA)">☁️</div>
+      <div><h2 id="bkPickTitle">드라이브 백업</h2><p id="bkPickSub">되돌릴 시점을 골라 주세요</p></div>
+      <button class="mx" id="bkPickClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="bk-list" id="bkPickList"></div>
+      <p class="set-note">최근 30일치만 남아요 · 고른 시점으로 지금 기록을 덮어쓰고 드라이브에도 올려요. 잠금·웹앱 주소 같은 설정은 그대로 둬요.</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn-mini ghost" id="bkPickAgain" type="button">↻ 다시 불러오기</button>
+      <button class="btn-ghost" id="bkPickDone" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -6041,6 +6061,12 @@ body.app-locked{overflow:hidden}
           <span class="hd-chip blue">localStorage</span>
         </div>
       </div>
+      <div class="set-row">
+        <div class="lb">드라이브 백업 시점<small>드라이브에 남은 날짜별 백업을 골라 그 시점으로 되돌려요</small></div>
+        <div class="right">
+          <button class="btn-mini ghost" id="stBackupPick" type="button">☁️ 드라이브 백업 골라서 복원</button>
+        </div>
+      </div>
         <div class="set-sec">📦 만년 일지 · 학년도 마감</div>
       <div class="set-row">
         <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 8개 탭으로 나눠 보고 탭별로 인쇄할 수 있으며, 나중에 앱이 바뀌어도 그대로 열려요</small></div>
@@ -6049,9 +6075,11 @@ body.app-locked{overflow:hidden}
         </div>
       </div>
       <div class="set-row">
-        <div class="lb">원본 백업(JSON)<small>기록 전체를 .json 파일 하나로 보관해요</small></div>
+        <div class="lb">원본 백업(JSON)<small>기록 전체를 .json 파일 하나로 보관하고, 그 파일로 다시 불러와요</small></div>
         <div class="right">
           <button class="btn-mini ghost" id="stJsonOut" type="button">🗄️ JSON 원본 내려받기</button>
+          <button class="btn-mini ghost" id="stJsonIn" type="button">📥 JSON 불러오기</button>
+          <input type="file" id="stJsonFile" accept=".json,application/json" hidden>
         </div>
       </div>
       <div class="set-row">
@@ -11238,13 +11266,15 @@ body.app-locked{overflow:hidden}
     }
     if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
     if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
-    /* v3.1.0 r4 — 실시일 · 단원 · 평가 내용 · 평가 방법을 라벨 폭 고정 2열로 */
+    /* v3.1.0 r7 — 평가 방법(왼쪽 좁은 열) → 평가 내용(오른쪽 넓은 열) 순서로 */
     if($("#evDInfo")){
-      var bits = [["실시일", evDateLabel(r.date)], ["단원", r.title || "—"]];
-      if(String(r.content || "").trim()) bits.push(["평가 내용", r.content]);
-      if(String(r.method || "").trim()) bits.push(["평가 방법", r.method]);
+      var hasMethod = !!String(r.method || "").trim(), hasContent = !!String(r.content || "").trim();
+      var bits = [["실시일", evDateLabel(r.date), ""], ["단원", r.title || "—", ""]];
+      if(hasMethod) bits.push(["평가 방법", r.method, ""]);
+      /* 평가 내용은 넓은 오른쪽 열 — 방법 칸이 비어 있으면 두 열을 다 써요 */
+      if(hasContent) bits.push(["평가 내용", r.content, hasMethod ? "" : "sp2"]);
       $("#evDInfo").innerHTML = bits.map(function(p){
-        return '<span class="di"><span class="k">' + p[0] + '</span><span class="v">' + esc(p[1]) + '</span></span>';
+        return '<span class="di' + (p[2] ? " " + p[2] : "") + '"><span class="k">' + p[0] + '</span><span class="v">' + esc(p[1]) + '</span></span>';
       }).join("");
     }
     updateEvAnalysis(r);
@@ -11307,7 +11337,6 @@ body.app-locked{overflow:hidden}
     if($("#evGraded")) $("#evGraded").textContent = t.graded;
     if($("#evGradedOf")) $("#evGradedOf").textContent = "/" + t.applied + "명";
     if($("#evPct")) $("#evPct").textContent = t.pct + "%";
-    if($("#evBar")) $("#evBar").style.width = Math.min(100, t.pct) + "%";
     /* v2.8.4 — 단원평가는 등급 분포(◎/○/△/✕ %) 배지를 쓰지 않고 점수 통계만 보여 줍니다.
        수행평가에서만 등급 비율 알약을 그대로 씁니다. */
     var isPerfEval = evIsPerf(r);
@@ -14889,6 +14918,165 @@ body.app-locked{overflow:hidden}
       }, "새 학년도 시작");
   }
 
+  /* ============================================================
+     v3.1.0 — ☁️ 드라이브 백업 시점 복원 · 📥 JSON 불러오기
+     · 지금 기기의 리비전(syncRev)과 상관없이, 고른 시점의 기록으로 되돌려요.
+     · 잠금·웹앱 주소·NEIS 키 같은 ‘이 기기의 설정’은 그대로 둡니다
+       (예전 백업의 잠금이 되살아나 앱에 못 들어가는 일을 막아요).
+     ============================================================ */
+  function looksLikeClasslogDb(o){
+    if(!o || typeof o !== "object" || Array.isArray(o)) return false;
+    return ["days", "students", "counsel", "records", "checks", "evals", "meetings", "budget", "info"].some(function(k){
+      return o[k] != null;
+    });
+  }
+  /* 🗄️ JSON 원본 내려받기 파일은 {v, kind:'classlog-backup', made, db:{...}} 모양이에요 */
+  function unwrapClasslogBackup(o){
+    if(o && typeof o === "object" && o.db && typeof o.db === "object" && looksLikeClasslogDb(o.db)) return o.db;
+    return o;
+  }
+  function fmtFileSize(n){
+    n = Number(n) || 0;
+    if(n >= 1048576) return (n / 1048576).toFixed(1) + "MB";
+    if(n >= 1024) return Math.round(n / 1024) + "KB";
+    return n + "B";
+  }
+  function applyRestorePoint(rem, srcLabel){
+    var keepSettings = clone(DB.settings || {});
+    var keepMeta = clone(DB.meta || {});
+    var rRev = (rem.meta && Number(rem.meta.syncRev)) || 0;
+    var lRev = Number(keepMeta.syncRev) || 0;
+
+    if(rem.className != null) DB.className = String(rem.className || "");
+    /* 명단은 백업의 이름·성별로 — 연락처·건강은 이 기기 전용 저장소에 그대로 있어요 */
+    DB.students = (Array.isArray(rem.students) ? rem.students : []).map(function(s, i){ return normStudent(s, i); })
+      .filter(function(s){ return s && s.name; });
+    /* 일지는 그 시점에 있던 날만 */
+    var days = {};
+    Object.keys(rem.days || {}).forEach(function(k){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)) days[k] = mergeCloudDay(null, rem.days[k]);
+    });
+    DB.days = days;
+    DB.counsel = Array.isArray(rem.counsel) ? clone(rem.counsel) : [];
+    /* 체크리스트는 그 시점 모습 그대로(등록일·완료일도 함께) */
+    DB.checks = (Array.isArray(rem.checks) ? rem.checks : []).filter(Boolean).map(function(c){
+      var o = clone(c);
+      o.id = o.id || ("c" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+      o.marks = Array.isArray(o.marks) ? o.marks : [];
+      o.excludes = Array.isArray(o.excludes) ? o.excludes : [];
+      return o;
+    });
+    DB.evals = []; mergeCloudEvals(rem.evals, rem.evalSubjects);
+    DB.records = []; mergeCloudRecords(rem.records);
+    DB.meetings = []; mergeCloudMeetings(rem.meetings);
+    DB.budget = (rem.budget && typeof rem.budget === "object" && !Array.isArray(rem.budget)) ? clone(rem.budget) : {cats:[], items:[]};
+    if(rem.seating && typeof rem.seating === "object") DB.seating = clone(rem.seating);
+    if(rem.dismissal && typeof rem.dismissal === "object") DB.dismissal = clone(rem.dismissal);
+    DB.info = {school:[], rooms:[], roomTable:[], jeonTable:[]};
+    mergeCloudInfo(rem.info);
+    DB.events = Array.isArray(rem.events) ? clone(rem.events) : [];
+    DB.settings = keepSettings;          /* 잠금·웹앱 주소·NEIS 키는 지금 그대로 */
+    DB.meta = keepMeta;
+    /* 고른 시점이 이 기기보다 예전이어도 “이 기기가 최신”으로 찍어
+       다음 동기화가 복원한 기록을 다시 덮어쓰지 않게 해요 */
+    DB.meta.syncRev = Math.max(lRev, rRev) + 1;
+    DB.v = 2;
+    DB.mode = "mine";
+    save({ noSync: true });
+    cloudDirty = true;                   /* 복원한 상태를 드라이브에도 올려요 */
+    syncPublicRefs();
+    renderAll();
+    try{ renderSettingsSummary(); }catch(e){}
+    try{ renderDemoBar(); }catch(e){}
+    toast(srcLabel + " 기록으로 되돌렸어요");
+    /* 다른 기기도 같은 시점을 보게 — 조용히 올리고, 실패하면 다음 저장 때 다시 */
+    if(sheetUrl()) pushCloudState(true);
+  }
+
+  function openBackupPicker(){
+    openModal("#bkPickModal");
+    loadBackupPickerList();
+  }
+  function loadBackupPickerList(){
+    var box = $("#bkPickList");
+    if(!box) return;
+    var url = sheetUrl();
+    if(!url){
+      box.innerHTML = '<div class="bk-empty"><b>웹앱 주소가 없어요</b>⚙️ 설정 → 📄 구글 시트 연동에서 웹앱 주소를 먼저 넣어 주세요.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="bk-empty">☁️ 드라이브 백업을 불러오는 중…</div>';
+    var cb = "__clbk_" + (++sheetSeq);
+    var sep = url.indexOf("?") >= 0 ? "&" : "?";
+    jsonpGet(url + sep + "action=backupList&callback=" + cb, cb, function(res){
+      if(!res || !res.ok){
+        box.innerHTML = '<div class="bk-empty"><b>목록을 받지 못했어요</b>인터넷과 웹앱 주소를 확인하고 ↻ 다시 불러오기로 한 번 더 해 주세요.</div>';
+        return;
+      }
+      var files = (Array.isArray(res.files) ? res.files : []).slice();
+      files.sort(function(a, b){
+        var da = String((a && a.date) || ""), db = String((b && b.date) || "");
+        if(da === db) return 0;
+        return da < db ? 1 : -1;
+      });
+      if(!files.length){
+        box.innerHTML = '<div class="bk-empty"><b>아직 백업이 없어요</b>드라이브에 classlog-backup-날짜.json 이 쌓이면 여기서 골라 복원할 수 있어요.</div>';
+        return;
+      }
+      var h = "";
+      files.forEach(function(f, i){
+        f = f || {};
+        var date = String(f.date || "").trim() || String(f.name || "").replace(/^classlog-backup-/, "").replace(/\.json$/, "");
+        var lab = /^\d{4}-\d{2}-\d{2}$/.test(date) ? koDateTight(date) : String(f.name || "백업");
+        if(/^\d{4}-\d{2}-\d{2}$/.test(date) && date.slice(0, 4) !== TODAY_ISO.slice(0, 4)) lab = date.slice(0, 4) + "년 " + lab;
+        var time = String(f.updated || "").split(" ")[1] || "";
+        h += '<button class="bk-item" type="button" data-bkid="' + esc(String(f.id || "")) + '" data-bklabel="' + esc(lab) + '">' +
+          '<span class="bwhen"><span class="bd">' + esc(lab) + '</span><span class="bm">' +
+          (time ? esc(time) + " 저장 · " : "") + fmtFileSize(f.size) + '</span></span>' +
+          (i === 0 ? '<span class="bnow">최근</span>' : '') +
+          '<span class="bgo">복원</span></button>';
+      });
+      box.innerHTML = h;
+    });
+  }
+  function restoreDriveBackup(id, label){
+    var url = sheetUrl();
+    if(!url){ toast("⚙️ 설정 → 📄 구글 시트 연동에서 웹앱 주소를 먼저 넣어 주세요."); return; }
+    toast("☁️ " + label + " 백업을 가져오는 중이에요");
+    var cb = "__clbr_" + (++sheetSeq);
+    var sep = url.indexOf("?") >= 0 ? "&" : "?";
+    jsonpGet(url + sep + "action=backupGet&id=" + encodeURIComponent(id) + "&callback=" + cb, cb, function(res){
+      if(!res || !res.ok || !res.data){
+        toast("백업을 가져오지 못했어요 · 잠시 뒤 다시 해 주세요");
+        return;
+      }
+      var rem = unwrapClasslogBackup(res.data);
+      if(!looksLikeClasslogDb(rem)){ toast("이 백업에는 학급일지 기록이 없어요"); return; }
+      applyRestorePoint(rem, "☁️ " + label + " 백업");
+    });
+  }
+  function importJsonBackup(file){
+    if(!file) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var obj = null;
+      try{ obj = JSON.parse(String(rd.result || "")); }catch(e){ obj = null; }
+      if(!obj || typeof obj !== "object"){ toast("JSON 파일을 읽지 못했어요 · 학급일지에서 내려받은 파일인지 확인해 주세요"); return; }
+      var db = unwrapClasslogBackup(obj);
+      if(!looksLikeClasslogDb(db)){ toast("학급일지 백업 파일이 아니에요 · ⚙️ 설정에서 내려받은 JSON을 골라 주세요"); return; }
+      var nDays = Object.keys(db.days || {}).length;
+      var nStu = Array.isArray(db.students) ? db.students.length : 0;
+      var made = obj.made ? String(obj.made).slice(0, 10) : "";
+      var name = String(file.name || "JSON");
+      askConfirm("📥 JSON 불러오기",
+        name + " 파일로 기록을 되돌려요 · 일지 " + nDays + "일 · 학생 " + nStu + "명" + (made ? " · " + made + " 저장본" : "") +
+        ". 지금 기기의 기록은 이 파일 내용으로 바뀌고, 잠금·웹앱 주소 설정은 그대로 둬요.",
+        function(){ applyRestorePoint(db, "📥 " + name); }, "불러오기", "📥");
+    };
+    rd.onerror = function(){ toast("파일을 읽지 못했어요"); };
+    rd.readAsText(file, "utf-8");
+  }
+
   function renderBackupLabels(){
     var next = Math.max(0, DB.settings.backupMs - (Date.now() - DB.settings.lastBackup));
     var min = Math.ceil(next / 60000);
@@ -14913,15 +15101,15 @@ body.app-locked{overflow:hidden}
   function closeModal(sel){
     $(sel).classList.remove("open");
     $(sel).setAttribute("aria-hidden", "true");
-    if(!$("#wizard").classList.contains("open") && !$("#dayModal").classList.contains("open")){
-      document.body.style.overflow = "";
-    }
+    /* 아직 열린 창이 남아 있으면 배경 스크롤은 계속 잠가 둬요 */
+    if(!document.querySelector(".modal.open")) document.body.style.overflow = "";
   }
   var confirmCb = null;
-  function askConfirm(title, msg, cb, okLabel){
+  function askConfirm(title, msg, cb, okLabel, icon){
     $("#cfTitle").textContent = title;
     $("#cfMsg").textContent = msg;
     $("#cfOk").textContent = okLabel || "지우기";
+    if($("#cfIcon")) $("#cfIcon").textContent = icon || "🗑️";
     confirmCb = cb;
     openModal("#confirmModal");
   }
@@ -17010,6 +17198,30 @@ body.app-locked{overflow:hidden}
     });
     if($("#stArchiveHtml")) $("#stArchiveHtml").addEventListener("click", exportArchiveHtml);
     if($("#stJsonOut")) $("#stJsonOut").addEventListener("click", exportJsonBackup);
+    /* v3.1.0 — 📥 JSON 불러오기 · ☁️ 드라이브 백업 골라서 복원 */
+    if($("#stJsonIn")) $("#stJsonIn").addEventListener("click", function(){
+      var f = $("#stJsonFile"); if(!f) return;
+      f.value = ""; f.click();
+    });
+    if($("#stJsonFile")) $("#stJsonFile").addEventListener("change", function(){
+      var f = this.files && this.files[0];
+      if(f) importJsonBackup(f);
+      this.value = "";
+    });
+    if($("#stBackupPick")) $("#stBackupPick").addEventListener("click", openBackupPicker);
+    if($("#bkPickAgain")) $("#bkPickAgain").addEventListener("click", loadBackupPickerList);
+    if($("#bkPickClose")) $("#bkPickClose").addEventListener("click", function(){ closeModal("#bkPickModal"); });
+    if($("#bkPickDone")) $("#bkPickDone").addEventListener("click", function(){ closeModal("#bkPickModal"); });
+    if($("#bkPickList")) $("#bkPickList").addEventListener("click", function(e){
+      var it = e.target.closest("[data-bkid]");
+      if(!it) return;
+      var id = it.getAttribute("data-bkid");
+      var label = it.getAttribute("data-bklabel") || "그 시점";
+      closeModal("#bkPickModal");
+      askConfirm("☁️ " + label + "로 복원",
+        label + " 백업으로 지금 기록을 덮어써요. 지금 상태도 남기려면 먼저 🗄️ JSON 원본 내려받기로 받아 두세요.",
+        function(){ restoreDriveBackup(id, label); }, "이 시점으로 복원", "☁️");
+    });
     if($("#stNewYear")) $("#stNewYear").addEventListener("click", startNewSchoolYear);
     window.addEventListener("resize", function(){ var p = $("#backupPop"); if(p && !p.hidden) toggleBackupPop(false); });
     if($("#webReloadBtn")) $("#webReloadBtn").addEventListener("click", reloadWebApp);
@@ -17269,21 +17481,23 @@ body.app-locked{overflow:hidden}
   var THEMES = [
     {k:"yellow", label:"옐로우", hint:"기본", hue:null,
      sw:["#FFFCF3","#FDE68A","#F59E0B"], rule:"#EFE3C6", petal:"#FFFFFF", petalLine:"#E2B94B", core:"#F5B82E", coreLine:"#C78A10"},
-    /* v3.1.0 ⑭ — 옐로우의 맑은 명도(L)·채도(S)를 기준으로, 탁하지 않은 여리여리 파스텔 톤
-       (핑크 = 자주빛 없는 뽀용한 베이비핑크 · hue 354) · sat 은 테마 CSS 색을 옮길 때 곱하는 채도, cap 은 채도 상한 */
-    {k:"pink", label:"핑크", hint:"뽀용 연핑크", hue:354, sat:.62, cap:.62,
-     bg:"#FFFAFB", cream:"#FFF4F6", line:"#F7D6DF", lineSoft:"#FCEAEF",
-     ink:"#3A2B2E", ink2:"#785E63", ink3:"#AD9096", ink4:"#DCC5CA",
-     amber:"#FF8CA8", amberDeep:"#C95272", butter:"#FFD3DF", butterSoft:"#FFEAF0",
-     railBg:"#FFFAFB", railTop:"#FFE3EA", railBot:"#FFD1DC", railLine:"#F2B4C4", railInk:"#5C3E45",
-     sw:["#FFFAFB","#FFD1DC","#FF8CA8"], rule:"#FBE0E7", petal:"#FFF5F8", petalLine:"#F2B4C4", core:"#FF9FB7", coreLine:"#C95272"},
-    /* v3.1.0 r4 — 민트 대신 뽀용한 파스텔 라벤더 (옐로우·베이비핑크와 나란히 놓아도 칙칙하지 않은 연보라) */
-    {k:"lavender", label:"라벤더", hint:"뽀용 연보라", hue:257, sat:.55, cap:.58,
-     bg:"#FAF8FF", cream:"#F5F0FF", line:"#E2D6FA", lineSoft:"#EFE8FD",
-     ink:"#2E273B", ink2:"#685D7A", ink3:"#A093B2", ink4:"#D2C9DE",
-     amber:"#9C7CF0", amberDeep:"#6445B5", butter:"#E7DCFE", butterSoft:"#F3EDFF",
-     railBg:"#FAF8FF", railTop:"#ECE2FF", railBot:"#DDD0FD", railLine:"#C5B0F2", railInk:"#453A5E",
-     sw:["#FAF8FF","#DDD0FD","#9C7CF0"], rule:"#EDE4FD", petal:"#F8F5FF", petalLine:"#C5B0F2", core:"#A78BF2", coreLine:"#6445B5"},
+    /* v3.1.0 r7 — 모던 블러쉬 / 더스티 로즈 시안 그대로: 들뜬 형광핑크 대신 크림블러쉬 바탕(#FCF9FA~#F6EFF2)에
+       톤 다운된 로즈 포인트(#D47A92 · #B0546E), 은은한 테두리(#ECD8DF). 채도는 낮게 눌러 고급스럽게(sat .44)
+       · sat 은 테마 CSS 색을 옮길 때 곱하는 채도, cap 은 채도 상한 */
+    {k:"pink", label:"핑크", hint:"모던 블러쉬", hue:344, sat:.44, cap:.42,
+     bg:"#FCF9FA", cream:"#F6EFF2", line:"#ECD8DF", lineSoft:"#F6E9ED",
+     ink:"#3B2F33", ink2:"#6E5A60", ink3:"#A08D93", ink4:"#D4C3C8",
+     amber:"#D47A92", amberDeep:"#B0546E", butter:"#EFD3DC", butterSoft:"#F8EDF1",
+     railBg:"#FCF9FA", railTop:"#F6E4EA", railBot:"#EFD6DF", railLine:"#E2C2CC", railInk:"#5C444B",
+     sw:["#FCF9FA","#EFD3DC","#D47A92"], rule:"#EFDCE3", petal:"#FDF7F9", petalLine:"#E2C2CC", core:"#E39BAD", coreLine:"#B0546E"},
+    /* v3.1.0 r7 — 소프트 페일 라벤더 / 더스티 바이올렛 시안 그대로: 들뜬 보라 대신 차분한 페일 라벤더 바탕(#F9F8FC~#F1EFF8)에
+       세련된 더스티 라벤더 포인트(#8E7CC3 · #5E4B94), 은은한 테두리(#DFDAEE) · sat .40 */
+    {k:"lavender", label:"라벤더", hint:"더스티 바이올렛", hue:255, sat:.40, cap:.38,
+     bg:"#F9F8FC", cream:"#F1EFF8", line:"#DFDAEE", lineSoft:"#EDEAF6",
+     ink:"#302B3D", ink2:"#635C77", ink3:"#9A93AC", ink4:"#CFC9DC",
+     amber:"#8E7CC3", amberDeep:"#5E4B94", butter:"#E3DDF4", butterSoft:"#F2F0FA",
+     railBg:"#F9F8FC", railTop:"#EAE6F6", railBot:"#DED8EF", railLine:"#CFC7E5", railInk:"#4C4463",
+     sw:["#F9F8FC","#E3DDF4","#8E7CC3"], rule:"#E5E1F1", petal:"#FAF9FD", petalLine:"#CFC7E5", core:"#A99BD5", coreLine:"#5E4B94"},
     /* v3.1.0 r4 — 슬프고 어두운 블루 대신, 눈 아프지 않은 선까지 밝힌 맑은 스카이 베이비블루 */
     {k:"blue", label:"블루", hint:"맑은 하늘", hue:208, sat:.58, cap:.60,
      bg:"#F6FBFF", cream:"#EDF6FF", line:"#CFE5FA", lineSoft:"#E6F2FE",
@@ -17306,7 +17520,7 @@ body.app-locked{overflow:hidden}
      railBg:"#F7F8FA", railTop:"#E1E6EE", railBot:"#D2DAE5", railLine:"#D6DCE5", railInk:"#394250",
      sw:["#F7F8FA","#D2DAE5","#6B7687"], rule:"#E6EBF1", petal:"#F8FAFB", petalLine:"#D2DAE5", core:"#8E99A8", coreLine:"#4E5866"}
   ];
-  var BASE_CSS = null, THEME_RULE = "#EFE3C6", brandHtmlCache = null;
+  var BASE_CSS = null, THEME_RULE = "#EFE3C6";
 
   function themeDef(k){
     for(var i = 0; i < THEMES.length; i++){ if(THEMES[i].k === k) return THEMES[i]; }
@@ -17410,12 +17624,6 @@ body.app-locked{overflow:hidden}
       if(el.textContent !== css) el.textContent = css;
     }
     THEME_RULE = def.rule;
-    /* v3.1.0 아이콘 1-D1 — 화면 톤(6색)을 바꿔도 브랜드 그림은 앱 아이콘 그대로 둡니다 */
-    var bi = document.querySelector(".brand-icon");
-    if(bi){
-      if(brandHtmlCache == null) brandHtmlCache = bi.innerHTML;
-      else if(bi.innerHTML !== brandHtmlCache) bi.innerHTML = brandHtmlCache;
-    }
     try{ if(typeof fitCanvases === "function") fitCanvases(); }catch(e){}
     try{ document.querySelector('meta[name="theme-color"]') && document.querySelector('meta[name="theme-color"]').setAttribute("content", def.bg || "#FFFCF3"); }catch(e){}
     renderThemeGrid();
