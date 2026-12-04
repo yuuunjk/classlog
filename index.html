@@ -2876,6 +2876,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .stu-table td.ro-nm,.stu-table td.nm-cell{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important}
 /* v2.9.2 다듬기 — 학생기초자료 ‘이름’ 칸이 옆 칸보다 아주 살짝 더 숨 쉬게 (한 줄 유지·가로 스크롤 그대로) */
 .stu-table td.nm-cell{padding:7px 12px !important}
+/* v3.1.0 ⑧ — 이름은 왼쪽, 모아보기 단추는 오른쪽 끝 (세로줄 일자) */
+.stu-table td.nm-cell{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.stu-table td.nm-cell .ro-nm{margin-right:auto}
 .stu-table th:nth-child(2){padding-left:12px !important;padding-right:12px !important}
 .stu-table td.hl-health input{min-width:132px}
 .table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
@@ -4345,12 +4348,13 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 }
 
 /* ---------- ⑤ 오늘일지 진도 — 과목/쪽수 칸 고정 + 진도 시작선 정렬 ---------- */
-.periods .period{grid-template-columns:24px 122px minmax(0,1fr) 46px 22px !important}
-.period .p-subwrap{display:grid !important;grid-template-columns:minmax(0,1fr) 58px;align-items:baseline;column-gap:4px;min-width:0;white-space:nowrap}
-.period .p-subwrap .p-sub{overflow:hidden;text-overflow:ellipsis}
-.period .p-subwrap .p-pages{text-align:right}
+/* v3.1.0 ④ — 과목↔쪽수 사이 빈 간격을 없애고 쪽수가 잘리지 않게 (진도는 왼쪽 정렬 그대로) */
+.periods .period{grid-template-columns:24px minmax(48px,auto) minmax(0,1fr) 46px 20px !important;column-gap:7px !important}
+.period .p-subwrap{display:inline-flex !important;flex-wrap:nowrap;justify-content:flex-start;align-items:baseline;column-gap:3px;gap:3px;min-width:0;white-space:nowrap}
+.period .p-subwrap .p-sub{overflow:visible;text-overflow:clip;flex:0 0 auto}
+.period .p-subwrap .p-pages{text-align:left;flex:0 0 auto;overflow:visible;text-overflow:clip}
 @media (max-width:560px){
-  .periods .period{grid-template-columns:20px 88px minmax(0,1fr) auto 18px !important}
+  .periods .period{grid-template-columns:20px minmax(40px,auto) minmax(0,1fr) auto 18px !important;column-gap:5px !important}
   .period .p-subwrap{grid-template-columns:minmax(0,1fr) 42px;column-gap:3px}
 }
 
@@ -4487,12 +4491,53 @@ body.app-locked{overflow:hidden}
 .seat-scene.student-view .seat-rows{flex-direction:column-reverse}
 .seat-scene.student-view .seat-row{flex-direction:row-reverse}
 
+/* v3.1.0 ① — 순서 표시 · 모양 단추 · 선으로 묶기 */
+.seat-flow{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.seat-flow .sf-step{display:inline-flex;align-items:center;height:27px;padding:0 9px;border-radius:999px;border:1px dashed #E5D7B4;background:#FFFDF6;color:#A7977A;font-size:11.5px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.seat-flow .sf-step.done{border-style:solid;border-color:#9ED3AC;background:#EEF8F0;color:#2F6B41}
+.seat-flow .sf-ar{color:#D6C9A8;font-weight:800;font-size:11px}
+.eb-mini{display:inline-flex;align-items:center;gap:3px}
+.eb-btn.sm{padding:0 7px;font-size:11px;height:27px}
+.seat-lasso{position:absolute;border:1.6px dashed #2C5C8F;background:rgba(127,169,218,.16);border-radius:10px;pointer-events:none;z-index:9}
 .seat-view-chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:11px;border:1px solid #BFD6EF;
   background:#EFF6FE;color:#2C5C8F;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
 .seat-view-chip:hover{background:#E4EFFB}
 .btn-seat-current{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:11px;border:1px solid #BFD3EA;
   background:#F4F9FF;color:#2C5C8F;font-family:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
 .btn-seat-current:hover{background:#E8F2FD}
+
+/* ================= v3.1.0 ================= */
+/* ⑤ 기록 목록 ‘누가 n · 상담 n’ 배지 */
+.rc-pill2{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10.5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rc-pill2 b{font-weight:800;color:#6B5B39}
+.rc-pill2 b.z{font-weight:600;color:#BDB3A0}
+.rc-pill2 i{font-style:normal;color:#D8CFBC;font-weight:700}
+.rc-stu.on .rc-pill2 b{color:#FFF3BF}
+.rc-stu.on .rc-pill2 b.z{color:#CDBE9C}
+.rc-stu.on .rc-pill2 i{color:#A99A78}
+.rc-stu{gap:6px}
+/* ⑫ 회의 카드 손글씨 포스트잇 */
+.mt-body-wrap{margin-top:3px}
+.mt-ink{display:block;width:100%;max-width:520px;height:auto;border:1px solid #F0E6CC;border-radius:10px;padding:4px;background:#fff}
+/* ⑩ 평가 상세 머리 — 실시일 · 단원 · 내용 · 방법 */
+.ev-dinfo{margin-top:5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+.ev-dinfo span.k{font-size:10px;font-weight:800;color:var(--ink-3)}
+.ev-dinfo b{font-weight:800;color:#6B5B39}
+.ev-dinfo span.sep{color:#D8CFBC;font-weight:700}
+/* ⑩ 미실시자 검색 */
+.ev-miss-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#FFFDF6;border-radius:11px;padding:7px 11px;margin:0 0 9px}
+.ev-miss-search span{font-size:12px;opacity:.6}
+.ev-miss-search input{flex:1;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);outline:none;min-width:0}
+/* ③ 출결 지각·조퇴 시간 */
+.att-tm{display:inline-block;font-size:10.5px;font-weight:800;color:#8A6004;background:#FFF3CE;border:1px solid #EFD67A;border-radius:999px;padding:0 6px;margin-right:4px}
+.wz2-timebox{margin-top:2px}
+.wz2-timegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+.wz2-timegrid.mid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+.wz2-timechip{border:1px solid #EADFC2;background:#FFFDF6;border-radius:9px;padding:6px 2px;font-family:inherit;font-size:11.5px;font-weight:700;color:#6E5F45;cursor:pointer;white-space:nowrap;line-height:1.15}
+.wz2-timechip:hover{background:#FFF7E0}
+.wz2-timechip.on{background:linear-gradient(180deg,#FFF6D4,#FCEAA8);border-color:#DFB852;color:#5C4406;box-shadow:0 1px 3px rgba(180,140,20,.18)}
+.wz2-timechip.lunch{grid-column:1/-1;font-size:11px}
+.wz2-timehint{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.02em}
 
 </style>
 </head>
@@ -4946,7 +4991,7 @@ body.app-locked{overflow:hidden}
 
     <div class="cn-grid">
       <aside class="card cn-students">
-        <div class="cn-side-head"><span class="ic">📋</span>전체 최근 기록</div>
+        <div class="cn-side-head"><span class="ic">🧒</span>학생</div>
         <div class="cn-stu-list" id="counselStudents"></div>
         <div class="cn-tagbox">
           <div class="cn-tag-lbl">🖍️ 오늘 메모 태그</div>
@@ -4959,7 +5004,6 @@ body.app-locked{overflow:hidden}
           <div class="cn-main-title"><b id="counselTitle">📋 전체 최근 기록</b><span class="muted" id="counselCount">0건</span></div>
           <span class="cn-head-btns">
             <button class="btn-mini ghost" id="counselPageSizeBtn" type="button" title="한 쪽에 보여 줄 기록 수">10건씩 보기</button>
-            <button class="btn-mini" id="counselAddHere" type="button">＋ 기록 추가</button>
           </span>
         </div>
         <div class="cn-mobile-pick">
@@ -5033,7 +5077,6 @@ body.app-locked{overflow:hidden}
           <div class="rc-dhead">
             <div class="rc-dname"><b id="rcName">—</b><span class="muted" id="rcCnt">0건</span></div>
             <span class="rc-dacts">
-              <button class="btn-mini ghost" id="rcCopy" type="button" title="이 학생 누가기록을 글로 복사해요">📋 행발 참고용 복사</button>
               <button class="btn-mini ghost" id="rcCsv" type="button" title="이 학생 누가기록을 엑셀(CSV)로 내려받아요">📥 이 학생 엑셀</button>
             </span>
           </div>
@@ -5056,17 +5099,6 @@ body.app-locked{overflow:hidden}
             </div>
             <p class="rc-form-note" id="rcFormNote" hidden>✏️ 수정 중 — 기록을 고쳐 주고 <b>저장</b>을 누르면 그대로 바뀌어요</p>
           </form>
-
-          <div class="rc-import">
-            <button class="rc-import-head" id="rcImportToggle" type="button" aria-expanded="false" aria-controls="rcImportBody">
-              <span>✏️ 수업 필기 · 📝 생활 메모에서 가져오기</span><b id="rcImportCnt">0</b><i>▾</i>
-            </button>
-            <div class="rc-import-body" id="rcImportBody" hidden>
-              <p class="rc-import-note">오늘 → <b>✏️ 수업 필기</b> · <b>📝 생활 메모</b>에 <b>#학생이름</b>으로 적은 줄을 이 학생 누가기록으로 옮겨요. 이미 가져온 줄은 다시 나오지 않아요.</p>
-              <div id="rcImportList"></div>
-              <div class="rc-import-foot" id="rcImportFoot"><button class="btn-mini" id="rcImportAll" type="button">＋ 이 학생 것 모두 가져오기</button></div>
-            </div>
-          </div>
 
           <div class="rc-list" id="rcList"></div>
         </div>
@@ -5112,6 +5144,7 @@ body.app-locked{overflow:hidden}
             <div class="ev-dtitle">
               <div class="ev-card-top"><span class="ev-bdg unit" id="evBadge">단원</span><span class="ev-dsub" id="evMeta">—</span></div>
               <h3 id="evTitle">—</h3>
+              <div class="ev-dinfo" id="evDInfo"></div>
             </div>
             <div class="ev-dacts">
               <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
@@ -5277,22 +5310,23 @@ body.app-locked{overflow:hidden}
     <div class="wt-pane" data-wtpane="seat">
       <section class="card seat-card">
         <div class="card-head">
-          <div class="card-title"><span class="ic">🪑</span>자리배치 <span class="muted" id="seatNote">짝꿍형</span></div>
+          <div class="card-title"><span class="ic">🪑</span>자리배치 <span class="muted" id="seatNote">빈 책상 → 선으로 묶기 → 채우기</span></div>
           <div class="head-right">
             <span class="badge-soft" id="seatCycleChip">이전 짝 기록 0회</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
           </div>
         </div>
         <div class="seat-ctl">
-          <div class="seg" id="seatModeSeg" role="tablist" aria-label="자리 형태">
-            <button type="button" data-sm="pair" class="on">짝꿍형</button>
-            <button type="button" data-sm="group">모둠형</button>
-            <button type="button" data-sm="free">자유배치</button>
+          <!-- v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로: 빈 책상 → 선으로 묶기 → 이름 카드/추천 -->
+          <div class="seat-flow" aria-label="자리배치 순서">
+            <span class="sf-step sf1 on">① 빈 책상</span><span class="sf-ar">→</span>
+            <span class="sf-step sf2">② 선으로 묶기</span><span class="sf-ar">→</span>
+            <span class="sf-step sf3">③ 이름 카드 · 🎲</span>
           </div>
           <span class="ctl-sep"></span>
           <div class="ctl-tools">
             <button class="btn-mini" id="seatFixedBtn" type="button">📌 고정석 <b id="seatFixedN">0</b></button>
-            <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0쌍</b></button>
+            <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0세트</b></button>
             <button class="seat-view-chip" id="seatWhoBtn" type="button" title="교사용은 선생님·칠판 기준, 학생용은 칠판이 아래로 바뀌어 학생이 자기 자리를 찾기 쉬워요">👩‍🏫 교사용 시점</button>
             <button class="btn-mini" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그대로 html 파일로 내려받아요">⬇️ HTML로 내보내기</button>
             <button class="btn-mini" id="seatImportBtn" type="button">📥 이전 짝 기록</button>
@@ -5305,7 +5339,12 @@ body.app-locked{overflow:hidden}
         </div>
         <div class="seat-editbar" id="seatEditbar">
           <button class="eb-btn" data-sact="adddesk" type="button">＋ 책상 놓기</button>
-          <button class="eb-btn" data-sact="deldest" type="button">🗑️ 선택 책상 빼기</button>
+          <span class="eb-mini">
+            <button class="eb-btn sm" data-sact="shape-row" type="button" title="빈 책상을 한 줄(일렬)로 놓아요">일렬</button>
+            <button class="eb-btn sm" data-sact="shape-pair" type="button" title="빈 책상을 짝꿍 모양으로 놓아요">짝꿍</button>
+            <button class="eb-btn sm" data-sact="shape-group" type="button" title="빈 책상을 모둠 모양으로 놓아요">모둠</button>
+          </span>
+          <button class="eb-btn" data-sact="deldest" type="button">🗑️ 책상 빼기</button>
           <button class="eb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다 (모둔·번호·위치는 그대로)">🧹 이름 비우기</button>
           <span class="eb-sep"></span>
           <span class="eb-label">🧩 모둠 묶기</span>
@@ -5317,7 +5356,9 @@ body.app-locked{overflow:hidden}
             <button class="gchip" data-sg="5" type="button"><span style="color:#3F948C">⑤</span></button>
             <button class="gchip" data-sg="6" type="button"><span style="color:#C4736B">⑥</span></button>
           </div>
-          <button class="eb-btn" data-sact="number" type="button">🔢 모둠 내 번호</button>
+          <button class="eb-btn" data-sact="lasso" id="seatLassoBtn" type="button" title="책상을 끌어 선으로 둘러 묶으면 그 자리들이 한 모둠이 돼요">✏️ 선으로 묶기</button>
+          <button class="eb-btn" data-sact="ungroup" id="seatUngroupBtn" type="button" title="끌어서 둘러싼 책상들의 모둠을 풀어요">모둠 풀기</button>
+          <button class="eb-btn" data-sact="number" type="button">🔢 모둠 번호</button>
           <span class="eb-sep"></span>
           <button class="eb-btn on" id="seatSnapBtn" data-sact="snap" type="button">📐 줄 맞춤</button>
           <button class="eb-btn" data-sact="undo" type="button">↩️ 되돌리기</button>
@@ -5338,9 +5379,9 @@ body.app-locked{overflow:hidden}
             <div class="tray-grid" id="seatTrayGrid"></div>
             <div class="tray-guide">
               <p><i>①</i><span>빈 책상은 끌어서 옮겨요</span></p>
-              <p><i>②</i><span>이름 카드를 눌러 빈 책상에 놓아요</span></p>
-              <p><i>③</i><span>책상 두 개를 누르면 서로 바뀌어요</span></p>
-              <p><i>④</i><span>앉은 책상을 두 번 누르면 이름이 카드로 돌아와요</span></p>
+              <p><i>②</i><span>✏️ 선으로 묶기로 모둠을 그려요</span></p>
+              <p><i>③</i><span>이름 카드를 눌러 빈 책상에 놓아요</span></p>
+              <p><i>④</i><span>앉은 책상을 두 번 누르면 카드로 돌아와요</span></p>
             </div>
             <div class="tray-foot" id="seatTrayFoot"></div>
           </aside>
@@ -5474,8 +5515,20 @@ body.app-locked{overflow:hidden}
       <section class="wz2-col last">
         <div class="wz2-hd"><span class="wz2-num">4</span><span class="wz2-ttl">확인 · 등록</span></div>
         <div class="wz2-sum" id="wzSummary"></div>
-        <div class="wz2-sublbl">서류 제출</div>
-        <div class="wz2-docrow" id="wzDocs"></div>
+        <!-- v3.1.0 ③ — 지각·조퇴는 서류 대신 시간을 골라요 -->
+        <div class="wz2-timebox" id="wzTimeBox" hidden>
+          <div class="wz2-sublbl">시간 <span id="wzTimeHint" style="font-weight:600;color:var(--ink-3)">몇 교시였는지 골라 주세요</span></div>
+          <div class="wz2-timegrid" id="wzTimeSlots"></div>
+          <div class="wz2-timegrid mid" id="wzTimeMids" hidden>
+            <button class="wz2-timechip" data-wztm="중" type="button">중</button>
+            <button class="wz2-timechip" data-wztm="후" type="button">후</button>
+          </div>
+          <span class="wz2-timehint" id="wzTimeNote">고르면 ‘지각(2교시 중)’처럼 기록돼요</span>
+        </div>
+        <div id="wzDocBox">
+          <div class="wz2-sublbl">서류 제출</div>
+          <div class="wz2-docrow" id="wzDocs"></div>
+        </div>
         <button class="wz2-submit" id="wzRegister" type="button">✓ 출결 등록하기</button>
         <p class="wz2-note" id="wzFootHint">학생을 고르면 등록할 수 있어요</p>
       </section>
@@ -5943,7 +5996,7 @@ body.app-locked{overflow:hidden}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.0.0</span>
+          <span class="hd-chip blue">v3.1.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -6147,10 +6200,10 @@ body.app-locked{overflow:hidden}
       <div class="ev-miss-seg" id="evMissSeg">
         <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
         <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
-        <button type="button" data-emv="absent" aria-pressed="false">🚫 미응시<b id="evAbsSegN">0</b></button>
       </div>
+      <div class="ev-miss-search"><span aria-hidden="true">🔍</span><input id="evMissSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="미실시자 이름·번호 검색" autocomplete="off"></div>
       <div class="ev-miss-list" id="evMissList"></div>
-      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 고른 묶음(미실시·재시험·미응시) 학생만 보이게 걸러 줍니다.</p>
+      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 고른 묶음(미실시·재시험) 학생만 보이게 걸러 줍니다.</p>
     </div>
     <div class="mfoot"><button class="btn-primary" id="evMissDone" type="button">확인</button></div>
   </div>
@@ -7348,7 +7401,7 @@ body.app-locked{overflow:hidden}
   }
   function presentOf(c){ return c.att + c.late + c.early + c.field; }
   function pct(a,b){ return b ? a/b*100 : 0; }
-  function setAttendance(key, no, s, sub, reason, extra, noSave){
+  function setAttendance(key, no, s, sub, reason, extra, noSave, time){
     var rec = ensureDay(key);
     var i = -1;
     for(var k=0;k<rec.attendance.length;k++){ if(rec.attendance[k].no === no){ i = k; break; } }
@@ -7360,6 +7413,12 @@ body.app-locked{overflow:hidden}
     } else {
       rec.attendance.push({no:no, s:s, sub:sub||"", reason:reason||""});
       i = rec.attendance.length - 1;
+    }
+    /* v3.1.0 ③ — 지각·조퇴 시간은 그 구분에서만 남기고, 바뀌면 지웁니다 */
+    if(i >= 0){
+      var itm = rec.attendance[i];
+      if((s === "late" || s === "early") && time) itm.time = String(time);
+      else delete itm.time;
     }
     /* 체험학습 — 기간·일수·목적지를 기록에 남겨 두면 누적 일수도 정확해져요 */
     if(i >= 0 && extra){
@@ -7458,9 +7517,9 @@ body.app-locked{overflow:hidden}
       $("#attChips").innerHTML = '<span class="chip-empty">오늘은 아직 특이사항이 없어요 · 기본 전원 출석 🌿</span>';
     } else {
       $("#attChips").innerHTML = list.map(function(a){
-        var label = STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "");
+        var label = STATUS[a.s].label + (a.time ? "(" + a.time + ")" : (a.sub ? "(" + a.sub + ")" : ""));
         return '<button class="st-chip ' + a.s + '" data-no="' + a.no + '" type="button" title="' + esc(nameOf(a.no) + " · " + label + (a.reason ? " · " + a.reason : "")) + '">' +
-          '<i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(a.sub || a.reason || STATUS[a.s].label) + '</span>' +
+          '<i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || a.reason || STATUS[a.s].label)) + '</span>' +
           '<em data-del="' + a.no + '" role="button" aria-label="' + esc(nameOf(a.no)) + ' 기록 삭제">✕</em></button>';
       }).join("");
     }
@@ -8002,7 +8061,7 @@ body.app-locked{overflow:hidden}
     if(ps.length <= 1){ if(live) toast("교시는 1개는 남겨 둬요."); return false; }
     var gone = ps.pop();
     rec.periods = ps;
-    if(key === TODAY_ISO) DB.meta.manualTimetable = TODAY_ISO;
+    markManualDay(key);
     save();
     if(live){ renderPeriods(); renderWeek(); renderMemo(); toast(gone.p + "교시를 뺐어요 · 지금 " + ps.length + "교시(단축수업)"); }
     return true;
@@ -9197,11 +9256,17 @@ body.app-locked{overflow:hidden}
 
   /* 오늘 시간표·진도를 손으로 고쳤으면 표시 — 자동 채우기가 덮어쓰지 않게
      (알림장·메모만 고친 날은 표시하지 않아요) */
+  function markManualDay(key){
+    if(!key) return;
+    DB.meta.manualTimetable = (key === TODAY_ISO) ? TODAY_ISO : DB.meta.manualTimetable;
+    DB.meta.manualDays = DB.meta.manualDays || {};
+    DB.meta.manualDays[key] = 1;
+  }
   function markManualTimetable(rec){
     var at = DB.meta.timetableAuto;
     var sig = periodsSig(rec && rec.periods);
     if(at && at.date === TODAY_ISO){
-      if(sig !== at.sig) DB.meta.manualTimetable = TODAY_ISO;
+      if(sig !== at.sig){ DB.meta.manualTimetable = TODAY_ISO; markManualDay(TODAY_ISO); }
     }
   }
 
@@ -9210,8 +9275,10 @@ body.app-locked{overflow:hidden}
     collectDayModal();
     var sig = dmSnapshot(dm.rec);
     if(sig === dm.sig) return false;              /* 달라진 게 없으면 날짜 기록을 새로 만들지 않아요 */
+    var hadPer = (dm.rec.periods || []).length;
     dm.rec.periods = dm.rec.periods.filter(function(p){ return p.sub || p.prog || p.pages; });
     dm.rec.periods.forEach(function(p, i){ p.p = i+1; p.t1 = TIME[i] ? TIME[i][0] : ""; p.t2 = TIME[i] ? TIME[i][1] : ""; });
+    if(dm.rec.periods.length !== hadPer || periodsSig(dm.rec.periods) !== (DB.meta.dayAuto && DB.meta.dayAuto[dm.key])) markManualDay(dm.key);
     dm.rec.notices = dm.rec.notices.filter(function(n){ return n.t; });
     dm.rec.tasks = dm.rec.tasks.filter(function(t){ return t.t; });
     DB.days[dm.key] = dm.rec;
@@ -9493,7 +9560,7 @@ body.app-locked{overflow:hidden}
   function allAttendance(){
     var out = [];
     Object.keys(DB.days).forEach(function(k){
-      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}}); });
+      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {}}); });
     });
     out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
     return out;
@@ -9503,6 +9570,8 @@ body.app-locked{overflow:hidden}
     var b = bucketOf(r.s, r.sub);
     if(b === "abs") return "abs";
     if(b === "field") return "field";
+    /* v3.1.0 ③ — 지각·조퇴는 출결 서류를 내지 않아요 */
+    if(b === "late" || b === "early") return "none";
     return "other";
   }
   function isDocMissing(r){
@@ -9516,6 +9585,10 @@ body.app-locked{overflow:hidden}
     var d = r.docs || {};
     var k = docKindOf(r);
     var key = r.date + "|" + r.no;
+    if(k === "none"){
+      /* v3.1.0 ③ — 지각·조퇴는 출결 서류가 없어요 (시간은 구분 칸에 보여 줍니다) */
+      return '<span class="muted" title="지각·조퇴는 출결 서류가 없어요">—</span>';
+    }
     if(k === "abs"){
       var pOk = !!d.paper;
       var pf = d.proof || "none";
@@ -9708,7 +9781,7 @@ body.app-locked{overflow:hidden}
         '<div class="adm-row-top">' +
           '<span class="bdg ' + a.s + '">' + STATUS[a.s].short + '</span>' +
           '<b>' + a.no + '번 ' + esc(nameOf(a.no)) + '</b>' +
-          '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.sub || STATUS[a.s].label) + '</span>' +
+          '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || STATUS[a.s].label)) + '</span>' +
           '<span style="margin-left:auto;display:flex;gap:8px;align-items:center">' +
             (a._isSpan ? '<button class="btn sm ghost" data-aexclude="' + srcDate + '|' + a.no + '|' + iso + '" type="button" title="이 날만 달력에서 제외">이날 제외</button>' : '') +
             '<button class="icon-btn" data-aedit="' + srcDate + '|' + a.no + '" type="button" title="수정">✏️</button>' +
@@ -9780,7 +9853,9 @@ body.app-locked{overflow:hidden}
         '<td class="ro">' + r.no + '</td>' +
         '<td class="tl">' + esc(nameOf(r.no)) + '</td>' +
         '<td><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></td>' +
-        '<td>' + formatSubHtml(r.sub) + '</td>' +
+        '<td>' + (r.time && (r.s === "late" || r.s === "early")
+          ? '<span class="att-tm">' + esc(STATUS[r.s].label + "(" + r.time + ")") + '</span>' + (r.sub ? formatSubHtml(r.sub) : "")
+          : formatSubHtml(r.sub)) + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
         '<td>' + renderDocCell(r) + '</td>' +
         '<td><span class="att-acts"><button class="icon-btn" data-aedit="' + r.date + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
@@ -10126,8 +10201,6 @@ body.app-locked{overflow:hidden}
     /* 선택한 학생 머리말 */
     var titleEl = $("#counselTitle");
     if(titleEl) titleEl.innerHTML = cFilter === null ? "📋 전체 최근 기록" : "💬 " + esc(nameOf(cFilter));
-    var addBtn = $("#counselAddHere");
-    if(addBtn) addBtn.textContent = cFilter === null ? "＋ 기록 추가" : "＋ " + nameOf(cFilter) + " 기록 추가";
 
     var banner = $("#counselStuBanner");
     if(banner){
@@ -10537,21 +10610,24 @@ body.app-locked{overflow:hidden}
     if(!$("#rcStuList")) return;
     var counts = {};
     records().forEach(function(r){ if(r) counts[Number(r.no)] = (counts[Number(r.no)] || 0) + 1; });
+    /* v3.1.0 ⑤ — 왼쪽 학생 목록에 누가·상담 건수를 함께 */
+    var ccounts = {};
+    counselSorted().forEach(function(r){ if(r) ccounts[Number(r.no)] = (ccounts[Number(r.no)] || 0) + 1; });
     var all = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
     var q = String(recQ || "").trim();
     var list = q ? all.filter(function(st){
       return String(st.no) === q || String(st.name).indexOf(q) >= 0;
     }) : all;
-    if($("#rcTotalNote")) $("#rcTotalNote").textContent = records().length + "건";
+    if($("#rcTotalNote")) $("#rcTotalNote").textContent = "누가 " + records().length + " · 상담 " + counselSorted().length;
     if($("#rcStuCount")) $("#rcStuCount").textContent = all.length + "명";
     if(recSelNo == null || !all.some(function(s){ return Number(s.no) === Number(recSelNo); })){
       recSelNo = all.length ? all[0].no : null;
     }
     $("#rcStuList").innerHTML = list.length ? list.map(function(st){
-      var n = counts[st.no] || 0;
+      var n = counts[st.no] || 0, cn = ccounts[st.no] || 0;
       return '<button type="button" class="rc-stu' + (Number(recSelNo) === st.no ? " on" : "") + '" data-rcno="' + st.no + '">' +
         '<span><span class="n">' + st.no + '</span><span class="rc-nm">' + esc(st.name) + '</span></span>' +
-        '<span class="rc-pill' + (n ? "" : " zero") + '">' + n + '건</span></button>';
+        '<span class="rc-pill rc-pill2"><b class="' + (n ? "" : "z") + '">누가 ' + n + '</b><i>·</i><b class="' + (cn ? "" : "z") + '">상담 ' + cn + '</b></span></button>';
     }).join("") : '<div class="rc-stu-none">찾는 학생이 없어요.</div>';
     renderRecDetail();
   }
@@ -10568,7 +10644,10 @@ body.app-locked{overflow:hidden}
     if(box) box.hidden = false;
     if($("#rcName")) $("#rcName").textContent = st.no + "번 " + st.name;
     var all = recSorted(recOf(st.no));
-    if($("#rcCnt")) $("#rcCnt").textContent = "누가기록 " + all.length + "건";
+    if($("#rcCnt")){
+      var cnCnt = counselSorted().filter(function(r){ return r && Number(r.no) === Number(st.no); }).length;
+      $("#rcCnt").textContent = "누가 " + all.length + " · 상담 " + cnCnt;
+    }
     if($("#rcCats")){
       var chips = [{k:"all", label:"전체", n:all.length}].concat(REC_CATS.map(function(c){
         return {k:c.k, label:c.label, n:all.filter(function(r){ return r.cat === c.k; }).length};
@@ -10586,7 +10665,6 @@ body.app-locked{overflow:hidden}
           : "아직 누가기록이 없어요.<br>위 칸에 한 줄 적고 <b>기록</b>을 누르면 여기에 쌓여요.") + '</div>';
     }
     if($("#rcDate") && !$("#rcDate").value) $("#rcDate").value = TODAY_ISO;
-    renderRecImport(st.no);
     updateRecFormState();
   }
 
@@ -10925,9 +11003,13 @@ body.app-locked{overflow:hidden}
     $$("#evTypeChips [data-et]").forEach(function(b){
       b.classList.toggle("on", b.dataset.et === evType);
     });
+    /* v3.1.0 ⑩ — 단원평가·수행평가를 고르면 그 평가가 1개 이상 있는 과목만 (0개 과목 숨김, 전체는 유지) */
+    var typeList = semList.filter(function(r){ return evType === "all" || (r.type || "unit") === evType; });
+    if(evSubjFilter !== "all" && !typeList.some(function(r){ return r.subject === evSubjFilter; })) evSubjFilter = "all";
     var subHtml = '<button type="button" class="ev-schip' + (evSubjFilter === "all" ? " on" : "") + '" data-sub="all">전체</button>';
     subHtml += subs.map(function(sub){
-      var n = semList.filter(function(r){ return r.subject === sub; }).length;
+      var n = typeList.filter(function(r){ return r.subject === sub; }).length;
+      if(evType !== "all" && !n) return "";
       return '<button type="button" class="ev-schip' + (evSubjFilter === sub ? " on" : "") + '" data-sub="' + esc(sub) + '">' + esc(sub) + '<b>' + n + '</b></button>';
     }).join("");
     if($("#evSubjects")) $("#evSubjects").innerHTML = subHtml;
@@ -11041,6 +11123,14 @@ body.app-locked{overflow:hidden}
     }
     if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
     if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
+    /* v3.1.0 ⑩ — 왼쪽 목록처럼 실시일 · 단원 · 평가 내용 · 평가 방법을 머리에 */
+    if($("#evDInfo")){
+      var bits = ['<span class="k">실시일</span> <b>' + esc(evDateLabel(r.date)) + '</b>'];
+      bits.push('<span class="k">단원</span> <b>' + esc(r.title || "—") + '</b>');
+      if(String(r.content || "").trim()) bits.push('<span class="k">평가 내용</span> ' + esc(r.content));
+      if(String(r.method || "").trim()) bits.push('<span class="k">평가 방법</span> ' + esc(r.method));
+      $("#evDInfo").innerHTML = bits.join('<span class="sep">·</span>');
+    }
     updateEvAnalysis(r);
     renderEvFilters(r);
     var rosters = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
@@ -11065,7 +11155,7 @@ body.app-locked{overflow:hidden}
     if(!r || !$("#evFilters")) return;
     var total = DB.students.length, miss = 0, ret = 0, absent = 0;
     DB.students.forEach(function(st){
-      if(evMissOf(r, st.no)){ absent++; return; }
+      if(evMissOf(r, st.no)){ if(!evIsPerf(r)) absent++; return; }
       if(!evDone(r, st.no)) miss++;
       if(evRetestOf(r, st.no)) ret++;
     });
@@ -11076,21 +11166,22 @@ body.app-locked{overflow:hidden}
     if($("#evFRetest")) $("#evFRetest").textContent = ret;
     if($("#evFAbsent")) $("#evFAbsent").textContent = absent;
     if($("#evFRetestChip")) $("#evFRetestChip").hidden = !perf;
+    /* v3.1.0 ⑪ — 수행평가의 🚫 미응시는 없앴어요. 단원평가 ❌ 제외만 남깁니다 */
     if($("#evFAbsentChip")){
-      $("#evFAbsentChip").hidden = false;
+      $("#evFAbsentChip").hidden = perf;
       $("#evFAbsentChip").classList.toggle("exc", !perf);
-      $("#evFAbsentChip").title = perf ? "아직 보지 않은(미응시) 학생만 모아 봐요" : "보지 않고 넘어간(제외) 학생만 모아 봐요";
+      $("#evFAbsentChip").title = "보지 않고 넘어간(제외) 학생만 모아 봐요";
     }
-    if($("#evFAbsentIc")) $("#evFAbsentIc").textContent = ap.ic;
-    if($("#evFAbsentLbl")) $("#evFAbsentLbl").textContent = ap.label;
+    if($("#evFAbsentIc")) $("#evFAbsentIc").textContent = "❌";
+    if($("#evFAbsentLbl")) $("#evFAbsentLbl").textContent = "제외";
     if($("#evLegendRt")) $("#evLegendRt").hidden = !perf;
-    if($("#evLegendMs")) $("#evLegendMs").hidden = false;
-    if($("#evLegendMsIc")) $("#evLegendMsIc").textContent = ap.ic;
-    if($("#evLegendMsTx")) $("#evLegendMsTx").textContent = ap.label;
+    if($("#evLegendMs")) $("#evLegendMs").hidden = perf;
+    if($("#evLegendMsIc")) $("#evLegendMsIc").textContent = "❌";
+    if($("#evLegendMsTx")) $("#evLegendMsTx").textContent = "제외";
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = perf ? "inline-flex" : "none";
     if($("#evFillAll")) $("#evFillAll").hidden = !perf;
-    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 재시험 · 미응시 · 점수" : "번호 · 이름 · 단계 · 제외 · 점수";
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 재시험 · 점수" : "번호 · 이름 · 단계 · 제외 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -11155,11 +11246,10 @@ body.app-locked{overflow:hidden}
         }).join("") + '</span>') +
       (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
         '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
-      /* v3.0.0 — 재시험 옆에 ‘보지 않은 학생’ 단추: 수행평가 🚫 미응시 · 단원평가 ❌ 제외 */
-      '<button type="button" class="ev-ms' + (ms ? " on" : "") + (perf ? "" : " exc") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
-        '" title="' + (ms ? ap.label + " — 누르면 해제"
-          : perf ? "미응시로 표시 (아직 안 봤어요 · 평균·응시율에서 빼요)" : "제외로 표시 (보지 않고 넘어감 · 평균·응시율에서 빼요)") +
-        '" aria-label="' + esc(st.name + " " + ap.label) + '">' + ap.ic + '</button>' +
+      /* v3.1.0 ⑪ — 수행평가의 🚫 미응시는 없어졌어요. 단원평가 ❌ 제외만 남깁니다 */
+      (perf ? '' : '<button type="button" class="ev-ms exc' + (ms ? " on" : "") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
+        '" title="' + (ms ? "제외 — 누르면 해제" : "제외로 표시 (보지 않고 넘어감 · 평균·응시율에서 빼요)") +
+        '" aria-label="' + esc(st.name + " 제외") + '">❌</button>') +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
         (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">' +
     '</div>';
@@ -11338,29 +11428,31 @@ body.app-locked{overflow:hidden}
       evSemesterEvals().forEach(function(r){
         if(kind === "retest"){
           if(evIsPerf(r) && evRetestOf(r, st.no) && !evMissOf(r, st.no)) items.push(r);
-        } else if(kind === "absent"){
-          /* v3.0.0 — 수행평가 미응시(🚫)만 모아요. 단원평가의 ❌ 제외는 그 평가 안에서만 봐요 */
-          if(evIsPerf(r) && evMissOf(r, st.no)) items.push(r);
         } else if(!evMissOf(r, st.no) && !evDone(r, st.no)) items.push(r);
       });
       if(items.length) out.push({st:st, items:items});
     });
     return out;
   }
+  var evMissQ = "";   /* v3.1.0 ⑩ — 미실시자 모아보기 이름·번호 검색 */
   function openEvMissing(kind){
-    evMissKind = (kind === "retest" || kind === "absent") ? kind : "miss";
+    evMissKind = (kind === "retest") ? kind : "miss";
+    evMissQ = "";
+    if($("#evMissSearch")) $("#evMissSearch").value = "";
     renderEvMissing();
     openModal("#evMissModal");
   }
   function renderEvMissing(){
+    if(evMissKind === "absent") evMissKind = "miss";
     var groups = evMissingGroups(evMissKind);
+    var q = String(evMissQ || "").trim();
+    if(q) groups = groups.filter(function(g){
+      return String(g.st.no) === q || String(g.st.name).indexOf(q) >= 0;
+    });
     if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss").length;
     if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest").length;
-    if($("#evAbsSegN")) $("#evAbsSegN").textContent = evMissingGroups("absent").length;
     if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · " + (evMissKind === "retest"
       ? "수행평가 재시험 대상(🔁)을 학생별로 모았어요"
-      : evMissKind === "absent"
-      ? "수행평가 미응시(🚫) — 아직 보지 않아 나중에 챙길 학생을 모았어요"
       : "아직 채점하지 않은 평가를 학생별로 모았어요");
     $$("#evMissSeg [data-emv]").forEach(function(b){
       var on = b.dataset.emv === evMissKind;
@@ -11369,9 +11461,10 @@ body.app-locked{overflow:hidden}
     });
     if(!$("#evMissList")) return;
     if(!groups.length){
-      $("#evMissList").innerHTML = '<div class="ev-miss-none">' + (evMissKind === "retest"
+      $("#evMissList").innerHTML = '<div class="ev-miss-none">' + (q
+        ? "‘" + esc(q) + "’ 와 맞는 학생이 없어요."
+        : evMissKind === "retest"
         ? "🔁 재시험 대상으로 표시한 학생이 없어요."
-        : evMissKind === "absent" ? "🎉 수행평가 미응시로 표시한 학생이 없어요 — 모두 채점했어요."
         : "🎉 이 학기 평가를 모두 채점했어요 — 미실시한 학생이 없어요.") + '</div>';
       return;
     }
@@ -11379,7 +11472,7 @@ body.app-locked{overflow:hidden}
     $("#evMissList").innerHTML = groups.map(function(g){
       return '<div class="ev-miss-row">' +
         '<div class="ev-miss-stu"><span class="n">' + g.st.no + '</span>' + esc(g.st.name) +
-          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : evMissKind === "absent" ? "건 미응시" : "건 미실시") + '</span></div>' +
+          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : "건 미실시") + '</span></div>' +
         '<div class="ev-miss-tests">' + g.items.map(function(r){
           var t = evIsPerf(r);
           return '<button type="button" class="ev-miss-chip" data-evjump="' + esc(String(r.id)) + '">' +
@@ -11394,12 +11487,12 @@ body.app-locked{overflow:hidden}
     if(!r) return;
     evSem = String(r.sem || "1");
     evType = "all"; evSubjFilter = "all"; evSelId = r.id;
-    evMissFilter = (kind === "retest") ? "retest" : (kind === "absent" ? "absent" : "miss");
+    evMissFilter = (kind === "retest") ? "retest" : "miss";
     closeModal("#evMissModal");
     renderEval();
     var w = $("#evRost");
     if(w){ try{ w.scrollIntoView({block:"nearest"}); }catch(e){} }
-    toast((kind === "retest" ? "🔁 " : kind === "absent" ? "🚫 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
+    toast((kind === "retest" ? "🔁 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
   }
 
   function exportEvalCsv(){
@@ -11806,7 +11899,8 @@ body.app-locked{overflow:hidden}
       var m = String(rec.work.memo || "");
       var ink = Array.isArray(rec.work.strokes) && rec.work.strokes.length;
       if(!m.trim() && !ink) return;
-      out.push({kind:"work", key:"w:" + day, date:day, text:m, ink:ink});
+      out.push({kind:"work", key:"w:" + day, date:day, text:m, ink:ink,
+                strokes:(ink ? rec.work.strokes : null)});
     });
     return out;
   }
@@ -11849,7 +11943,12 @@ body.app-locked{overflow:hidden}
             '<div class="mt-edit-foot"><button class="btn-mini ghost" data-mtcancel="1" type="button">취소</button>' +
               '<button class="btn-mini" data-mtsave="' + esc(x.key) + '" type="button">저장</button></div>' +
           '</div>'
-        : '<p class="mt-body">' + (String(x.text || "").trim() ? esc(x.text) : '<span class="muted">글 없이 손글씨만 있어요 · 오늘 탭에서 열어 보세요</span>') + '</p>';
+        : '<div class="mt-body-wrap">' +
+            (String(x.text || "").trim() ? '<p class="mt-body">' + esc(x.text) + '</p>' : '') +
+            (isWork && x.strokes && x.strokes.length
+              ? '<img class="mt-ink" src="' + strokesThumb(x.strokes, 520, 190) + '" alt="' + esc(mtDateLabel(x.date)) + ' 손글씨 메모">'
+              : '') +
+          '</div>';
       return '<article class="mt-item' + (isWork ? " work" : "") + '" data-mtkey="' + esc(x.key) + '">' +
         '<div class="mt-itop">' +
           '<span class="mt-badge ' + (isWork ? "work" : "meet") + '">' + (isWork ? "💼 업무 메모" : "🗣️ 회의 기록") + '</span>' +
@@ -13003,6 +13102,7 @@ body.app-locked{overflow:hidden}
   var wz = {
     date: TODAY_ISO, end: TODAY_ISO, seq: false,
     nos: [], status: "abs", sub: "", reason: "", reasonCustom: "",
+    slot: "", mid: "",                       /* v3.1.0 ③ — 지각·조퇴 시간 (예: 2교시 중) */
     editMode: false, editing: false, docState: "none",
     fieldKind: "전일체험", fieldStart: "", fieldEnd: "", fieldDays: "1", fieldDest: ""
   };
@@ -13116,6 +13216,8 @@ body.app-locked{overflow:hidden}
     wz.nos = [];
     wz.status = "abs";
     wz.sub = "";
+    wz.slot = "";
+    wz.mid = "";
     wz.reason = "";
     wz.reasonCustom = "";
     wz.editMode = false;
@@ -13149,6 +13251,9 @@ body.app-locked{overflow:hidden}
   function fillFromRecord(m){
     wz.status = m.s || "abs";
     wz.sub = m.sub || "";
+    var tm = /^(\d)교시\s*(중|후)?$/.exec(String((m && m.time) || ""));
+    wz.slot = m && m.time === "점심시간" ? "lunch" : (tm ? tm[1] : "");
+    wz.mid = tm && tm[2] ? tm[2] : "";
     wz.reason = m.reason || "";
     wz.reasonCustom = "";
     wz.docState = docStateOf(m);
@@ -13293,6 +13398,40 @@ body.app-locked{overflow:hidden}
     $("#wzReasonHint").textContent = (editable && wz.editMode) ? "× 로 지우고 + 로 더해요" : "선택 또는 입력";
   }
 
+  /* v3.1.0 ③ — 지각·조퇴 시간: 1~6교시(중·후) 또는 점심시간 */
+  function wzIsTimeStatus(){ return wz.status === "late" || wz.status === "early"; }
+  function wzTimeText(){
+    if(!wzIsTimeStatus()) return "";
+    if(wz.slot === "lunch") return "점심시간";
+    if(!wz.slot) return "";
+    return wz.slot + "교시" + (wz.mid ? " " + wz.mid : "");
+  }
+  function renderWzTime(){
+    var box = $("#wzTimeBox");
+    if(!box) return;
+    var on = wzIsTimeStatus();
+    box.hidden = !on;
+    if($("#wzDocBox")) $("#wzDocBox").hidden = on;
+    if(!on) return;
+    var slots = ["1","2","3","4","5","6"];
+    if($("#wzTimeSlots")){
+      $("#wzTimeSlots").innerHTML = slots.map(function(n){
+        return '<button class="wz2-timechip' + (wz.slot === n ? " on" : "") + '" data-wzts="' + n + '" type="button">' + n + '교시</button>';
+      }).join("") + '<button class="wz2-timechip lunch' + (wz.slot === "lunch" ? " on" : "") + '" data-wzts="lunch" type="button">점심시간</button>';
+    }
+    var midOn = /^[1-6]$/.test(String(wz.slot || ""));
+    if($("#wzTimeMids")){
+      $("#wzTimeMids").hidden = !midOn;
+      $$("#wzTimeMids .wz2-timechip").forEach(function(b){ b.classList.toggle("on", wz.mid === b.dataset.wztm); });
+    }
+    if($("#wzTimeHint")) $("#wzTimeHint").textContent = on
+      ? (wz.status === "late" ? "몇 교시에 늦었는지 골라 주세요" : "몇 교시에 조퇴했는지 골라 주세요")
+      : "";
+    if($("#wzTimeNote")) $("#wzTimeNote").textContent = wzTimeText()
+      ? "‘" + STATUS[wz.status].label + "(" + wzTimeText() + ")’ 로 기록돼요 · 출결 서류는 없어요"
+      : "고르면 ‘지각(2교시 중)’처럼 기록돼요 · 출결 서류는 없어요";
+  }
+
   function renderWzSummary(){
     var dates = wzDates();
     var sorted = wz.nos.slice().sort(function(a,b){ return a-b; });
@@ -13311,6 +13450,7 @@ body.app-locked{overflow:hidden}
       if(pfS && pfE) perTxt = mmddDow(pfS) + (pfE !== pfS ? " ~ " + mmddDow(pfE) : "");
     }
     var subTxt = wz.sub || "";
+    var tmTxt = wzTimeText();
     if(wz.status === "field"){
       var fD = Math.max(0.5, Number(wz.fieldDays) || 1);
       subTxt = (wz.fieldKind || "전일체험") + " · " + (wz.fieldStart || "") + "~" + (wz.fieldEnd || "") + " (" + fD + "일간)" + (wz.fieldDest ? " · " + wz.fieldDest : "");
@@ -13319,9 +13459,12 @@ body.app-locked{overflow:hidden}
     $("#wzSummary").innerHTML =
       '<div class="wz2-sumrow"><span class="k">학생</span><span class="v" title="' + esc(stuFull) + '">' + stuTxt + '</span></div>' +
       '<div class="wz2-sumrow"><span class="k">기간</span><span class="v" title="' + esc(perTxt) + '">' + esc(perTxt) + '</span></div>' +
-      '<div class="wz2-sumrow"><span class="k">구분</span><span class="v ' + wz.status + '" title="' + esc(STATUS[wz.status].label + (subTxt ? " · " + subTxt : "")) + '">' + STATUS[wz.status].label + (subTxt ? " · " + esc(subTxt) : "") + '</span></div>' +
+      '<div class="wz2-sumrow"><span class="k">구분</span><span class="v ' + wz.status + '" title="' + esc(STATUS[wz.status].label + (tmTxt ? "(" + tmTxt + ")" : "") + (subTxt ? " · " + subTxt : "")) + '">' + STATUS[wz.status].label + (tmTxt ? "(" + esc(tmTxt) + ")" : "") + (subTxt ? " · " + esc(subTxt) : "") + '</span></div>' +
       '<div class="wz2-sumrow"><span class="k">사유</span><span class="v" title="' + esc(reaTxt) + '">' + esc(reaTxt) + '</span></div>';
 
+    /* v3.1.0 ③ — 지각·조퇴는 시간을 고르고, 서류 칸은 감춥니다 */
+    renderWzTime();
+    if(wzIsTimeStatus()) wz.docState = "none";
     if(wz.docState === "skip" && wz.status !== "abs") wz.docState = "none";
     var opts = (wz.status === "abs")
       ? [["none", "미제출"], ["submitted", "제출"], ["skip", "불필요"]]
@@ -13339,7 +13482,7 @@ body.app-locked{overflow:hidden}
     if(!wz.nos.length) hint.textContent = "학생을 고르면 등록할 수 있어요";
     else if(!dates.length) hint.textContent = "주말뿐인 기간이라 등록할 날이 없어요";
     else if(wz.editing) hint.textContent = "고친 내용으로 이 기록을 저장해요";
-    else hint.textContent = wz.nos.length + "명 · " + STATUS[wz.status].label + " · " + dates.length + "일";
+    else hint.textContent = wz.nos.length + "명 · " + STATUS[wz.status].label + (tmTxt ? "(" + tmTxt + ")" : "") + " · " + dates.length + "일";
   }
 
   /* ============================================================
@@ -13570,7 +13713,8 @@ body.app-locked{overflow:hidden}
     if(!dates.length){ toast("주말뿐인 기간이라 등록할 날이 없어요."); return; }
     var sub = wz.sub || "";
     var reason = wz.reasonCustom || wz.reason || "";
-    var docs = docsForState(wz.docState, wz.status);
+    var timeTxt = wzTimeText();                       /* v3.1.0 ③ — 지각·조퇴 시간 */
+    var docs = wzIsTimeStatus() ? {} : docsForState(wz.docState, wz.status);
     var extra = null;
     if(wz.status === "field"){
       extra = { fieldKind: wz.fieldKind || "전일체험", fieldStart: wz.fieldStart, fieldEnd: wz.fieldEnd,
@@ -13584,12 +13728,13 @@ body.app-locked{overflow:hidden}
           var acc = calcFieldAccDays(no, key, key) + extra.fieldDays;
           sSub = extra.fieldKind + " · " + (extra.fieldStart || "") + "~" + (extra.fieldEnd || "") + " (" + extra.fieldDays + "일간 · 누적 " + acc + "일)" + (extra.fieldDest ? " · " + extra.fieldDest : "");
         }
-        setAttendance(key, no, wz.status, sSub, reason, extra, true);
+        setAttendance(key, no, wz.status, sSub, reason, extra, true, timeTxt);
         setAttDocs(key, no, docs);
       });
     });
     save({ noSync: true });
     var label = STATUS[wz.status].label;
+    if(timeTxt) label += "(" + timeTxt + ")";
     var msg = n + "명 · " + label + (sub ? "(" + sub + ")" : "") + (dates.length > 1 ? " " + dates.length + "일치" : "") + (wz.editing ? " 로 고쳤어요." : " 기록했어요.");
     closeWizard();
     renderAll();
@@ -13632,12 +13777,36 @@ body.app-locked{overflow:hidden}
       }
       auto.files = d.files || [];
       renderAutoFiles();
-      /* 시간표 .hwpx 가 하나면 바로 읽어 오늘 칸까지 보여 줍니다 */
-      var idx = -1;
-      auto.files.forEach(function(f, i){ if(idx < 0 && f.kind === "hwpx" && String(f.name).indexOf("시간표") >= 0) idx = i; });
-      if(idx < 0) auto.files.forEach(function(f, i){ if(idx < 0 && f.kind === "hwpx") idx = i; });
+      /* v3.1.0 ⑬ — 가장 최근 주간학습안내/시간표 .hwpx 를 골라 바로 읽어 옵니다 */
+      var idx = pickTimetableFile(auto.files);
       if(idx >= 0) loadAutoFile(idx);
     });
+  }
+
+  /* v3.1.0 ⑬ — action=files 목록에서 가장 최근 주간학습안내·시간표 .hwpx 를 먼저 */
+  function timetableTimeOf(f){
+    var t = Date.parse(String((f && f.updated) || "").replace(/[.\/]/g, "-").replace(/\s+/g, " ").trim());
+    return isNaN(t) ? 0 : t;
+  }
+  function pickTimetableFile(files){
+    var cands = [];
+    (files || []).forEach(function(f, i){
+      if(!f || f.kind !== "hwpx") return;
+      var nm = String(f.name || "");
+      var kind = /주간\s*학습\s*안내|주간\s*학습/.test(nm) ? 3 : (/시간표/.test(nm) ? 2 : 0);
+      var wk = (/(\d{1,2})\s*주/.exec(nm) || [])[1];
+      cands.push({i:i, f:f, kind:kind, wk:Number(wk) || 0, at:timetableTimeOf(f)});
+    });
+    if(!cands.length) return -1;
+    var named = cands.filter(function(c){ return c.kind > 0; });
+    var pool = named.length ? named : cands;
+    pool.sort(function(a, b){
+      if(a.at !== b.at) return b.at - a.at;           /* 가장 최근에 올린 파일 먼저 */
+      if(a.kind !== b.kind) return b.kind - a.kind;   /* 주간학습안내 > 시간표 */
+      if(a.wk !== b.wk) return b.wk - a.wk;           /* 주차가 큰 쪽 */
+      return a.i - b.i;
+    });
+    return pool[0].i;
   }
 
   function renderAutoFiles(){
@@ -13758,6 +13927,82 @@ body.app-locked{overflow:hidden}
     return best.rows;
   }
 
+  /* v3.1.0 ⑬ — 표·파일 이름에서 날짜를 읽어 그 주 월요일을 찾습니다 */
+  function timetableYearFor(m){
+    var y = Number(TODAY_ISO.slice(0, 4)), cm = Number(TODAY_ISO.slice(5, 7));
+    if(m <= 2 && cm >= 9) return y + 1;
+    if(m >= 9 && cm <= 2) return y - 1;
+    return y;
+  }
+  function timetableMonday(key){
+    var d = parseISO(key), wd = d.getDay();
+    d.setDate(d.getDate() - (wd === 0 ? 6 : wd - 1));
+    return iso(d);
+  }
+  /* 표 여러 개에 날짜가 흩어져 있어도 찾도록 모든 표의 행을 모읍니다 */
+  function timetableAllRows(tables){
+    var out = [];
+    (tables || []).forEach(function(t){ (t && t.rows || []).forEach(function(r){ out.push(r); }); });
+    return out;
+  }
+  function timetableWeek(rows, fileName){
+    var txt = [String(fileName || "")];
+    (rows || []).forEach(function(r){ (r || []).forEach(function(c){ var s = cleanCell(c); if(s) txt.push(s); }); });
+    var all = txt.join(" ");
+    var key = "";
+    /* ‘2026년 12월 7일’ → ‘12월 7일’ → ‘2026.12.07’ → ‘12/7’ 차례로
+       (연도+월+주 같은 표현에 속지 않게 ‘일’이 붙은 날짜를 먼저 봅니다) */
+    var m1b = all.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    var m2 = all.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    var m1 = all.match(/(20\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+    var m3 = all.match(/(^|[^\d])(\d{1,2})[.\/](\d{1,2})(?=[^\d]|$)/);
+    if(m1b){
+      key = m1b[1] + "-" + pad(Number(m1b[2])) + "-" + pad(Number(m1b[3]));
+    } else if(m2){
+      var mm = Number(m2[1]), dd = Number(m2[2]);
+      if(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) key = timetableYearFor(mm) + "-" + pad(mm) + "-" + pad(dd);
+    } else if(m1){
+      key = m1[1] + "-" + pad(Number(m1[2])) + "-" + pad(Number(m1[3]));
+    } else if(m3){
+      var mm2 = Number(m3[2]), dd2 = Number(m3[3]);
+      if(mm2 >= 1 && mm2 <= 12 && dd2 >= 1 && dd2 <= 31) key = timetableYearFor(mm2) + "-" + pad(mm2) + "-" + pad(dd2);
+    }
+    var anchor = null;
+    if(key){
+      try{ var d = parseISO(key); if(!isNaN(d.getTime())) anchor = key; }catch(e){}
+    }
+    var monday = timetableMonday(anchor || TODAY_ISO);
+    var label = mdLabel(monday) + "~" + mdLabel(iso(new Date(parseISO(monday).getTime() + 4 * 86400000)));
+    return {monday:monday, anchor:anchor, label:label};
+  }
+  /* 그 주 월~금의 교시 목록 (세로형은 요일별, 가로형은 요일 열) */
+  function timetableWeekItems(rows, monday){
+    var p = parseTimetable(rows);
+    var days = [];
+    var monotone = ["월","화","수","목","금"];
+    for(var i = 0; i < 5; i++){
+      var key = iso(new Date(parseISO(monday).getTime() + i * 86400000));
+      var items = [];
+      if(p.kind === "vertical"){
+        items = (p.days && p.days[monotone[i]]) ? p.days[monotone[i]].slice() : [];
+      } else if(p.kind === "horizontal"){
+        var h = parseHorizontal(rows, monotone[i]);
+        items = (h && h.items) ? h.items.slice() : [];
+      }
+      days.push({key:key, dow:monotone[i], items:items, protected:dayManualProtected(key)});
+    }
+    return {days:days};
+  }
+  function dayManualProtected(key){
+    if(DB.meta.manualTimetable === key) return true;
+    if(DB.meta.manualDays && DB.meta.manualDays[key]) return true;
+    var rec = dayOf(key);
+    if(!rec || !(rec.periods || []).length) return false;
+    var autoSig = DB.meta.dayAuto && DB.meta.dayAuto[key];
+    if(autoSig && autoSig === periodsSig(normPeriods(rec.periods))) return false;
+    return true;      /* 내용이 있고 자동으로 채운 흔적과 다르면 손으로 고친 날 */
+  }
+
   function periodProgress(it){
     var prog = String(it.content || "").trim();
     var pages = String(it.pages || "").trim();
@@ -13780,31 +14025,32 @@ body.app-locked{overflow:hidden}
         $("#atStatus").innerHTML = "⚠️ " + esc((d && d.error) || "표를 읽지 못했어요");
         return;
       }
-      var t = (d.tables || [])[0];
-      if(!t || !t.rows || !t.rows.length){
+      /* v3.1.0 ⑬ — tables[0] 만 보지 않고 모든 표에서 요일·과목 머리글이 있는 시간표를 찾습니다 */
+      var rows = timetableRows(d.tables);
+      if(!rows || !rows.length){
         $("#atStatus").innerHTML = "⚠️ 표를 찾지 못했어요 · 한글에서 표로 만든 시간표인지 확인해 주세요";
         return;
       }
-      auto.rows = t.rows;
-      var p = parseTimetable(t.rows);
-      auto.parsed = p;
-      var want = DOWNAMES[parseISO(TODAY_ISO).getDay()];
-      var n = (p.today || []).length;
-      var kindTxt = p.kind === "vertical" ? "세로형 주간학습안내" : p.kind === "horizontal" ? "가로형 시간표" : "알 수 없는 표";
+      auto.rows = rows;
+      var wk = timetableWeek(timetableAllRows(d.tables), d.file ? d.file.name : f.name);
+      var week = timetableWeekItems(rows, wk.monday);
+      auto.parsed = {rows:rows, week:week, anchor:wk.anchor};
+      var kindTxt = parseTimetable(rows).kind === "vertical" ? "세로형 주간학습안내" : "가로형 시간표";
       var maxCols = 0;
-      t.rows.forEach(function(r){ if((r || []).length > maxCols) maxCols = (r || []).length; });
+      rows.forEach(function(r){ if((r || []).length > maxCols) maxCols = (r || []).length; });
+      var nDay = week.days.filter(function(x){ return x.items.length; }).length;
+      var nPer = week.days.reduce(function(a, x){ return a + x.items.length; }, 0);
       $("#atStatus").innerHTML = "✓ <b>" + esc(d.file ? d.file.name : f.name) + "</b> · " +
-        t.rows.length + "행 × " + maxCols + "열 · " + kindTxt +
-        (p.kind === "vertical"
-          ? " · " + want + "요일 <b>" + n + "교시</b>" + (n ? "" : " — 오늘 칸이 비어 있어요")
-          : " · " + want + "요일 열 <b>" + n + "칸</b>");
-      var list = p.today || [];
-      $("#atPreview").innerHTML = list.length ? list.map(function(it, i){
-        return '<div class="file-row"><span class="kind">' + (i + 1) + '교시</span><span class="fn">' +
-          '<b>' + esc(it.sub) + '</b>' + (periodProgress(it) ? ' — ' + esc(periodProgress(it)) : '') +
-          (it.note ? ' <span class="sr-note">· ' + esc(it.note) + '</span>' : '') + '</span></div>';
-      }).join("") : '<div class="dm-empty">' + want + '요일 칸에 적힌 교시가 없어요</div>';
-      $("#atApply").disabled = !list.length;
+        rows.length + "행 × " + maxCols + "열 · " + kindTxt + " · " +
+        week.label + " 주 <b>" + nDay + "일 · " + nPer + "교시</b>" + (nDay ? "" : " — 채울 칸이 없어요");
+      $("#atPreview").innerHTML = week.days.map(function(day){
+        return '<div class="file-row"><span class="kind' + (day.items.length ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
+          (day.items.length
+            ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(day.items.map(function(it){ return it.sub; }).join(" · ")) +
+              (day.protected ? ' <span class="sr-note">· 손으로 고친 날이라 그대로 둬요</span>' : '')
+            : '<span class="sr-note">' + esc(mdLabel(day.key)) + ' · 표에 이 요일 칸이 없어요</span>') + '</span></div>';
+      }).join("");
+      $("#atApply").disabled = !week.days.some(function(x){ return x.items.length && !x.protected; });
     });
   }
 
@@ -13817,10 +14063,10 @@ body.app-locked{overflow:hidden}
     return (p && (p.today && p.today.length ? p.today : p.items)) || [];
   }
 
-  /* 오늘 일지에 시간표·진도를 넣고, 준비물·안내는 오늘 알림장에 */
-  function fillToday(items, meta){
+  /* v3.1.0 ⑬ — 하루(또는 한 주)의 시간표·진도를 넣고, 준비물·안내는 그 날 알림장에 */
+  function fillDayItems(key, items, meta){
     meta = meta || {};
-    var rec = ensureDay(TODAY_ISO);
+    var rec = ensureDay(key);
     rec.periods = items.slice(0, TIME.length).map(function(it, i){
       return {p:i+1, sub:it.sub, pages:cleanPages(it.pages), prog:String(it.content || "").trim(),
               t1:TIME[i][0], t2:TIME[i][1]};
@@ -13832,11 +14078,34 @@ body.app-locked{overflow:hidden}
       var tx = it.sub + " · " + note;
       if(!rec.notices.some(function(n){ return n.t === tx; })){ rec.notices.push({t:tx, due:""}); added++; }
     });
-    DB.meta.timetableAuto = {date:TODAY_ISO, file:meta.file || "", n:rec.periods.length, sig:periodsSig(rec.periods), at:Date.now()};
-    if(meta.force) delete DB.meta.manualTimetable;
+    DB.meta.dayAuto = DB.meta.dayAuto || {};
+    DB.meta.dayAuto[key] = periodsSig(rec.periods);
+    if(meta.force){
+      delete DB.meta.manualTimetable;
+      if(DB.meta.manualDays) delete DB.meta.manualDays[key];
+    }
+    return {n:rec.periods.length, added:added};
+  }
+  function fillToday(items, meta){
+    meta = meta || {};
+    var r = fillDayItems(TODAY_ISO, items, meta);
+    DB.meta.timetableAuto = {date:TODAY_ISO, file:meta.file || "", n:r.n, sig:periodsSig(dayOf(TODAY_ISO) && dayOf(TODAY_ISO).periods), at:Date.now()};
     save();
     renderToday(); renderWeek();
-    return {n:rec.periods.length, added:added};
+    return r;
+  }
+  function fillWeek(week, meta){
+    var out = {days:0, n:0, added:0, skipped:0};
+    (week.days || []).forEach(function(day){
+      if(!day.items.length) return;
+      if(day.protected && !(meta && meta.force)){ out.skipped++; return; }
+      var r = fillDayItems(day.key, day.items, meta);
+      out.days++; out.n += r.n; out.added += r.added;
+    });
+    DB.meta.timetableAuto = {date:TODAY_ISO, file:(meta && meta.file) || "", n:out.n, sig:periodsSig((dayOf(TODAY_ISO) || {}).periods || []), at:Date.now()};
+    save();
+    renderToday(); renderWeek();
+    return out;
   }
 
   /* 날짜별 기록을 비울 때(예시 지우기·처음 시트 받기) 시간표 자동 채우기 표시도 함께 비움 */
@@ -13859,35 +14128,50 @@ body.app-locked{overflow:hidden}
       if(!opts.force) return false;
     }
     autoTimetableBusy = true;
-    var cb = "__classlogAuto" + (++sheetSeq);
-    var full = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=timetable&callback=" + cb + "&_=" + Date.now();
-    jsonpGet(full, cb, function(d){
-      autoTimetableBusy = false;
-      if(!d || d.ok === false){
-        if(opts.verbose) toast("시간표를 읽지 못했어요 · " + ((d && d.error) || "웹앱 주소를 확인해 주세요"));
-        return;
-      }
-      var t = (d.tables || [])[0];
-      if(!t || !t.rows || !t.rows.length) return;
-      var p = parseTimetable(t.rows);
-      var items = todayItems(p);
-      if(!items.length) return;
-      var r = fillToday(items, {file: d.file ? d.file.name : ""});
-      if(!opts.silent){
-        toast("🕘 " + (p.kind === "vertical" ? (p.todayName || "") + "요일 주간학습안내" : "시간표") + "에서 " +
-          r.n + "교시를 채웠어요" + (r.added ? " · 알림장 " + r.added + "건" : ""));
-      }
+    /* v3.1.0 ⑬ — 먼저 action=files 로 목록을 받아 가장 최근 주간학습안내/시간표를 고릅니다
+       (목록을 못 받는 예전 배포본이면 id 없이 action=timetable 로 그대로) */
+    function readTimetable(id, done){
+      var cb = "__classlogAuto" + (++sheetSeq);
+      var full = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=timetable&callback=" + cb + "&_=" + Date.now() +
+        (id ? "&id=" + encodeURIComponent(id) : "");
+      jsonpGet(full, cb, function(d){
+        autoTimetableBusy = false;
+        if(!d || d.ok === false){
+          if(opts.verbose) toast("시간표를 읽지 못했어요 · " + ((d && d.error) || "웹앱 주소를 확인해 주세요"));
+          return;
+        }
+        var rows = timetableRows(d.tables);
+        if(!rows || !rows.length) return;
+        var wk = timetableWeek(timetableAllRows(d.tables), d.file ? d.file.name : "");
+        var week = timetableWeekItems(rows, wk.monday);
+        if(!week.days.some(function(x){ return x.items.length && !x.protected; })) return;
+        var r = fillWeek(week, {file: d.file ? d.file.name : ""});
+        if(!opts.silent){
+          toast("🗓️ " + wk.label + " 주간학습안내에서 " + r.days + "일 · " + r.n + "교시를 채웠어요" +
+            (r.added ? " · 알림장 " + r.added + "건" : ""));
+        }
+      });
+    }
+    var cbF = "__classlogAutoF" + (++sheetSeq);
+    var fullF = url + (url.indexOf("?") >= 0 ? "&" : "?") + "action=files&callback=" + cbF + "&_=" + Date.now();
+    jsonpGet(fullF, cbF, function(fd){
+      var idx = (fd && fd.ok !== false) ? pickTimetableFile(fd.files || []) : -1;
+      var fileId = idx >= 0 ? (fd.files[idx] || {}).id : null;
+      readTimetable(fileId, function(){});
     });
     return true;
   }
 
   function applyAutoTimetable(){
-    var items = todayItems(auto.parsed);
-    if(!items.length){ toast("먼저 .hwpx 시간표를 골라 오늘 칸을 읽어 주세요."); return; }
-    var r = fillToday(items, {file: auto.file ? auto.file.name : "", force:true});
+    var wk = auto.parsed && auto.parsed.week;
+    if(!wk || !wk.days.some(function(d){ return d.items.length; })){
+      toast("먼저 .hwpx 주간학습안내를 골라 주세요.");
+      return;
+    }
+    var r = fillWeek(wk, {file: auto.file ? auto.file.name : "", force:true});
     closeModal("#autoModal");
-    toast("시간표 " + r.n + "교시를 채웠어요" +
-          (r.added ? " · 준비물·안내 " + r.added + "건을 오늘 알림장에 넣었어요" : "") + ".");
+    toast("시간표를 " + r.days + "일 · " + r.n + "교시 채웠어요" +
+          (r.added ? " · 준비물·안내 " + r.added + "건" : "") + ".");
   }
 
   function backupNow(manual){
@@ -14734,7 +15018,7 @@ body.app-locked{overflow:hidden}
         if(done) return; done = true;
         var v = inp.value.trim();
         if(key === "pages") v = cleanPages(v);
-        if(ok && v !== p[key]){ p[key] = v; DB.meta.manualTimetable = TODAY_ISO; save(); renderPeriods(); renderWeek(); renderMemo(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
+        if(ok && v !== p[key]){ p[key] = v; markManualDay(TODAY_ISO); save(); renderPeriods(); renderWeek(); renderMemo(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
         else renderPeriods();
       }
       inp.addEventListener("keydown", function(ev){
@@ -15109,7 +15393,7 @@ body.app-locked{overflow:hidden}
           if(dm.rec.periods.length <= 1){ toast("교시는 1개는 남겨 둬요."); renderDayModal(); return; }
           var gone = dm.rec.periods.pop();
           dm.rec.periods.forEach(function(x, i){ x.p = i + 1; });
-          if(dm.key === TODAY_ISO) DB.meta.manualTimetable = TODAY_ISO;
+          markManualDay(dm.key);
           toast(gone.p + "교시를 뺐어요 · 지금 " + dm.rec.periods.length + "교시(단축수업)");
         }
         if(act === "addn"){
@@ -15620,6 +15904,10 @@ body.app-locked{overflow:hidden}
       renderEvalDetail();
     });
     if($("#evMissBtn")) $("#evMissBtn").addEventListener("click", function(){ openEvMissing("miss"); });
+    if($("#evMissSearch")) $("#evMissSearch").addEventListener("input", function(){
+      evMissQ = String(this.value || "").trim();
+      renderEvMissing();
+    });
     if($("#evMissSeg")) $("#evMissSeg").addEventListener("click", function(e){
       var b = e.target.closest("[data-emv]"); if(!b) return;
       evMissKind = b.dataset.emv;
@@ -15732,38 +16020,7 @@ body.app-locked{overflow:hidden}
       var dl = e.target.closest("[data-rcdel]");
       if(dl) deleteRec(dl.dataset.rcdel);
     });
-    if($("#rcImportToggle")) $("#rcImportToggle").addEventListener("click", function(){
-      rcImportOpen = !rcImportOpen;
-      this.setAttribute("aria-expanded", rcImportOpen ? "true" : "false");
-      if($("#rcImportBody")) $("#rcImportBody").hidden = !rcImportOpen;
-    });
-    if($("#rcImportList")) $("#rcImportList").addEventListener("click", function(e){
-      var b = e.target.closest("[data-rcimp]"); if(!b) return;
-      var it = recImportCache[Number(b.dataset.rcimp)];
-      if(!it || it.done) return;
-      if(!importMemoItem(recSelNo, it)){ toast("가져올 내용이 없어요."); return; }
-      save();
-      renderRecord();
-      toast("📝 생활 메모 한 줄을 누가기록으로 가져왔어요");
-    });
-    if($("#rcImportAll")) $("#rcImportAll").addEventListener("click", function(){
-      var n = 0;
-      recImportCache.forEach(function(it){ if(!it.done && importMemoItem(recSelNo, it)) n++; });
-      if(!n){ toast("가져올 생활 메모가 없어요."); return; }
-      save();
-      renderRecord();
-      toast("📝 생활 메모 " + n + "줄을 누가기록으로 가져왔어요");
-    });
-    if($("#rcCopy")) $("#rcCopy").addEventListener("click", function(){
-      var t = recCopyText(recSelNo);
-      if(!t){ toast("복사할 누가기록이 아직 없어요."); return; }
-      try{
-        if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(t).then(function(){ toast("📋 행동특성·종합의견에 붙여 넣을 수 있게 복사했어요"); },
-            function(){ toast("복사 권한이 없어요."); });
-        } else toast("이 브라우저에서는 복사가 막혀 있어요.");
-      }catch(e){ toast("복사 권한이 없어요."); }
-    });
+    /* v3.1.0 ⑦ — 기록 탭의 ‘메모에서 가져오기’ 영역은 없어졌어요(자동 연동) */
     if($("#rcCsv")) $("#rcCsv").addEventListener("click", function(){ exportRecCsv(recSelNo); });
     if($("#rcCsvAll")) $("#rcCsvAll").addEventListener("click", function(){ exportRecCsv(null); });
     if($("#rcAddBtn")) $("#rcAddBtn").addEventListener("click", function(){
@@ -15835,7 +16092,6 @@ body.app-locked{overflow:hidden}
     });
     /* 종류(방법)를 바꿔도 대상(학생/학부모)은 직접 고른 값을 그대로 둡니다 */
     if($("#counselNew")) $("#counselNew").addEventListener("click", function(){ openCounselForm(null); });
-    if($("#counselAddHere")) $("#counselAddHere").addEventListener("click", function(){ openCounselForm(null); });
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
     if($("#cSave")) $("#cSave").addEventListener("click", function(){
       var no = Number($("#cNo").value);
@@ -16211,6 +16467,26 @@ body.app-locked{overflow:hidden}
     }
     $("#wzClose").addEventListener("click", closeWizard);
     $("#wzScrim").addEventListener("click", closeWizard);
+    /* v3.1.0 ③ — 지각·조퇴 시간 (1~6교시 중·후 · 점심시간) */
+    if($("#wzTimeBox")) $("#wzTimeBox").addEventListener("click", function(e){
+      var s = e.target.closest("[data-wzts]");
+      if(s){
+        var v = s.dataset.wzts;
+        wz.slot = (wz.slot === v) ? "" : v;
+        if(wz.slot === "lunch") wz.mid = "";
+        else if(wz.slot && !wz.mid) wz.mid = "중";
+        renderWzTime();
+        renderWzSummary();
+        return;
+      }
+      var m = e.target.closest("[data-wztm]");
+      if(m){
+        var mv = m.dataset.wztm;
+        wz.mid = mv;                       /* 중·후 중 하나는 늘 골라져 있게 */
+        renderWzTime();
+        renderWzSummary();
+      }
+    });
     $("#wzStudents").addEventListener("click", function(e){
       var b = e.target.closest(".wz2-stu");
       if(!b) return;
@@ -16813,6 +17089,10 @@ body.app-locked{overflow:hidden}
       records:records, renderRecord:renderRecord, openRecord:function(){ showView("record"); },
       openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups,
       evTotals:evTotals, evToggleMiss:evToggleMiss, evhParseTables:evhParseTables, evhUseTables:evhUseTables,
+      /* v3.1.0 검증용 — 주간학습안내 파싱·채우기와 자리 계산을 밖에서 확인할 수 있게 */
+      timetableWeek:timetableWeek, timetableWeekItems:timetableWeekItems, pickTimetableFile:pickTimetableFile,
+      fillWeek:fillWeek, fillToday:fillToday, dayManualProtected:dayManualProtected,
+      seatPairsOf:seatPairsOf, seatStats:seatStats, seatShuffleFree:seatShuffleFree, seating:seating,
       exportArchive:exportArchiveHtml
     };
   }
@@ -16829,31 +17109,38 @@ body.app-locked{overflow:hidden}
   var THEMES = [
     {k:"yellow", label:"옐로우", hint:"기본", hue:null,
      sw:["#FFFCF3","#FDE68A","#F59E0B"], rule:"#EFE3C6", petal:"#FFFFFF", petalLine:"#E2B94B", core:"#F5B82E", coreLine:"#C78A10"},
-    {k:"pink", label:"핑크", hint:"부드러운 분홍", hue:342, sat:.52, lite:.5,
-     bg:"#FFF9FA", cream:"#FFF6F8", line:"#F5D8DF", lineSoft:"#FBE9ED",
-     ink:"#33232A", ink2:"#6B525A", ink3:"#A08C93", ink4:"#C9B6BC",
-     amber:"#D98A9A", amberDeep:"#9A4E5F", butter:"#FADCE4", butterSoft:"#FDEDF1",
-     sw:["#FFF9FA","#FADCE4","#D98A9A"], rule:"#F8E4EA", petal:"#FFEDF2", petalLine:"#E9AEBF", core:"#E68CA1", coreLine:"#B9647C"},
-    {k:"mint", label:"민트", hint:"맑은 초록", hue:152, sat:.5, lite:.5,
-     bg:"#F9FDFA", cream:"#F3FBF6", line:"#D6EDE0", lineSoft:"#E8F7EE",
-     ink:"#22302A", ink2:"#51655B", ink3:"#8CA198", ink4:"#B8C9C1",
-     amber:"#74B08C", amberDeep:"#3C7355", butter:"#D7F0E2", butterSoft:"#EBF8F0",
-     sw:["#F9FDFA","#D7F0E2","#74B08C"], rule:"#E2F1E6", petal:"#F2FBF5", petalLine:"#A9D6BC", core:"#82C39B", coreLine:"#4E8F68"},
-    {k:"blue", label:"블루", hint:"차분한 하늘", hue:208, sat:.5, lite:.5,
-     bg:"#F9FBFE", cream:"#F3F8FD", line:"#D8E5F4", lineSoft:"#E9F1FA",
+    /* v3.1.0 ⑭ — 옐로우의 맑은 명도(L)·채도(S)를 기준으로, 탁하지 않은 여리여리 파스텔 톤
+       (핑크 = 화사한 연벚꽃) · sat 은 테마 CSS 색을 옮길 때 곱하는 채도, cap 은 채도 상한 */
+    {k:"pink", label:"핑크", hint:"연벚꽃", hue:342, sat:.62, cap:.62,
+     bg:"#FFF9FB", cream:"#FFF3F7", line:"#F2D5DF", lineSoft:"#F9E7ED",
+     ink:"#33262B", ink2:"#6B535C", ink3:"#A08A93", ink4:"#CBB6BE",
+     amber:"#E88AA8", amberDeep:"#B85F7E", butter:"#FBD9E3", butterSoft:"#FDEBF1",
+     railBg:"#FFF9FB", railTop:"#FCE4EC", railBot:"#F8C8D8", railLine:"#EAAEC2", railInk:"#5A3B46",
+     sw:["#FFF9FB","#FBD9E3","#E88AA8"], rule:"#F6E1E8", petal:"#FFF4F8", petalLine:"#EAAEC2", core:"#F0A8BE", coreLine:"#C57C95"},
+    {k:"mint", label:"민트", hint:"연민트", hue:152, sat:.55, cap:.58,
+     bg:"#F9FDFB", cream:"#F2FBF6", line:"#D5EEE2", lineSoft:"#E7F7EF",
+     ink:"#23302B", ink2:"#51655C", ink3:"#8CA299", ink4:"#B8CAC2",
+     amber:"#7FBF9A", amberDeep:"#4E8A67", butter:"#D6F1E3", butterSoft:"#EAF9F1",
+     railBg:"#F9FDFB", railTop:"#DFF4E9", railBot:"#C6EBD9", railLine:"#9AD3B7", railInk:"#2F5C46",
+     sw:["#F9FDFB","#D6F1E3","#7FBF9A"], rule:"#E2F2E8", petal:"#F3FBF6", petalLine:"#A8D8BE", core:"#86C7A2", coreLine:"#59946F"},
+    {k:"blue", label:"블루", hint:"연하늘", hue:208, sat:.55, cap:.58,
+     bg:"#F9FBFE", cream:"#F3F8FD", line:"#D8E6F5", lineSoft:"#E9F2FB",
      ink:"#232B36", ink2:"#54626F", ink3:"#8C9BAA", ink4:"#B9C6D2",
-     amber:"#7CA6CE", amberDeep:"#3F6B96", butter:"#DCEAF8", butterSoft:"#EEF5FC",
-     sw:["#F9FBFE","#DCEAF8","#7CA6CE"], rule:"#E4EDF7", petal:"#F4F9FE", petalLine:"#B3CFE8", core:"#8FB6DA", coreLine:"#547FA6"},
-    {k:"beige", label:"베이지", hint:"따뜻한 모래", hue:36, sat:.3, lite:.55,
-     bg:"#FDFAF4", cream:"#FAF4E9", line:"#EBDFC9", lineSoft:"#F4EBDC",
+     amber:"#8AB2D6", amberDeep:"#5480A8", butter:"#DCEBF9", butterSoft:"#EEF6FD",
+     railBg:"#F9FBFE", railTop:"#E3F0FC", railBot:"#CBE3F7", railLine:"#A6C8E6", railInk:"#2F4C66",
+     sw:["#F9FBFE","#DCEBF9","#8AB2D6"], rule:"#E4EEF8", petal:"#F5FAFE", petalLine:"#B4D0E9", core:"#96BCDF", coreLine:"#6489AC"},
+    {k:"beige", label:"베이지", hint:"따뜻한 모래", hue:36, sat:.45, cap:.48,
+     bg:"#FDFAF4", cream:"#FAF5EA", line:"#ECDFC9", lineSoft:"#F5ECDD",
      ink:"#302B23", ink2:"#655C4E", ink3:"#9A8F7D", ink4:"#C3B8A4",
-     amber:"#B99A6B", amberDeep:"#7C6140", butter:"#EFE2CA", butterSoft:"#F8EFDF",
-     sw:["#FDFAF4","#EFE2CA","#B99A6B"], rule:"#EFE6D2", petal:"#FBF7EF", petalLine:"#D9C4A2", core:"#CBB08A", coreLine:"#9A7C54"},
-    {k:"gray", label:"그레이", hint:"조용한 회색", hue:45, sat:.04, lite:.5,
+     amber:"#C0A075", amberDeep:"#85694A", butter:"#F0E4CD", butterSoft:"#F8F0E1",
+     railBg:"#FDFAF4", railTop:"#F7EDDA", railBot:"#EDDFC2", railLine:"#D8C4A0", railInk:"#5A4A33",
+     sw:["#FDFAF4","#F0E4CD","#C0A075"], rule:"#EFE6D3", petal:"#FBF8F1", petalLine:"#DCC8A8", core:"#CCB18D", coreLine:"#9C7E58"},
+    {k:"gray", label:"그레이", hint:"조용한 회색", hue:45, sat:.07, cap:.08,
      bg:"#FBFAF8", cream:"#F6F5F2", line:"#E4E2DC", lineSoft:"#EFEDE8",
      ink:"#2C2B28", ink2:"#605E57", ink3:"#939089", ink4:"#BEBAB2",
-     amber:"#A8A49B", amberDeep:"#6E6A62", butter:"#E6E3DC", butterSoft:"#F2F0EB",
-     sw:["#FBFAF8","#E6E3DC","#A8A49B"], rule:"#E9E7E2", petal:"#FAF9F6", petalLine:"#CFCBC3", core:"#C6C2BA", coreLine:"#96928A"}
+     amber:"#ABA79E", amberDeep:"#736F67", butter:"#E7E4DD", butterSoft:"#F3F1EC",
+     railBg:"#FBFAF8", railTop:"#F1EFEA", railBot:"#E4E1DA", railLine:"#CFCBC3", railInk:"#4A4842",
+     sw:["#FBFAF8","#E6E3DC","#A8A49B"], rule:"#E9E7E2", petal:"#FAF9F6", petalLine:"#D1CDC6", core:"#C7C3BB", coreLine:"#98948C"}
   ];
   var BASE_CSS = null, THEME_RULE = "#EFE3C6", brandHtmlCache = null;
 
@@ -16903,8 +17190,9 @@ body.app-locked{overflow:hidden}
     if(!(h >= 15 && h <= 85)) return "#" + H;     /* 초록·파랑·빨강은 그대로 */
     var nh = def.hue;
     if(def.hue === 152 && h < 60) nh = 152;       /* 민트는 노랑→초록으로 */
-    var ns = Math.min(s * def.sat, .62);
-    if(l > .96) ns = Math.min(ns, .38);
+    /* v3.1.0 ⑭ — 예전엔 s×0.52, 상한 0.62, 밝은 색은 0.38 로 깎아 테마가 탁해졌어요.
+       이제 테마마다 정한 채도(거의 그대로)와 상한만 써서 맑게 옮깁니다. */
+    var ns = Math.min(s * (def.sat == null ? .6 : def.sat), def.cap || .7);
     return hls2hex(nh, l, ns);
   }
   function themeShiftCss(css, def){
@@ -16913,20 +17201,25 @@ body.app-locked{overflow:hidden}
       var hls = rgb2hls(+r, +g, +b);
       if(hls[2] < .05) return m;
       if(!(hls[0] >= 15 && hls[0] <= 85)) return m;
-      var hex = hls2hex(def.hue, hls[1], Math.min(hls[2] * def.sat, .6));
+      var hex = hls2hex(def.hue, hls[1], Math.min(hls[2] * (def.sat == null ? .6 : def.sat), def.cap || .68));
       return "rgba(" + parseInt(hex.slice(1, 3), 16) + "," + parseInt(hex.slice(3, 5), 16) + "," + parseInt(hex.slice(5, 7), 16) + "," + a + ")";
     });
     return out;
   }
   function themeOverrides(def){
     if(def.k === "yellow") return "";
+    /* v3.1.0 ⑭ — 단추 테두리가 지각 상태색(#EFD67A)을 그대로 써서 노랗게 남던 것 → 테마 테두리색 */
+    var miniLine = def.railLine || def.line;
     return ":root{--bg:" + def.bg + ";--cream:" + def.cream + ";--line:" + def.line + ";--line-soft:" + def.lineSoft +
       ";--ink:" + def.ink + ";--ink-2:" + def.ink2 + ";--ink-3:" + def.ink3 + ";--ink-4:" + def.ink4 +
       ";--amber:" + def.amber + ";--amber-deep:" + def.amberDeep + ";--butter:" + def.butter + ";--butter-soft:" + def.butterSoft + "}" +
       "body{background:radial-gradient(1100px 620px at 92% -18%," + def.butterSoft + " 0%,rgba(255,255,255,0) 62%)," +
-      "radial-gradient(900px 620px at -8% 112%," + def.cream + " 0%,rgba(255,255,255,0) 60%),var(" + "--bg)}" +
-      ".rail{background:" + def.cream + "}" +
-      ".rail .tab.active{background:linear-gradient(180deg," + def.butterSoft + " 0%," + def.butter + " 100%);border-color:" + def.amber + ";color:" + def.ink + "}" +
+      "radial-gradient(900px 620px at -8% 112%," + def.cream + " 0%,rgba(255,255,255,0) 60%),var(--bg)}" +
+      ".rail{background:" + (def.railBg || def.cream) + "}" +
+      ".rail .tab.active{background:linear-gradient(180deg," + (def.railTop || def.butterSoft) + " 0%," + (def.railBot || def.butter) + " 100%);" +
+        "border-color:" + (def.railLine || def.amber) + ";color:" + (def.railInk || def.ink) + "}" +
+      ".btn-mini{border-color:" + miniLine + "}" +
+      ".btn-mini:hover{background:" + def.butterSoft + ";border-color:" + def.amber + "}" +
       ".st-tab.on{background:" + def.ink + ";color:" + def.butterSoft + "}" +
       ".btn-primary{background:linear-gradient(180deg," + def.butterSoft + "," + def.butter + ");border-color:" + def.amber + ";color:" + def.ink + "}" +
       ".theme-card.on{border-color:" + def.amber + ";background:" + def.butterSoft + "}";
@@ -17156,6 +17449,7 @@ body.app-locked{overflow:hidden}
   /* ---------------- ⑮ 교실형 스마트 자리배치 ---------------- */
   var seatPending = null, seatSel = -1, seatGroupPick = null, seatSnap = true, seatStudentView = false;
   var seatCardPick = null;   /* v3.0.0 — 이름 카드 트레이에서 집어 든 학생 번호 */
+  var seatLasso = "";        /* v3.1.0 ① — "group"(선으로 묶기) / "ungroup"(모둠 풀기) */
 
   /* v2.12.0 — 2026 현재 자리 (사진으로 받은 1~6모둠 27명 배치)
      칠판이 위(row 0) · 모둠 번호와 모둠 안 번호(n)를 그대로 살렸습니다.
@@ -17237,15 +17531,64 @@ body.app-locked{overflow:hidden}
   function seatAvoided(S, a, b){
     return S.avoid.some(function(p){ return (Number(p[0]) === Number(a) && Number(p[1]) === Number(b)) || (Number(p[1]) === Number(a) && Number(p[0]) === Number(b)); });
   }
+  /* v3.1.0 ② — 1순위: 한 번도 짝 안 해 본 친구 / 3순위: 모둠 중복(pastG)은 낮은 비중으로만 */
   function seatScore(S, a, b){
     if(a == null || b == null || a === b) return -1e9;
     if(seatAvoided(S, a.no, b.no)) return -1e9;
-    var past = seatPast(S, a.no, b.no);
-    if(!past) return 100;
-    var last = S.last[seatKey(a.no, b.no)] || "";
+    var k = seatKey(a.no, b.no);
+    var pastP = Number(S.past[k]) || 0;              /* 바로 옆 짝으로 앉았던 횟수 */
+    var pastG = Number(S.pastG[k]) || 0;             /* 같은 모둠이었던 횟수 — 낮은 비중 */
+    if(!pastP && !pastG) return 100;                 /* 1순위 — 한 번도 짝 안 해 본 친구 */
+    var last = S.last[k] || "";
     var days = 999;
     if(/^\d{4}-\d{2}-\d{2}$/.test(last)) days = (Date.now() - parseISO(last).getTime()) / 86400000;
-    return Math.min(55, days / 10) - past * 2;
+    return Math.min(55, days / 10) - pastP * 2 - pastG * 0.7;
+  }
+  /* v3.1.0 ② — 2순위: 앞↔뒤 · 좌↔우 위치 교대 (지난번과 반대쪽이면 점수를 더 줍니다) */
+  function seatPosBonus(S, st, desk, desks){
+    var prev = (S.lastDesk && st && S.lastDesk[st.no]) ? S.lastDesk[st.no] : null;
+    if(!prev || !desk) return 0;
+    var ys = [], xs = [];
+    (desks || []).forEach(function(d){
+      if(!d) return;
+      var y = Number(d.y), x = Number(d.x);
+      if(isFinite(y) && ys.indexOf(y) < 0) ys.push(y);
+      if(isFinite(x) && xs.indexOf(x) < 0) xs.push(x);
+    });
+    ys.sort(function(a, b){ return a - b; }); xs.sort(function(a, b){ return a - b; });
+    function idxOf(list, v){
+      if(!list.length) return -1;
+      var best = 0, bd = 1e9;
+      list.forEach(function(t, i){ var d = Math.abs(t - v); if(d < bd){ bd = d; best = i; } });
+      return best;
+    }
+    var bonus = 0;
+    var ry = idxOf(ys, Number(prev.y)), cy = idxOf(ys, Number(desk.y));
+    if(ry >= 0 && cy >= 0 && ys.length > 1){
+      var my = (ys.length - 1) / 2;
+      if((ry - my) * (cy - my) < 0) bonus += 12;      /* 앞줄 ↔ 뒷줄 */
+      else if(Math.abs(cy - my) > Math.abs(ry - my) + 0.4) bonus += 4;
+    }
+    var rx = idxOf(xs, Number(prev.x)), cx = idxOf(xs, Number(desk.x));
+    if(rx >= 0 && cx >= 0 && xs.length > 1){
+      var mx = (xs.length - 1) / 2;
+      if((rx - mx) * (cx - mx) < 0) bonus += 8;       /* 왼쪽 ↔ 오른쪽 */
+    }
+    return bonus;
+  }
+  /* v3.1.0 ① — 한 줄(같은 y)에서 옆으로 붙은 두 책상을 짝으로 (자리 저장·통계에 함께 씀) */
+  function seatPairsOf(desks){
+    var rows = {}, out = [];
+    (desks || []).forEach(function(d){
+      if(!d || d.no == null) return;
+      var key = Math.round((Number(d.y) || 0) / 20);
+      (rows[key] = rows[key] || []).push(d);
+    });
+    Object.keys(rows).forEach(function(k){
+      var list = rows[k].slice().sort(function(a, b){ return (Number(a.x) || 0) - (Number(b.x) || 0); });
+      for(var i = 0; i + 1 < list.length; i += 2) out.push([list[i].no, list[i + 1].no]);
+    });
+    return out;
   }
   function seatCurrentDesks(){
     return seatPending ? seatPending : seating().cur.desks;
@@ -17279,16 +17622,13 @@ body.app-locked{overflow:hidden}
     /* v2.12.0 — 명단이 늦게 들어온 기기에서도 지금 자리(사진 배치)를 한 번은 깔아 둡니다 */
     try{ seatApplyLayout(); }catch(e){}
     var S = seating();
-    var mode = S.cur.mode || "pair";
-    $$("#seatModeSeg button").forEach(function(b){
-      var on = b.dataset.sm === mode;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    $("#seatEditbar") && $("#seatEditbar").classList.toggle("on", mode === "free");
-    if($("#seatNote")) $("#seatNote").textContent = mode === "pair" ? "짝꿍형" : mode === "group" ? "모둠형" : "자유배치";
+    /* v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로 합쳐 늘 자유배치 판을 씁니다 */
+    var mode = "free";
+    S.cur.mode = "free";
+    $("#seatEditbar") && $("#seatEditbar").classList.add("on");
+    if($("#seatNote")) $("#seatNote").textContent = "빈 책상 → 선으로 묶기 → 채우기";
     if($("#seatFixedN")) $("#seatFixedN").textContent = String(S.fixed.length);
-    if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "쌍";
+    if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "세트";
     if($("#seatWhoBtn")){
       $("#seatWhoBtn").textContent = seatStudentView ? "🎒 학생용 시점" : "👩‍🏫 교사용 시점";
       $("#seatWhoBtn").title = seatStudentView ? "지금은 칠판이 아래 — 학생이 자기 자리를 찾기 쉬운 시점이에요 (누르면 교사용으로)" : "지금은 선생님·칠판 기준 시점이에요 (누르면 학생용으로)";
@@ -17309,16 +17649,18 @@ body.app-locked{overflow:hidden}
       renderSeatTray(S, desks, mode);
       return;
     }
-    if(mode === "free"){ host.innerHTML = seatFreeHtml(desks, S); seatFreeScale(); }
-    else if(mode === "group") host.innerHTML = seatGroupHtml(desks, S);
-    else host.innerHTML = seatPairHtml(desks, S);
+    host.innerHTML = seatFreeHtml(desks, S);
+    seatFreeScale();
     var scene = document.querySelector(".seat-scene");
     if(scene){
-      scene.classList.toggle("is-free", mode === "free");
+      scene.classList.add("is-free");
       scene.classList.toggle("student-view", !!seatStudentView);
-      if(mode !== "free") scene.style.height = "";
     }
-    if(mode === "free" && seatStudentView) seatFreeScale();
+    $$("#seatEditbar .eb-btn[data-sact]").forEach(function(b){
+      var on = (b.dataset.sact === "lasso" && seatLasso === "group") || (b.dataset.sact === "ungroup" && seatLasso === "ungroup");
+      b.classList.toggle("on", on);
+    });
+    updateSeatFlow();
     bindSeatDrag();
     renderSeatStatus(S);
     renderSeatTray(S, desks, mode);
@@ -17472,12 +17814,11 @@ body.app-locked{overflow:hidden}
         }
       });
     } else {
-      for(var i = 0; i < desks.length; i += 2){
-        if(desks[i] && desks[i + 1] && desks[i].no != null && desks[i + 1].no != null){
-          total++;
-          if(isFresh(desks[i].no, desks[i + 1].no)) fresh++;
-        }
-      }
+      /* v3.1.0 — 배열 순서가 아니라 실제로 옆에 놓인 책상끼리 짝으로 셉니다 */
+      seatPairsOf(desks).forEach(function(p){
+        total++;
+        if(isFresh(p[0], p[1])) fresh++;
+      });
     }
     var pastN = Object.keys(S.past).length + Object.keys(S.pastG).length;
     if(last && Array.isArray(last.pairs)) pastN = Math.max(0, pastN - last.pairs.length);    return {fresh:fresh, total:total, pastN:pastN};
@@ -17497,9 +17838,9 @@ body.app-locked{overflow:hidden}
     desks.forEach(function(d){ if(d.g) groups[d.g] = 1; });
     host.innerHTML = cyc +
       '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span><span style="color:#DDCFB2">·</span>' +
-      '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>쌍 지킴</span><span style="color:#DDCFB2">·</span>' +
+      '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>세트 지킴</span><span style="color:#DDCFB2">·</span>' +
       '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") + '<b>' + desks.filter(function(d){ return d.no != null; }).length + '</b>자리</span>' +
-      ((S.cur.mode === "free" && !seatStudentView) ? '<span style="color:#B58527">✋ 책상을 끌어 옮길 수 있어요</span><span style="color:#DDCFB2">·</span>' : '') +
+      ((!seatStudentView) ? '<span style="color:#B58527">✋ 책상을 끌어 옮기고, ✏️ 선으로 묶어 모둠을 그려요</span><span style="color:#DDCFB2">·</span>' : '') +
       '<span class="right">' + (seatStudentView ? "🧒 학생용 — 칠판이 아래 · 이름 그대로" : "👩‍🏫 교사용 — 선생님·칠판 기준") + '</span>';
   }
   function seatSnapshot(){
@@ -17708,6 +18049,7 @@ body.app-locked{overflow:hidden}
           if(!other) return;
           sc += seatScore(S, st, other) + (sameG ? 30 : 0);
         });
+        sc += seatPosBonus(S, st, desk, desks);   /* v3.1.0 ② — 앞↔뒤 · 좌↔우 위치 교대 */
         sc += Math.random() * 2;   /* 같은 점수면 매번 같은 순서가 되지 않게 */
         if(sc > bestScore){ bestScore = sc; best = st; }
       });
@@ -17726,102 +18068,12 @@ body.app-locked{overflow:hidden}
   }
 
   function seatShuffle(){
+    /* v3.1.0 ① — 판이 하나라 추천도 한 길로: 빈 책상을 채웁니다 (앉힌 학생·📌 고정석은 그대로) */
     var S = seating();
     var sts = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
     if(sts.length < 2){ toast("학생 명단이 비어 있어요."); return; }
-    var mode = S.cur.mode || "pair";
-    /* v3.0.0 — 자유배치는 ‘빈 책상만’ 채웁니다 (이미 앉힌 학생·📌 고정석은 그 자리 그대로) */
-    if(mode === "free"){ seatShuffleFree(S); return; }
-    var prev = {};
-    seatCurrentDesks().forEach(function(d, i){ if(d && d.no != null){ prev[d.no] = {i:i, col:i % 2}; } });
-    var assignedNo = {};
-    var pairPlan = [];
-    var fixed = {};
-    S.fixed.forEach(function(no){ if(prev[no]) fixed[no] = prev[no].i; });
-
-    /* 새 짝 우선 · 피할 조합은 절대 · 오래된 짝은 뒤로 */
-    var free = sts.filter(function(s){ return !Object.keys(fixed).some(function(no){ return Number(no) === s.no; }); });
-    free.sort(function(a, b){ return (prev[b.no] ? prev[b.no].i : -1) - (prev[a.no] ? prev[a.no].i : -1); });
-    var pool = free.slice();
-    function takePartner(a){
-      var best = null, bestScore = -1e9;
-      pool.forEach(function(b){
-        if(b.no === a.no) return;
-        var sc = seatScore(S, a, b);
-        if(sc > bestScore){ bestScore = sc; best = b; }
-      });
-      if(!best) return null;
-      pool.splice(pool.indexOf(best), 1);
-      return best;
-    }
-    if(mode === "group"){
-      var groupN = Math.max(2, Math.min(6, Math.ceil(sts.length / 4)));
-      var buckets = [], target = Math.ceil(sts.length / groupN);
-      for(var g = 0; g < groupN; g++) buckets.push([]);
-      sts.slice().sort(function(a, b){ return (prev[b.no] ? prev[b.no].i : -1) - (prev[a.no] ? prev[a.no].i : -1); }).forEach(function(s){
-        var bestG = -1, bestScore = -1e9;
-        var minLen = Math.min.apply(null, buckets.map(function(b){ return b.length; }));
-        buckets.forEach(function(list, gi){
-          if(list.length > minLen) return;
-          var sc = 0, blocked = false;
-          list.forEach(function(m){
-            if(seatAvoided(S, s.no, m.no)) blocked = true;
-            sc += seatScore(S, s, m) - 40;
-          });
-          sc -= list.length * 3;
-          if(!blocked && sc > bestScore){ bestScore = sc; bestG = gi; }
-        });
-        if(bestG < 0){ /* 모든 모둠이 막혔으면 가장 작은 모둠으로 */
-          var small = 0;
-          buckets.forEach(function(list, gi){ if(list.length < buckets[small].length) small = gi; });
-          bestG = small;
-        }
-        buckets[bestG].push(s);
-      });
-      var desksG = [];
-      buckets.forEach(function(list, gi){
-        list.forEach(function(s, i){ desksG.push({no:s.no, g:gi + 1, n:i + 1, x:(gi % 3) * 34 + (i % 2) * 16, y:Math.floor(gi / 3) * 46 + Math.floor(i / 2) * 22}); });
-      });
-      /* 고정석 학생은 자기 모둠 그대로 */
-      S.fixed.forEach(function(no){
-        var d = desksG.filter(function(x){ return x.no === no; })[0];
-        if(d && prev[no]) { /* 자리 번호는 그대로 두고 모둠만 유지 */ }
-      });
-      seatPending = desksG;
-    } else {
-      var n = sts.length, slots = new Array(n).fill(null);
-      Object.keys(fixed).forEach(function(no){ if(fixed[no] < n) slots[fixed[no]] = {no:Number(no), fixed:true}; });
-      for(var i = 0; i < n; i++){
-        if(slots[i]) continue;
-        if(!pool.length) break;
-        var a = pool.shift();
-        slots[i] = {no:a.no};
-        var j = (i % 2 === 0) ? i + 1 : i - 1;
-        if(j >= 0 && j < n && !slots[j]){
-          var b = takePartner(a);
-          if(b){
-            slots[j] = {no:b.no};
-            /* 왼쪽·오른쪽도 번갈아 — 지난번과 같은 쪽이면 자리를 바꿔요 */
-            if(prev[a.no] && prev[b.no] && prev[a.no].col === prev[b.no].col && !slots[i].fixed){
-              slots[j] = {no:a.no}; slots[i] = {no:b.no};
-            }
-          }
-        }
-      }
-      /* 남은 학생이 있으면 빈자리에 차례대로 */
-      for(var q = 0; q < n && pool.length; q++){
-        if(!slots[q]) slots[q] = {no:pool.shift().no};
-      }
-      var orderedNos = slots.filter(Boolean).map(function(s){ return s.no; });
-      seatPending = orderedNos.map(function(no){ return {no:no}; });
-    }
-    seatSel = -1;
-    renderSeating();
-    var st = seatStats(S);
-    var pct = st.total ? Math.round(st.fresh / st.total * 100) : 0;
-    if(st.total && st.fresh === 0) toast("🎲 새 자리를 짰어요 · 모든 짝을 한 바퀴 돌아 가장 오래된 짝부터 다시 시작했어요");
-    else toast("🎲 새 자리를 짰어요 · 새 짝 " + pct + "% · 💾 저장을 눌러 두세요");
-    seatDirty();
+    seatShuffleFree(S);
+    return;
   }
   function seatSave(){
     var S = seating();
@@ -17830,11 +18082,8 @@ body.app-locked{overflow:hidden}
     /* v2.12.0 — 자유배치도 모둠이 있으면 모둠 단위로 짝 기록을 남겨요 (배열 순서로 짝을 만들지 않음) */
     var hasGroup = desks.some(function(d){ return d && d.g && d.no != null; });
     var pairs = [];
-    if(S.cur.mode !== "free" && !hasGroup){
-      for(var i = 0; i < desks.length; i += 2){
-        if(desks[i] && desks[i + 1] && desks[i].no != null && desks[i + 1].no != null) pairs.push([desks[i].no, desks[i + 1].no]);
-      }
-    }
+    /* v3.1.0 ① — 판이 하나라, 모둠이 없으면 실제로 옆에 놓인 책상끼리 짝으로 남깁니다 */
+    if(!hasGroup) pairs = seatPairsOf(desks);
     var groups = {};
     if(S.cur.mode === "group" || (S.cur.mode === "free" && hasGroup))
       desks.forEach(function(d){ if(d.g && d.no != null)(groups[d.g] = groups[d.g] || []).push(d.no); });
@@ -17848,6 +18097,12 @@ body.app-locked{overflow:hidden}
       S.past[k] = (Number(S.past[k]) || 0) + 1;
       S.last[k] = TODAY_ISO;
     });
+    /* v3.1.0 ② — 다음 추천에서 앞↔뒤 · 좌↔우 교대를 볼 수 있게 지금 위치를 남겨요 */
+    S.lastDesk = S.lastDesk || {};
+    DB.students.forEach(function(st){ delete S.lastDesk[st.no]; });
+    desks.forEach(function(d){
+      if(d && d.no != null) S.lastDesk[d.no] = {x:Number(d.x) || 0, y:Number(d.y) || 0};
+    });
     Object.keys(groups).forEach(function(g){
       var list = groups[g];
       for(var i = 0; i < list.length; i++) for(var j = i + 1; j < list.length; j++){
@@ -17860,7 +18115,7 @@ body.app-locked{overflow:hidden}
     seatSel = -1;
     save();
     renderSeating();
-    toast("💾 " + (S.cur.mode === "group" ? "모둠" : "짝") + " 자리를 저장했어요 · 다음 추천에 반영돼요");
+    toast("💾 " + (hasGroup ? "모둠" : "짝") + " 자리를 저장했어요 · 다음 추천에 반영돼요");
   }
 
   /* v2.12.0-r2 — 자유배치 책상 끌기 (터치 · S펜 · 마우스 같은 길)
@@ -17872,7 +18127,7 @@ body.app-locked{overflow:hidden}
     var plan = $("#seatPlan");
     if(!plan || plan.__seatBound) return;
     plan.__seatBound = true;
-    var drag = null;
+    var drag = null, lasso = null;
     var W = 84, H = 38, BW = 640, BH = 420;
     function cx(v){ return Math.max(0, Math.min(BW - W, v)); }
     function cy(v){ return Math.max(0, Math.min(BH - H, v)); }
@@ -17880,6 +18135,20 @@ body.app-locked{overflow:hidden}
     plan.addEventListener("pointerdown", function(e){
       if(drag) return;                                       /* 두 번째 손가락은 무시 */
       if(e.pointerType === "mouse" && e.button !== 0) return; /* 오른쪽·가운데 버튼 제외 */
+      /* v3.1.0 ① — ✏️ 선으로 묶기 / 모둠 풀기: 판 위를 끌어 둘러싸요 */
+      if(seatLasso && !seatStudentView){
+        var fr0 = plan.querySelector(".seat-free");
+        if(fr0){
+          var rr = fr0.getBoundingClientRect(), sc0 = Number(fr0.dataset.scale) || 1;
+          var box = document.createElement("div");
+          box.className = "seat-lasso";
+          fr0.appendChild(box);
+          lasso = {pid:e.pointerId, rect:rr, scale:sc0, el:box,
+                   x:e.clientX, y:e.clientY, moved:false};
+          if(e.cancelable) e.preventDefault();
+          return;
+        }
+      }
       var el = e.target && e.target.closest ? e.target.closest(".seat-free .seat-desk") : null;
       if(!el || !plan.contains(el)){
         /* 짝꿍형·모둠형에서는 책상을 끌어 옮길 수 없어요 — 누를 때 어디서 옮기는지 알려 줍니다 */
@@ -17908,6 +18177,22 @@ body.app-locked{overflow:hidden}
     });
 
     function onMove(e){
+      if(lasso){
+        if(lasso.pid != null && e.pointerId !== lasso.pid) return;
+        var sc1 = lasso.scale || 1, r1 = lasso.rect;
+        var x1 = Math.min(lasso.x, e.clientX), x2 = Math.max(lasso.x, e.clientX);
+        var y1 = Math.min(lasso.y, e.clientY), y2 = Math.max(lasso.y, e.clientY);
+        if(Math.abs(x2 - x1) + Math.abs(y2 - y1) > 3) lasso.moved = true;
+        var L = (x1 - r1.left) / sc1, T = (y1 - r1.top) / sc1;
+        var Wd = (x2 - x1) / sc1, Hd = (y2 - y1) / sc1;
+        L = Math.max(0, Math.min(640, L)); T = Math.max(0, Math.min(420, T));
+        lasso.el.style.left = L + "px"; lasso.el.style.top = T + "px";
+        lasso.el.style.width = Math.min(640 - L, Math.max(0, Wd)) + "px";
+        lasso.el.style.height = Math.min(420 - T, Math.max(0, Hd)) + "px";
+        lasso.norm = {x1:L, x2:L + Math.max(0, Wd), y1:T, y2:T + Math.max(0, Hd)};
+        if(e.cancelable) e.preventDefault();
+        return;
+      }
       if(!drag) return;
       if(drag.pid != null && e.pointerId !== drag.pid) return;
       if(!drag.moved){
@@ -17931,6 +18216,15 @@ body.app-locked{overflow:hidden}
     }
 
     function onUp(e, cancelled){
+      if(lasso){
+        if(lasso.pid != null && e.pointerId != null && e.pointerId !== lasso.pid) return;
+        var L0 = lasso, kind = seatLasso;
+        lasso = null;
+        try{ L0.el && L0.el.parentNode && L0.el.parentNode.removeChild(L0.el); }catch(err){}
+        if(!cancelled && L0.moved && L0.norm) seatLassoApply(L0.norm, kind);
+        else if(!cancelled) toast(kind === "ungroup" ? "모둠을 풀 책상을 끌어 둘러싸 주세요" : "책상을 지나가며 끌어 둘러싸면 한 모둠으로 묶여요");
+        return;
+      }
       if(!drag) return;
       if(drag.pid != null && e.pointerId != null && e.pointerId !== drag.pid) return;
       var el = drag.el, idx = drag.idx, moved = drag.moved, pid = drag.pid;
@@ -17954,6 +18248,82 @@ body.app-locked{overflow:hidden}
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", function(e){ onUp(e, true); });
     window.addEventListener("blur", function(){ if(drag) onUp({pointerId:drag.pid}); });
+  }
+
+  /* v3.1.0 ① — 빈 책상을 일렬·짝꿍·모둠 모양으로 놓기 */
+  function seatShapeBlank(shape){
+    seatEnsurePending();
+    var blanks = seatPending.filter(function(d){ return d && d.no == null; });
+    if(!blanks.length){
+      toast("빈 책상이 없어요 · ＋ 책상 놓기로 먼저 놓아 주세요");
+      return;
+    }
+    var W = 84, H = 38;
+    if(shape === "row"){
+      blanks.forEach(function(d, i){ d.x = 10 + i * 92; d.y = 10; d.g = undefined; });
+    } else if(shape === "pair"){
+      blanks.forEach(function(d, i){
+        var r = Math.floor(i / 2);
+        d.x = 10 + (i % 2) * 96 + (i % 8 < 4 ? 0 : 210);
+        d.y = 10 + r * 52;
+        d.g = undefined;
+      });
+    } else {
+      var per = Math.max(2, Math.min(6, Math.ceil(blanks.length / 4)));
+      var nG = Math.max(1, Math.ceil(blanks.length / per));
+      blanks.forEach(function(d, i){
+        var g = Math.floor(i / per), k = i % per;
+        d.g = Math.min(6, g + 1);
+        d.x = 10 + (g % 3) * 196 + (k % 2) * 96;
+        d.y = 10 + Math.floor(g / 3) * 116 + Math.floor(k / 2) * 52;
+      });
+    }
+    blanks.forEach(function(d){
+      d.x = Math.max(0, Math.min(640 - W, d.x));
+      d.y = Math.max(0, Math.min(420 - H, d.y));
+    });
+    renderSeating();
+    seatFreeScale();
+    seatDirty();
+    toast(shape === "row" ? "▤ 빈 책상을 일렬로 놓았어요" : shape === "pair" ? "▥ 빈 책상을 짝꿍 모양으로 놓았어요" : "▩ 빈 책상을 모둠 모양으로 놓았어요");
+  }
+  /* v3.1.0 ① — 끌어서 둘러싼 책상들을 한 모둠으로 / 모둠 풀기 */
+  function seatLassoApply(rect, kind){
+    if(!rect) return;
+    var desks = seatEnsurePending();
+    var inside = [];
+    desks.forEach(function(d, i){
+      if(!d) return;
+      var cx0 = (Number(d.x) || 0) + 42, cy0 = (Number(d.y) || 0) + 19;
+      if(cx0 >= rect.x1 && cx0 <= rect.x2 && cy0 >= rect.y1 && cy0 <= rect.y2) inside.push(i);
+    });
+    if(!inside.length){ toast("둘러싼 책상이 없어요 · 책상을 지나가며 크게 그려 보세요"); return; }
+    if(kind === "ungroup"){
+      var had = 0;
+      inside.forEach(function(i){ if(desks[i].g != null){ had++; desks[i].g = undefined; } });
+      renderSeating(); seatFreeScale(); seatDirty();
+      toast(had ? "모둠을 풀었어요 · " + had + "자리" : "둘러싼 책상에 모둠이 없어요");
+      return;
+    }
+    var g = seatGroupPick;
+    if(!g){
+      var mx = 0;
+      desks.forEach(function(d){ if(d && d.g != null) mx = Math.max(mx, Number(d.g) || 0); });
+      g = Math.min(6, mx + 1);
+    }
+    inside.forEach(function(i){ desks[i].g = g; });
+    renderSeating(); seatFreeScale(); seatDirty();
+    toast(["①","②","③","④","⑤","⑥"][g - 1] + "모둠으로 " + inside.length + "자리를 묶었어요 · 🧹 이름 비우기 뒤 🎲 로 채워 보세요");
+  }
+  /* 순서 표시(① 빈 책상 → ② 선으로 묶기 → ③ 채우기) */
+  function updateSeatFlow(){
+    var ds = seatCurrentDesks() || [];
+    var hasBlank = ds.some(function(d){ return d && d.no == null; });
+    var hasGroup = ds.some(function(d){ return d && d.g != null; });
+    var el1 = $(".seat-flow .sf1"), el2 = $(".seat-flow .sf2"), el3 = $(".seat-flow .sf3");
+    if(el1) el1.classList.toggle("done", !hasBlank && ds.length > 0);
+    if(el2) el2.classList.toggle("done", hasGroup);
+    if(el3) el3.classList.toggle("done", !hasBlank && ds.some(function(d){ return d && d.no != null; }));
   }
 
   function seatAddDesk(){
@@ -18154,7 +18524,7 @@ body.app-locked{overflow:hidden}
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.0.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.1.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -18457,8 +18827,8 @@ body.app-locked{overflow:hidden}
       seatStudentView = !seatStudentView;
       seatCardPick = null;
       renderSeating();
-      toast(seatStudentView ? "🎒 학생용 시점 — 칠판이 아래로 바뀌었어요 (이름은 그대로 보여요)"
-                           : "👩‍🏫 교사용 시점 — 선생님·칠판 기준으로 돌아왔어요");
+      toast(seatStudentView ? "🎒 학생용 시점 — 칠판이 아래로, 앞줄이 칠판 쪽으로 바뀌었어요 (이름은 똑바로 그대로)"
+                           : "👩‍🏫 교사용 시점 — 칠판이 위, 이름·자리 그대로 돌아왔어요");
     });
     if($("#seatExportBtn")) $("#seatExportBtn").addEventListener("click", exportSeatingHtml);
     if($("#seatCurrentBtn")) $("#seatCurrentBtn").addEventListener("click", seatRestoreCurrent);
@@ -18481,6 +18851,19 @@ body.app-locked{overflow:hidden}
       if(!b) return;
       var act = b.dataset.sact;
       if(act === "adddesk") seatAddDesk();
+      else if(act === "shape-row") seatShapeBlank("row");
+      else if(act === "shape-pair") seatShapeBlank("pair");
+      else if(act === "shape-group") seatShapeBlank("group");
+      else if(act === "lasso"){
+        seatLasso = (seatLasso === "group") ? "" : "group";
+        renderSeating();
+        toast(seatLasso ? "✏️ 선으로 묶기 — 책상들을 끌어 둘러싸면 한 모둠이 돼요" : "선으로 묶기를 껐어요");
+      }
+      else if(act === "ungroup"){
+        seatLasso = (seatLasso === "ungroup") ? "" : "ungroup";
+        renderSeating();
+        toast(seatLasso ? "모둠 풀기 — 책상들을 끌어 둘러싸면 모둠이 풀려요" : "모둠 풀기를 껐어요");
+      }
       else if(act === "deldest") seatDelDesk();
       else if(act === "clearnames") seatClearNames();
       else if(act === "number") seatNumberInGroup();
