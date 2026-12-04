@@ -3451,6 +3451,17 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .ev-rt:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
 .ev-rt.on{filter:none;opacity:1;background:#FFF0E6;border-color:#F0B68A;box-shadow:0 0 0 2px #FCE7D8}
 .ev-row.rt{background:#FFF9F1}
+/* v3.0.0 ④ — 단원평가 미응시(🚫) · 재시험과 같은 자리에 옵니다 */
+.ev-ms{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
+  font-size:11px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.38;transition:.12s}
+.ev-ms:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
+.ev-ms.on{filter:none;opacity:1;background:#F1F3F6;border-color:#B9C4D2;box-shadow:0 0 0 2px #E7ECF3}
+.ev-row.ms{background:#F7F6F2}
+.ev-row.ms .ev-nm{color:#8B8272;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#C6BCA8}
+.ev-row.ms .ev-t{opacity:.45}
+.ev-row.ms .ev-sc{background:#F4F2EC;color:#B4AC9C}
+.ev-filters .fchip.abs{color:#5B6470}
+.ev-filters .fchip.abs.on{background:#5B6470;border-color:#5B6470;color:#F7F8FA}
 .ev-miss-none{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
 
 /* 미실시자 모아보기 팝업 */
@@ -3622,8 +3633,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 /* 이름 바로 옆에 등급 버튼·재시험·점수 칸이 차례로 — 줄마다 같은 자리에 */
 .ev-row.has-rt{grid-template-columns:20px 88px auto 24px 58px !important;gap:5px}
 
-/* ---------- ⑩ v2.9.1 단원평가 — 이름 옆 기초·기본·심화 알약 + 점수 칸 ---------- */
-.ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 48px minmax(0,1fr) !important;gap:5px}
+/* ---------- ⑩ v2.9.1 단원평가 — 이름 옆 기초·기본·심화 알약 + 미응시·점수 칸 ---------- */
+.ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 24px 48px !important;gap:5px}
 .ev-row.unit-only .ev-sc{width:48px;padding:7px 5px}
 .ev-tiers{display:inline-flex;gap:3px;flex:0 0 auto}
 .ev-t{height:22px;padding:0 6px;border-radius:999px;border:1px solid #EFE2C2;background:#fff;
@@ -3647,6 +3658,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .ev-hx-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .ev-hx-f{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-3)}
 .ev-hx-f select{border:1px solid var(--line);background:#FFFDF6;border-radius:9px;padding:5px 8px;font-family:inherit;font-size:12.5px;color:var(--ink)}
+.ev-hx-f .ev-hx-sub{font-size:10.5px;font-weight:700;color:#A0917A;background:#FFF9E6;border:1px solid #F1E6C8;border-radius:999px;padding:1px 6px}
 .ev-hx-sem{font-size:11.5px;font-weight:700;color:#8A6A15;background:#FFF4D2;border:1px solid #F1E2B4;border-radius:999px;padding:2px 8px}
 .ev-hx-status{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:2px 0 7px;line-height:1.55}
 .ev-hx-files{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
@@ -4140,6 +4152,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .seat-ctl .seg button.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#4A3818;box-shadow:0 1px 3px rgba(160,120,30,.16)}
 .seat-ctl .ctl-sep{width:1px;height:22px;background:#EFE2C2;margin:0 2px;flex:0 0 auto}
 .seat-ctl .ctl-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.seat-ctl .ctl-tools{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 .btn-shuffle{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:11px;border:1px solid #E2C169;
   background:linear-gradient(180deg,#FFF0B8 0%,#FBDD8C 100%);color:#5A4106;font-family:inherit;font-size:12.5px;font-weight:800;
   cursor:pointer;box-shadow:0 2px 7px rgba(200,155,45,.20);white-space:nowrap}
@@ -4220,6 +4233,72 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .seat-pick .tog button.on{background:#FBEBBE;border-color:#E2C377;color:#7A5309}
 .seat-import{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:ui-monospace,monospace;
   font-size:11.5px;line-height:1.5;color:var(--ink);background:#FFFDF6;resize:vertical}
+
+/* =====================================================================
+   v3.0.0 ⑥ 자리배치 — 빈 책상 먼저 + 이름 카드로 직접 배치
+   · 교실(장면) 오른쪽에 이름 카드 트레이, 좁은 화면은 교실 아래
+   ===================================================================== */
+.seat-workspace{display:grid;grid-template-columns:minmax(0,1fr) 254px;gap:10px;align-items:start}
+.seat-workspace .seat-scene{margin:0}
+.seat-tray[hidden]{display:none}
+.seat-tray{display:flex;flex-direction:column;min-width:0;background:#FFFDF7;border:1px solid #F0E2BE;
+  border-radius:15px;padding:10px 11px 11px;box-shadow:0 3px 10px rgba(186,146,58,.06)}
+.seat-tray .tray-head{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.seat-tray .tray-t{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+.seat-tray .tray-n{margin-left:auto;font-size:11.5px;font-weight:800;color:#7C6320;background:#FFF5D8;
+  border:1px solid #F4E4B6;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.seat-tray .tray-n b{font-weight:800;color:#8A6004;font-variant-numeric:tabular-nums}
+.seat-tray .tray-n.none{color:#37744B;background:#EEF6EC;border-color:#CDE6D3}
+.seat-tray .tray-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:230px;overflow-y:auto;
+  scrollbar-width:thin;padding-right:1px}
+.seat-tray .tray-grid.is-long{-webkit-mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.1) 100%);
+  mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.1) 100%)}
+.seat-tray .tray-none{grid-column:1/-1;padding:14px 4px;text-align:center;font-size:11.5px;font-weight:700;color:#8A7650;line-height:1.5}
+.namecard{display:flex;align-items:center;justify-content:center;height:38px;padding:0 6px;
+  background:#fff;border:1px solid #EFE1BE;border-radius:10px;font-family:inherit;
+  font-size:13.5px;font-weight:800;color:#4A4338;letter-spacing:-.02em;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(160,120,40,.06);cursor:pointer;user-select:none;touch-action:none}
+.namecard:hover{background:#FFF9E8;border-color:#E2C377}
+.namecard.picked{background:#FFF6D9;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.16)}
+.seat-tray .tray-guide{margin-top:10px;padding:8px 9px 8px;border-radius:11px;background:#FFFBEE;border:1px dashed #EFE1BE}
+.seat-tray .tray-guide p{margin:0;font-size:10.5px;font-weight:600;line-height:1.5;color:#8A7650;letter-spacing:-.02em;
+  display:flex;gap:5px;align-items:flex-start}
+.seat-tray .tray-guide p + p{margin-top:2px}
+.seat-tray .tray-guide p i{font-style:normal;flex:0 0 auto;font-size:10px;line-height:1.55;color:#C3AD7E}
+.seat-tray .tray-foot{margin-top:10px;padding-top:9px;border-top:1px dashed #F0E4C5;display:flex;flex-direction:column;gap:2px;
+  font-size:11px;font-weight:700;color:#8A7650;letter-spacing:-.02em}
+.seat-tray .tray-foot b{color:#8A6004;font-weight:800}
+.seat-tray .tray-foot .foot-rec{color:#A08F6C;font-weight:600;margin-top:1px}
+.eb-btn[hidden]{display:none}
+.eb-btn.nameclear{background:#FFFCFA;border-color:#F0D8D1;color:#A2605A}
+.eb-btn.nameclear:hover{background:#FFF6F3;border-color:#E9C4BA}
+.seat-desk.blank{background:#FFF9EA;border-style:dashed;border-width:1.5px;border-color:#CDB381;box-shadow:none;cursor:pointer}
+.seat-desk.blank .nm{font-size:11px;font-weight:700;color:#98866A;letter-spacing:-.01em}
+.seat-desk.blank .sno{background:#fff;border-color:#D3E0F0;color:#6B6049}
+.seat-desk.blank.drop{background:#FFF3D2;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.20)}
+@media (max-width:760px){
+  .seat-workspace{grid-template-columns:minmax(0,1fr);gap:8px}
+  .seat-tray{padding:8px 9px 9px;border-radius:13px}
+  .seat-tray .tray-head{margin-bottom:7px}
+  .seat-tray .tray-t{font-size:12px}
+  .seat-tray .tray-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:150px}
+  .namecard{height:32px;font-size:12.5px;border-radius:9px}
+  .seat-tray .tray-guide{display:none}
+  .seat-tray .tray-foot{flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding-top:5px;font-size:10.5px}
+  .seat-tray .tray-foot .foot-rec{display:none}
+  /* 도구 줄은 옆으로 넘기는 한 줄로 — 교실·이름 카드가 화면 안에 들어오게 */
+  .seat-card .seat-ctl .seg{width:100%;order:1}
+  .seat-card .seat-ctl .seg button{flex:1 1 0;justify-content:center}
+  .seat-card .seat-ctl .ctl-tools{flex:1 1 100%;order:2;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 0 0}
+  .seat-card .seat-ctl .ctl-tools::-webkit-scrollbar{display:none}
+  .seat-card .seat-ctl .ctl-tools > *{flex:0 0 auto}
+  .seat-card .seat-ctl .ctl-sep{display:none}
+  .seat-card .seat-ctl .ctl-right{order:3}
+  .seat-card .seat-editbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .seat-card .seat-editbar::-webkit-scrollbar{display:none}
+  .seat-card .seat-editbar > *{flex:0 0 auto}
+}
 
 /* =====================================================================
    v2.12.0 — 10건 일괄 반영
@@ -5033,12 +5112,14 @@ body.app-locked{overflow:hidden}
               <button class="fchip on" data-emf="all" type="button">전체 <b id="evFAll">0</b></button>
               <button class="fchip miss" data-emf="miss" type="button">⏳ 미실시 <b id="evFMiss">0</b></button>
               <button class="fchip ret" data-emf="retest" type="button" id="evFRetestChip" hidden>🔁 재시험 <b id="evFRetest">0</b></button>
+              <button class="fchip abs" data-emf="absent" type="button" id="evFAbsentChip" hidden>🚫 미응시 <b id="evFAbsent">0</b></button>
             </div>
             <div class="ev-rost-head">
               <span id="evRostHeadLbl">번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
                 <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span></span>
                 <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
+                <span id="evLegendMs" hidden><b>🚫</b> 미응시</span>
               </span>
             </div>
             <div class="ev-rost" id="evRost"></div>
@@ -5187,20 +5268,23 @@ body.app-locked{overflow:hidden}
             <button type="button" data-sm="free">자유배치</button>
           </div>
           <span class="ctl-sep"></span>
-          <button class="btn-mini" id="seatFixedBtn" type="button">📌 고정석 <b id="seatFixedN">0</b></button>
-          <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0쌍</b></button>
-          <button class="seat-view-chip" id="seatWhoBtn" type="button" title="교사용은 선생님·칠판 기준, 학생용은 칠판이 아래로 바뀌어 학생이 자기 자리를 찾기 쉬워요">👩‍🏫 교사용 시점</button>
-          <button class="btn-mini" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그대로 html 파일로 내려받아요">⬇️ HTML로 내보내기</button>
-          <button class="btn-mini" id="seatImportBtn" type="button">📥 이전 짝 기록</button>
+          <div class="ctl-tools">
+            <button class="btn-mini" id="seatFixedBtn" type="button">📌 고정석 <b id="seatFixedN">0</b></button>
+            <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0쌍</b></button>
+            <button class="seat-view-chip" id="seatWhoBtn" type="button" title="교사용은 선생님·칠판 기준, 학생용은 칠판이 아래로 바뀌어 학생이 자기 자리를 찾기 쉬워요">👩‍🏫 교사용 시점</button>
+            <button class="btn-mini" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그대로 html 파일로 내려받아요">⬇️ HTML로 내보내기</button>
+            <button class="btn-mini" id="seatImportBtn" type="button">📥 이전 짝 기록</button>
+          </div>
           <div class="ctl-right">
             <button class="btn-seat-current" id="seatCurrentBtn" type="button" title="가장 최근에 만들거나 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
-            <button class="btn-shuffle" id="seatShuffle" type="button">🎲 새 자리 추천</button>
+            <button class="btn-shuffle" id="seatShuffle" type="button" title="자유배치는 빈 책상만 채우고, 이미 앉힌 학생과 📌 고정석은 그대로 둡니다">🎲 새 자리 추천</button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
           </div>
         </div>
         <div class="seat-editbar" id="seatEditbar">
           <button class="eb-btn" data-sact="adddesk" type="button">＋ 책상 놓기</button>
           <button class="eb-btn" data-sact="deldest" type="button">🗑️ 선택 책상 빼기</button>
+          <button class="eb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다 (모둔·번호·위치는 그대로)">🧹 이름 비우기</button>
           <span class="eb-sep"></span>
           <span class="eb-label">🧩 모둠 묶기</span>
           <div class="gchips" id="seatGroupChips">
@@ -5216,12 +5300,28 @@ body.app-locked{overflow:hidden}
           <button class="eb-btn on" id="seatSnapBtn" data-sact="snap" type="button">📐 줄 맞춤</button>
           <button class="eb-btn" data-sact="undo" type="button">↩️ 되돌리기</button>
         </div>
-        <div class="seat-scene">
-          <div class="wall"></div><div class="floor"></div>
-          <div class="seat-board"><div class="seat-board-in"><p>자기 이름이 적힌 자리에 앉으세요!</p></div></div>
-          <div class="seat-teacher"><span>선생님</span></div>
-          <div class="seat-clock"></div>
-          <div class="seat-plan" id="seatPlan"></div>
+        <div class="seat-workspace" id="seatWorkspace">
+          <div class="seat-scene">
+            <div class="wall"></div><div class="floor"></div>
+            <div class="seat-board"><div class="seat-board-in"><p>자기 이름이 적힌 자리에 앉으세요!</p></div></div>
+            <div class="seat-teacher"><span>선생님</span></div>
+            <div class="seat-clock"></div>
+            <div class="seat-plan" id="seatPlan"></div>
+          </div>
+          <aside class="seat-tray" id="seatTray" hidden aria-label="자리가 정해지지 않은 학생 이름 카드">
+            <div class="tray-head">
+              <span class="tray-t">🧑‍🎓 이름 카드</span>
+              <span class="tray-n">미배치 <b id="seatTrayN">0</b>명</span>
+            </div>
+            <div class="tray-grid" id="seatTrayGrid"></div>
+            <div class="tray-guide">
+              <p><i>①</i><span>빈 책상은 끌어서 옮겨요</span></p>
+              <p><i>②</i><span>이름 카드를 눌러 빈 책상에 놓아요</span></p>
+              <p><i>③</i><span>책상 두 개를 누르면 서로 바뀌어요</span></p>
+              <p><i>④</i><span>앉은 책상을 누르면 이름을 뺄 수 있어요</span></p>
+            </div>
+            <div class="tray-foot" id="seatTrayFoot"></div>
+          </aside>
         </div>
         <div class="seat-status" id="seatStatus"></div>
       </section>
@@ -5821,7 +5921,7 @@ body.app-locked{overflow:hidden}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.12.0</span>
+          <span class="hd-chip blue">v3.0.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -5973,12 +6073,12 @@ body.app-locked{overflow:hidden}
   <div class="mcard" style="width:min(660px,100%)" role="dialog" aria-modal="true" aria-labelledby="evhTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#EFF4FB,#D7E4F3)">📄</div>
-      <div><h2 id="evhTitle">수행평가 계획 .hwpx</h2><p>드라이브 폴더의 한글 파일에서 평가 항목을 읽어요</p></div>
+      <div><h2 id="evhTitle">수행평가 계획 .hwpx</h2><p>과목 · 단원명 · 평가 영역 · 평가 내용 · 평가 방법 칸을 읽어요</p></div>
       <button class="mx" id="evHwpxClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody ev-form">
       <div class="ev-hx-top">
-        <label class="ev-hx-f">과목 <select id="evHwpxSubj" aria-label="평가 과목"></select></label>
+        <label class="ev-hx-f">과목 <span class="ev-hx-sub">표에 없을 때</span> <select id="evHwpxSubj" aria-label="평가 과목"></select></label>
         <span class="ev-hx-sem" id="evHwpxSem">2학기</span>
         <button class="btn-mini ghost" id="evHwpxReload" type="button">↻ 목록 다시</button>
       </div>
@@ -10681,6 +10781,8 @@ body.app-locked{overflow:hidden}
   /* v2.8.2 — 채점했는지(등급이나 점수 중 하나라도 있으면 실시) · 재시험 대상인지 */
   function evDone(r, no){ return !!(evGradeOf(r, no) || evScoreOf(r, no) != null); }
   function evRetestOf(r, no){ return !!(r && r.retest && r.retest[no]); }
+  /* v3.0.0 ④ — 단원평가 미응시(🚫) : 결석 등으로 보지 않고 넘어간 학생 */
+  function evMissOf(r, no){ return !!(r && r.miss && r.miss[no]); }
   function evIsPerf(r){ return (r && r.type) === "perf"; }
   /* v2.9.1 — 단원평가 단계(기초·기본·심화) 읽기·통계 */
   function evTierOf(r, no){ return (r && r.tiers && r.tiers[no]) || ""; }
@@ -10688,6 +10790,7 @@ body.app-locked{overflow:hidden}
     var list = EVAL_TIERS.map(function(T){ return {k:T.k, label:T.label, n:0, sum:0, scored:0, avg:null, inAvg:T.k !== "found"}; });
     var any = false;
     DB.students.forEach(function(st){
+      if(evMissOf(r, st.no)) return;   /* v3.0.0 — 미응시 학생은 단계 인원에서도 빼요 */
       var k = evTierOf(r, st.no);
       if(!k) return;
       var slot = null;
@@ -10729,9 +10832,11 @@ body.app-locked{overflow:hidden}
     });
   }
   function evTotals(r){
-    var total = DB.students.length, graded = 0;
+    var total = DB.students.length, graded = 0, absent = 0;
     var counts = {very:0, good:0, mid:0, low:0}, scores = [], statScores = [];
     DB.students.forEach(function(st){
+      /* v3.0.0 ④ — 미응시로 표시한 학생은 응시율·채점현황·평균 어디에도 넣지 않아요 */
+      if(evMissOf(r, st.no)){ absent++; return; }
       var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
       if(g){ graded++; if(counts[g] != null) counts[g]++; }
       else if(sc != null){ graded++; }
@@ -10756,9 +10861,15 @@ body.app-locked{overflow:hidden}
         if(!mode || bands[b] > mode.n) mode = {band:b, n:bands[b], label:(b >= 100 ? "100점" : b + "점대")};
       });
     }
-    return {total:total, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo, mode:mode, scores:scores,
+    return {total:total, applied:Math.max(0, total - absent), absent:absent, graded:graded, counts:counts, avg:avg, hi:hi, lo:lo, mode:mode, scores:scores,
             statN:statScores.length, foundScored:scores.length - statScores.length,
-            pct: total ? Math.round(graded / total * 1000) / 10 : 0};
+            pct: (total - absent) ? Math.round(graded / (total - absent) * 1000) / 10 : 0,
+            attPct: total ? Math.round((total - absent) / total * 1000) / 10 : 0};
+  }
+  /* v3.0.0 — 96.3% 처럼 소수 한 자리까지만 (정수면 .0 은 생략) */
+  function evPctTxt(v){
+    var n = Math.round(Number(v || 0) * 10) / 10;
+    return String(n % 1 ? n.toFixed(1) : n) + "%";
   }
 
   function renderEval(){
@@ -10829,7 +10940,7 @@ body.app-locked{overflow:hidden}
     return groups.map(function(g){
       var open = !!evOpenSubj[g.subject];
       var tot = 0, done = 0;
-      g.list.forEach(function(r){ var t = evTotals(r); tot += t.total; done += t.graded; });
+      g.list.forEach(function(r){ var t = evTotals(r); tot += t.applied; done += t.graded; });
       var pct = tot ? Math.round(done / tot * 100) : 0;
       return '<div class="ev-acc' + (open ? " open" : "") + '">' +
         '<button type="button" class="ev-acc-head" data-evg="' + esc(g.subject) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
@@ -10844,31 +10955,29 @@ body.app-locked{overflow:hidden}
 
   function evCardHtml(r){
     var t = evTotals(r), perf = evIsPerf(r);
-    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? evDateLabel(r.date) : "—";
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? evDateLabel(r.date) : "날짜 없음";
     var l1 = '<span class="l1"><span class="ev-bdg ' + (perf ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
       '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span></span>';
+    /* v3.0.0 ③ — 마지막 줄은 단원·수행평가 둘 다 ‘실시일 · 응시율 · 채점현황’ */
+    var fullInfo = "응시 " + t.applied + "/" + t.total + "명" + (t.absent ? " · 미응시 " + t.absent + "명" : "") + " · 채점 " + t.graded + "/" + t.applied + "명";
+    var status = '<span class="l3" title="' + esc(fullInfo) + '"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 응시율 <b>' + evPctTxt(t.attPct) + '</b>' +
+        ' <span class="k">·</span> 채점 <b>' + t.graded + '/' + t.applied + '명</b></span>';
     var body;
     if(perf){
-      /* v2.9.0 ⑦ 수행평가는 줄바꿈 없는 3줄 카드 — [수행] 단원명 / 내용 / 방법·인원·등급비율 */
-      var pcts = EVAL_GRADES.map(function(G){
+      /* 수행평가 — [수행] 단원 / 평가 내용 / 평가 방법 / 단계별 인원 / 실시일·응시율·채점현황 */
+      var gc = EVAL_GRADES.map(function(G){
         var c = t.counts[G.k] || 0;
-        var pc = t.total ? Math.round(c / t.total * 100) : 0;
-        return '<i class="g-' + G.k + '">' + G.mark + ' ' + pc + '%</i>';
+        var pc = t.applied ? Math.round(c / t.applied * 100) : 0;
+        return '<i class="g-' + G.k + '" title="' + esc(G.label) + ' ' + c + '명 (' + pc + '%)">' + G.mark + ' ' + c + '명</i>';
       }).join("");
       body = '<span class="l2"><span class="k">내용</span> ' + esc(r.content || "—") + '</span>' +
-        '<span class="l3"><span class="k">' + esc(date) + '</span> <span class="k">·</span> ' +
-          esc(r.method || "—") + ' <span class="k">·</span> ' +
-          t.graded + '/' + t.total + '명 <span class="k">·</span><span class="gr">' + pcts + '</span></span>';
+        '<span class="l3"><span class="k">방법</span> ' + esc(r.method || "—") + '</span>' +
+        (t.graded ? '<span class="l4"><span class="k">단계</span><span class="gr">' + gc + '</span></span>' : '') +
+        status;
     } else {
-      /* ⑤ 단원평가는 등급 배지 없이 — 평균 점수(또는 개수)와 최다 구간만 */
-      body = '<span class="l2">' +
-        (t.avg != null ? '<b>평균 ' + (Math.round(t.avg * 10) / 10) + '점</b>'
-          : t.scores.length ? '<b>평균 -</b><span class="k"> · 기초만 채점돼 있어요</span>'
-          : '<b>' + t.graded + '/' + t.total + '명</b>') +
-        (t.mode ? ' <span class="k">·</span> 최다 구간 <b>' + esc(t.mode.label) + '(' + t.mode.n + '명)</b>' : '') +
-        '</span>' +
-        (evTierStats(r).any ? '<span class="l4">' + evTierLine(r) + '</span>' : '') +
-        '<span class="l3"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 채점 ' + t.graded + '/' + t.total + '명</span>';
+      /* 단원평가 — [단원] 단원명 / 단계별 인원(평균) / 실시일·응시율·채점현황 */
+      var tier = evTierLine(r);
+      body = (tier ? '<span class="l4">' + tier + '</span>' : '') + status;
     }
     return '<button type="button" class="ev-srow ev-3l' + (String(r.id) === String(evSelId) ? " on" : "") + '" data-evc="' + esc(String(r.id)) + '">' +
       l1 + body + '</button>';
@@ -10904,8 +11013,9 @@ body.app-locked{overflow:hidden}
     updateEvAnalysis(r);
     renderEvFilters(r);
     var rosters = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
-    if(evMissFilter === "miss") rosters = rosters.filter(function(st){ return !evDone(r, st.no); });
+    if(evMissFilter === "miss") rosters = rosters.filter(function(st){ return !evMissOf(r, st.no) && !evDone(r, st.no); });
     else if(evMissFilter === "retest") rosters = rosters.filter(function(st){ return evRetestOf(r, st.no); });
+    else if(evMissFilter === "absent") rosters = rosters.filter(function(st){ return evMissOf(r, st.no); });
     if($("#evRost")){
       $("#evRost").classList.toggle("is-perf", evIsPerf(r));
       $("#evRost").classList.toggle("is-unit", !evIsPerf(r));
@@ -10913,28 +11023,35 @@ body.app-locked{overflow:hidden}
         ? rosters.map(function(st){ return evRowHtml(r, st); }).join("")
         : '<div class="ev-miss-none">' + (evMissFilter === "miss" ? "🎉 미실시한 학생이 없어요 — 모두 채점했어요."
             : evMissFilter === "retest" ? "🔁 재시험 대상으로 표시한 학생이 없어요."
+            : evMissFilter === "absent" ? "🚫 미응시로 표시한 학생이 없어요."
             : "학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.") + '</div>';
     }
   }
 
-  /* 채점표 위 거르기 — 전체 / 미실시 N / 재시험 N (재시험은 수행평가에만) */
+  /* 채점표 위 거르기 — 전체 / 미실시 N / 미응시 N(단원) / 재시험 N(수행) */
   function renderEvFilters(r){
     if(!r || !$("#evFilters")) return;
-    var total = DB.students.length, miss = 0, ret = 0;
+    var total = DB.students.length, miss = 0, ret = 0, absent = 0;
     DB.students.forEach(function(st){
+      if(evMissOf(r, st.no)){ absent++; return; }
       if(!evDone(r, st.no)) miss++;
       if(evRetestOf(r, st.no)) ret++;
     });
-    if(!evIsPerf(r) && evMissFilter === "retest") evMissFilter = "all";
+    var perf = evIsPerf(r);
+    if(perf && evMissFilter === "retest") evMissFilter = "all";
+    if(perf && evMissFilter === "absent") evMissFilter = "all";
     if($("#evFAll")) $("#evFAll").textContent = total;
     if($("#evFMiss")) $("#evFMiss").textContent = miss;
     if($("#evFRetest")) $("#evFRetest").textContent = ret;
-    if($("#evFRetestChip")) $("#evFRetestChip").hidden = !evIsPerf(r);
-    if($("#evLegendRt")) $("#evLegendRt").hidden = !evIsPerf(r);
+    if($("#evFAbsent")) $("#evFAbsent").textContent = absent;
+    if($("#evFRetestChip")) $("#evFRetestChip").hidden = !perf;
+    if($("#evFAbsentChip")) $("#evFAbsentChip").hidden = perf;
+    if($("#evLegendRt")) $("#evLegendRt").hidden = !perf;
+    if($("#evLegendMs")) $("#evLegendMs").hidden = perf;
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
-    if($("#evLegendGrades")) $("#evLegendGrades").style.display = evIsPerf(r) ? "inline-flex" : "none";
-    if($("#evFillAll")) $("#evFillAll").hidden = !evIsPerf(r);
-    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = evIsPerf(r) ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 단계 · 점수";
+    if($("#evLegendGrades")) $("#evLegendGrades").style.display = perf ? "inline-flex" : "none";
+    if($("#evFillAll")) $("#evFillAll").hidden = !perf;
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 단계 · 미응시 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -10942,7 +11059,7 @@ body.app-locked{overflow:hidden}
     if(!r) return;
     var t = evTotals(r);
     if($("#evGraded")) $("#evGraded").textContent = t.graded;
-    if($("#evGradedOf")) $("#evGradedOf").textContent = "/" + t.total + "명";
+    if($("#evGradedOf")) $("#evGradedOf").textContent = "/" + t.applied + "명";
     if($("#evPct")) $("#evPct").textContent = t.pct + "%";
     if($("#evBar")) $("#evBar").style.width = Math.min(100, t.pct) + "%";
     /* v2.8.4 — 단원평가는 등급 분포(◎/○/△/✕ %) 배지를 쓰지 않고 점수 통계만 보여 줍니다.
@@ -10956,7 +11073,7 @@ body.app-locked{overflow:hidden}
       $("#evDist").hidden = !isPerfEval;
       $("#evDist").innerHTML = isPerfEval ? EVAL_GRADES.map(function(G){
         var c = t.counts[G.k] || 0;
-        var pc = t.total ? Math.round(c / t.total * 1000) / 10 : 0;
+        var pc = t.applied ? Math.round(c / t.applied * 1000) / 10 : 0;
         return '<span class="ev-dchip v-' + G.k + '"><b>' + G.mark + '</b> ' + G.label + ' <b>' + c + '</b><em>' + pc + '%</em></span>';
       }).join("") : "";
     }
@@ -10972,7 +11089,9 @@ body.app-locked{overflow:hidden}
             ? '<span class="ev-stat">평균<b>-</b></span><span class="ev-stat">기초만 채점되어 평균에서 뺐어요</span>'
             : ''))) +
         tierStat +
-        '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.total + '명</span>';
+        '<span class="ev-stat">응시<b>' + t.applied + '</b>/' + t.total + '명</span>' +
+        (t.absent ? '<span class="ev-stat">미응시<b>' + t.absent + '</b>명</span>' : '') +
+        '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.applied + '명</span>';
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
     if($("#evFillAll")) $("#evFillAll").hidden = !isPerfEval;
@@ -10980,8 +11099,8 @@ body.app-locked{overflow:hidden}
 
   function evRowHtml(r, st){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
-    var perf = evIsPerf(r), rt = evRetestOf(r, st.no), tier = evTierOf(r, st.no);
-    return '<div class="ev-row' + ((g || s != null || tier) ? " graded" : "") + (perf ? " has-rt" : " unit-only") + (rt ? " rt" : "") + '" data-row="' + st.no + '">' +
+    var perf = evIsPerf(r), rt = evRetestOf(r, st.no), tier = evTierOf(r, st.no), ms = evMissOf(r, st.no);
+    return '<div class="ev-row' + ((g || s != null || tier) && !ms ? " graded" : "") + (perf ? " has-rt" : " unit-only has-ms") + (rt ? " rt" : "") + (ms ? " ms" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
       /* v2.9.1 — diff: 단원평가는 이름 옆에 ‘기초·기본·심화’ 알약(다시 누르면 해제), 수행평가는 ◎○△✕ 그대로 */
@@ -10995,9 +11114,12 @@ body.app-locked{overflow:hidden}
             '" aria-pressed="' + on + '" title="' + T.label + (on ? " — 누르면 해제" : " 단계로 표시") + '" aria-label="' + esc(st.name + " " + T.label) + '">' + T.label + '</button>';
         }).join("") + '</span>') +
       (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
-        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
+        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>'
+        /* v3.0.0 ④ — 수행평가 재시험 자리에 단원평가는 ‘미응시’ */
+        : '<button type="button" class="ev-ms' + (ms ? " on" : "") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
+          '" title="' + (ms ? "미응시 — 누르면 해제" : "미응시로 표시 (평균·응시율에서 빼요)") + '" aria-label="' + esc(st.name + " 미응시") + '">🚫</button>') +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
-        (s == null ? "" : s) + '" placeholder="점" aria-label="' + esc(st.name) + ' 점수">' +
+        (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">' +
     '</div>';
   }
 
@@ -11025,6 +11147,28 @@ body.app-locked{overflow:hidden}
     else r.retest[no] = true;
     save();
     renderEval();
+  }
+  /* v3.0.0 ④ — 단원평가 미응시 토글 (결석 등으로 보지 않고 넘어간 학생)
+     · 미응시로 표시하면 그 학생의 등급·점수·단계를 비우고 평균·응시율에서 빼요
+     · 다시 누르면 해제되고, 점수·등급은 다시 적으면 돼요 */
+  function evToggleMiss(no){
+    var r = evalById(evSelId);
+    if(!r) return;
+    r.miss = r.miss || {};
+    var nm = stName(Number(no));
+    if(r.miss[no]){
+      delete r.miss[no];
+      save(); renderEval();
+      toast("✅ " + nm + " 미응시를 풀었어요 — 다시 점수를 적을 수 있어요");
+      return;
+    }
+    var had = !!((r.grades && r.grades[no] != null) || (r.scores && r.scores[no] != null) || (r.tiers && r.tiers[no]));
+    r.miss[no] = true;
+    if(r.grades) delete r.grades[no];
+    if(r.scores) delete r.scores[no];
+    if(r.tiers) delete r.tiers[no];
+    save(); renderEval();
+    toast("🚫 " + nm + " 미응시 — 평균·응시율에서 뺐어요" + (had ? " · 적어 둔 점수·등급·단계는 비웠어요" : ""));
   }
   /* v2.9.1 — 단원평가 학생별 단계(기초/기본/심화) 원터치 토글 · 다시 누르면 해제 */
   function evSetTier(no, k){
@@ -11062,7 +11206,7 @@ body.app-locked{overflow:hidden}
     save();
   }
   function evNextInput(cur, back){
-    var inputs = $$("#evRost .ev-sc");
+    var inputs = $$("#evRost .ev-sc").filter(function(el){ return !el.disabled; });
     var i = inputs.indexOf(cur);
     if(i < 0) return;
     var t = back ? inputs[i - 1] : inputs[i + 1];
@@ -11146,7 +11290,7 @@ body.app-locked{overflow:hidden}
       evSemesterEvals().forEach(function(r){
         if(kind === "retest"){
           if(evIsPerf(r) && evRetestOf(r, st.no)) items.push(r);
-        } else if(!evDone(r, st.no)) items.push(r);
+        } else if(!evMissOf(r, st.no) && !evDone(r, st.no)) items.push(r);
       });
       if(items.length) out.push({st:st, items:items});
     });
@@ -11205,12 +11349,18 @@ body.app-locked{overflow:hidden}
   function exportEvalCsv(){
     var r = evalById(evSelId);
     if(!r){ toast("평가를 먼저 골라 주세요."); return; }
-    var rows = [["학기","구분","과목","평가명","날짜","번호","이름","등급","점수","단계"].join(",")];
+    /* v3.0.0 ④ — 미응시 학생이 있을 때만 ‘미응시’ 칼럼을 마지막에 더해요 (평소 나이스 양식 그대로) */
+    var anyAbsent = DB.students.some(function(st){ return evMissOf(r, st.no); });
+    var head = ["학기","구분","과목","평가명","날짜","번호","이름","등급","점수","단계"];
+    if(anyAbsent) head.push("미응시");
+    var rows = [head.join(",")];
     DB.students.forEach(function(st){
       var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
       var gl = (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).label || "";
-      rows.push([evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
-        st.no, st.name, gl, (sc == null ? "" : sc), (evTierOf(r, st.no) ? (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "" : "")].map(csvCell).join(","));
+      var line = [evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
+        st.no, st.name, gl, (sc == null ? "" : sc), (evTierOf(r, st.no) ? (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "" : "")];
+      if(anyAbsent) line.push(evMissOf(r, st.no) ? "미응시" : "");
+      rows.push(line.map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a");
@@ -11239,51 +11389,126 @@ body.app-locked{overflow:hidden}
     for(var i = 0; i < cells.length; i++){ if(re.test(evhNorm(cells[i]))) return i; }
     return -1;
   }
-  /* 표 여러 개 중 수행평가 계획다운 표(단원·내용·방법 머리글)를 찾아 항목을 뽑습니다 */
+  /* ============================================================
+     v3.0.0 ② — 학교 수행평가 계획 양식의 다섯 칸
+     과목 / 단원명 / 평가 영역 / 평가 내용 / 평가 방법
+     ------------------------------------------------------------
+     · 한글 .hwpx 는 세로로 병합한 칸을 다음 줄에 내보내지 않아 칸 수가 모자랍니다.
+       그래서 줄마다 머리글과의 칸 수 차이를 보고 어느 칸부터 읽을지 맞춘 다음,
+       비어 있는 과목·단원명은 바로 앞 줄 값을 이어받습니다.
+     ============================================================ */
+  var EVH_COLS = [
+    {k:"subject", re:/^(과목|교과|교과목|과목명)$/},
+    {k:"unit",    re:/^(단원명|단원|대단원|소단원|제재|학습제재|주제)$/},
+    {k:"area",    re:/^(평가영역|영역|평가요소|요소|성취기준|평가기준|평가관점)$/},
+    {k:"content", re:/^(평가내용|내용|평가과제|과제|평가내용요소|수행과제)$/},
+    {k:"method",  re:/^(평가방법|방법|평가유형|유형|평가도구|도구)$/}
+  ];
+  function evhHeaderCols(row, prev){
+    row = row || []; prev = prev || [];
+    var col = {subject:-1, unit:-1, area:-1, content:-1, method:-1}, hit = 0, i, c, k;
+    for(i = 0; i < row.length; i++){
+      var t = evhNorm(row[i]) || evhNorm(prev[i]);
+      if(!t) continue;
+      for(c = 0; c < EVH_COLS.length; c++){
+        k = EVH_COLS[c].k;
+        if(col[k] >= 0) continue;
+        if(EVH_COLS[c].re.test(t)){ col[k] = i; hit++; break; }
+      }
+    }
+    /* 이름이 조금 다른 양식은 느슨하게 한 번 더 */
+    if(col.unit < 0){ i = evhFindCol(row, /(단원|제재)/); if(i >= 0){ col.unit = i; hit++; } }
+    if(col.area < 0){ i = evhFindCol(row, /(평가영역|영역)/); if(i >= 0 && i !== col.unit){ col.area = i; hit++; } }
+    if(col.content < 0){
+      i = evhFindCol(row, /(평가내용|내용|성취기준|평가기준)/);
+      if(i >= 0 && i !== col.unit && i !== col.area){ col.content = i; hit++; }
+    }
+    if(col.method < 0){
+      i = evhFindCol(row, /(평가방법|방법|유형|도구)/);
+      if(i >= 0 && i !== col.unit && i !== col.area && i !== col.content){ col.method = i; hit++; }
+    }
+    if(col.subject < 0){ i = evhFindCol(row, /^(과목|교과)/); if(i >= 0){ col.subject = i; hit++; } }
+    return {col:col, hit:hit};
+  }
+  function evhCell(cells, i){
+    if(i == null || i < 0 || i >= (cells || []).length) return "";
+    return String(cleanCell(cells[i]) || "").replace(/\s+/g, " ").trim();
+  }
+  /* 병합으로 칸이 모자란 줄 — 머리글 칸에 맞춰 읽기 시작 위치(offset)를 정합니다 */
+  function evhPickOffset(cells, col, H, last){
+    var idx = [col.subject, col.unit, col.area, col.content, col.method].filter(function(x){ return x >= 0; });
+    var need = idx.length ? Math.max.apply(null, idx) + 1 : H;
+    var len = cells.length;
+    if(len >= need) return 0;
+    var bestO = need - len, bestS = -1e18;
+    for(var o = need - len; o >= 0; o--){
+      var v = {subject:"", unit:"", area:"", content:"", method:""};
+      (function(off){
+        EVH_COLS.forEach(function(C){ v[C.k] = col[C.k] >= 0 ? evhCell(cells, col[C.k] - off) : ""; });
+      })(o);
+      var sc = 0;
+      if(v.content) sc += Math.min(6, v.content.length / 8);
+      if(v.method && /(관찰|발표|토의|토론|실기|산출물|포트폴리오|글쓰기|보고서|면담|자기평가|동료평가|체크리스트|지필|서술|논술|구술|작품|활동|기록)/.test(v.method)) sc += 3;
+      if(v.unit && /(단원|제재|주제|\d)/.test(v.unit)) sc += 2;
+      if(v.subject && (v.subject === last.subject || /(국어|수학|사회|과학|도덕|영어|음악|미술|체육|실과|바른|슬기|즐거운|창체)/.test(v.subject))) sc += 2;
+      if(v.area && v.area.length <= 24) sc += 1;
+      /* 점수가 같으면 왼쪽 칸이 병합된 경우(오른쪽부터 읽기)를 골라요 */
+      if(sc > bestS){ bestS = sc; bestO = o; }
+    }
+    return bestO;
+  }
+  /* 표 여러 개 중 수행평가 계획다운 표를 찾아 항목을 뽑습니다 */
   function evhParseTables(tables){
     var out = [], seen = {};
     (tables || []).forEach(function(tb){
       var rows = (tb && tb.rows) || [];
       if(rows.length < 2) return;
-      var hIdx = -1, col = {u:-1, c:-1, m:-1, basis:-1};
-      for(var i = 0; i < Math.min(6, rows.length); i++){
-        var r = rows[i] || [];
-        var u = evhFindCol(r, /^(단원|영역|제재|주제|대단원|소단원)/);
-        var c = evhFindCol(r, /(평가내용|평가요소|내용|평가기준)/);
-        var m = evhFindCol(r, /(평가방법|방법|평가유형|유형)/);
-        if(u >= 0 && (c >= 0 || m >= 0)){ hIdx = i; col = {u:u, c:c, m:m}; break; }
+      var best = null, i;
+      for(i = 0; i < Math.min(8, rows.length); i++){
+        var got = evhHeaderCols(rows[i] || [], i > 0 ? rows[i - 1] : null);
+        if(!best || got.hit > best.hit) best = {i:i, col:got.col, hit:got.hit};
       }
-      var start = hIdx >= 0 ? hIdx + 1 : 0;
-      for(var k = start; k < rows.length; k++){
+      var hIdx = -1, col = null, H = 0;
+      if(best && best.hit >= 2 && (best.col.content >= 0 || best.col.unit >= 0 || best.col.area >= 0)){
+        hIdx = best.i; col = best.col;
+        var idx = [col.subject, col.unit, col.area, col.content, col.method].filter(function(x){ return x >= 0; });
+        H = Math.max.apply(null, idx) + 1;
+      }
+      var last = {subject:"", unit:""};
+      for(var k = hIdx >= 0 ? hIdx + 1 : 0; k < rows.length; k++){
         var cells = rows[k] || [];
         if(!cells.length) continue;
-        var unit = col.u >= 0 ? cleanCell(cells[col.u]) : "";
-        var content = col.c >= 0 ? cleanCell(cells[col.c]) : "";
-        var method = col.m >= 0 ? cleanCell(cells[col.m]) : "";
-        if(hIdx < 0){
-          /* 머리글이 없으면 — 단원이 든 칸·긴 글(내용)·짧은 방법 낱말로 추정 */
-          var all = cells.map(cleanCell);
-          unit = all.filter(function(x){ return /단원|영역|제재/.test(x); })[0] || "";
-          method = all.filter(function(x){ return /^(관찰|발표|토의|토론|실기|산출물|포트폴리오|글쓰기|보고서|면담|자기평가|동료평가|체크리스트)$/.test(x); })[0] || "";
+        var v = {subject:"", unit:"", area:"", content:"", method:""};
+        if(hIdx >= 0){
+          var off = evhPickOffset(cells, col, H, last);
+          EVH_COLS.forEach(function(C){ v[C.k] = col[C.k] >= 0 ? evhCell(cells, col[C.k] - off) : ""; });
+          /* 병합 칸 — 빈 과목·단원명은 바로 앞 줄에서 이어받아요 */
+          if(!v.subject) v.subject = last.subject; else last.subject = v.subject;
+          if(!v.unit) v.unit = last.unit; else last.unit = v.unit;
+        } else {
+          /* 머리글이 없으면 — 예전처럼 글자 모양으로 추정 */
+          var all = cells.map(function(x){ return String(cleanCell(x) || "").replace(/\s+/g, " ").trim(); });
+          v.unit = all.filter(function(x){ return /단원|영역|제재/.test(x); })[0] || "";
+          v.method = all.filter(function(x){ return /^(관찰|발표|토의|토론|실기|산출물|포트폴리오|글쓰기|보고서|면담|자기평가|동료평가|체크리스트)$/.test(x); })[0] || "";
           var longest = all.slice().sort(function(a, b){ return b.length - a.length; })[0] || "";
-          content = longest !== unit && longest !== method ? longest : "";
+          v.content = longest !== v.unit && longest !== v.method ? longest : "";
         }
-        unit = String(unit || "").replace(/\s+/g, " ").trim();
-        content = String(content || "").replace(/\s+/g, " ").trim();
-        method = String(method || "").replace(/\s+/g, " ").trim();
-        if(!unit || !content) continue;
-        if(/^(단원|영역|내용|방법|평가내용|평가방법|구분|순서|번호)$/.test(evhNorm(unit))) continue;
-        if(content.length < 4) continue;
-        var title = unit;
-        if(!/단원/.test(title) && /^\d+/.test(title)) title = title + "단원";
-        var key = evhNorm(title + "|" + content);
-        if(seen[key]) continue;
-        seen[key] = 1;
-        out.push({title:title, content:content, method:method});
+        Object.keys(v).forEach(function(key){ v[key] = String(v[key] || "").replace(/\s+/g, " ").trim(); });
+        var title = v.unit || v.area;
+        var content = v.content;
+        if(!title || !content || content.length < 2) continue;
+        if(/^(단원|단원명|영역|평가영역|내용|평가내용|방법|평가방법|과목|구분|순서|번호)$/.test(evhNorm(title))) continue;
+        if(/^(내용|평가내용|방법|평가방법)$/.test(evhNorm(content))) continue;
+        if(!/단원/.test(title) && /^\d+$/.test(title)) title = title + "단원";
+        var dupKey = evhNorm(title + "|" + content);
+        if(seen[dupKey]) continue;
+        seen[dupKey] = 1;
+        out.push({title:title, unit:v.unit, area:v.area, content:content, method:v.method, subject:v.subject});
       }
     });
     return out.slice(0, 40);
   }
+
   function evhRenderFiles(){
     var files = evHwpx.files || [];
     if($("#evHwpxFiles")){
@@ -11303,9 +11528,9 @@ body.app-locked{overflow:hidden}
       host.innerHTML = items.map(function(it, i){
         var on = !!evHwpx.sel[i];
         return '<label class="ev-hx-row' + (on ? " on" : "") + '"><input type="checkbox" data-evhs="' + i + '"' + (on ? " checked" : "") + '>' +
-          '<span class="tx"><span class="t1">[수행] ' + esc(it.title) + '</span>' +
+          '<span class="tx"><span class="t1">[수행] ' + (it.subject ? esc(it.subject) + ' · ' : '') + esc(it.title) + '</span>' +
           '<span class="t2">내용: ' + esc(it.content) + '</span>' +
-          '<span class="t3">방법: ' + esc(it.method || "—") + '</span></span></label>';
+          '<span class="t3">방법: ' + esc(it.method || "—") + (it.area ? ' · 영역: ' + esc(it.area) : '') + '</span></span></label>';
       }).join("");
     }
     var n = Object.keys(evHwpx.sel).filter(function(k){ return evHwpx.sel[k]; }).length;
@@ -11345,7 +11570,12 @@ body.app-locked{overflow:hidden}
     evHwpx.items = items;
     evHwpx.sel = {};
     items.forEach(function(_, i){ evHwpx.sel[i] = true; });
-    evhStatus(items.length ? "표에서 <b>" + items.length + "개</b>를 찾았어요 · 등록할 항목을 골라 주세요" : "새로 추가할 수행평가 항목이 없어요");
+    var subsSeen = {};
+    items.forEach(function(it){ if(it.subject) subsSeen[it.subject] = 1; });
+    var subTxt = Object.keys(subsSeen).length ? ' · 과목 ' + Object.keys(subsSeen).slice(0, 5).map(function(x){ return '<b>' + esc(x) + '</b>'; }).join(' · ') : '';
+    evhStatus(items.length
+      ? "표에서 <b>" + items.length + "개</b>를 찾았어요" + subTxt + " · 등록할 항목을 골라 주세요"
+      : "새로 추가할 수행평가 항목이 없어요 · 표에 <b>과목 · 단원명 · 평가 영역 · 평가 내용 · 평가 방법</b> 칸이 있는지 확인해 주세요");
     evhRenderList();
   }
   function evhListFiles(){
@@ -11398,17 +11628,42 @@ body.app-locked{overflow:hidden}
     openModal("#evHwpxModal");
     evhListFiles();
   }
+  /* 표에서 읽은 과목을 앱의 과목 목록에 맞춰 줍니다 — ‘국어(6-2)’ → ‘국어’ */
+  function evhSubjKey(s){
+    var t = evhNorm(String(s || "").replace(/\([^)]*\)/g, ""));
+    return t.replace(/과$/, "");
+  }
+  function evhMatchSubject(raw, subs){
+    var t = evhSubjKey(raw);
+    if(!t) return "";
+    var hit = "";
+    (subs || []).forEach(function(s){
+      var n = evhSubjKey(s);
+      if(!n) return;
+      if(n === t && !hit) hit = s;
+    });
+    if(!hit) (subs || []).forEach(function(s){
+      var n = evhSubjKey(s);
+      if(!n || hit) return;
+      if(t.indexOf(n) === 0 || n.indexOf(t) === 0) hit = s;
+    });
+    return hit || String(raw).trim();
+  }
   function addEvHwpx(){
     var items = evHwpx.items || [];
-    var subj = String(($("#evHwpxSubj") && $("#evHwpxSubj").value) || "");
-    var added = 0;
+    var fallback = String(($("#evHwpxSubj") && $("#evHwpxSubj").value) || "");
+    var subs = evalSubjects();
+    var added = 0, subjUsed = {};
     items.forEach(function(it, i){
       if(!evHwpx.sel[i]) return;
+      /* v3.0.0 ② — 표에서 읽은 과목을 그대로 (없을 때만 화면에서 고른 과목) */
+      var subj = it.subject ? evhMatchSubject(it.subject, subs) : fallback;
       evals().push({
         id:"ev" + Date.now() + i, sem:evSem, type:"perf", subject:subj, title:it.title,
-        content:it.content, method:it.method || "", date:TODAY_ISO,
+        content:it.content, method:it.method || "", area:it.area || "", date:TODAY_ISO,
         grades:{}, scores:{}, madeAt:Date.now(), src:(evHwpx.file && evHwpx.file.name) || ""
       });
+      if(subj) subjUsed[subj] = 1;
       added++;
     });
     if(!added){ toast("등록할 항목을 먼저 골라 주세요."); return; }
@@ -11416,7 +11671,8 @@ body.app-locked{overflow:hidden}
     save();
     closeModal("#evHwpxModal");
     renderEval();
-    toast("📄 수행평가 " + added + "개를 .hwpx에서 만들었어요");
+    var names = Object.keys(subjUsed);
+    toast("📄 수행평가 " + added + "개를 .hwpx에서 만들었어요" + (names.length ? " · " + names.slice(0, 4).join(" · ") : ""));
   }
 
   /* ============================================================
@@ -14011,14 +14267,20 @@ body.app-locked{overflow:hidden}
         : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
           "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>" +
           (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : "");
+      /* v3.0.0 ③④ — 응시율·채점현황을 적고, 미응시 학생이 있으면 칸을 하나 더 둡니다 */
+      sub += "<p class=\"ln\"><b>응시</b> 응시율 " + evPctTxt(t.attPct) + " · 채점 " + t.graded + "/" + t.applied + "명" +
+        (t.absent ? " · 미응시 " + t.absent + "명" : "") + "</p>";
+      var anyAbs = stuList.some(function(st){ return evMissOf(r, st.no); });
       function evTable(list){
-        return "<table class=\"g ev\"><thead><tr><th>번호</th><th>이름</th>" + (perf ? "<th>등급</th>" : "<th>단계</th>") + "<th>점수</th></tr></thead><tbody>" +
+        return "<table class=\"g ev\"><thead><tr><th>번호</th><th>이름</th>" + (perf ? "<th>등급</th>" : "<th>단계</th>") + (anyAbs ? "<th>미응시</th>" : "") + "<th>점수</th></tr></thead><tbody>" +
           list.map(function(st){
             var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
             var gLabel = g ? (((EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark) || "") : "";
             var tLabel = (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "";
-            return "<tr" + dS(st.no + " " + st.name + " " + gLabel + " " + tLabel + " " + (sc == null ? "" : sc)) + "><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
+            var ab = evMissOf(r, st.no);
+            return "<tr" + dS(st.no + " " + st.name + " " + gLabel + " " + tLabel + " " + (sc == null ? "" : sc) + (ab ? " 미응시" : "")) + "><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
               (perf ? "<td>" + E(gLabel) + "</td>" : "<td>" + E(tLabel) + "</td>") +
+              (anyAbs ? "<td class=\"c\">" + (ab ? "🚫" : "") + "</td>" : "") +
               "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
           }).join("") + "</tbody></table>";
       }
@@ -15251,6 +15513,8 @@ body.app-locked{overflow:hidden}
       $("#evRost").addEventListener("click", function(e){
         var rt = e.target.closest("[data-rt]");
         if(rt){ evToggleRetest(Number(rt.dataset.rt)); return; }
+        var ms = e.target.closest("[data-ms]");
+        if(ms){ evToggleMiss(Number(ms.dataset.ms)); return; }
         var tb = e.target.closest("[data-t]");
         if(tb){ evSetTier(Number(tb.dataset.no), tb.dataset.t); return; }
         var b = e.target.closest("[data-g]"); if(!b) return;
@@ -16488,6 +16752,7 @@ body.app-locked{overflow:hidden}
       evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); },
       records:records, renderRecord:renderRecord, openRecord:function(){ showView("record"); },
       openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups,
+      evTotals:evTotals, evToggleMiss:evToggleMiss, evhParseTables:evhParseTables, evhUseTables:evhUseTables,
       exportArchive:exportArchiveHtml
     };
   }
@@ -16830,6 +17095,7 @@ body.app-locked{overflow:hidden}
 
   /* ---------------- ⑮ 교실형 스마트 자리배치 ---------------- */
   var seatPending = null, seatSel = -1, seatGroupPick = null, seatSnap = true, seatStudentView = false;
+  var seatCardPick = null;   /* v3.0.0 — 이름 카드 트레이에서 집어 든 학생 번호 */
 
   /* v2.12.0 — 2026 현재 자리 (사진으로 받은 1~6모둠 27명 배치)
      칠판이 위(row 0) · 모둠 번호와 모둠 안 번호(n)를 그대로 살렸습니다.
@@ -16882,7 +17148,7 @@ body.app-locked{overflow:hidden}
     }
     S.cur.mode = cur.mode || "free";
     S.cur.desks = clone(cur.desks);
-    seatPending = null; seatSel = -1;
+    seatPending = null; seatSel = -1; seatCardPick = null;
     save();
     renderSeating();
     toast("🪑 현재 자리로 돌아왔어요" + (cur.at ? " · " + seatWhenLabel(cur.at) + " 저장" : ""));
@@ -16971,14 +17237,16 @@ body.app-locked{overflow:hidden}
     if($("#seatCycleChip")) $("#seatCycleChip").textContent = "이전 짝 " + (Object.keys(S.past).length + Object.keys(S.pastG).length) + "쌍";
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
-    if(DB.students.length && (!desks.length || !desks.some(function(d){ return d && d.no != null; }))){
-      /* v2.12.0 — 예시 자리 대신 실제 우리 반 현재 자리(1~6모둠 27명)를 깔아 둡니다 */
+    /* v3.0.0 — 예시 자리는 명단이 늦게 들어온 기기에서 ‘첫 한 번’만 깔아 둡니다.
+       🧹 이름 비우기로 비운 자리를 다시 열 때 이름이 되살아나지 않게, 책상이 아예 없을 때만요. */
+    if(DB.students.length && !desks.length){
       seatPending = seatLayoutDesks();
       desks = seatPending;
     }
     if(!desks.length){
       host.innerHTML = '<div class="ssm-empty">학생 명단이 비어 있어요.<br>학생기초자료에 학생을 먼저 넣어 주세요.</div>';
       renderSeatStatus(S);
+      renderSeatTray(S, desks, mode);
       return;
     }
     if(mode === "free"){ host.innerHTML = seatFreeHtml(desks, S); seatFreeScale(); }
@@ -16993,6 +17261,7 @@ body.app-locked{overflow:hidden}
     if(mode === "free" && seatStudentView) seatFreeScale();
     bindSeatDrag();
     renderSeatStatus(S);
+    renderSeatTray(S, desks, mode);
   }
   function seatGroupIdx(i, n, gn){
     /* 인원을 모둠 수로 고르게: 27명·6모둠 → 5·5·5·4·4·4 */
@@ -17051,9 +17320,10 @@ body.app-locked{overflow:hidden}
     function fx(x){ return flip ? (640 - (x + 84)) : x; }
     function fy(y){ return flip ? (420 - (y + 38)) : y; }
     /* v2.12.0 — 모둠 자리에는 사진처럼 점선 테두리와 ①모둠 이름표를 그려 둡니다 */
+    /* v3.0.0 — 모둔 표시는 이름이 없는 빈 책상도 함께 세어 ‘N자리’로 적습니다 */
     var gb = {};
     desks.forEach(function(d){
-      if(d.g == null || d.no == null) return;
+      if(d.g == null) return;
       var b = gb[d.g] = gb[d.g] || {items:[], n:0};
       b.items.push({x:fx(d.x == null ? 14 : d.x), y:fy(d.y == null ? 10 : d.y)});
       b.n++;
@@ -17081,7 +17351,7 @@ body.app-locked{overflow:hidden}
       html += '<div class="seat-gbox" data-g="' + g + '" style="left:' + (b.x - px) + 'px;top:' + (b.y - pt) + 'px;' +
         'width:' + (b.x2 - b.x + px * 2) + 'px;height:' + (b.y2 - b.y + pt + pb) + 'px;' +
         '--gc:' + SEAT_GROUP_COLORS[(g - 1) % 6] + ';--gt:' + SEAT_GROUP_TINTS[(g - 1) % 6] + ';--gci:' + SEAT_GROUP_INKS[(g - 1) % 6] + '">' +
-        '<span class="gtag">' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + b.n + '명</span></span></div>';
+        '<span class="gtag">' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + b.n + '자리</span></span></div>';
     });
     desks.forEach(function(d, i){
       if(d.x == null || d.y == null){
@@ -17090,9 +17360,10 @@ body.app-locked{overflow:hidden}
       d.x = Math.max(0, Math.min(640 - 84, d.x));
       d.y = Math.max(0, Math.min(420 - 38, d.y));
       var L = seatDeskLabel(d, S);
-      var cls = "seat-desk" + (seatSel === i ? " sel" : "");
-      html += '<div class="' + cls + '" data-idx="' + i + '" style="left:' + fx(d.x) + 'px;top:' + fy(d.y) + 'px' + (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
-        (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
+      var cls = "seat-desk" + (seatSel === i ? " sel" : "") + (d.no == null ? " blank" : "") + (d.no == null && seatCardPick != null ? " drop" : "");
+      html += '<div class="' + cls + '" data-idx="' + i + '"' + (d.no == null ? ' data-blank="1"' : '') + ' style="left:' + fx(d.x) + 'px;top:' + fy(d.y) + 'px' + (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
+        (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"'
+          : ' title="' + esc("빈 책상" + (d.g != null ? " · " + d.g + "모둠" + (d.n != null ? " " + d.n + "번" : "") : "") + (seatCardPick != null ? " — 누르면 여기에 앉혀요" : "")) + '"') + '>' +
         (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
         '<span class="nm">' + esc(L.nm) + '</span>' +
         (d.no != null && S.fixed.indexOf(Number(d.no)) >= 0 ? '<span class="pin">📌</span>' : '') +
@@ -17112,7 +17383,8 @@ body.app-locked{overflow:hidden}
     /* v2.12.0 — 좁은 화면에서도 빈 바닥이 남지 않게 판 높이에 맞춰 장면 높이를 줄여요 */
     var scene = plan.closest ? plan.closest(".seat-scene") : null;
     if(scene){
-      var topOff = seatStudentView ? 20 : 104, botOff = seatStudentView ? 110 : 28;
+      /* v3.0.0 — 좁은 화면에서는 판이 위로 올라와서(top 값이 작아서) 그 값을 그대로 씁니다 */
+      var topOff = seatStudentView ? 20 : (plan.offsetTop || 104), botOff = seatStudentView ? 110 : 28;
       scene.style.height = Math.round(420 * sc + topOff + botOff) + "px";
     }
     return sc;
@@ -17196,17 +17468,210 @@ body.app-locked{overflow:hidden}
       desks = nos.map(function(no){ return {no:no}; });
     }
     S.cur.desks = desks;
-    seatPending = null; seatSel = -1;
+    seatPending = null; seatSel = -1; seatCardPick = null;
     save();
     renderSeating();
   }
   function seatDirty(){ if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending; }
+
+  /* ============================================================
+     v3.0.0 ⑥ 빈 책상 + 이름 카드로 직접 배치
+     ------------------------------------------------------------
+     · 🧹 이름 비우기 : 모둠·번호·자리는 그대로, 앉힌 이름만 모두 뺍니다
+     · 이름 카드 트레이 : 자리가 없는 학생을 카드로 보여 주고, 카드를 누른 뒤
+       빈 책상을 누르면 그 자리에 앉힙니다
+     · 책상 두 개를 차례로 누르면 서로 바뀌고(한 칸이 비었으면 옮기기),
+       골라 둔 책상은 ↩️ 이 책상 이름 빼기로 카드로 되돌립니다
+     ============================================================ */
+  function seatEnsurePending(){
+    if(!seatPending || !Array.isArray(seatPending)) seatPending = JSON.parse(JSON.stringify(seatCurrentDesks()));
+    return seatPending;
+  }
+  function seatClearNames(){
+    var S = seating();
+    var desks = seatCurrentDesks() || [];
+    var n = desks.filter(function(d){ return d && d.no != null; }).length;
+    if(!n){ toast("이미 빈 책상만 있어요 · 이름 카드로 앉혀 주세요"); return; }
+    askConfirm("이름 비우기", "앉힌 이름 " + n + "명을 모두 빼고 빈 책상으로 되돌립니다. 모둠·번호·책상 위치는 그대로예요.", function(){
+      seatEnsurePending().forEach(function(d){ if(d) d.no = null; });
+      seatSel = -1; seatCardPick = null;
+      renderSeating();
+      seatDirty();
+      toast("🧹 이름을 비웠어요 · 빈 책상 " + seatPending.length + "곳 · 이름 카드 " + DB.students.length + "장");
+    }, "이름 비우기");
+  }
+  function seatUnseatAt(idx){
+    if(!seatPending || !seatPending[idx]){ toast("먼저 이름을 뺄 책상을 눌러 주세요."); return; }
+    var d = seatPending[idx];
+    if(d.no == null){ seatSel = -1; renderSeating(); return; }
+    var nm = stName(Number(d.no));
+    d.no = null;
+    seatSel = -1;
+    renderSeating();
+    seatDirty();
+    toast("↩️ " + nm + " 이름을 카드로 뺐어요");
+  }
+  function seatPickCard(no){
+    var v = Number(no);
+    if(!isFinite(v)) return;
+    seatCardPick = (Number(seatCardPick) === v) ? null : v;
+    renderSeating();
+    if(seatCardPick != null){
+      var empty = (seatCurrentDesks() || []).filter(function(d){ return d && d.no == null; }).length;
+      toast(empty ? ("🧑‍🎓 " + stName(v) + " 카드를 집었어요 · 빈 책상을 눌러 주세요")
+                  : ("🧑‍🎓 " + stName(v) + " 카드를 집었어요 · 빈 책상이 없어요. ＋ 책상 놓기로 자리를 먼저 놓아 주세요"));
+    }
+  }
+  function seatTapDesk(idx){
+    var D = seatPending || seatCurrentDesks();
+    var d = D && D[idx];
+    if(!d) return;
+    if(seatGroupPick){ d.g = seatGroupPick; return; }      /* 🧩 모둠 묶기 중이면 그 동작이 먼저 */
+    if(seatCardPick != null){
+      /* 이름 카드를 집어 둔 상태 — 이 책상에 앉혀요 (앉아 있던 학생은 카드로) */
+      var pick = Number(seatCardPick); seatCardPick = null;
+      seatEnsurePending();
+      var dd = seatPending[idx];
+      if(!dd) return;
+      seatPending.forEach(function(x, i){ if(x && i !== idx && Number(x.no) === pick) x.no = null; });
+      var ejected = dd.no;
+      dd.no = pick;
+      seatSel = -1;
+      renderSeating();
+      toast(ejected != null && Number(ejected) !== pick
+        ? ("🔀 " + stName(pick) + " 을(를) 앉히고 " + stName(Number(ejected)) + " 은(는) 카드로 뺐어요")
+        : ("🪑 " + stName(pick) + " 을(를) " + (dd.g != null ? dd.g + "모둠" : "이 자리") + "에 앉혔어요"));
+      seatDirty();
+      return;
+    }
+    if(seatSel >= 0 && seatSel !== idx){                 /* 책상 둘을 차례로 — 자리 맞바꾸기 / 빈 자리로 옮기기 */
+      seatEnsurePending();
+      var a = seatPending[seatSel], b = seatPending[idx];
+      if(a && b){
+        var t = a.no; a.no = b.no; b.no = t;
+        var both = (a.no != null && b.no != null);
+        var moved = !!(a.no != null || b.no != null);
+        seatSel = -1;
+        renderSeating();
+        if(moved) toast(both ? "🔀 두 자리를 바꿨어요" : "🪑 자리를 옮겼어요");
+        seatDirty();
+        return;
+      }
+    }
+    if(seatSel === idx){
+      /* 같은 책상을 한 번 더 — 앉은 책상이면 이름을 카드로 되돌렸어요 */
+      var same = seatEnsurePending()[idx];
+      if(same && same.no != null){ seatUnseatAt(idx); return; }
+      seatSel = -1;
+      return;
+    }
+    seatSel = idx;
+  }
+  function renderSeatTray(S, desks, mode){
+    var tray = $("#seatTray");
+    if(!tray) return;
+    desks = desks || seatCurrentDesks() || [];
+    var show = (mode === "free") && DB.students.length > 0 && !seatStudentView;   /* 학생들 보여 줄 땐 이름 카드 감춤 */
+    tray.hidden = !show;
+    if($("#seatWorkspace")) $("#seatWorkspace").classList.toggle("has-tray", show);
+    if(!show) return;
+    var placed = {};
+    desks.forEach(function(d){ if(d && d.no != null) placed[Number(d.no)] = 1; });
+    var left = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).filter(function(st){ return !placed[st.no]; });
+    if($("#seatTrayN")){
+      $("#seatTrayN").textContent = String(left.length);
+      var cap = $("#seatTrayN").parentNode;
+      if(cap) cap.classList.toggle("none", !left.length);
+    }
+    var grid = $("#seatTrayGrid");
+    if(grid){
+      grid.innerHTML = left.length ? left.map(function(st){
+        var on = Number(seatCardPick) === st.no;
+        return '<button type="button" class="namecard' + (on ? " picked" : "") + '" data-card="' + st.no + '" aria-pressed="' + on +
+          '" title="' + esc(st.no + "번 " + st.name + (on ? " — 다시 누르면 놓아요" : " — 누른 뒤 빈 책상을 누르면 앉아요")) + '">' +
+          esc(st.name) + '</button>';
+      }).join("") : '<div class="tray-none">모두 자리에 앉았어요 🎉<br>🧹 이름 비우기로 다시 배치할 수 있어요</div>';
+      grid.classList.toggle("is-long", left.length > 12);
+    }
+    var groups = {}, filled = 0, emptyN = 0;
+    desks.forEach(function(d){ if(!d) return; if(d.g != null) groups[d.g] = 1; if(d.no == null) emptyN++; else filled++; });
+    if($("#seatTrayFoot")){
+      $("#seatTrayFoot").innerHTML =
+        '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span>' +
+        '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") +
+          '<b>' + filled + '</b>/' + desks.length + ' 앉음 · 빈 책상 <b>' + emptyN + '</b></span>' +
+        '<span class="foot-rec">🎲 새 자리 추천은 빈 책상만 채워요</span>';
+    }
+  }
+  /* ＋ 책상 놓기 — 이제는 이름 없이 빈 책상만 놓습니다 */
+  function seatFreeSpot(){
+    var list = seatPending || [];
+    for(var y = 10; y <= 420 - 38; y += 44){
+      for(var x = 10; x <= 640 - 84; x += 90){
+        var hit = list.some(function(d){ return d && d.x != null && Math.abs(d.x - x) < 84 && Math.abs(d.y - y) < 38; });
+        if(!hit) return {x:x, y:y};
+      }
+    }
+    return {x:10, y:412 - 38};
+  }
+  /* 🎲 새 자리 추천(자유배치) — 빈 책상만 채우고 이미 앉은 학생은 그대로 */
+  function seatShuffleFree(S){
+    var desks = JSON.parse(JSON.stringify(seatCurrentDesks() || []));
+    if(!desks.length){ toast("책상을 먼저 놓아 주세요 · ＋ 책상 놓기"); return; }
+    var seated = {};
+    desks.forEach(function(d){ if(d && d.no != null) seated[Number(d.no)] = 1; });
+    var emptyIdx = [];
+    desks.forEach(function(d, i){ if(d && d.no == null) emptyIdx.push(i); });
+    if(!emptyIdx.length){
+      toast("빈 책상이 없어요 · 🧹 이름 비우기로 이름을 뺀 뒤 다시 눌러 주세요");
+      return;
+    }
+    var pool = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).filter(function(st){ return !seated[st.no]; });
+    if(!pool.length){ toast("앉힐 학생이 남아 있지 않아요 · 빈 책상 " + emptyIdx.length + "곳"); return; }
+    /* 위에서 아래로, 왼쪽에서 오른쪽으로 채워요 */
+    emptyIdx.sort(function(a, b){
+      return (Number(desks[a].y) || 0) - (Number(desks[b].y) || 0) || (Number(desks[a].x) || 0) - (Number(desks[b].x) || 0);
+    });
+    var filled = 0;
+    emptyIdx.forEach(function(idx){
+      if(!pool.length) return;
+      var desk = desks[idx], best = null, bestScore = -1e18;
+      pool.forEach(function(st){
+        var sc = 0;
+        desks.forEach(function(o){
+          if(o === desk || !o || o.no == null) return;
+          var sameG = (desk.g != null && o.g === desk.g);
+          var near = Math.abs((Number(desk.x) || 0) - (Number(o.x) || 0)) <= 95 &&
+                     Math.abs((Number(desk.y) || 0) - (Number(o.y) || 0)) <= 85;
+          if(!sameG && !near) return;
+          var other = byNo(Number(o.no));
+          if(!other) return;
+          sc += seatScore(S, st, other) + (sameG ? 30 : 0);
+        });
+        sc += Math.random() * 2;   /* 같은 점수면 매번 같은 순서가 되지 않게 */
+        if(sc > bestScore){ bestScore = sc; best = st; }
+      });
+      if(!best) best = pool[0];
+      desk.no = best.no;
+      pool.splice(pool.indexOf(best), 1);
+      filled++;
+    });
+    seatPending = desks;
+    seatSel = -1; seatCardPick = null;
+    renderSeating();
+    var st = seatStats(S);
+    var pct = st.total ? Math.round(st.fresh / st.total * 100) : 0;
+    toast("🎲 빈 책상 " + filled + "곳을 채웠어요" + (pool.length ? " · " + pool.length + "명은 앉을 책상이 모자라요" : " · 새 짝 " + pct + "%") + " · 💾 저장을 눌러 두세요");
+    seatDirty();
+  }
 
   function seatShuffle(){
     var S = seating();
     var sts = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
     if(sts.length < 2){ toast("학생 명단이 비어 있어요."); return; }
     var mode = S.cur.mode || "pair";
+    /* v3.0.0 — 자유배치는 ‘빈 책상만’ 채웁니다 (이미 앉힌 학생·📌 고정석은 그 자리 그대로) */
+    if(mode === "free"){ seatShuffleFree(S); return; }
     var prev = {};
     seatCurrentDesks().forEach(function(d, i){ if(d && d.no != null){ prev[d.no] = {i:i, col:i % 2}; } });
     var assignedNo = {};
@@ -17288,23 +17753,7 @@ body.app-locked{overflow:hidden}
         if(!slots[q]) slots[q] = {no:pool.shift().no};
       }
       var orderedNos = slots.filter(Boolean).map(function(s){ return s.no; });
-      if(mode === "free"){
-        /* v2.12.0 — 자유배치는 지금 책상 자리(모둠·위치)는 그대로 두고 학생만 새로 앉혀요 */
-        var spots = seatCurrentDesks().slice().sort(function(a, b){
-          return (Number(a.y) || 0) - (Number(b.y) || 0) || (Number(a.x) || 0) - (Number(b.x) || 0);
-        });
-        var usedNo = {}, qi = 0;
-        seatPending = spots.map(function(d){
-          var no = null;
-          while(qi < orderedNos.length && usedNo[orderedNos[qi]]) qi++;
-          if(qi < orderedNos.length){ no = orderedNos[qi]; usedNo[no] = 1; qi++; }
-          return {no:no, x:d.x, y:d.y, g:d.g, n:d.n};
-        });
-        var left = orderedNos.filter(function(no){ return !usedNo[no]; });
-        left.forEach(function(no, i){ seatPending.push({no:no, x:14 + (i % 5) * 122, y:340}); });
-      } else {
-        seatPending = orderedNos.map(function(no){ return {no:no}; });
-      }
+      seatPending = orderedNos.map(function(no){ return {no:no}; });
     }
     seatSel = -1;
     renderSeating();
@@ -17432,9 +17881,8 @@ body.app-locked{overflow:hidden}
       }
       if(cancelled && !moved) return;   /* 끌지도 않았는데 브라우저가 끊은 경우는 그냥 둡니다 */
       if(!moved){
-        /* 끌지 않고 눌렀을 때 — 책상 고르기 · 모둠 묶기 */
-        seatSel = (seatSel === idx ? -1 : idx);
-        if(seatGroupPick && seatPending && seatPending[idx]){ seatPending[idx].g = seatGroupPick; }
+        /* 끌지 않고 눌렀을 때 — 책상 고르기 · 모둠 묶기 · 이름 카드 앉히기 · 자리 바꾸기 */
+        seatTapDesk(idx);
       } else {
         seatSel = idx;
       }
@@ -17449,16 +17897,14 @@ body.app-locked{overflow:hidden}
   }
 
   function seatAddDesk(){
-    var S = seating();
-    if(!seatPending) seatPending = JSON.parse(JSON.stringify(S.cur.desks));
-    var placed = {};
-    seatPending.forEach(function(d){ if(d.no != null) placed[d.no] = true; });
-    var next = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).filter(function(s){ return !placed[s.no]; })[0];
-    if(!next){ toast("모든 학생이 자리에 있어요."); return; }
-    seatPending.push({no:next.no, x:300, y:180, g:seatGroupPick || undefined});
+    /* v3.0.0 — 이름 없이 빈 책상만 놓습니다 (이름은 카드나 🎲 로) */
+    seatEnsurePending();
+    var pos = seatFreeSpot();
+    seatPending.push({no:null, x:pos.x, y:pos.y, g:seatGroupPick || undefined});
     renderSeating();
     seatFreeScale();
     seatDirty();
+    toast("＋ 빈 책상을 놓았어요 · 이름 카드로 앉히거나 🎲 새 자리 추천을 눌러 주세요");
   }
   function seatDelDesk(){
     if(seatSel < 0 || !seatPending || !seatPending[seatSel]){ toast("먼저 책상을 눌러 골라 주세요."); return; }
@@ -17487,7 +17933,7 @@ body.app-locked{overflow:hidden}
       toast("↩️ 마지막 저장 자리로 돌아왔어요");
       return;
     }
-    seatPending = null; seatSel = -1;
+    seatPending = null; seatSel = -1; seatCardPick = null;
     renderSeating();
     toast("↩️ 편집하기 전으로 돌아왔어요");
   }
@@ -17648,7 +18094,7 @@ body.app-locked{overflow:hidden}
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v2.12.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.0.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -17949,6 +18395,7 @@ body.app-locked{overflow:hidden}
     if($("#seatSave")) $("#seatSave").addEventListener("click", seatSave);
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
       seatStudentView = !seatStudentView;
+      seatCardPick = null;
       renderSeating();
       toast(seatStudentView ? "🎒 학생용 시점 — 칠판이 아래로 바뀌었어요 (이름은 그대로 보여요)"
                            : "👩‍🏫 교사용 시점 — 선생님·칠판 기준으로 돌아왔어요");
@@ -17975,6 +18422,7 @@ body.app-locked{overflow:hidden}
       var act = b.dataset.sact;
       if(act === "adddesk") seatAddDesk();
       else if(act === "deldest") seatDelDesk();
+      else if(act === "clearnames") seatClearNames();
       else if(act === "number") seatNumberInGroup();
       else if(act === "snap"){
         seatSnap = !seatSnap;
@@ -17985,6 +18433,11 @@ body.app-locked{overflow:hidden}
         renderSeating();
       }
       else if(act === "undo") seatUndo();
+    });
+    /* v3.0.0 — 이름 카드 트레이 (카드를 누르면 집히고, 빈 책상을 누르면 앉아요) */
+    if($("#seatTray")) $("#seatTray").addEventListener("click", function(e){
+      var c = e.target.closest("[data-card]");
+      if(c) seatPickCard(Number(c.dataset.card));
     });
     if($("#srClose")) $("#srClose").addEventListener("click", function(){ closeModal("#seatRuleModal"); });
     window.addEventListener("resize", function(){ try{ seatFreeScale(); }catch(e){} });
