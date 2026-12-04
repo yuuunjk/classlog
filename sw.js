@@ -1,8 +1,8 @@
 /* 우리 반 학급일지 service worker */
-var CACHE = "classlog-v3.1.0-r3";
+var CACHE = "classlog-v3.1.0-r4";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
-  "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+  "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); }));
