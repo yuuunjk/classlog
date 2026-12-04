@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="학급일지">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=311">
-<link rel="apple-touch-icon" href="./icon-180.png?v=311">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=312">
+<link rel="apple-touch-icon" href="./icon-180.png?v=312">
 <title>우리 반 학급일지</title>
 <style>
 
@@ -266,9 +266,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #memoCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .memo-stage.text-mode{cursor:text}
 .memo-stage.text-mode #memoCanvas{display:none}
+/* v3.1.0 r8 — ⌨️ 텍스트 모드는 줄간격을 좁혀(1.45) 읽기 편하게 · 종이 줄은 감춤 */
+.memo-stage.text-mode .rule-canvas{display:none}
 .memo-text{
   position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;background:rgba(255,253,248,.94);
-  padding:8px 12px 8px 44px;font-size:13px;line-height:44px;font-weight:400;color:#2F4D8A;
+  padding:9px 12px 9px 44px;font-size:13px;line-height:1.45;font-weight:400;color:#2F4D8A;
   letter-spacing:-.01em;
 }
 .memo-text:focus{outline:none;background:#FFFEFA}
@@ -823,7 +825,7 @@ details.code pre{margin:0;padding:9px 11px;background:#3B3427;color:#F6E9C8;font
   .hint-tap{display:none}
   .memo-hint{display:none}
   .memo-stage{height:180px}
-  .memo-text{line-height:44px;font-size:12.5px;padding-left:38px}
+  .memo-text{line-height:1.45;font-size:12.5px;padding-left:38px}
   .today-bottom{gap:10px}
   .notice{font-size:12.5px}
   table.week-table{min-width:0;table-layout:fixed}
@@ -4512,7 +4514,7 @@ table.attb-table{width:100%;border-collapse:collapse;table-layout:fixed}
 body.app-locked{overflow:hidden}
 /* ---------- ⑧ 자리배치 학생용 시점 (칠판이 아래 · 선생님 오른쪽) ---------- */
 .seat-scene.student-view .seat-plan{overflow:auto}
-.seat-free .seat-desk{width:84px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.seat-free .seat-desk{width:82px;height:38px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .seat-free .seat-gbox{position:absolute;border:1.5px dashed var(--gc,#DDB45F);border-radius:12px;background:var(--gt,rgba(251,244,220,.45));pointer-events:none}
 .seat-free .seat-gbox .gtag{position:absolute;left:6px;top:-8px;display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 6px;border-radius:999px;
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap}
@@ -4543,7 +4545,6 @@ body.app-locked{overflow:hidden}
 .seat-flow .sf-ar{color:#D6C9A8;font-weight:800;font-size:11px}
 .eb-mini{display:inline-flex;align-items:center;gap:3px}
 .eb-btn.sm{padding:0 7px;font-size:11px;height:27px}
-.seat-lasso{position:absolute;border:1.6px dashed #2C5C8F;background:rgba(127,169,218,.16);border-radius:10px;pointer-events:none;z-index:9}
 .seat-view-chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:11px;border:1px solid #BFD6EF;
   background:#EFF6FE;color:#2C5C8F;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
 .seat-view-chip:hover{background:#E4EFFB}
@@ -4588,6 +4589,105 @@ body.app-locked{overflow:hidden}
 .wz2-timechip.on{background:linear-gradient(180deg,#FFF6D4,#FCEAA8);border-color:#DFB852;color:#5C4406;box-shadow:0 1px 3px rgba(180,140,20,.18)}
 .wz2-timechip.lunch{grid-column:1/-1;font-size:11px}
 .wz2-timehint{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.02em}
+
+
+/* ================= v3.1.0 r8 — 🪑 자리배치 스튜디오 =================
+   · 44px 격자 자석 스냅(끄기 · 반 칸 · 한 칸) — 격자 선은 알아만 볼 정도로 흐리게
+   · 빈 바닥 드래그 박스 · Shift/클릭 다중 선택 → 선택 도구 막대
+   · 책상 90° 회전(가로 ↔ 세로) · 모둠 묶기/풀기 · 한 칸 밀기 · 삭제 · 되돌리기
+   · N명 · N분단 짝꿍 배치 한 번에 깔기                                        */
+.seat-editbar .studio-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:#fff;
+  border:1px solid #EADCB6;color:#8A6A15;font-size:10.5px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.studio-field{display:inline-flex;align-items:center;gap:3px;height:29px;padding:0 5px 0 8px;border-radius:9px;background:#fff;
+  border:1px solid #EFE1BE;box-shadow:0 1px 2px rgba(160,120,40,.06)}
+.studio-field > span{font-size:11.5px;font-weight:800;color:#8A7650;white-space:nowrap}
+.studio-field input{width:32px;border:0;background:transparent;text-align:center;font-family:inherit;font-size:13px;
+  font-weight:800;color:#4A3818;outline:none;font-variant-numeric:tabular-nums;padding:0}
+.studio-step{width:18px;height:19px;border:1px solid #EFE1BE;border-radius:6px;background:#FFFDF6;color:#8A7650;
+  font-family:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.studio-step:hover{background:#FFF3D2;border-color:#E4C87C;color:#7A5A08}
+.btn-generate{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 11px;border-radius:9px;border:1px solid #E2C169;
+  background:linear-gradient(180deg,#FFF0B8 0%,#FBDD8C 100%);color:#5A4106;font-family:inherit;font-size:12px;font-weight:800;
+  white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(200,155,45,.18)}
+.btn-generate:hover{filter:brightness(1.03)}
+.snap-seg{display:inline-flex;align-items:center;gap:2px;height:29px;padding:2px;border-radius:9px;background:#fff;border:1px solid #EFE1BE}
+.snap-seg .snap-lb{font-size:11px;font-weight:800;color:#8A7650;padding:0 4px 0 3px;white-space:nowrap}
+.snap-seg button{height:23px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;
+  font-family:inherit;font-size:11px;font-weight:800;color:#9A8A6C;cursor:pointer;white-space:nowrap}
+.snap-seg button.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#4A3818}
+
+/* 선택 도구 막대 */
+.seat-selbar{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:13px;margin:0 0 8px;
+  background:linear-gradient(180deg,#FBFCFF 0%,#F2F7FE 100%);border:1px solid #DCE8F6;box-shadow:0 1px 4px rgba(70,120,180,.05);
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.seat-selbar.on{background:linear-gradient(180deg,#F5FAFF 0%,#EAF4FE 100%);border-color:#C7DCF3;box-shadow:0 2px 8px rgba(70,120,180,.08)}
+.seat-selbar::-webkit-scrollbar{display:none}
+.seat-selbar > *{flex:0 0 auto}
+.selcount{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:999px;background:#E6EFF9;
+  color:#6C87A5;font-size:12px;font-weight:800;white-space:nowrap}
+.seat-selbar.on .selcount{background:#2C5C8F;color:#fff;box-shadow:0 2px 6px rgba(44,92,143,.24)}
+.selcount b{font-variant-numeric:tabular-nums}
+.selbtn{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 9px;border-radius:9px;background:#fff;
+  border:1px solid #C7DCF3;color:#2C5C8F;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;
+  box-shadow:0 1px 2px rgba(60,110,170,.08)}
+.selbtn:hover{background:#F2F8FF;border-color:#A9C9EA}
+.selbtn[disabled]{opacity:.42;cursor:default}
+.selbtn.danger{color:#9F463D;border-color:#F0D3CE}
+.selbtn.danger:hover{background:#FFF5F3;border-color:#E9C4BA}
+.selbtn.sq{padding:0 10px;font-size:13px}
+.selbtn .kb{font-size:9.5px;font-weight:800;color:#8FAED0;border:1px solid #D6E4F4;border-radius:4px;padding:0 3px;line-height:13px}
+.seat-selbar .sel-hint{margin-left:auto;font-size:11px;font-weight:600;color:#7C9ABE;white-space:nowrap;letter-spacing:-.02em}
+.seat-selbar .sel-hint b{color:#35608F;font-weight:800}
+
+/* 격자 — 더더더 흐리게, 알아만 볼 정도 */
+.seat-free .seat-grid{position:absolute;left:0;top:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 0 0, rgba(130,100,40,.062) 1.1px, rgba(130,100,40,0) 1.35px),
+    linear-gradient(90deg, rgba(130,100,40,.045) 0 1px, transparent 1px),
+    linear-gradient(180deg, rgba(130,100,40,.045) 0 1px, transparent 1px);
+  background-size:44px 44px, 44px 44px, 44px 44px}
+
+/* 책상 — 의자 · 세로(90°) 책상 · 선택 */
+.seat-free .seat-desk .chair{position:absolute;width:18px;height:7px;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(180deg,#C79B64,#A87F4C);box-shadow:0 1px 2px rgba(60,40,15,.22);pointer-events:none}
+.seat-free .seat-desk.rot-0 .chair{bottom:-6px;left:50%;transform:translateX(-50%)}
+.seat-free .seat-desk.rot-180 .chair{top:-6px;left:50%;transform:translateX(-50%) rotate(180deg)}
+.seat-free .seat-desk.rot-90 .chair{right:-8px;top:50%;transform:translateY(-50%) rotate(90deg);opacity:.92}
+.seat-free .seat-desk.rot-270 .chair{left:-8px;top:50%;transform:translateY(-50%) rotate(270deg);opacity:.92}
+.seat-free .seat-desk.flip.rot-0 .chair{bottom:auto;top:-6px}
+.seat-free .seat-desk.flip.rot-180 .chair{top:auto;bottom:-6px}
+.seat-free .seat-desk.standing .nm{font-size:9.5px;line-height:1.18;letter-spacing:-.04em;padding:0 2px;
+  max-width:34px;max-height:24px;white-space:normal;word-break:break-all;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seat-free .seat-desk.standing .sno{left:50%;top:3px;transform:translateX(-50%);min-width:11px;line-height:9px;font-size:8px}
+.seat-free .seat-desk.standing .pin{right:50%;top:auto;bottom:1px;transform:translateX(50%);font-size:8px}
+.seat-free .seat-desk.sel{border:2px solid #2C5C8F;background:linear-gradient(180deg,#FDF3D6 0%,#F8DFA8 58%,#F1CE93 100%);
+  box-shadow:0 0 0 3px rgba(127,169,218,.32),0 3px 8px rgba(60,100,160,.22);z-index:6}
+.seat-free .seat-desk.sel .sno{background:#2C5C8F;border-color:#2C5C8F;color:#fff}
+.seat-free .seat-desk.blank.sel{background:#F2F8FF;border-color:#2C5C8F;box-shadow:0 0 0 3px rgba(127,169,218,.30)}
+.seat-free .seat-desk.blank.drop{background:#FFF3D2;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.20)}
+
+/* 끌어 놓을 자리 미리보기 · 드래그 박스 · 격자 가이드 */
+.seat-ghost{position:absolute;border:2px dashed #5E93D2;background:rgba(127,169,218,.18);border-radius:8px;
+  z-index:7;pointer-events:none;box-sizing:border-box}
+.seat-ghost.blocked{border-color:#C4534A;background:rgba(226,139,130,.22)}
+.seat-ghost .g-tag{position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;
+  font-weight:800;color:#2C5C8F;background:#fff;border:1px solid #BFD6EF;border-radius:999px;padding:1px 6px}
+.seat-ghost.blocked .g-tag{color:#9F463D;border-color:#F0D3CE}
+.seat-marquee{position:absolute;border:1.6px dashed #2C5C8F;background:rgba(127,169,218,.12);border-radius:10px;
+  pointer-events:none;z-index:7;box-sizing:border-box}
+.seat-marquee .mq-tag{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;
+  font-weight:800;color:#2C5C8F;background:rgba(255,255,255,.95);border:1px solid #BFD6EF;border-radius:999px;padding:1px 7px}
+.snap-guide{position:absolute;pointer-events:none;z-index:5;opacity:.5}
+.snap-guide.v{width:1.5px;background:repeating-linear-gradient(180deg,#DFA23F 0 5px,rgba(223,162,63,0) 5px 10px)}
+.snap-guide.h{height:1.5px;background:repeating-linear-gradient(90deg,#DFA23F 0 5px,rgba(223,162,63,0) 5px 10px)}
+.snap-pill{position:absolute;z-index:8;display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;
+  background:rgba(255,252,240,.94);border:1px solid #E9D49B;color:#8A6410;font-size:9.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 1px 3px rgba(150,110,40,.14);white-space:nowrap}
+@media (max-width:760px){
+  .seat-selbar .sel-hint{display:none}
+  .seat-editbar .studio-field input{width:28px}
+}
 
 </style>
 </head>
@@ -4965,7 +5065,7 @@ body.app-locked{overflow:hidden}
     <div class="lock-wrap" id="stuLock">
       <div class="cute-lock-card" id="stuCard">
       
-      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="stuLockTitle">학생기초자료</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="stuLockTitle">학생기초자료</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="stuModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -5359,7 +5459,7 @@ body.app-locked{overflow:hidden}
     <div class="wt-pane" data-wtpane="seat">
       <section class="card seat-card">
         <div class="card-head">
-          <div class="card-title"><span class="ic">🪑</span>자리배치 <span class="muted" id="seatNote">빈 책상 → 선으로 묶기 → 채우기</span></div>
+          <div class="card-title"><span class="ic">🪑</span>자리배치 <span class="muted" id="seatNote">격자에 맞춰 끌고, 여러 책상을 한 번에</span></div>
           <div class="head-right">
             <span class="badge-soft" id="seatCycleChip">이전 짝 기록 0회</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
@@ -5369,7 +5469,7 @@ body.app-locked{overflow:hidden}
           <!-- v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로: 빈 책상 → 선으로 묶기 → 이름 카드/추천 -->
           <div class="seat-flow" aria-label="자리배치 순서">
             <span class="sf-step sf1 on">① 빈 책상</span><span class="sf-ar">→</span>
-            <span class="sf-step sf2">② 선으로 묶기</span><span class="sf-ar">→</span>
+            <span class="sf-step sf2">② 골라서 모둠</span><span class="sf-ar">→</span>
             <span class="sf-step sf3">③ 이름 카드 · 🎲</span>
           </div>
           <span class="ctl-sep"></span>
@@ -5394,9 +5494,9 @@ body.app-locked{overflow:hidden}
             <button class="eb-btn sm" data-sact="shape-group" type="button" title="빈 책상을 모둠 모양으로 놓아요">모둠</button>
           </span>
           <button class="eb-btn" data-sact="deldest" type="button">🗑️ 책상 빼기</button>
-          <button class="eb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다 (모둔·번호·위치는 그대로)">🧹 이름 비우기</button>
+          <button class="eb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다 (모둠·번호·위치는 그대로)">🧹 이름 비우기</button>
           <span class="eb-sep"></span>
-          <span class="eb-label">🧩 모둠 묶기</span>
+          <span class="eb-label">🧩 모둠</span>
           <div class="gchips" id="seatGroupChips">
             <button class="gchip" data-sg="1" type="button"><span style="color:#4F9463">①</span></button>
             <button class="gchip" data-sg="2" type="button"><span style="color:#3F72AC">②</span></button>
@@ -5405,12 +5505,41 @@ body.app-locked{overflow:hidden}
             <button class="gchip" data-sg="5" type="button"><span style="color:#3F948C">⑤</span></button>
             <button class="gchip" data-sg="6" type="button"><span style="color:#C4736B">⑥</span></button>
           </div>
-          <button class="eb-btn" data-sact="lasso" id="seatLassoBtn" type="button" title="책상을 끌어 선으로 둘러 묶으면 그 자리들이 한 모둠이 돼요">✏️ 선으로 묶기</button>
-          <button class="eb-btn" data-sact="ungroup" id="seatUngroupBtn" type="button" title="끌어서 둘러싼 책상들의 모둠을 풀어요">모둠 풀기</button>
           <button class="eb-btn" data-sact="number" type="button">🔢 모둠 번호</button>
           <span class="eb-sep"></span>
-          <button class="eb-btn on" id="seatSnapBtn" data-sact="snap" type="button">📐 줄 맞춤</button>
-          <button class="eb-btn" data-sact="undo" type="button">↩️ 되돌리기</button>
+          <span class="studio-tag">⚡ 기본 배치</span>
+          <span class="studio-field">
+            <input id="seatStuN" type="text" inputmode="numeric" value="27" aria-label="학생 수">
+            <button class="studio-step" data-sstep="stu:-1" type="button" aria-label="한 명 줄이기">−</button>
+            <button class="studio-step" data-sstep="stu:1" type="button" aria-label="한 명 늘리기">＋</button>
+            <span>명</span>
+          </span>
+          <span class="studio-field">
+            <input id="seatBunN" type="text" inputmode="numeric" value="4" aria-label="분단 수">
+            <button class="studio-step" data-sstep="bun:-1" type="button" aria-label="분단 하나 줄이기">−</button>
+            <button class="studio-step" data-sstep="bun:1" type="button" aria-label="분단 하나 늘리기">＋</button>
+            <span>분단</span>
+          </span>
+          <button class="btn-generate" id="seatGenBtn" type="button" title="N명을 N분단 짝꿍 자리로 한 번에 깔아요 (↩️ 되돌리기 가능)">짝꿍 배치 깔기</button>
+          <span class="eb-sep"></span>
+          <span class="snap-seg" id="seatSnapSeg" role="group" aria-label="격자 스냅">
+            <span class="snap-lb">📐 격자 스냅</span>
+            <button data-snap="off" type="button">끄기</button>
+            <button data-snap="half" type="button">반 칸</button>
+            <button data-snap="full" class="on" type="button">한 칸</button>
+          </span>
+          <button class="eb-btn" data-sact="undo" type="button" title="편집을 한 단계씩 되돌려요">↩️ 되돌리기</button>
+        </div>
+        <div class="seat-selbar" id="seatSelbar">
+          <span class="selcount">🖐️ <b id="seatSelN">0</b>개 선택</span>
+          <button class="selbtn" data-selact="rotate" type="button">↻ 90° 회전 <span class="kb">R</span></button>
+          <button class="selbtn" data-selact="group" type="button">🧩 모둠 묶기</button>
+          <button class="selbtn" data-selact="ungroup" type="button">✂️ 모둠 풀기</button>
+          <button class="selbtn danger" data-selact="delete" type="button">🗑️ 삭제 <span class="kb">Del</span></button>
+          <span class="eb-sep"></span>
+          <button class="selbtn sq" data-selact="left" type="button" aria-label="한 칸 왼쪽으로">←</button>
+          <button class="selbtn sq" data-selact="right" type="button" aria-label="한 칸 오른쪽으로">→</button>
+          <span class="sel-hint"><b>드래그</b>로 여러 책상 고르기 · <b>Shift+클릭</b> 하나씩 더 · <b>Esc</b> 풀기</span>
         </div>
         <div class="seat-workspace" id="seatWorkspace">
           <div class="seat-scene">
@@ -5427,10 +5556,10 @@ body.app-locked{overflow:hidden}
             </div>
             <div class="tray-grid" id="seatTrayGrid"></div>
             <div class="tray-guide">
-              <p><i>①</i><span>빈 책상은 끌어서 옮겨요</span></p>
-              <p><i>②</i><span>✏️ 선으로 묶기로 모둠을 그려요</span></p>
-              <p><i>③</i><span>이름 카드를 눌러 빈 책상에 놓아요</span></p>
-              <p><i>④</i><span>앉은 책상을 두 번 누르면 카드로 돌아와요</span></p>
+              <p><i>①</i><span>카드를 누른 뒤 빈 책상을 누르면 앉아요</span></p>
+              <p><i>②</i><span>책상을 끌면 격자에 딱 맞춰 옮겨져요</span></p>
+              <p><i>③</i><span>빈 바닥을 끌어 여러 책상을 한 번에 골라요</span></p>
+              <p><i>④</i><span>고른 책상은 ↻ 회전 · 🧩 모둠으로</span></p>
             </div>
             <div class="tray-foot" id="seatTrayFoot"></div>
           </aside>
@@ -5870,7 +5999,7 @@ body.app-locked{overflow:hidden}
   <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="stTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#F1F1FA,#DCDCEE)">⚙️</div>
-      <div><h2 id="stTitle">설정</h2><p>잠금과 백업 방식을 바꿉니다</p></div>
+      <div><h2 id="stTitle">설정</h2></div>
       <button class="mx" id="stClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
@@ -6067,19 +6196,19 @@ body.app-locked{overflow:hidden}
           <button class="btn-mini ghost" id="stBackupPick" type="button">☁️ 드라이브 백업 골라서 복원</button>
         </div>
       </div>
-        <div class="set-sec">📦 만년 일지 · 학년도 마감</div>
-      <div class="set-row">
-        <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 8개 탭으로 나눠 보고 탭별로 인쇄할 수 있으며, 나중에 앱이 바뀌어도 그대로 열려요</small></div>
-        <div class="right">
-          <button class="btn-mini" id="stArchiveHtml" type="button">📦 학년도 마감 · 영구 보관본(.html) 내보내기</button>
-        </div>
-      </div>
       <div class="set-row">
         <div class="lb">원본 백업(JSON)<small>기록 전체를 .json 파일 하나로 보관하고, 그 파일로 다시 불러와요</small></div>
         <div class="right">
           <button class="btn-mini ghost" id="stJsonOut" type="button">🗄️ JSON 원본 내려받기</button>
           <button class="btn-mini ghost" id="stJsonIn" type="button">📥 JSON 불러오기</button>
           <input type="file" id="stJsonFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+        <div class="set-sec">📦 만년 일지 · 학년도 마감</div>
+      <div class="set-row">
+        <div class="lb">영구 보관본(.html)<small>지금 기록을 한 개의 .html 로 묶어요 · 8개 탭으로 나눠 보고 탭별로 인쇄할 수 있으며, 나중에 앱이 바뀌어도 그대로 열려요</small></div>
+        <div class="right">
+          <button class="btn-mini" id="stArchiveHtml" type="button">📦 학년도 마감 · 영구 보관본(.html) 내보내기</button>
         </div>
       </div>
       <div class="set-row">
@@ -6108,7 +6237,7 @@ body.app-locked{overflow:hidden}
   <div role="dialog" aria-modal="true" aria-labelledby="stLockTitle">
     <div class="cute-lock-card" id="stLockCard">
       <button class="cute-lock-close" id="stLockClose" type="button" aria-label="닫기">✕</button>
-      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="stLockTitle">설정</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="stLockTitle">설정</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="stLockModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -6139,7 +6268,7 @@ body.app-locked{overflow:hidden}
 <div class="app-lock-overlay" id="appLock" hidden>
   <div class="cute-lock-card" id="appLockCard">
       
-      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="appLockClassTitle">우리 반 학급일지</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="appLockClassTitle">우리 반 학급일지</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="appLockModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -6169,7 +6298,7 @@ body.app-locked{overflow:hidden}
 <div class="modal" id="patSetupModal" aria-hidden="true">
   <div class="cute-lock-card" role="dialog" aria-modal="true" aria-labelledby="patSetupTitle">
     <button class="cute-lock-close" id="patSetupClose" type="button" aria-label="닫기">✕</button>
-    <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="patSetupTitle">패턴 등록</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div>
+    <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="patSetupTitle">패턴 등록</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div>
     <p class="pat-step-lbl" id="patSetupStep">원하는 패턴을 그려 주세요 (4개 이상)</p>
     <div class="pat-box" id="patSetupBox">
       <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="patSetupLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
@@ -7158,7 +7287,11 @@ body.app-locked{overflow:hidden}
     var out = [], seen = {};
     (rem || []).forEach(function(a){
       if(!a || !Number(a.no)) return;
-      out.push({no:Number(a.no), s:a.s || "att", sub:a.sub || "", reason:a.reason || ""});
+      /* v3.1.0 r8 — 서류 제출 표시(docs)와 지각·조퇴 시간(time)도 그대로 살립니다 */
+      var o = {no:Number(a.no), s:a.s || "att", sub:a.sub || "", reason:a.reason || ""};
+      if(a.time != null && a.time !== "") o.time = a.time;
+      if(a.docs && typeof a.docs === "object") o.docs = JSON.parse(JSON.stringify(a.docs));
+      out.push(o);
       seen[Number(a.no)] = true;
     });
     (local || []).forEach(function(a){
@@ -7377,7 +7510,10 @@ body.app-locked{overflow:hidden}
     mergeCloudMeetings(rem.meetings);
     mergeCloudBudget(rem.budget);
     /* v2.11.0 — 🪑 자리배치 · 🚸 하교 배정도 새 기기로 (이 기기에 없을 때만) */
-    if(rem.seating && typeof rem.seating === "object" && !(DB.seating && DB.seating.cur)) DB.seating = rem.seating;
+    /* v3.1.0 r8 — 새로 설치한 기기는 기본 예시 자리가 깔려 있어도 백업의 자리배치를 그대로 받습니다 */
+    if(rem.seating && typeof rem.seating === "object" && (fresh || !(DB.seating && DB.seating.cur))) DB.seating = rem.seating;
+    try{ seatAlignGrid(); }catch(e){}
+
     if(rem.dismissal && typeof rem.dismissal === "object" && !(DB.dismissal && DB.dismissal.afters && DB.dismissal.afters.length)) DB.dismissal = rem.dismissal;
     mergeCloudInfo(rem.info);
     mergeCloudSettings(rem.settings);
@@ -17465,6 +17601,7 @@ body.app-locked{overflow:hidden}
       timetableWeekNo:timetableWeekNo, rememberWeekAnchor:rememberWeekAnchor, semesterWeekLabel:semesterWeekLabel,
       fillWeek:fillWeek, fillToday:fillToday, dayManualProtected:dayManualProtected,
       seatPairsOf:seatPairsOf, seatStats:seatStats, seatShuffleFree:seatShuffleFree, seating:seating,
+      restoreBackup:restoreCloudBackup, mergeCloudDay:mergeCloudDay,
       exportArchive:exportArchiveHtml
     };
   }
@@ -17808,9 +17945,101 @@ body.app-locked{overflow:hidden}
 
 
   /* ---------------- ⑮ 교실형 스마트 자리배치 ---------------- */
-  var seatPending = null, seatSel = -1, seatGroupPick = null, seatSnap = true, seatStudentView = false;
+  /* v3.1.0 r8 — 🪑 자리배치 스튜디오
+     · 44px 격자 자석 스냅(끄기 · 반 칸 · 한 칸) · 책상은 늘 격자 칸에 딱
+     · 빈 바닥 드래그 박스 · Shift/클릭 다중 선택 → 선택 도구 막대
+     · 책상 90° 회전(가로 ↔ 세로) · 모둠 묶기/풀기 · 한 칸 밀기 · 삭제 · ↩️ 되돌리기
+     · N명 · N분단 짝꿍 배치를 한 번에 깔기
+     저장은 지금처럼 책상마다 x·y(px)와 rot(0/90/180/270)만 담아 예전 자리 데이터와 그대로 호환됩니다. */
+  var seatPending = null, seatGroupPick = null, seatStudentView = false;
   var seatCardPick = null;   /* v3.0.0 — 이름 카드 트레이에서 집어 든 학생 번호 */
-  var seatLasso = "";        /* v3.1.0 ① — "group"(선으로 묶기) / "ungroup"(모둠 풀기) */
+  var seatSnapMode = "full"; /* v3.1.0 r8 — "off" | "half" | "full" */
+  var seatSelSet = {};       /* v3.1.0 r8 — 골라 둔 책상(인덱스) */
+  var seatUndoStack = [];    /* v3.1.0 r8 — ↩️ 되돌리기 한 단계씩 */
+  var seatDrag = null, seatMarq = null;   /* v3.1.0 r8 — 끌기 · 드래그 박스 상태 */
+  var seatStudioFilled = false;
+  var SEAT_MIN_W = 640, SEAT_MAX_W = 880, SEAT_H = 420;   /* 높이는 그대로, 폭은 책상이 넓어지면 늘어나요 */
+  var SEAT_CW = 44, SEAT_CH = 44;         /* 격자 한 칸 */
+  var SEAT_DW = 82, SEAT_DH = 38;         /* 가로 책상 = 두 칸 × 한 칸 */
+  var seatBBox = {w:SEAT_MIN_W, h:SEAT_H};
+
+  /* 판 폭 — 지금 책상이 들어가는 만큼만 (640~880) · 예전 640 자리는 그대로 보입니다 */
+  function seatBoardW(list){
+    var need = SEAT_MIN_W;
+    (list || []).forEach(function(d){
+      if(!d) return;
+      var b = seatBox(d);
+      need = Math.max(need, seatX(d) + b.w + 8);
+    });
+    return Math.min(SEAT_MAX_W, Math.max(SEAT_MIN_W, Math.ceil(need / 4) * 4));
+  }
+
+  function seatSelIdx(){
+    var out = [];
+    Object.keys(seatSelSet).forEach(function(k){ var i = Number(k); if(isFinite(i)) out.push(i); });
+    out.sort(function(a, b){ return a - b; });
+    return out;
+  }
+  function seatSelHas(i){ return !!seatSelSet[i]; }
+  function seatSelCount(){ return seatSelIdx().length; }
+  function seatSelOnly(i){ seatSelSet = {}; if(i != null && i >= 0) seatSelSet[i] = 1; }
+  function seatSelClear(){ seatSelSet = {}; }
+  function seatToggleSel(i){
+    if(seatSelSet[i]) delete seatSelSet[i]; else seatSelSet[i] = 1;
+    renderSeating();
+  }
+  function seatRotOf(d){
+    var r = Number(d && d.rot) || 0;
+    r = ((r % 360) + 360) % 360;
+    return (r === 90 || r === 270) ? r : (r === 180 ? 180 : 0);
+  }
+  function seatBox(d){
+    var r = seatRotOf(d), turn = (r === 90 || r === 270);
+    return {w:(turn ? SEAT_DH : SEAT_DW), h:(turn ? SEAT_DW : SEAT_DH), rot:r};
+  }
+  function seatX(d){ var v = Number(d && d.x); return isFinite(v) ? v : 0; }
+  function seatY(d){ var v = Number(d && d.y); return isFinite(v) ? v : 0; }
+  function seatDeskRect(d){ var b = seatBox(d); return {x:seatX(d), y:seatY(d), w:b.w, h:b.h}; }
+  function seatOverlapBox(a, b){
+    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  }
+  function seatBadPlacement(list, idxs){
+    for(var k = 0; k < idxs.length; k++){
+      var i = idxs[k], d = list[i]; if(!d) continue;
+      var r = seatDeskRect(d);
+      if(r.x < 0 || r.y < 0 || r.x + r.w > seatBBox.w || r.y + r.h > seatBBox.h) return true;
+      for(var j = 0; j < list.length; j++){
+        if(j === i || !list[j]) continue;
+        if(seatOverlapBox(r, seatDeskRect(list[j]))) return true;
+      }
+    }
+    return false;
+  }
+  /* 격자 자석 스냅 — 격자 안에서만, 판 밖으로는 못 나가게 */
+  function seatSnapUnit(){ return seatSnapMode === "full" ? SEAT_CW : (seatSnapMode === "half" ? SEAT_CW / 2 : 0); }
+  function seatFitX(v, w){
+    var u = seatSnapUnit(), maxX = seatBBox.w - w;
+    if(u){
+      var gridMax = Math.floor((seatBBox.w - w) / u) * u;
+      if(gridMax >= 0) maxX = Math.min(maxX, gridMax);
+      v = Math.round(v / u) * u;
+    } else v = Math.round(v);
+    return Math.max(0, Math.min(maxX, v));
+  }
+  function seatFitY(v, h){
+    var u = seatSnapUnit(), maxY = seatBBox.h - h;
+    if(u){
+      var gridMax = Math.floor((seatBBox.h - h) / u) * u;
+      if(gridMax >= 0) maxY = Math.min(maxY, gridMax);
+      v = Math.round(v / u) * u;
+    } else v = Math.round(v);
+    return Math.max(0, Math.min(maxY, v));
+  }
+  function seatPushUndo(){
+    if(!seatPending || !Array.isArray(seatPending)) return;   /* 첫 편집 — 되돌리면 저장한 자리로 */
+    try{ seatUndoStack.push(JSON.stringify(seatPending)); }catch(e){ return; }
+    if(seatUndoStack.length > 40) seatUndoStack.shift();
+  }
 
   /* v2.12.0 — 2026 현재 자리 (사진으로 받은 1~6모둠 27명 배치)
      칠판이 위(row 0) · 모둠 번호와 모둠 안 번호(n)를 그대로 살렸습니다.
@@ -17863,11 +18092,44 @@ body.app-locked{overflow:hidden}
     }
     S.cur.mode = cur.mode || "free";
     S.cur.desks = clone(cur.desks);
-    seatPending = null; seatSel = -1; seatCardPick = null;
+    seatPending = null; seatSelClear(); seatCardPick = null;
     save();
     renderSeating();
     toast("🪑 현재 자리로 돌아왔어요" + (cur.at ? " · " + seatWhenLabel(cur.at) + " 저장" : ""));
   }
+  /* v3.1.0 r8 — 예전 자리(89px·80px 간격 사진 배치)를 44px 격자에 한 번만 맞춰 둡니다.
+     자리(누가 어디에)는 그대로 두고 x·y만 가까운 격자 칸으로 옮겨, 끌 때 자석처럼 붙게 해요. */
+  function seatAlignGrid(){
+    var S = seating();
+    if(S.grid === "r8") return false;
+    var desks = S.cur.desks || [];
+    if(!desks.length){ S.grid = "r8"; return false; }
+    var moved = 0;
+    var trial = desks.map(function(d){
+      if(!d) return d;
+      var x = Math.round(seatX(d) / SEAT_CW) * SEAT_CW;
+      var y = Math.round(seatY(d) / SEAT_CH) * SEAT_CH;
+      if(x !== seatX(d) || y !== seatY(d)) moved++;
+      var o = JSON.parse(JSON.stringify(d));
+      o.x = x; o.y = y;
+      return o;
+    });
+    var bad = false;
+    for(var i = 0; i < trial.length && !bad; i++){
+      for(var j = i + 1; j < trial.length; j++){
+        if(seatOverlapBox(seatDeskRect(trial[i]), seatDeskRect(trial[j]))){ bad = true; break; }
+      }
+    }
+    if(!bad && moved){
+      S.cur.desks = trial;
+      if(S.current && Array.isArray(S.current.desks)) S.current.desks = JSON.parse(JSON.stringify(trial));
+      save({ noSync:true });
+    }
+    S.grid = "r8";
+    save({ noSync:true });
+    return !bad && moved > 0;
+  }
+
   function seatWhenLabel(ts){
     var d = new Date(Number(ts));
     if(isNaN(d.getTime())) return "";
@@ -17964,7 +18226,7 @@ body.app-locked{overflow:hidden}
   }
   function seatDeskHtml(d, idx, S){
     var L = seatDeskLabel(d, S);
-    var cls = "seat-desk" + (seatSel === idx ? " sel" : "") + (d && d.no == null ? " blank" : "");
+    var cls = "seat-desk" + (seatSelHas(idx) ? " sel" : "") + (d && d.no == null ? " blank" : "");
     var g = d && d.g ? ' style="--gc:' + SEAT_GROUP_COLORS[d.g - 1] + '"' : "";
     return '<div class="' + cls + '" data-idx="' + idx + '" ' + (d && d.no == null ? 'data-blank="1"' : '') +
       (d && d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
@@ -17987,7 +18249,7 @@ body.app-locked{overflow:hidden}
     var mode = "free";
     S.cur.mode = "free";
     $("#seatEditbar") && $("#seatEditbar").classList.add("on");
-    if($("#seatNote")) $("#seatNote").textContent = "빈 책상 → 선으로 묶기 → 채우기";
+    if($("#seatNote")) $("#seatNote").textContent = "격자에 맞춰 끌고, 여러 책상을 한 번에";
     if($("#seatFixedN")) $("#seatFixedN").textContent = String(S.fixed.length);
     if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "세트";
     if($("#seatWhoBtn")){
@@ -18017,10 +18279,9 @@ body.app-locked{overflow:hidden}
       scene.classList.add("is-free");
       scene.classList.toggle("student-view", !!seatStudentView);
     }
-    $$("#seatEditbar .eb-btn[data-sact]").forEach(function(b){
-      var on = (b.dataset.sact === "lasso" && seatLasso === "group") || (b.dataset.sact === "ungroup" && seatLasso === "ungroup");
-      b.classList.toggle("on", on);
-    });
+    renderSeatSelbar();
+    renderSeatSnap();
+    seatFillStudio();
     updateSeatFlow();
     bindSeatDrag();
     renderSeatStatus(S);
@@ -18076,79 +18337,101 @@ body.app-locked{overflow:hidden}
     });
     return '<div class="seat-grid-wrap" style="flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px">' + html + '</div>';
   }
-  function seatFreeHtml(desks, S){
-    var html = '<div class="seat-free" style="width:640px;height:420px;transform-origin:top left">';
-    /* v2.12.0 — 학생용 시점은 좌표를 180° 돌려서 그려요 (이름·모둠 이름표는 바로 읽히게) */
+  function seatGuidesHtml(){
+    if(!seatDrag || !seatDrag.moved || !seatDrag.anchorBox || seatStudentView) return "";
+    var x = seatDrag.anchorBox.x, y = seatDrag.anchorBox.y;
+    var html = '<div class="snap-guide v" style="left:' + x + 'px;top:0;height:' + seatBBox.h + 'px"></div>' +
+      '<div class="snap-guide h" style="top:' + y + 'px;left:0;width:' + seatBBox.w + 'px"></div>';
+    if(seatSnapMode !== "off")
+      html += '<span class="snap-pill" style="left:' + Math.max(0, Math.min(seatBBox.w - 92, x + 6)) + 'px;top:' +
+        Math.max(2, y - 20) + 'px">📐 ' + (seatSnapMode === "full" ? "한 칸" : "반 칸") + '에 맞춤</span>';
+    return html;
+  }
+  function seatGhostHtml(desks){
+    if(!seatDrag || !seatDrag.moved || !seatDrag.targets) return "";
     var flip = !!seatStudentView;
-    function fx(x){ return flip ? (640 - (x + 84)) : x; }
-    function fy(y){ return flip ? (420 - (y + 38)) : y; }
-    /* v2.12.0 — 모둠 자리에는 사진처럼 점선 테두리와 ①모둠 이름표를 그려 둡니다 */
-    /* v3.0.0 — 모둔 표시는 이름이 없는 빈 책상도 함께 세어 ‘N자리’로 적습니다 */
+    return seatDrag.targets.map(function(t){
+      var b = seatBox(desks[t.i] || {});
+      var x = flip ? (seatBBox.w - (t.x + b.w)) : t.x, y = flip ? (seatBBox.h - (t.y + b.h)) : t.y;
+      return '<div class="seat-ghost' + (seatDrag.blocked ? ' blocked' : '') + '" style="left:' + x + 'px;top:' + y +
+        'px;width:' + b.w + 'px;height:' + b.h + 'px"><span class="g-tag">' +
+        (seatDrag.blocked ? "겹쳐서 놓을 수 없어요" : "여기에 놓기") + '</span></div>';
+    }).join("");
+  }
+  function seatMarqueeHtml(){
+    if(!seatMarq || !seatMarq.moved || !seatMarq.box || seatStudentView) return "";
+    var b = seatMarq.box;
+    return '<div class="seat-marquee" style="left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px">' +
+      '<span class="mq-tag">' + seatSelCount() + '개 선택</span></div>';
+  }
+  function seatFreeHtml(desks, S){
+    var BW = seatBoardW(desks);
+    seatBBox = {w:BW, h:SEAT_H};
+    var html = '<div class="seat-free" style="width:' + BW + 'px;height:' + SEAT_H + 'px;transform-origin:top left">';
+    html += '<div class="seat-grid" aria-hidden="true" style="width:' + BW + 'px;height:' + SEAT_H + 'px"></div>';
+    /* v2.12.0 — 학생용 시점은 좌표를 180° 돌려서 그려요 (이름은 그대로 정방향) */
+    var flip = !!seatStudentView;
+    function fx(x, w){ return flip ? (BW - (x + w)) : x; }
+    function fy(y, h){ return flip ? (SEAT_H - (y + h)) : y; }
+    /* 모둠 자리에는 점선 테두리와 ①모둠 이름표 (책상 네 귀퉁이를 모두 덮게) */
     var gb = {};
     desks.forEach(function(d){
-      if(d.g == null) return;
-      var b = gb[d.g] = gb[d.g] || {items:[], n:0};
-      b.items.push({x:fx(d.x == null ? 14 : d.x), y:fy(d.y == null ? 10 : d.y)});
+      if(!d || d.g == null) return;
+      var b = gb[d.g] = gb[d.g] || {x1:1e9, y1:1e9, x2:-1e9, y2:-1e9, n:0};
+      var box = seatBox(d), x = fx(seatX(d), box.w), y = fy(seatY(d), box.h);
       b.n++;
-    });
-    /* 뒤에 따로 앉은 학생(사진의 민수·현진 자리처럼)은 모둠 테두리 밖에 두어요 */
-    Object.keys(gb).forEach(function(g){
-      var b = gb[g], all = b.items;
-      var near = all.filter(function(a){
-        return all.some(function(c){
-          if(a === c) return false;
-          var dx = a.x - c.x, dy = a.y - c.y;
-          return Math.sqrt(dx * dx + dy * dy) <= 150;
-        });
-      });
-      var use = near.length ? near : all;
-      b.x = 1e9; b.y = 1e9; b.x2 = -1e9; b.y2 = -1e9;
-      use.forEach(function(a){
-        b.x = Math.min(b.x, a.x); b.y = Math.min(b.y, a.y);
-        b.x2 = Math.max(b.x2, a.x + 84); b.y2 = Math.max(b.y2, a.y + 38);
-      });
+      b.x1 = Math.min(b.x1, x); b.y1 = Math.min(b.y1, y);
+      b.x2 = Math.max(b.x2, x + box.w); b.y2 = Math.max(b.y2, y + box.h);
     });
     Object.keys(gb).map(Number).sort(function(a, b){ return a - b; }).forEach(function(g){
-      var b = gb[g];
-      var px = 3, pt = 11, pb = 3;
-      html += '<div class="seat-gbox" data-g="' + g + '" style="left:' + (b.x - px) + 'px;top:' + (b.y - pt) + 'px;' +
-        'width:' + (b.x2 - b.x + px * 2) + 'px;height:' + (b.y2 - b.y + pt + pb) + 'px;' +
+      var b = gb[g], px = 5, pt = 11, pb = 5;
+      html += '<div class="seat-gbox" data-g="' + g + '" style="left:' + (b.x1 - px) + 'px;top:' + (b.y1 - pt) + 'px;' +
+        'width:' + (b.x2 - b.x1 + px * 2) + 'px;height:' + (b.y2 - b.y1 + pt + pb) + 'px;' +
         '--gc:' + SEAT_GROUP_COLORS[(g - 1) % 6] + ';--gt:' + SEAT_GROUP_TINTS[(g - 1) % 6] + ';--gci:' + SEAT_GROUP_INKS[(g - 1) % 6] + '">' +
         '<span class="gtag">' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + b.n + '자리</span></span></div>';
     });
     desks.forEach(function(d, i){
-      if(d.x == null || d.y == null){
-        d.x = 14 + (i % 5) * 122; d.y = 10 + Math.floor(i / 5) * 62;
-      }
-      d.x = Math.max(0, Math.min(640 - 84, d.x));
-      d.y = Math.max(0, Math.min(420 - 38, d.y));
+      if(!d) return;
+      var box = seatBox(d);
+      var x = seatX(d), y = seatY(d);
+      if(d.x == null || d.y == null){ x = 8 + (i % 6) * 92; y = 8 + Math.floor(i / 6) * 62; }
+      x = Math.max(0, Math.min(BW - box.w, x));
+      y = Math.max(0, Math.min(SEAT_H - box.h, y));
+      d.x = x; d.y = y;
       var L = seatDeskLabel(d, S);
-      var cls = "seat-desk" + (seatSel === i ? " sel" : "") + (d.no == null ? " blank" : "") + (d.no == null && seatCardPick != null ? " drop" : "");
-      html += '<div class="' + cls + '" data-idx="' + i + '"' + (d.no == null ? ' data-blank="1"' : '') + ' style="left:' + fx(d.x) + 'px;top:' + fy(d.y) + 'px' + (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
-        (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"'
+      var cls = "seat-desk rot-" + box.rot + (box.rot % 180 ? " standing" : "") + (flip ? " flip" : "") +
+        (seatSelHas(i) ? " sel" : "") + (d.no == null ? " blank" : "") +
+        (d.no == null && seatCardPick != null ? " drop" : "");
+      html += '<div class="' + cls + '" data-idx="' + i + '"' + (d.no == null ? ' data-blank="1"' : '') +
+        ' style="left:' + fx(x, box.w) + 'px;top:' + fy(y, box.h) + 'px;width:' + box.w + 'px;height:' + box.h + 'px' +
+        (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
+        (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "") + (box.rot ? " · " + box.rot + "° 회전" : "")) + '"'
           : ' title="' + esc("빈 책상" + (d.g != null ? " · " + d.g + "모둠" + (d.n != null ? " " + d.n + "번" : "") : "") + (seatCardPick != null ? " — 누르면 여기에 앉혀요" : "")) + '"') + '>' +
         (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
         '<span class="nm">' + esc(L.nm) + '</span>' +
         (d.no != null && S.fixed.indexOf(Number(d.no)) >= 0 ? '<span class="pin">📌</span>' : '') +
+        '<span class="chair"></span>' +
       '</div>';
     });
+    html += seatGuidesHtml() + seatGhostHtml(desks) + seatMarqueeHtml();
     return html + '</div>';
   }
   function seatFreeScale(){
     var plan = $("#seatPlan"), free = plan ? plan.querySelector(".seat-free") : null;
     if(!plan || !free) return 1;
-    var w = plan.clientWidth || 640;
-    var sc = Math.min(1, Math.max(.42, w / 640));
+    var w = plan.clientWidth || SEAT_MIN_W;
+    var BW = seatBBox.w || SEAT_MIN_W;
+    var sc = Math.min(1, Math.max(.32, w / BW));
     free.style.transform = "scale(" + sc + ")";
     free.style.transformOrigin = "top left";
-    free.style.marginLeft = (w > 660 ? Math.round((w - 640 * sc) / 2) : 0) + "px";
+    free.style.marginLeft = (w > BW + 20 ? Math.round((w - BW * sc) / 2) : 0) + "px";
     free.dataset.scale = sc;
     /* v2.12.0 — 좁은 화면에서도 빈 바닥이 남지 않게 판 높이에 맞춰 장면 높이를 줄여요 */
     var scene = plan.closest ? plan.closest(".seat-scene") : null;
     if(scene){
       /* v3.0.0 — 좁은 화면에서는 판이 위로 올라와서(top 값이 작아서) 그 값을 그대로 씁니다 */
       var topOff = seatStudentView ? 20 : (plan.offsetTop || 104), botOff = seatStudentView ? 110 : 28;
-      scene.style.height = Math.round(420 * sc + topOff + botOff) + "px";
+      scene.style.height = Math.round(SEAT_H * sc + topOff + botOff) + "px";
     }
     return sc;
   }
@@ -18201,13 +18484,12 @@ body.app-locked{overflow:hidden}
       '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span><span style="color:#DDCFB2">·</span>' +
       '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>세트 지킴</span><span style="color:#DDCFB2">·</span>' +
       '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") + '<b>' + desks.filter(function(d){ return d.no != null; }).length + '</b>자리</span>' +
-      ((!seatStudentView) ? '<span style="color:#B58527">✋ 책상을 끌어 옮기고, ✏️ 선으로 묶어 모둠을 그려요</span><span style="color:#DDCFB2">·</span>' : '') +
+      ((!seatStudentView) ? '<span style="color:#B58527">🖐️ 빈 바닥을 끌어 여러 책상 선택 · ↻ 회전 · 🧩 모둠</span><span style="color:#DDCFB2">·</span>' : '') +
       '<span class="right">' + (seatStudentView ? "🧒 학생용 — 칠판이 아래 · 이름 그대로" : "👩‍🏫 교사용 — 선생님·칠판 기준") + '</span>';
   }
   function seatSnapshot(){
-    var S = seating();
-    seatPending = JSON.parse(JSON.stringify(seatCurrentDesks()));
-    seatSel = -1;
+    seatEnsurePending();
+    seatSelClear();
     renderSeating();
   }
   function seatSetMode(mode){
@@ -18230,11 +18512,54 @@ body.app-locked{overflow:hidden}
       desks = nos.map(function(no){ return {no:no}; });
     }
     S.cur.desks = desks;
-    seatPending = null; seatSel = -1; seatCardPick = null;
+    seatPending = null; seatSelClear(); seatCardPick = null;
     save();
     renderSeating();
   }
   function seatDirty(){ if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending; }
+  function renderSeatSelbar(){
+    var bar = $("#seatSelbar"); if(!bar) return;
+    var n = seatSelCount();
+    bar.classList.toggle("on", n > 0);
+    if($("#seatSelN")) $("#seatSelN").textContent = String(n);
+    var desks = seatCurrentDesks() || [], anyGroup = false;
+    seatSelIdx().forEach(function(i){ if(desks[i] && desks[i].g != null) anyGroup = true; });
+    $$("#seatSelbar [data-selact]").forEach(function(b){
+      var a = b.getAttribute("data-selact");
+      b.disabled = (a === "group") ? (n < 2) : (a === "ungroup" ? !anyGroup : (n === 0));
+    });
+  }
+  function renderSeatSnap(){
+    $$("#seatSnapSeg button[data-snap]").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-snap") === seatSnapMode);
+    });
+  }
+  function seatFillStudio(){
+    if(seatStudioFilled) return;
+    var a = $("#seatStuN"); if(!a || !DB.students.length) return;
+    a.value = String(DB.students.length);
+    var b = $("#seatBunN"); if(b && !b.value) b.value = "4";
+    seatStudioFilled = true;
+  }
+  function setSeatSnap(mode){
+    if(mode !== "off" && mode !== "half" && mode !== "full") return;
+    if(seatSnapMode === mode) return;
+    seatSnapMode = mode;
+    renderSeatSnap();
+    renderSeating();
+    toast(mode === "off" ? "📐 격자 스냅을 껐어요 · 손대는 대로 놓여요"
+      : "📐 " + (mode === "full" ? "한 칸" : "반 칸") + " 격자에 자석처럼 붙어요");
+  }
+  function seatStepField(spec){
+    var parts = String(spec || "").split(":");
+    var which = parts[0], delta = Number(parts[1]) || 0;
+    var input = which === "stu" ? $("#seatStuN") : $("#seatBunN");
+    if(!input) return;
+    var v = parseInt(input.value, 10);
+    if(!isFinite(v)) v = (which === "stu") ? (DB.students.length || 27) : 4;
+    var lo = (which === "stu") ? 2 : 1, hi = (which === "stu") ? 40 : 6;
+    input.value = String(Math.max(lo, Math.min(hi, v + delta)));
+  }
 
   /* ============================================================
      v3.0.0 ⑥ 빈 책상 + 이름 카드로 직접 배치
@@ -18256,7 +18581,7 @@ body.app-locked{overflow:hidden}
     if(!n){ toast("이미 빈 책상만 있어요 · 이름 카드로 앉혀 주세요"); return; }
     askConfirm("이름 비우기", "앉힌 이름 " + n + "명을 모두 빼고 빈 책상으로 되돌립니다. 모둠·번호·책상 위치는 그대로예요.", function(){
       seatEnsurePending().forEach(function(d){ if(d) d.no = null; });
-      seatSel = -1; seatCardPick = null;
+      seatSelClear(); seatCardPick = null;
       renderSeating();
       seatDirty();
       toast("🧹 이름을 비웠어요 · 빈 책상 " + seatPending.length + "곳 · 이름 카드 " + DB.students.length + "장");
@@ -18265,10 +18590,10 @@ body.app-locked{overflow:hidden}
   function seatUnseatAt(idx){
     if(!seatPending || !seatPending[idx]){ toast("먼저 이름을 뺄 책상을 눌러 주세요."); return; }
     var d = seatPending[idx];
-    if(d.no == null){ seatSel = -1; renderSeating(); return; }
+    if(d.no == null){ seatSelClear(); renderSeating(); return; }
     var nm = stName(Number(d.no));
     d.no = null;
-    seatSel = -1;
+    seatSelClear();
     renderSeating();
     seatDirty();
     toast("↩️ " + nm + " 이름을 카드로 뺐어요");
@@ -18284,21 +18609,31 @@ body.app-locked{overflow:hidden}
                   : ("🧑‍🎓 " + stName(v) + " 카드를 집었어요 · 빈 책상이 없어요. ＋ 책상 놓기로 자리를 먼저 놓아 주세요"));
     }
   }
-  function seatTapDesk(idx){
+  function seatTapDesk(idx, wasSel){
     var D = seatPending || seatCurrentDesks();
     var d = D && D[idx];
     if(!d) return;
-    if(seatGroupPick){ d.g = seatGroupPick; return; }      /* 🧩 모둠 묶기 중이면 그 동작이 먼저 */
+    /* 🧩 모둠 칩을 골라 둔 상태 — 이 책상을 그 모둠으로 */
+    if(seatGroupPick){
+      seatPushUndo();
+      var Dg = seatEnsurePending();
+      if(Dg[idx]) Dg[idx].g = seatGroupPick;
+      seatSelOnly(idx);
+      renderSeating(); seatDirty();
+      toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠에 넣었어요 · " + stName(Number(Dg[idx] && Dg[idx].no)) );
+      return;
+    }
+    /* 이름 카드를 집어 둔 상태 — 이 책상에 앉혀요 (앉아 있던 학생은 카드로) */
     if(seatCardPick != null){
-      /* 이름 카드를 집어 둔 상태 — 이 책상에 앉혀요 (앉아 있던 학생은 카드로) */
       var pick = Number(seatCardPick); seatCardPick = null;
+      seatPushUndo();
       seatEnsurePending();
       var dd = seatPending[idx];
       if(!dd) return;
-      seatPending.forEach(function(x, i){ if(x && i !== idx && Number(x.no) === pick) x.no = null; });
       var ejected = dd.no;
+      seatPending.forEach(function(x, i){ if(x && i !== idx && Number(x.no) === pick) x.no = null; });
       dd.no = pick;
-      seatSel = -1;
+      seatSelOnly(idx);
       renderSeating();
       toast(ejected != null && Number(ejected) !== pick
         ? ("🔀 " + stName(pick) + " 을(를) 앉히고 " + stName(Number(ejected)) + " 은(는) 카드로 뺐어요")
@@ -18306,28 +18641,13 @@ body.app-locked{overflow:hidden}
       seatDirty();
       return;
     }
-    if(seatSel >= 0 && seatSel !== idx){                 /* 책상 둘을 차례로 — 자리 맞바꾸기 / 빈 자리로 옮기기 */
-      seatEnsurePending();
-      var a = seatPending[seatSel], b = seatPending[idx];
-      if(a && b){
-        var t = a.no; a.no = b.no; b.no = t;
-        var both = (a.no != null && b.no != null);
-        var moved = !!(a.no != null || b.no != null);
-        seatSel = -1;
-        renderSeating();
-        if(moved) toast(both ? "🔀 두 자리를 바꿨어요" : "🪑 자리를 옮겼어요");
-        seatDirty();
-        return;
-      }
+    if(wasSel && seatSelCount() === 1){
+      /* 같은 책상을 한 번 더 — 앉은 책상이면 이름을 카드로 되돌려요 */
+      if(d.no != null){ seatUnseatAt(idx); return; }
+      seatSelClear(); renderSeating(); return;
     }
-    if(seatSel === idx){
-      /* 같은 책상을 한 번 더 — 앉은 책상이면 이름을 카드로 되돌렸어요 */
-      var same = seatEnsurePending()[idx];
-      if(same && same.no != null){ seatUnseatAt(idx); return; }
-      seatSel = -1;
-      return;
-    }
-    seatSel = idx;
+    seatSelOnly(idx);
+    renderSeating();
   }
   function renderSeatTray(S, desks, mode){
     var tray = $("#seatTray");
@@ -18367,14 +18687,15 @@ body.app-locked{overflow:hidden}
   }
   /* ＋ 책상 놓기 — 이제는 이름 없이 빈 책상만 놓습니다 */
   function seatFreeSpot(){
-    var list = seatPending || [];
-    for(var y = 10; y <= 420 - 38; y += 44){
-      for(var x = 10; x <= 640 - 84; x += 90){
-        var hit = list.some(function(d){ return d && d.x != null && Math.abs(d.x - x) < 84 && Math.abs(d.y - y) < 38; });
+    var list = seatCurrentDesks() || [];
+    for(var y = 0; y <= SEAT_H - SEAT_DH; y += SEAT_CH){
+      for(var x = 0; x <= seatBBox.w - SEAT_DW; x += SEAT_CW){
+        var rect = {x:x, y:y, w:SEAT_DW, h:SEAT_DH};
+        var hit = list.some(function(d){ return d && seatOverlapBox(rect, seatDeskRect(d)); });
         if(!hit) return {x:x, y:y};
       }
     }
-    return {x:10, y:412 - 38};
+    return {x:0, y:Math.max(0, SEAT_H - SEAT_DH)};
   }
   /* 🎲 새 자리 추천(자유배치) — 빈 책상만 채우고 이미 앉은 학생은 그대로 */
   function seatShuffleFree(S){
@@ -18420,7 +18741,7 @@ body.app-locked{overflow:hidden}
       filled++;
     });
     seatPending = desks;
-    seatSel = -1; seatCardPick = null;
+    seatSelClear(); seatCardPick = null;
     renderSeating();
     var st = seatStats(S);
     var pct = st.total ? Math.round(st.fresh / st.total * 100) : 0;
@@ -18473,7 +18794,7 @@ body.app-locked{overflow:hidden}
       }
     });
     seatPending = null;
-    seatSel = -1;
+    seatSelClear();
     save();
     renderSeating();
     toast("💾 " + (hasGroup ? "모둠" : "짝") + " 자리를 저장했어요 · 다음 추천에 반영돼요");
@@ -18484,135 +18805,197 @@ body.app-locked{overflow:hidden}
        손가락이 판 밖으로 나가거나 판이 다시 그려져도 이벤트를 놓치지 않아요.
      · 책상에 touch-action:none 이 있어 끄는 동안 화면이 스크롤되지 않고,
        pointercancel 이 곧바로 오지 않습니다. */
+  function seatPlanPoint(e){
+    var plan = $("#seatPlan");
+    var free = plan && plan.querySelector(".seat-free");
+    if(!free) return null;
+    var r = free.getBoundingClientRect();
+    var sc = Number(free.dataset.scale) || 1;
+    return {x:(e.clientX - r.left) / sc, y:(e.clientY - r.top) / sc, scale:sc};
+  }
+  function seatRepaint(){
+    var host = $("#seatPlan"); if(!host) return;
+    host.innerHTML = seatFreeHtml(seatCurrentDesks() || [], seating());
+    seatFreeScale();
+    renderSeatSelbar();
+  }
+  function seatDragMove(e){
+    var st = seatDrag;
+    if(!st || (st.pid != null && e.pointerId !== st.pid)) return;
+    var pt = seatPlanPoint(e); if(!pt) return;
+    if(!st.moved){
+      if(Math.abs(e.clientX - st.startCX) + Math.abs(e.clientY - st.startCY) < 4) return;
+      st.moved = true;
+    }
+    var desks = seatEnsurePending();
+    var anchorDesk = desks[st.anchorIdx];
+    if(!anchorDesk){ seatDrag = null; return; }
+    var boxA = seatBox(anchorDesk);
+    var nx = seatFitX(st.anchor.x + (pt.x - st.startX), boxA.w);
+    var ny = seatFitY(st.anchor.y + (pt.y - st.startY), boxA.h);
+    var ddx = nx - st.anchor.x, ddy = ny - st.anchor.y;
+    st.ids.forEach(function(i){
+      var d = desks[i]; if(!d) return;
+      var b = seatBox(d), o = st.origin[i] || {x:seatX(d), y:seatY(d)};
+      ddx = Math.max(ddx, -o.x); ddy = Math.max(ddy, -o.y);
+      ddx = Math.min(ddx, seatBBox.w - b.w - o.x); ddy = Math.min(ddy, seatBBox.h - b.h - o.y);
+    });
+    var inside = {}, targets = [];
+    st.ids.forEach(function(i){
+      var d = desks[i]; if(!d) return;
+      var b = seatBox(d), o = st.origin[i] || {x:seatX(d), y:seatY(d)};
+      inside[i] = 1;
+      targets.push({i:i, x:o.x + ddx, y:o.y + ddy, w:b.w, h:b.h});
+    });
+    var hits = [];
+    targets.forEach(function(t){
+      desks.forEach(function(d, j){
+        if(!d || inside[j]) return;
+        if(seatOverlapBox(t, seatDeskRect(d))) hits.push({t:t, j:j});
+      });
+    });
+    var blocked = hits.length > 0, swapIdx = null;
+    if(targets.length === 1 && hits.length === 1){
+      var h = hits[0], other = desks[h.j], bo = seatBox(other);
+      if(bo.w === targets[0].w && bo.h === targets[0].h){ blocked = false; swapIdx = h.j; }
+    }
+    st.targets = targets;
+    st.blocked = blocked;
+    st.swapIdx = swapIdx;
+    st.anchorBox = {x:(targets[0] ? targets[0].x : nx), y:(targets[0] ? targets[0].y : ny)};
+    seatRepaint();
+    if(e.cancelable) e.preventDefault();
+  }
+  function seatDragEnd(e, cancelled){
+    var st = seatDrag;
+    if(!st) return;
+    if(st.pid != null && e && e.pointerId != null && e.pointerId !== st.pid) return;
+    seatDrag = null;
+    var plan = $("#seatPlan");
+    try{ if(plan && plan.hasPointerCapture && plan.hasPointerCapture(st.pid)) plan.releasePointerCapture(st.pid); }catch(err){}
+    if(cancelled || !st.moved){
+      if(cancelled) seatRepaint();
+      else seatTapDesk(st.anchorIdx, st.wasSel);
+      return;
+    }
+    var desks = seatEnsurePending();
+    if(st.blocked){
+      toast("⊗ 놓을 자리가 없어요 · 겹치지 않는 곳으로 옮겨 주세요");
+      seatRepaint();
+      return;
+    }
+    seatPushUndo();
+    if(st.swapIdx != null && st.targets && st.targets.length === 1){
+      var a = desks[st.anchorIdx], b = desks[st.swapIdx];
+      if(a && b){
+        var ax = a.x, ay = a.y;
+        a.x = b.x; a.y = b.y;
+        b.x = ax; b.y = ay;
+      }
+    } else if(st.targets){
+      st.targets.forEach(function(t){ var d = desks[t.i]; if(d){ d.x = t.x; d.y = t.y; } });
+    }
+    seatDirty();
+    renderSeating();
+  }
+  function seatMarqMove(e){
+    var st = seatMarq;
+    if(!st || (st.pid != null && e.pointerId !== st.pid)) return;
+    var pt = seatPlanPoint(e); if(!pt) return;
+    if(!st.moved){
+      if(Math.abs(e.clientX - st.startCX) + Math.abs(e.clientY - st.startCY) < 4) return;
+      st.moved = true;
+    }
+    var x1 = Math.max(0, Math.min(st.startX, pt.x)), y1 = Math.max(0, Math.min(st.startY, pt.y));
+    var x2 = Math.min(seatBBox.w, Math.max(st.startX, pt.x)), y2 = Math.min(seatBBox.h, Math.max(st.startY, pt.y));
+    var box = {x:x1, y:y1, w:Math.max(0, x2 - x1), h:Math.max(0, y2 - y1)};
+    st.box = box;
+    var pick = {};
+    Object.keys(st.base || {}).forEach(function(k){ pick[k] = 1; });
+    (seatCurrentDesks() || []).forEach(function(d, i){
+      if(!d) return;
+      if(seatOverlapBox(box, seatDeskRect(d))) pick[i] = 1;
+    });
+    seatSelSet = pick;
+    seatRepaint();
+    if(e.cancelable) e.preventDefault();
+  }
+  function seatMarqEnd(e, cancelled){
+    var st = seatMarq; if(!st) return;
+    if(st.pid != null && e && e.pointerId != null && e.pointerId !== st.pid) return;
+    seatMarq = null;
+    var plan = $("#seatPlan");
+    try{ if(plan && plan.hasPointerCapture && plan.hasPointerCapture(st.pid)) plan.releasePointerCapture(st.pid); }catch(err){}
+    if(!st.moved) seatSelSet = JSON.parse(JSON.stringify(st.base || {}));
+    renderSeating();
+  }
+  /* v3.1.0 r8 — 자리배치 스튜디오 조작
+     · 책상을 끌면 격자에 붙어 통째로 옮겨지고, 놓을 자리를 점선으로 미리 보여 줘요
+     · 빈 바닥을 끌면 파란 박스 안의 책상이 한꺼번에 골라져요 (Shift+클릭은 하나씩 더)
+     · 끌지 않고 누르면 고르기 · 한 번 더 누르면 이름 빼기 */
   function bindSeatDrag(){
     var plan = $("#seatPlan");
     if(!plan || plan.__seatBound) return;
     plan.__seatBound = true;
-    var drag = null, lasso = null;
-    var W = 84, H = 38, BW = 640, BH = 420;
-    function cx(v){ return Math.max(0, Math.min(BW - W, v)); }
-    function cy(v){ return Math.max(0, Math.min(BH - H, v)); }
 
     plan.addEventListener("pointerdown", function(e){
-      if(drag) return;                                       /* 두 번째 손가락은 무시 */
-      if(e.pointerType === "mouse" && e.button !== 0) return; /* 오른쪽·가운데 버튼 제외 */
-      /* v3.1.0 ① — ✏️ 선으로 묶기 / 모둠 풀기: 판 위를 끌어 둘러싸요 */
-      if(seatLasso && !seatStudentView){
-        var fr0 = plan.querySelector(".seat-free");
-        if(fr0){
-          var rr = fr0.getBoundingClientRect(), sc0 = Number(fr0.dataset.scale) || 1;
-          var box = document.createElement("div");
-          box.className = "seat-lasso";
-          fr0.appendChild(box);
-          lasso = {pid:e.pointerId, rect:rr, scale:sc0, el:box,
-                   x:e.clientX, y:e.clientY, moved:false};
-          if(e.cancelable) e.preventDefault();
-          return;
-        }
-      }
-      var el = e.target && e.target.closest ? e.target.closest(".seat-free .seat-desk") : null;
-      if(!el || !plan.contains(el)){
-        /* 짝꿍형·모둠형에서는 책상을 끌어 옮길 수 없어요 — 누를 때 어디서 옮기는지 알려 줍니다 */
-        var d0 = e.target && e.target.closest ? e.target.closest(".seat-desk") : null;
-        if(d0 && plan.contains(d0) && seating().cur.mode !== "free") toast("💡 자유배치에서 책상을 끌어 옮길 수 있어요");
-        return;
-      }
+      if(seatDrag || seatMarq) return;
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      var pt = seatPlanPoint(e);
+      if(!pt) return;
+      var deskEl = e.target && e.target.closest ? e.target.closest(".seat-desk") : null;
       if(seatStudentView){
-        toast("👩‍🏫 교사용 시점에서 자리를 옮길 수 있어요");
+        if(deskEl) toast("👩‍🏫 교사용 시점에서 자리를 옮길 수 있어요");
         return;
       }
-      var idx = Number(el.dataset.idx);
-      var free = plan.querySelector(".seat-free");
-      if(!free) return;
-      if(!seatPending) seatPending = JSON.parse(JSON.stringify(seating().cur.desks));
-      var d = seatPending[idx];
-      if(!d) return;
-      var sc = Number(free.dataset.scale) || 1;
-      var fr = free.getBoundingClientRect();
-      var er = el.getBoundingClientRect();
-      drag = {pid:e.pointerId, idx:idx, el:el, rect:fr, scale:sc,
-              dx:e.clientX - er.left, dy:e.clientY - er.top,
-              cx:e.clientX, cy:e.clientY, moved:false};
-      try{ el.setPointerCapture(e.pointerId); }catch(err){}
-      if(e.cancelable) e.preventDefault();
-    });
-
-    function onMove(e){
-      if(lasso){
-        if(lasso.pid != null && e.pointerId !== lasso.pid) return;
-        var sc1 = lasso.scale || 1, r1 = lasso.rect;
-        var x1 = Math.min(lasso.x, e.clientX), x2 = Math.max(lasso.x, e.clientX);
-        var y1 = Math.min(lasso.y, e.clientY), y2 = Math.max(lasso.y, e.clientY);
-        if(Math.abs(x2 - x1) + Math.abs(y2 - y1) > 3) lasso.moved = true;
-        var L = (x1 - r1.left) / sc1, T = (y1 - r1.top) / sc1;
-        var Wd = (x2 - x1) / sc1, Hd = (y2 - y1) / sc1;
-        L = Math.max(0, Math.min(640, L)); T = Math.max(0, Math.min(420, T));
-        lasso.el.style.left = L + "px"; lasso.el.style.top = T + "px";
-        lasso.el.style.width = Math.min(640 - L, Math.max(0, Wd)) + "px";
-        lasso.el.style.height = Math.min(420 - T, Math.max(0, Hd)) + "px";
-        lasso.norm = {x1:L, x2:L + Math.max(0, Wd), y1:T, y2:T + Math.max(0, Hd)};
+      if(deskEl){
+        var idx = Number(deskEl.getAttribute("data-idx"));
+        var wasSel = seatSelHas(idx);
+        if(seatCardPick != null){ seatTapDesk(idx, wasSel); if(e.cancelable) e.preventDefault(); return; }
+        if(e.shiftKey || e.ctrlKey || e.metaKey){ seatToggleSel(idx); if(e.cancelable) e.preventDefault(); return; }
+        if(!wasSel) seatSelOnly(idx);
+        var list = seatCurrentDesks() || [];
+        if(!list[idx]){ seatSelClear(); renderSeating(); return; }
+        var ids = seatSelIdx(); if(!ids.length){ seatSelOnly(idx); ids = [idx]; }
+        var origin = {};
+        ids.forEach(function(i){ if(list[i]) origin[i] = {x:seatX(list[i]), y:seatY(list[i])}; });
+        seatDrag = {pid:e.pointerId, ids:ids, moved:false, wasSel:wasSel,
+                    startX:pt.x, startY:pt.y, startCX:e.clientX, startCY:e.clientY,
+                    anchorIdx:idx, anchor:{x:seatX(list[idx]), y:seatY(list[idx])},
+                    origin:origin, targets:null, blocked:false, swapIdx:null, anchorBox:null};
+        try{ plan.setPointerCapture(e.pointerId); }catch(err){}
         if(e.cancelable) e.preventDefault();
         return;
       }
-      if(!drag) return;
-      if(drag.pid != null && e.pointerId !== drag.pid) return;
-      if(!drag.moved){
-        /* 화면 픽셀 기준 4px — 손가락이 조금 흔들린 탭은 그대로 ‘누르기’로 둡니다 */
-        if(Math.abs(e.clientX - drag.cx) + Math.abs(e.clientY - drag.cy) < 4) return;
-        drag.moved = true;
-      }
-      var r = drag.rect, sc = drag.scale || 1;
-      var nx = cx((e.clientX - r.left - drag.dx) / sc);
-      var ny = cy((e.clientY - r.top - drag.dy) / sc);
-      if(seatSnap){ nx = cx(Math.round(nx / 8) * 8); ny = cy(Math.round(ny / 8) * 8); }
-      var d = seatPending && seatPending[drag.idx];
-      if(!d){ drag = null; return; }
-      d.x = nx; d.y = ny;
-      if(drag.el && drag.el.isConnected){
-        drag.el.style.left = nx + "px"; drag.el.style.top = ny + "px";
-        drag.el.classList.add("dragging");
-      }
+      /* 빈 바닥 — 드래그 박스로 여러 책상 고르기 */
+      var add = !!(e.shiftKey || e.ctrlKey || e.metaKey);
+      seatMarq = {pid:e.pointerId, moved:false, startX:pt.x, startY:pt.y, startCX:e.clientX, startCY:e.clientY,
+                  base:(add ? JSON.parse(JSON.stringify(seatSelSet)) : {}), box:null};
+      if(!add) seatSelClear();
+      try{ plan.setPointerCapture(e.pointerId); }catch(err){}
       if(e.cancelable) e.preventDefault();
-      seatDirty();
-    }
+    });
 
-    function onUp(e, cancelled){
-      if(lasso){
-        if(lasso.pid != null && e.pointerId != null && e.pointerId !== lasso.pid) return;
-        var L0 = lasso, kind = seatLasso;
-        lasso = null;
-        try{ L0.el && L0.el.parentNode && L0.el.parentNode.removeChild(L0.el); }catch(err){}
-        if(!cancelled && L0.moved && L0.norm) seatLassoApply(L0.norm, kind);
-        else if(!cancelled) toast(kind === "ungroup" ? "모둠을 풀 책상을 끌어 둘러싸 주세요" : "책상을 지나가며 끌어 둘러싸면 한 모둠으로 묶여요");
-        return;
-      }
-      if(!drag) return;
-      if(drag.pid != null && e.pointerId != null && e.pointerId !== drag.pid) return;
-      var el = drag.el, idx = drag.idx, moved = drag.moved, pid = drag.pid;
-      drag = null;
-      if(el){
-        el.classList.remove("dragging");
-        try{ if(el.hasPointerCapture && el.hasPointerCapture(pid)) el.releasePointerCapture(pid); }catch(err){}
-      }
-      if(cancelled && !moved) return;   /* 끌지도 않았는데 브라우저가 끊은 경우는 그냥 둡니다 */
-      if(!moved){
-        /* 끌지 않고 눌렀을 때 — 책상 고르기 · 모둠 묶기 · 이름 카드 앉히기 · 자리 바꾸기 */
-        seatTapDesk(idx);
-      } else {
-        seatSel = idx;
-      }
-      /* 놓은 자리 기준으로 모둠 점선·이름표를 다시 그립니다 (자리는 seatPending 에 남아 있어요) */
-      renderSeating();
-    }
-
-    window.addEventListener("pointermove", onMove, {passive:false});
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", function(e){ onUp(e, true); });
-    window.addEventListener("blur", function(){ if(drag) onUp({pointerId:drag.pid}); });
+    window.addEventListener("pointermove", function(e){
+      if(seatDrag){ seatDragMove(e); return; }
+      if(seatMarq) seatMarqMove(e);
+    }, {passive:false});
+    window.addEventListener("pointerup", function(e){
+      if(seatDrag){ seatDragEnd(e, false); return; }
+      if(seatMarq) seatMarqEnd(e, false);
+    });
+    window.addEventListener("pointercancel", function(e){
+      if(seatDrag){ seatDragEnd(e, true); return; }
+      if(seatMarq) seatMarqEnd(e, true);
+    });
+    window.addEventListener("blur", function(){
+      if(seatDrag) seatDragEnd({pointerId:seatDrag.pid}, true);
+      else if(seatMarq) seatMarqEnd({pointerId:seatMarq.pid}, true);
+    });
   }
-
   /* v3.1.0 ① — 빈 책상을 일렬·짝꿍·모둠 모양으로 놓기 */
   function seatShapeBlank(shape){
+    seatPushUndo();
     seatEnsurePending();
     var blanks = seatPending.filter(function(d){ return d && d.no == null; });
     if(!blanks.length){
@@ -18649,34 +19032,6 @@ body.app-locked{overflow:hidden}
     seatDirty();
     toast(shape === "row" ? "▤ 빈 책상을 일렬로 놓았어요" : shape === "pair" ? "▥ 빈 책상을 짝꿍 모양으로 놓았어요" : "▩ 빈 책상을 모둠 모양으로 놓았어요");
   }
-  /* v3.1.0 ① — 끌어서 둘러싼 책상들을 한 모둠으로 / 모둠 풀기 */
-  function seatLassoApply(rect, kind){
-    if(!rect) return;
-    var desks = seatEnsurePending();
-    var inside = [];
-    desks.forEach(function(d, i){
-      if(!d) return;
-      var cx0 = (Number(d.x) || 0) + 42, cy0 = (Number(d.y) || 0) + 19;
-      if(cx0 >= rect.x1 && cx0 <= rect.x2 && cy0 >= rect.y1 && cy0 <= rect.y2) inside.push(i);
-    });
-    if(!inside.length){ toast("둘러싼 책상이 없어요 · 책상을 지나가며 크게 그려 보세요"); return; }
-    if(kind === "ungroup"){
-      var had = 0;
-      inside.forEach(function(i){ if(desks[i].g != null){ had++; desks[i].g = undefined; } });
-      renderSeating(); seatFreeScale(); seatDirty();
-      toast(had ? "모둠을 풀었어요 · " + had + "자리" : "둘러싼 책상에 모둠이 없어요");
-      return;
-    }
-    var g = seatGroupPick;
-    if(!g){
-      var mx = 0;
-      desks.forEach(function(d){ if(d && d.g != null) mx = Math.max(mx, Number(d.g) || 0); });
-      g = Math.min(6, mx + 1);
-    }
-    inside.forEach(function(i){ desks[i].g = g; });
-    renderSeating(); seatFreeScale(); seatDirty();
-    toast(["①","②","③","④","⑤","⑥"][g - 1] + "모둠으로 " + inside.length + "자리를 묶었어요 · 🧹 이름 비우기 뒤 🎲 로 채워 보세요");
-  }
   /* 순서 표시(① 빈 책상 → ② 선으로 묶기 → ③ 채우기) */
   function updateSeatFlow(){
     var ds = seatCurrentDesks() || [];
@@ -18690,6 +19045,7 @@ body.app-locked{overflow:hidden}
 
   function seatAddDesk(){
     /* v3.0.0 — 이름 없이 빈 책상만 놓습니다 (이름은 카드나 🎲 로) */
+    seatPushUndo();
     seatEnsurePending();
     var pos = seatFreeSpot();
     seatPending.push({no:null, x:pos.x, y:pos.y, g:seatGroupPick || undefined});
@@ -18699,14 +19055,19 @@ body.app-locked{overflow:hidden}
     toast("＋ 빈 책상을 놓았어요 · 이름 카드로 앉히거나 🎲 새 자리 추천을 눌러 주세요");
   }
   function seatDelDesk(){
-    if(seatSel < 0 || !seatPending || !seatPending[seatSel]){ toast("먼저 책상을 눌러 골라 주세요."); return; }
-    seatPending.splice(seatSel, 1);
-    seatSel = -1;
-    renderSeating();
-    seatDirty();
+    var idxs = seatSelIdx();
+    if(!idxs.length){ toast("먼저 책상을 눌러 골라 주세요."); return; }
+    var take = {}; idxs.forEach(function(i){ take[i] = 1; });
+    seatPushUndo();
+    var kept = (seatEnsurePending() || []).filter(function(d, i){ return !take[i]; });
+    seatPending = kept;
+    seatSelClear();
+    seatDirty(); renderSeating();
+    toast("🗑️ 책상 " + idxs.length + "개를 뺐어요 · ↩️ 되돌리기로 살릴 수 있어요");
   }
   function seatNumberInGroup(){
-    if(!seatPending) seatPending = JSON.parse(JSON.stringify(seating().cur.desks));
+    seatEnsurePending();
+    seatPushUndo();
     var groups = {};
     seatPending.forEach(function(d){ (groups[d.g || 1] = groups[d.g || 1] || []).push(d); });
     Object.keys(groups).forEach(function(g){
@@ -18717,19 +19078,121 @@ body.app-locked{overflow:hidden}
     toast("🔢 모둠 안 번호를 위에서 아래로 다시 매겼어요");
   }
   function seatUndo(){
-    var S = seating();
-    if(!seatPending){
-      var last = S.history[S.history.length - 1];
-      if(!last){ toast("되돌릴 기록이 없어요."); return; }
-      /* 마지막 저장 전으로 — 기록에서 한 번 빼고 그 자리를 복원 */
-      toast("↩️ 마지막 저장 자리로 돌아왔어요");
+    if(seatUndoStack.length){
+      seatPending = JSON.parse(seatUndoStack.pop());
+      seatSelClear(); seatCardPick = null;
+      seatDirty(); renderSeating();
+      toast("↩️ 한 단계 되돌렸어요" + (seatUndoStack.length ? "" : " · 한 번 더 누르면 편집 전으로"));
       return;
     }
-    seatPending = null; seatSel = -1; seatCardPick = null;
-    renderSeating();
-    toast("↩️ 편집하기 전으로 돌아왔어요");
+    if(seatPending){
+      seatPending = null; seatSelClear(); seatCardPick = null;
+      seatDirty(); renderSeating();
+      toast("↩️ 편집하기 전(저장한 자리)으로 돌아왔어요");
+      return;
+    }
+    toast("↩️ 되돌릴 편집이 없어요 · 자리를 고치면 되돌릴 수 있어요");
   }
 
+  /* ---------- 선택 도구: 회전 · 모둠 · 밀기 · 기본 배치 ---------- */
+  function seatRotateSel(){
+    var idxs = seatSelIdx();
+    if(!idxs.length){ toast("돌릴 책상을 먼저 골라 주세요"); return; }
+    var D = seatEnsurePending();
+    var trial = D.map(function(d){ return d ? JSON.parse(JSON.stringify(d)) : d; });
+    idxs.forEach(function(i){ if(trial[i]) trial[i].rot = ((Number(trial[i].rot) || 0) + 90) % 360; });
+    if(seatBadPlacement(trial, idxs)){
+      toast("↻ 돌리면 옆 책상과 겹쳐요 · 한 칸 옮긴 뒤 돌려 주세요");
+      return;
+    }
+    seatPushUndo();
+    idxs.forEach(function(i){ if(D[i] && trial[i]) D[i].rot = trial[i].rot; });
+    seatDirty(); renderSeating();
+    toast("↻ " + idxs.length + "개 책상을 90° 돌렸어요 · 가로 ↔ 세로");
+  }
+  function seatGroupSel(){
+    var idxs = seatSelIdx();
+    if(idxs.length < 2){ toast("모둠으로 묶으려면 책상을 2개 이상 골라 주세요"); return; }
+    var D = seatEnsurePending();
+    var used = {};
+    D.forEach(function(d){ if(d && d.g != null) used[d.g] = 1; });
+    var g = 1; while(g <= 6 && used[g]) g++;
+    if(g > 6){ toast("모둠은 ①~⑥ 여섯 개까지예요 · ✂️ 모둠 풀기로 먼저 비워 주세요"); return; }
+    seatPushUndo();
+    idxs.forEach(function(i){ if(D[i]) D[i].g = g; });
+    seatDirty(); renderSeating();
+    toast("🧩 " + ["①","②","③","④","⑤","⑥"][g - 1] + "모둠으로 묶었어요 · " + idxs.length + "자리");
+  }
+  function seatUngroupSel(){
+    var idxs = seatSelIdx();
+    if(!idxs.length){ toast("모둠을 풀 책상을 골라 주세요"); return; }
+    var D = seatEnsurePending(), had = 0;
+    idxs.forEach(function(i){ if(D[i] && D[i].g != null) had++; });
+    if(!had){ toast("고른 책상에는 모둠이 없어요"); return; }
+    seatPushUndo();
+    idxs.forEach(function(i){ if(D[i]) delete D[i].g; });
+    seatDirty(); renderSeating();
+    toast("✂️ 모둠을 풀었어요 · " + had + "자리");
+  }
+  function seatNudgeSel(dir){
+    var idxs = seatSelIdx();
+    if(!idxs.length) return;
+    var D = seatEnsurePending();
+    var step = (seatSnapMode === "half") ? SEAT_CW / 2 : SEAT_CW;
+    var inside = {}; idxs.forEach(function(i){ inside[i] = 1; });
+    var ok = true;
+    idxs.forEach(function(i){
+      var d = D[i]; if(!d) return;
+      var r = seatDeskRect(d), nr = {x:r.x + dir * step, y:r.y, w:r.w, h:r.h};
+      if(nr.x < 0 || nr.x + nr.w > seatBBox.w) ok = false;
+      D.forEach(function(o, j){
+        if(!o || inside[j]) return;
+        if(seatOverlapBox(nr, seatDeskRect(o))) ok = false;
+      });
+    });
+    if(!ok){ toast(dir < 0 ? "← 왼쪽에 자리가 없어요" : "→ 오른쪽에 자리가 없어요"); return; }
+    seatPushUndo();
+    idxs.forEach(function(i){ if(D[i]) D[i].x = seatX(D[i]) + dir * step; });
+    seatDirty(); renderSeating();
+  }
+  /* ⚡ 기본 배치 — N명을 N분단 짝꿍 자리로 한 번에 (통로 한 칸 포함) */
+  function seatGenerate(){
+    var students = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+    var nIn = parseInt(($("#seatStuN") || {}).value, 10);
+    var n = Math.max(2, Math.min(40, isFinite(nIn) ? nIn : (students.length || 27)));
+    var bIn = parseInt(($("#seatBunN") || {}).value, 10);
+    var bun = Math.max(1, Math.min(6, isFinite(bIn) ? bIn : 4));
+    var pairs = Math.floor(n / 2), odd = (n % 2) === 1;
+    var rows = Math.max(1, Math.ceil(pairs / bun));
+    var cols = (bun - 1) * 5 + 4;                    /* 짝(4칸) + 통로(1칸) */
+    var rowsMax = Math.floor(SEAT_H / SEAT_CH);
+    if(rows * 2 - 1 > rowsMax){ toast("아래로 넘쳐요 · 분단 수를 늘려 주세요"); return; }
+    if(28 + cols * SEAT_CW > SEAT_MAX_W){ toast("옆으로 넘쳐요 · 분단 수를 줄여 주세요"); return; }
+    var startCol = 1;
+    var startRow = Math.max(0, Math.floor((rowsMax - (rows * 2 - 1)) / 2));
+    var si = 0;
+    function nextNo(){ return si < students.length ? students[si++].no : null; }
+    seatPushUndo();
+    var desks = [];
+    for(var r = 0; r < rows; r++){
+      for(var c = 0; c < bun; c++){
+        if(desks.length >= pairs * 2) break;
+        var x = (startCol + c * 5) * SEAT_CW, y = (startRow + r * 2) * SEAT_CH;
+        desks.push({no:nextNo(), x:x, y:y});
+        desks.push({no:nextNo(), x:x + 2 * SEAT_CW, y:y});
+      }
+    }
+    if(odd){
+      var usedInLast = pairs - (rows - 1) * bun;
+      var cc = Math.min(bun - 1, Math.max(0, usedInLast));
+      desks.push({no:nextNo(), x:(startCol + cc * 5) * SEAT_CW, y:(startRow + (rows - 1) * 2) * SEAT_CH});
+    }
+    seatPending = desks;
+    seatSelClear();
+    seatDirty(); renderSeating();
+    var seated = desks.filter(function(d){ return d.no != null; }).length;
+    toast("⚡ " + n + "명 · " + bun + "분단 짝꿍 배치를 깔았어요 · " + seated + "자리 앉음 · ↩️ 되돌리기 가능");
+  }
   function openSeatRules(){
     var S = seating();
     var host = $("#srFixedList");
@@ -18840,7 +19303,7 @@ body.app-locked{overflow:hidden}
         (g.label ? '<span class="gtag" style="border-color:' + esc(g.gc) + '">' + esc(g.label) + '</span>' : '') + '</div>';
     }).join("") +
     desks.map(function(d){
-      return '<div class="desk" style="' + place(d) + ';' + (d.gc ? "--gc:" + esc(d.gc) + ";" : "") + '">' +
+      return '<div class="desk' + (d.h > d.w ? " standing" : "") + '" style="' + place(d) + ';' + (d.gc ? "--gc:" + esc(d.gc) + ";" : "") + '">' +
         (d.no !== "" ? '<span class="sno">' + esc(d.no) + '</span>' : '') +
         '<span class="nm">' + esc(d.name) + '</span>' +
         (d.pin ? '<span class="pin">📌</span>' : '') +
@@ -18873,6 +19336,7 @@ body.app-locked{overflow:hidden}
       'box-shadow:0 2px 0 #D6A268,0 4px 7px rgba(140,95,40,.13),inset 0 1px 0 #FFF8EA}' +
       '.desk .nm{font-size:12.5px;font-weight:800;color:#4E3417;letter-spacing:-.02em;' +
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}' +
+      '.desk.standing .nm{font-size:10px;letter-spacing:-.06em;padding:0 1px}' +
       '.desk .sno{position:absolute;left:3px;top:2px;min-width:12px;height:12px;padding:0 3px;border-radius:4px;' +
       'background:rgba(255,255,255,.85);border:1px solid #C7DAF0;color:#2F6499;font-size:9px;font-weight:800;' +
       'line-height:10px;text-align:center}' +
@@ -19304,10 +19768,6 @@ body.app-locked{overflow:hidden}
     });
 
     /* 자리배치 */
-    if($("#seatModeSeg")) $("#seatModeSeg").addEventListener("click", function(e){
-      var b = e.target.closest("[data-sm]");
-      if(b) seatSetMode(b.dataset.sm);
-    });
     if($("#seatShuffle")) $("#seatShuffle").addEventListener("click", seatShuffle);
     if($("#seatSave")) $("#seatSave").addEventListener("click", seatSave);
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
@@ -19323,46 +19783,66 @@ body.app-locked{overflow:hidden}
     if($("#seatFixedBtn")) $("#seatFixedBtn").addEventListener("click", openSeatRules);
     if($("#seatAvoidBtn")) $("#seatAvoidBtn").addEventListener("click", openSeatRules);
     if($("#seatEditbar")) $("#seatEditbar").addEventListener("click", function(e){
+      var sn = e.target.closest("[data-snap]");
+      if(sn){ setSeatSnap(sn.getAttribute("data-snap")); return; }
+      var stp = e.target.closest("[data-sstep]");
+      if(stp){ seatStepField(stp.getAttribute("data-sstep")); return; }
+      if(e.target.closest("#seatGenBtn")){ seatGenerate(); return; }
       var gb = e.target.closest("[data-sg]");
       if(gb){
-        var g = Number(gb.dataset.sg);
+        var g = Number(gb.getAttribute("data-sg"));
         seatGroupPick = (seatGroupPick === g) ? null : g;
-        $$("#seatGroupChips .gchip").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.sg) === seatGroupPick); });
-        if(seatGroupPick && seatSel >= 0 && seatPending && seatPending[seatSel]){
-          seatPending[seatSel].g = seatGroupPick;
-          renderSeating();
+        $$("#seatGroupChips .gchip").forEach(function(x){ x.classList.toggle("on", Number(x.getAttribute("data-sg")) === seatGroupPick); });
+        var idxs = seatSelIdx();
+        if(seatGroupPick && idxs.length){
+          seatPushUndo();
+          var D = seatEnsurePending();
+          idxs.forEach(function(i){ if(D[i]) D[i].g = seatGroupPick; });
+          seatDirty(); renderSeating();
+          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠으로 " + idxs.length + "자리를 옮겼어요");
+        } else if(seatGroupPick){
+          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠을 골랐어요 · 책상을 누르면 그 모둠이 돼요");
+        } else {
+          toast("모둠 고르기를 풀었어요");
         }
         return;
       }
       var b = e.target.closest("[data-sact]");
       if(!b) return;
-      var act = b.dataset.sact;
+      var act = b.getAttribute("data-sact");
       if(act === "adddesk") seatAddDesk();
       else if(act === "shape-row") seatShapeBlank("row");
       else if(act === "shape-pair") seatShapeBlank("pair");
       else if(act === "shape-group") seatShapeBlank("group");
-      else if(act === "lasso"){
-        seatLasso = (seatLasso === "group") ? "" : "group";
-        renderSeating();
-        toast(seatLasso ? "✏️ 선으로 묶기 — 책상들을 끌어 둘러싸면 한 모둠이 돼요" : "선으로 묶기를 껐어요");
-      }
-      else if(act === "ungroup"){
-        seatLasso = (seatLasso === "ungroup") ? "" : "ungroup";
-        renderSeating();
-        toast(seatLasso ? "모둠 풀기 — 책상들을 끌어 둘러싸면 모둠이 풀려요" : "모둠 풀기를 껐어요");
-      }
       else if(act === "deldest") seatDelDesk();
       else if(act === "clearnames") seatClearNames();
       else if(act === "number") seatNumberInGroup();
-      else if(act === "snap"){
-        seatSnap = !seatSnap;
-        $("#seatSnapBtn") && $("#seatSnapBtn").classList.toggle("on", seatSnap);
-        if(seatPending){
-          seatPending.forEach(function(d){ if(d.x != null){ d.x = Math.round(d.x / 8) * 8; d.y = Math.round(d.y / 8) * 8; } });
-        }
-        renderSeating();
-      }
       else if(act === "undo") seatUndo();
+    });
+    if($("#seatSelbar")) $("#seatSelbar").addEventListener("click", function(e){
+      var b = e.target.closest("[data-selact]");
+      if(!b) return;
+      var a = b.getAttribute("data-selact");
+      if(a === "rotate") seatRotateSel();
+      else if(a === "group") seatGroupSel();
+      else if(a === "ungroup") seatUngroupSel();
+      else if(a === "delete") seatDelDesk();
+      else if(a === "left") seatNudgeSel(-1);
+      else if(a === "right") seatNudgeSel(1);
+    });
+    document.addEventListener("keydown", function(e){
+      var plan = $("#seatPlan");
+      if(!plan || !plan.offsetParent) return;              /* 자리배치 탭이 열려 있을 때만 */
+      var tag = (document.activeElement && document.activeElement.tagName) || "";
+      if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if(seatStudentView) return;
+      if(e.key === "Escape"){ seatSelClear(); seatCardPick = null; renderSeating(); return; }
+      if(!seatSelCount()) return;
+      var k = String(e.key || "").toLowerCase();
+      if(k === "r"){ seatRotateSel(); e.preventDefault(); }
+      else if(e.key === "Delete" || e.key === "Backspace"){ seatDelDesk(); e.preventDefault(); }
+      else if(e.key === "ArrowLeft"){ seatNudgeSel(-1); e.preventDefault(); }
+      else if(e.key === "ArrowRight"){ seatNudgeSel(1); e.preventDefault(); }
     });
     /* v3.0.0 — 이름 카드 트레이 (카드를 누르면 집히고, 빈 책상을 누르면 앉아요) */
     if($("#seatTray")) $("#seatTray").addEventListener("click", function(e){
@@ -19452,6 +19932,8 @@ body.app-locked{overflow:hidden}
   function initV212(){
     /* ⑨ 예시 자리를 지우고 실제 ‘현재 자리’(1~6모둠 27명)를 기본으로 */
     try{ seatApplyLayout(); }catch(e){}
+    /* v3.1.0 r8 — 예전 자리를 44px 격자에 한 번만 맞춤 (자석 스냅이 딱 붙게) */
+    try{ seatAlignGrid(); }catch(e){}
     /* ⑩ 이미 다 끝난 체크리스트에 완료일이 없으면 오늘 날짜로 한 번만 적어 둡니다 */
     try{
       if(!DB.meta.ckDoneFix){
