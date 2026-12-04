@@ -3799,7 +3799,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .sd-total{margin-left:auto;gap:7px;padding-left:12px}
 .sd-total .sd-v{font-size:15.5px;font-weight:700;color:#8A5F04;line-height:1}
 .sd-end{font-size:11.5px;font-weight:600;color:var(--ink-4);letter-spacing:-.03em}
-@media (max-width:760px){
+@media (max-width:820px){
   .sd-bar{flex-wrap:wrap;row-gap:5px;padding:9px 12px;font-size:12px;white-space:normal}
   .sd-badge{margin-right:8px}
   .sd-dot{margin:0 7px}
@@ -4388,6 +4388,22 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .seat-desk.blank .nm{font-size:11px;font-weight:700;color:#98866A;letter-spacing:-.01em}
 .seat-desk.blank .sno{background:#fff;border-color:#D3E0F0;color:#6B6049}
 .seat-desk.blank.drop{background:#FFF3D2;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.20)}
+/* v3.1.0 r10 — 태블릿 세로(800×1280 · 768×1024 · 1024×1366)에서는 이름 카드를 교실 판 ‘아래’로,
+   가로(1368×855 · 1280×800)에서는 오른쪽에 둡니다. 세로에서 교실 판이 화면 폭을 다 쓰게요. */
+@media (orientation: portrait) and (max-width:1100px){
+  .seat-workspace{grid-template-columns:minmax(0,1fr);gap:8px}
+  .seat-tray{padding:9px 10px 10px;border-radius:13px}
+  .seat-tray .tray-head{margin-bottom:7px}
+  .seat-tray .tray-t{font-size:12.5px}
+  .seat-tray .tray-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:118px}
+  .seat-tray .tray-guide{display:none}
+  .seat-tray .tray-foot{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;padding-top:6px;font-size:10.5px}
+  .seat-tray .tray-foot .foot-rec{display:none}
+}
+/* 선택 도구 막대의 오른쪽 안내 문구는 좁은 화면에서 숨겨 가로 넘침을 막습니다 */
+@media (max-width:1100px){
+  .seat-selbar .sel-hint{display:none}
+}
 @media (max-width:760px){
   .seat-workspace{grid-template-columns:minmax(0,1fr);gap:8px}
   .seat-tray{padding:8px 9px 9px;border-radius:13px}
@@ -4567,10 +4583,10 @@ body.app-locked{overflow:hidden}
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap}
 .seat-free .seat-gbox .gtag span{opacity:.65;font-weight:700}
 /* v3.1.0 r9 — 모둠 영역은 책상들을 정확히 감싸는 합집합 윤곽(ㄱ·ㄴ자 모둠도 옆 모둠을 덮지 않아요) */
-.seat-free .seat-gsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.seat-free .seat-gsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
 .seat-free .seat-gtag{position:absolute;display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 6px;border-radius:999px;
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;
-  white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px rgba(160,120,40,.10)}
+  white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px rgba(160,120,40,.10);z-index:8}
 .seat-free .seat-gtag span{opacity:.65;font-weight:700}
 .seat-free .seat-desk[style*="--gc"]{border-color:var(--gc)}
 .seat-free .seat-desk::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:2.5px;border-radius:2px;background:var(--gc,transparent);opacity:.55}
@@ -18537,8 +18553,10 @@ body.app-locked{overflow:hidden}
     return '<div class="seat-marquee" style="left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px">' +
       '<span class="mq-tag">' + seatSelCount() + '개 선택</span></div>';
   }
-  /* v3.1.0 r9 — 모둠 영역 = 모둠 책상들만 감싸는 합집합 윤곽.
-     책상마다 조금씩 여백을 주고(칸 10px), 같은 모둠의 위·아래(옆) 책상 사이는 다리로 이어요.
+  /* v3.1.0 r10 — 모둠 영역 = 모둠 책상들만 감싸는 합집합 윤곽.
+     책상마다 같은 여백(padX·padY)을 주고, 같은 모둠의 위·아래(옆) 책상 사이는
+     ‘책상 바깥선과 똑같은 폭’의 다리로 이어요. (r9까지는 다리를 절반(padX/2)만
+     채워서 2×2 모둠도 책상 사이마다 4.5~6px 오목한 홈이 생겼습니다.)
      L자·비정형 모둠도 자기 책상만 감싸서 옆 모둠 책상을 덮지 않습니다. */
   function seatGroupCover(rects, padX, padY, gapMax){
     padX = (padX == null) ? 9 : padX;
@@ -18553,60 +18571,116 @@ body.app-locked{overflow:hidden}
     for(i = 0; i < rects.length; i++) for(j = 0; j < rects.length; j++){
       if(i === j) continue;
       a = rects[i]; b = rects[j];
-      var ov = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);      /* 위·아래로 붙은 책상 */
-      var vy = b.y - (a.y + a.h);
+      var ov = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);      /* x축 겹침 */
+      var vy = b.y - (a.y + a.h);                                        /* 위·아래로 떨어진 책상 */
       if(ov > needOv && vy > 0 && vy <= gapMax)
-        cover.push({x:Math.max(a.x, b.x) - padX / 2, y:a.y + a.h, w:ov + padX, h:vy});
-      var oh = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);      /* 옆으로 붙은 책상 */
-      var hx = b.x - (a.x + a.w);
+        cover.push({x:Math.max(a.x, b.x) - padX, y:a.y + a.h, w:ov + padX * 2, h:vy});
+      var oh = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);      /* y축 겹침 */
+      var hx = b.x - (a.x + a.w);                                        /* 옆으로 떨어진 책상 */
       if(oh > Math.max(8, padY * 0.7) && hx > 0 && hx <= gapMax)
-        cover.push({x:a.x + a.w, y:Math.max(a.y, b.y) - padY / 2, w:hx, h:oh + padY});
+        cover.push({x:a.x + a.w, y:Math.max(a.y, b.y) - padY, w:hx, h:oh + padY * 2});
     }
     return cover;
   }
-  function seatUnionLoops(rects, W, H, cell){
-    cell = cell || 10;
-    var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
-    var on = {}, i, r;
+  /* v3.1.0 r10 — 모둠 이름표 자리: 그 모둠의 ‘맨 위 줄에서 가장 왼쪽 책상’ 위.
+     (r9까지는 윤곽의 minX·minY를 썼는데, L자·ㅗ자 모둠이면 빈 자리에 찍혀
+      칠판 뒤로 가려지거나 엉뚱한 곳에 붙었습니다.) */
+  function seatGroupTagPos(rects, padX, padY, inset){
+    padX = (padX == null) ? 9 : padX;
+    padY = (padY == null) ? 12 : padY;
+    inset = (inset == null) ? 4 : inset;
+    var top = 1e9, left = 1e9, i, r;
+    for(i = 0; i < rects.length; i++) if(rects[i].y < top) top = rects[i].y;
     for(i = 0; i < rects.length; i++){
       r = rects[i];
-      var x1 = Math.max(0, r.x), y1 = Math.max(0, r.y);
-      var x2 = Math.min(W, r.x + r.w), y2 = Math.min(H, r.y + r.h);
-      if(x2 <= x1 || y2 <= y1) continue;
-      var c1 = Math.floor((x1 + .01) / cell), c2 = Math.ceil((x2 - .01) / cell) - 1;
-      var r1 = Math.floor((y1 + .01) / cell), r2 = Math.ceil((y2 - .01) / cell) - 1;
-      for(var cy = r1; cy <= r2; cy++) for(var cx = c1; cx <= c2; cx++){
-        if(cx >= 0 && cy >= 0 && cx < cols && cy < rows) on[cy * cols + cx] = 1;
-      }
+      if(r.y <= top + .5 && r.x < left) left = r.x;
     }
-    /* 칠한 칸의 바깥 테두리만 방향을 붙여 모읍니다 */
+    if(left > 1e8) return {x:0, y:0};
+    return {x:left - padX + inset, y:top - padY - 8};   /* 윤곽 위쪽 선에 걸치게 */
+  }
+  /* v3.1.0 r10 — 사각형 합집합의 바깥 윤곽.
+     r9까지는 10px 칸을 칠해서 계단(모서리가 10px씩 삐죽)이 생겼습니다.
+     이제는 사각형들의 꼭짓점 좌표만 모은 격자(좌표 압축)로 정확히 칠하고,
+     칠한 칸의 바깥 변만 ‘안쪽이 오른쪽’이 되게 따라가 닫힌 고리를 만듭니다.
+     그래서 같은 줄에 나란히 놓은 2×2는 완벽한 직사각형, L자·ㅗ자는 홈 없는 직각 다각형이 됩니다. */
+  function seatUnionLoops(rects, W, H, cell){
+    W = W || 1e4; H = H || 1e4;
+    var rs = [], xs = [0, W], ys = [0, H], i;
+    function r2(v){ return Math.round(v * 100) / 100; }
+    for(i = 0; i < rects.length; i++){
+      var q = rects[i]; if(!q) continue;
+      var x1 = Math.max(0, Math.min(W, r2(q.x))), y1 = Math.max(0, Math.min(H, r2(q.y)));
+      var x2 = Math.max(0, Math.min(W, r2(q.x + q.w))), y2 = Math.max(0, Math.min(H, r2(q.y + q.h)));
+      if(x2 - x1 < .5 || y2 - y1 < .5) continue;
+      rs.push({x:x1, y:y1, X:x2, Y:y2});
+      xs.push(x1, x2); ys.push(y1, y2);
+    }
+    if(!rs.length) return [];
+    function uniq(list){
+      list.sort(function(a, b){ return a - b; });
+      var out = [], last = null;
+      for(var k = 0; k < list.length; k++){ if(list[k] !== last){ out.push(list[k]); last = list[k]; } }
+      return out;
+    }
+    xs = uniq(xs); ys = uniq(ys);
+    var cols = xs.length - 1, rows = ys.length - 1;
+    if(cols < 1 || rows < 1) return [];
+    var on = {}, cx, cy, idx;
+    /* 칠한 칸 표시 — 칸 경계가 모두 사각형 꼭짓점이라 딱 맞아떨어져요 */
+    for(i = 0; i < rs.length; i++){
+      var r = rs[i];
+      var c1 = xs.indexOf(r.x), c2 = xs.indexOf(r.X), r1 = ys.indexOf(r.y), r2i = ys.indexOf(r.Y);
+      if(c1 < 0 || r1 < 0 || c2 <= c1 || r2i <= r1) continue;
+      for(cy = r1; cy < r2i; cy++) for(cx = c1; cx < c2; cx++) on[cy * cols + cx] = 1;
+    }
+    function has(x, y){ return x >= 0 && y >= 0 && x < cols && y < rows && !!on[y * cols + x]; }
+    /* 바깥 변만 모읍니다 — 위는 →, 오른쪽은 ↓, 아래는 ←, 왼쪽은 ↑ (칠한 쪽이 오른손) */
     var out = {}, total = 0;
-    function edge(ax, ay, bx, by){
-      var k = ax + "," + ay;
-      (out[k] = out[k] || []).push([bx, by]);
+    function edge(x1, y1, x2, y2){
+      var k = x1 + "," + y1;
+      (out[k] = out[k] || []).push([x2, y2]);
       total++;
     }
-    function has(cx, cy){ return cx >= 0 && cy >= 0 && cx < cols && cy < rows && !!on[cy * cols + cx]; }
     Object.keys(on).forEach(function(k){
-      var idx = Number(k), cx = idx % cols, cy = (idx - cx) / cols;
-      var x0 = cx * cell, y0 = cy * cell, x1 = x0 + cell, y1 = y0 + cell;
+      idx = Number(k); cx = idx % cols; cy = (idx - cx) / cols;
+      var x0 = xs[cx], x1 = xs[cx + 1], y0 = ys[cy], y1 = ys[cy + 1];
       if(!has(cx, cy - 1)) edge(x0, y0, x1, y0);
       if(!has(cx + 1, cy)) edge(x1, y0, x1, y1);
       if(!has(cx, cy + 1)) edge(x1, y1, x0, y1);
       if(!has(cx - 1, cy)) edge(x0, y1, x0, y0);
     });
-    /* 이어진 변을 따라가 닫힌 고리로 */
+    /* 이어진 변을 따라가 닫힌 고리로 — 꼭짓점에서 길이 갈리면 오른쪽으로 도는 쪽을 먼저 */
+    function dirOf(x1, y1, x2, y2){
+      if(y1 === y2) return (x2 > x1) ? 0 : 2;
+      return (y2 > y1) ? 1 : 3;
+    }
     var loops = [];
     Object.keys(out).forEach(function(startKey){
-      var guard = 0;
-      while(out[startKey] && out[startKey].length && guard++ < 400){
-        var p = startKey.split(","), sx = Number(p[0]), sy = Number(p[1]);
-        var pts = [[sx, sy]], key = startKey, steps = 0;
-        while(out[key] && out[key].length && steps++ <= total){
-          var nxt = out[key].pop();
-          key = nxt[0] + "," + nxt[1];
-          if(nxt[0] === sx && nxt[1] === sy) break;
-          pts.push(nxt);
+      while(out[startKey] && out[startKey].length){
+        var sp = startKey.split(","), sx = Number(sp[0]), sy = Number(sp[1]);
+        var pts = [[sx, sy]], key = startKey, prevDir = null, steps = 0;
+        while(steps++ <= total + 4){
+          var list = out[key];
+          if(!list || !list.length) break;
+          var kp = key.split(","), kx = Number(kp[0]), ky = Number(kp[1]);
+          var pick = -1, w, t, cand, dd;
+          if(prevDir == null){ pick = list.length - 1; }
+          else {
+            var order = [(prevDir + 1) % 4, prevDir, (prevDir + 3) % 4, (prevDir + 2) % 4];
+            for(w = 0; w < order.length && pick < 0; w++){
+              for(t = 0; t < list.length; t++){
+                dd = dirOf(kx, ky, list[t][0], list[t][1]);
+                if(dd === order[w]){ pick = t; break; }
+              }
+            }
+          }
+          if(pick < 0) pick = 0;
+          cand = list.splice(pick, 1)[0];
+          var nd = dirOf(kx, ky, cand[0], cand[1]);
+          key = cand[0] + "," + cand[1];
+          if(cand[0] === sx && cand[1] === sy) break;   /* 닫힘 */
+          pts.push([cand[0], cand[1]]);
+          prevDir = nd;
         }
         if(pts.length >= 4) loops.push(pts);
       }
@@ -18638,12 +18712,12 @@ body.app-locked{overflow:hidden}
       var dpath = seatLoopsPath(seatUnionLoops(cover, BW, SEAT_H, 10));
       if(!dpath) return;
       var gc = SEAT_GROUP_COLORS[(g - 1) % 6], gt = SEAT_GROUP_TINTS[(g - 1) % 6], gci = SEAT_GROUP_INKS[(g - 1) % 6];
-      var nx = 1e9, ny = 1e9;
-      cover.forEach(function(r){ nx = Math.min(nx, r.x); ny = Math.min(ny, r.y); });
+      /* v3.1.0 r10 — 이름표는 맨 위 줄 왼쪽 책상 위에 (L자·ㅗ자도 빈 자리에 찍히지 않게) */
+      var tp = seatGroupTagPos(rects);
       paths += '<path d="' + dpath + '" fill="' + gt + '" fill-rule="evenodd" stroke="' + gc +
         '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>';
-      tags += '<div class="seat-gtag" data-g="' + g + '" style="left:' + Math.round(Math.max(0, nx + 4)) +
-        'px;top:' + Math.round(Math.max(-1, ny - 8)) + 'px;--gc:' + gc + ';--gci:' + gci + '">' +
+      tags += '<div class="seat-gtag" data-g="' + g + '" style="left:' + Math.round(Math.max(0, tp.x)) +
+        'px;top:' + Math.round(Math.max(0, tp.y)) + 'px;--gc:' + gc + ';--gci:' + gci + '">' +
         ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + rects.length + '자리</span></div>';
     });
     if(!paths && !tags) return "";
@@ -19488,6 +19562,15 @@ body.app-locked{overflow:hidden}
       seatRepaint();
       return;
     }
+    /* v3.1.0 r10 — 손가락이 살짝 밀렸어도 제자리면 ‘누르기’로 봅니다.
+       (예전에는 모둠 ①을 고르고 책상을 톡톡 눌러도 몇 개는 끌기로 처리돼
+        모둠에 안 들어가는 일이 있었어요.) */
+    var movedAny = false;
+    (st.targets || []).forEach(function(t){
+      var d = desks[t.i];
+      if(d && (Math.abs(seatX(d) - t.x) > .5 || Math.abs(seatY(d) - t.y) > .5)) movedAny = true;
+    });
+    if(!movedAny){ seatRepaint(); seatTapDesk(st.anchorIdx, st.wasSel); return; }
     seatPushUndo();
     if(st.swapIdx != null && st.targets && st.targets.length === 1){
       var a = desks[st.anchorIdx], b = desks[st.swapIdx];
@@ -19516,9 +19599,11 @@ body.app-locked{overflow:hidden}
     st.box = box;
     var pick = {};
     Object.keys(st.base || {}).forEach(function(k){ pick[k] = 1; });
+    /* v3.1.0 r10 — 경계에 살짝만 걸친 책상도 고른 것으로 (1px 여유) */
+    var hb = {x:box.x - 1, y:box.y - 1, w:box.w + 2, h:box.h + 2};
     (seatCurrentDesks() || []).forEach(function(d, i){
       if(!d) return;
-      if(seatOverlapBox(box, seatDeskRect(d))) pick[i] = 1;
+      if(seatOverlapBox(hb, seatDeskRect(d))) pick[i] = 1;
     });
     seatSelSet = pick;
     seatRepaint();
@@ -19718,12 +19803,23 @@ body.app-locked{overflow:hidden}
     var idxs = seatSelIdx();
     if(idxs.length < 2){ toast("모둠으로 묶으려면 책상을 2개 이상 골라 주세요"); return; }
     var D = seatEnsurePending();
-    var used = {};
-    D.forEach(function(d){ if(d && d.g != null) used[d.g] = 1; });
-    /* v3.1.0 r9 — 위에서 모둠 번호(①~⑥)를 골라 두었으면 그 모둠으로 묶어요 */
-    var g = (seatGroupPick && seatGroupPick >= 1 && seatGroupPick <= 6) ? seatGroupPick : 1;
-    if(!seatGroupPick) while(g <= 6 && used[g]) g++;
-    if(g > 6){ toast("모둠은 ①~⑥ 여섯 개까지예요 · ✂️ 모둠 풀기로 먼저 비워 주세요"); return; }
+    /* v3.1.0 r10 — ①~⑥ 칸을 골라 두었으면 그 모둠로.
+       안 골랐으면 ‘고른 책상들’이 이미 한 모둠이면 그 모둠 그대로 다시 묶고,
+       아니면 남이 안 쓰는 번호를 찾아요. (예전에는 ①모둠 책상들을 다시 모아
+        묶으려 하면 ‘모둠은 여섯 개까지’라며 아무 일도 안 했습니다.) */
+    var g = (seatGroupPick && seatGroupPick >= 1 && seatGroupPick <= 6) ? seatGroupPick : null;
+    if(!g){
+      var used = {}, same = null, mixed = false;
+      D.forEach(function(d, i){ if(d && d.g != null && idxs.indexOf(i) < 0) used[d.g] = 1; });
+      idxs.forEach(function(i){
+        var v = D[i] ? D[i].g : null;
+        if(v == null){ mixed = true; return; }
+        if(same == null) same = v; else if(same !== v) mixed = true;
+      });
+      if(!mixed && same){ g = same; }
+      else { g = 1; while(g <= 6 && used[g]) g++; }
+      if(g > 6) g = same || 1;
+    }
     seatPushUndo();
     idxs.forEach(function(i){ if(D[i]) D[i].g = g; });
     seatDirty(); renderSeating();
@@ -19932,7 +20028,8 @@ body.app-locked{overflow:hidden}
       var d = seatLoopsPath(seatUnionLoops(cover, 1e4, 1e4, 10 * sc));
       var nx = 1e9, ny = 1e9;
       cover.forEach(function(r){ nx = Math.min(nx, r.x); ny = Math.min(ny, r.y); });
-      groups.push({d:d, gc:o.gc, n:o.rects.length, bx:nx, by:ny,
+      var tp = seatGroupTagPos(o.rects, 9 * sc, 12 * sc, 4 * sc);
+      groups.push({d:d, gc:o.gc, n:o.rects.length, bx:nx, by:ny, tx:tp.x, ty:tp.y,
                    label:["①","②","③","④","⑤","⑥"][(o.g - 1) % 6] + "모둠 " + o.rects.length + "자리"});
     });
     var desks = [];
@@ -19968,7 +20065,7 @@ body.app-locked{overflow:hidden}
       return '<path d="' + g.d + '" fill="none" stroke="' + esc(g.gc) + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"/>';
     }).join("");
     var gtags = groups.map(function(g){
-      return '<span class="gtag" style="left:' + Math.round(g.bx - minX + pad + 2) + 'px;top:' + Math.round(g.by - minY + pad - 9) +
+      return '<span class="gtag" style="left:' + Math.round(Math.max(0, g.tx - minX + pad)) + 'px;top:' + Math.round(Math.max(0, g.ty - minY + pad)) +
         'px;border-color:' + esc(g.gc) + '">' + esc(g.label) + '</span>';
     }).join("");
     var body = (gsvg ? '<svg class="gsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H +
@@ -20498,12 +20595,14 @@ body.app-locked{overflow:hidden}
         seatGroupPick = (seatGroupPick === g) ? null : g;
         $$("#seatGroupChips .gchip").forEach(function(x){ x.classList.toggle("on", Number(x.getAttribute("data-sg")) === seatGroupPick); });
         var idxs = seatSelIdx();
-        if(seatGroupPick && idxs.length){
+        /* v3.1.0 r10 — 책상 하나만 골라 둔 채 다른 모둠 칸을 누르면 그 책상이
+           엉뚱한 모둠으로 끌려가지 않게, 묶기는 ‘2개 이상 고른 때’만 합니다. */
+        if(seatGroupPick && idxs.length > 1){
           seatPushUndo();
           var D = seatEnsurePending();
           idxs.forEach(function(i){ if(D[i]) D[i].g = seatGroupPick; });
           seatDirty(); renderSeating();
-          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠으로 " + idxs.length + "자리를 옮겼어요");
+          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠으로 " + idxs.length + "자리를 묶었어요");
         } else if(seatGroupPick){
           toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠을 골랐어요 · 책상을 누르면 그 모둠이 돼요");
         } else {
@@ -20555,12 +20654,21 @@ body.app-locked{overflow:hidden}
     });
     if($("#srClose")) $("#srClose").addEventListener("click", function(){ closeModal("#seatRuleModal"); });
     /* v3.1.0 r9 — 창 폭이 바뀌어 좁은 판(640)과 넓은 판(880)이 갈리면 판을 다시 그려요 */
-    window.addEventListener("resize", function(){
+    /* v3.1.0 r10 — 태블릿을 가로↔세로로 돌리면 교실 판 배율과 이름 카드 자리를 바로 다시 맞춥니다 */
+    var seatRelayout = function(){
       try{
+        var free = $("#seatPlan") && $("#seatPlan").querySelector(".seat-free");
+        if(!free || !$("#seatPlan").clientWidth) return;   /* 자리배치 화면이 아니면 그냥 넘어감 */
+        if(seatDrag || seatMarq){ seatFreeScale(); return; }
         var want = seatRoomWide() ? SEAT_WIDE_W : SEAT_MIN_W;
-        if(!seatDrag && !seatMarq && seatBBox.w !== want) renderSeating();
+        if(seatBBox.w !== want) renderSeating();
         else seatFreeScale();
       }catch(e){}
+    };
+    window.addEventListener("resize", seatRelayout);
+    window.addEventListener("orientationchange", function(){
+      setTimeout(seatRelayout, 60);
+      setTimeout(seatRelayout, 320);    /* 화면이 다 돌아간 뒤 한 번 더 */
     });
     if($("#srDone")) $("#srDone").addEventListener("click", function(){ closeModal("#seatRuleModal"); });
     if($("#srFixedList")) $("#srFixedList").addEventListener("click", function(e){
