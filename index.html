@@ -3445,23 +3445,27 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .ev-filters .fchip.miss.on{background:#B84200;border-color:#B84200;color:#FFF3EA}
 .ev-filters .fchip.ret{color:#99352E}
 .ev-filters .fchip.ret.on{background:#99352E;border-color:#99352E;color:#FFF3F1}
-.ev-row.has-rt{grid-template-columns:20px minmax(40px,1fr) auto 24px 44px}
+.ev-row.has-rt{grid-template-columns:20px minmax(40px,1fr) auto 24px 24px 44px}
 .ev-rt{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
   font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
 .ev-rt:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
 .ev-rt.on{filter:none;opacity:1;background:#FFF0E6;border-color:#F0B68A;box-shadow:0 0 0 2px #FCE7D8}
 .ev-row.rt{background:#FFF9F1}
-/* v3.0.0 ④ — 단원평가 미응시(🚫) · 재시험과 같은 자리에 옵니다 */
+/* v3.0.0 — 보지 않은 학생 단추: 수행평가 🚫 미응시 · 단원평가 ❌ 제외 (재시험 버튼과 같은 자리) */
 .ev-ms{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
   font-size:11px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.38;transition:.12s}
 .ev-ms:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
 .ev-ms.on{filter:none;opacity:1;background:#F1F3F6;border-color:#B9C4D2;box-shadow:0 0 0 2px #E7ECF3}
+/* 단원평가 ❌ 제외는 따뜻한 회백으로 구분 */
+.ev-ms.exc.on{background:#FBEDEA;border-color:#E3BDB8;box-shadow:0 0 0 2px #F6E2DF}
 .ev-row.ms{background:#F7F6F2}
 .ev-row.ms .ev-nm{color:#8B8272;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#C6BCA8}
 .ev-row.ms .ev-t{opacity:.45}
 .ev-row.ms .ev-sc{background:#F4F2EC;color:#B4AC9C}
 .ev-filters .fchip.abs{color:#5B6470}
 .ev-filters .fchip.abs.on{background:#5B6470;border-color:#5B6470;color:#F7F8FA}
+.ev-filters .fchip.abs.exc{color:#A4483F}
+.ev-filters .fchip.abs.exc.on{background:#A4483F;border-color:#A4483F;color:#FFF5F4}
 .ev-miss-none{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
 
 /* 미실시자 모아보기 팝업 */
@@ -3529,8 +3533,9 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 /* ---------- ① 헤더 정리 + 오른쪽 세로 메뉴 (오른손 사용) ---------- */
 .top{grid-template-columns:minmax(0,1fr) max-content !important}
 body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:56px}
-@media (min-width:961px){
-  /* v2.9.2 — 레일은 왼쪽으로: 본문은 왼쪽 여백만큼 비켜 앉아요 */
+@media (min-width:961px) and (orientation:landscape){
+  /* v2.9.2 — 레일은 왼쪽으로: 본문은 왼쪽 여백만큼 비켜 앉아요
+     v3.0.0 — 왼쪽 세로 메뉴는 ‘가로 화면(landscape)’일 때만. 세로 화면은 아래 가로 바 */
   .wrap{padding-left:calc(var(--rail-w) + var(--rail-gap)) !important;padding-right:22px !important}
 }
 .rail{position:fixed;left:14px;right:auto;top:var(--rail-top);width:var(--rail-w);
@@ -3550,17 +3555,21 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .rail .r-ic{font-size:var(--rail-ic,18px);line-height:1;display:flex;align-items:center;justify-content:center;height:22px}
 .rail .r-tx{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1180px){ body{--rail-w:108px;--rail-gap:20px;--rail-ic:17px;--rail-tab-h:52px} .rail .tab{font-size:12px} }
-/* 좁은 화면 — 화면 아래 가로 바 (가로 스크롤 없이 9칸) */
-@media (max-width:960px){
-  .wrap{padding-left:22px !important;padding-right:22px !important;padding-bottom:82px !important}
-  .rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:none;
+/* v3.0.0 — 세로 화면(orientation:portrait)은 폰이든 세로로 든 태블릿이든 화면 아래 가로 바
+   (가로 스크롤 없이 9칸). 화면이 넓은 세로 태블릿에서는 글자·아이콘이 그만큼 커집니다. */
+@media (max-width:960px), (orientation:portrait){
+  .wrap{padding-left:22px !important;padding-right:22px !important;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px)) !important}
+  .rail{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom, 0px));width:auto;max-height:none;
     flex-direction:row;align-items:stretch;gap:1px;padding:5px;border-radius:20px;
     box-shadow:0 10px 26px rgba(186,146,58,.22)}
   .rail .tab{flex:1 1 0;min-width:0;min-height:48px;height:48px;padding:4px 0;gap:3px;
-    font-size:9.5px;border-radius:12px;letter-spacing:-.05em}
-  .rail .r-ic{font-size:17px;height:20px}
+    font-size:clamp(9.5px, 1.62vw, 12.5px);border-radius:12px;letter-spacing:-.05em}
+  .rail .r-ic{font-size:clamp(17px, 2.05vw, 19px);height:clamp(20px, 2.4vw, 22px)}
   .rail .t-full{display:none}
   .rail .t-short{display:inline}
+  /* 아래 가로 바에 가리지 않게 토스트도 바 위로 */
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom, 0px))}
 }
 @media (max-width:400px){ .rail .tab{font-size:9px} .rail .r-ic{font-size:16px;height:19px} }
 
@@ -3631,7 +3640,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .ev-rost.is-perf, .ev-rost.is-unit{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(14,auto)}
 }
 /* 이름 바로 옆에 등급 버튼·재시험·점수 칸이 차례로 — 줄마다 같은 자리에 */
-.ev-row.has-rt{grid-template-columns:20px 88px auto 24px 58px !important;gap:5px}
+.ev-row.has-rt{grid-template-columns:20px 88px auto 24px 24px 58px !important;gap:4px}
 
 /* ---------- ⑩ v2.9.1 단원평가 — 이름 옆 기초·기본·심화 알약 + 미응시·점수 칸 ---------- */
 .ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 24px 48px !important;gap:5px}
@@ -3694,7 +3703,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .rail-tool .rt-ic{font-size:14px;line-height:1;display:block;flex:0 0 auto}
 .rail-div{display:block;flex:0 0 auto;height:1px;background:#EFE3C6;margin:0 3px 7px}
 .rail-tabs{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:0}
-@media (min-width:961px){
+@media (min-width:961px) and (orientation:landscape){
+  /* v3.0.0 — 이 세로 메뉴 모양은 가로 화면 전용. 세로 화면은 위의 아래 가로 바를 씁니다. */
   .rail{top:16px;bottom:18px;max-height:none;display:flex;flex-direction:column;
     justify-content:space-between;gap:0;padding:8px 7px 9px}
   .rail .tab{flex:1 1 0;min-height:34px}
@@ -3712,15 +3722,15 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .wz2-seqdates{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
 .wz2-seqdates .wz2-seqinp{flex:1 1 0;min-width:0;width:auto;padding:4px 3px;font-size:11.5px;text-align:center;letter-spacing:-.01em}
 .wz2-seqdates .wz2-cbtn{width:22px;height:22px;font-size:11px;border-radius:7px}
-@media (min-width:961px){
+@media (min-width:961px) and (orientation:landscape){
   /* v2.9.3 — 왼쪽 세로 메뉴 오른쪽 끝 ↔ 본문 카드 시작선 = 22px (1안)
      레일은 화면 왼쪽 14px 에서 시작하므로 본문은 (14 + 레일폭 + 22)px 에서 시작하면 딱 22px.
      .wrap 은 max-width 1320px 로 가운데 정렬이라 화면이 넓어지면 좌우 여백((100vw-1320px)/2)이
      생기므로, 그만큼 왼쪽 여백에서 빼서 어떤 폭에서도 간격이 22px 로 유지되게 합니다. */
   .wrap{padding-left:max(0px, calc(var(--rail-w) + 36px - max(0px, (100vw - 1320px) / 2))) !important}
 }
-/* 좁은 화면 — 잠금·설정은 화면 오른쪽 위에 작게, 아래 가로 바는 9칸 그대로 */
-@media (max-width:960px){
+/* v3.0.0 — 세로 화면·좁은 화면: 잠금·설정은 화면 오른쪽 위에 작게, 아래 가로 바는 9칸 그대로 */
+@media (max-width:960px), (orientation:portrait){
   .top{padding-right:116px}
   .rail-tools{position:fixed;right:10px;top:9px;left:auto;width:auto;padding:0;gap:5px;z-index:56}
   .rail-tool{flex:0 0 auto;flex-direction:row;gap:3px;padding:7px 10px;border-radius:12px;background:#fff;border-color:var(--line);
@@ -3965,15 +3975,20 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important;
     grid-auto-flow:row !important;gap:3px 12px
   }
-  .ev-row.has-rt{grid-template-columns:18px minmax(30px,1fr) auto 20px 40px !important;gap:2px}
+  .ev-row.has-rt{grid-template-columns:18px minmax(30px,1fr) auto 20px 20px 40px !important;gap:2px}
   .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto 40px minmax(0,1fr) !important;gap:3px}
   .ev-row{overflow:hidden}
   .ev-rost .ev-sc{width:40px;padding:7px 4px}
   .ev-g{width:23px;height:23px}
   .ev-btns{gap:2px !important}
 }
+/* v3.0.0 — ⑦ 수행평가 채점표는 재시험(🔁)·미응시(🚫) 단추가 나란히 붙어 한 줄이 길어요.
+   3열이 되는 1260px 아래에서는 2열로 접지 않고 한 줄씩 넓게 씁니다(등급 단추가 잘리지 않게). */
+@media (max-width:1259px){
+  .ev-rost.is-perf{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important;grid-auto-flow:row !important}
+}
 @media (max-width:760px){
-  .ev-row.has-rt,.ev-row.unit-only{grid-template-columns:16px minmax(30px,1fr) auto 20px 42px !important;gap:2px}
+  .ev-row.has-rt{grid-template-columns:16px minmax(30px,1fr) auto 20px 20px 42px !important;gap:2px}
   .ev-row.unit-only{grid-template-columns:16px minmax(30px,60px) auto 38px minmax(0,1fr) !important}
   .ev-row .ev-t{height:20px;padding:0 3px;font-size:9.5px}
   .ev-rost .ev-sc{width:38px;padding:6px 3px;font-size:12px}
@@ -5074,7 +5089,7 @@ body.app-locked{overflow:hidden}
       <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
       <span class="ev-toolright">
         <button class="btn-mini ghost" id="evHwpxBtn" type="button" title="드라이브의 수행평가 계획 .hwpx 표를 읽어 수행평가 목록을 만듭니다">📄 .hwpx 수행평가</button>
-        <button class="btn-mini ghost" id="evMissBtn" type="button" title="이 학기에서 아직 채점하지 않은 평가를 학생별로 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
+        <button class="btn-mini ghost" id="evMissBtn" type="button" title="아직 채점하지 않은 평가·재시험 대상·미응시 학생을 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
         <button class="btn-mini ghost" id="evSubjManage" type="button">✏️ 과목 수정</button>
         <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
       </span>
@@ -5119,14 +5134,14 @@ body.app-locked{overflow:hidden}
               <button class="fchip on" data-emf="all" type="button">전체 <b id="evFAll">0</b></button>
               <button class="fchip miss" data-emf="miss" type="button">⏳ 미실시 <b id="evFMiss">0</b></button>
               <button class="fchip ret" data-emf="retest" type="button" id="evFRetestChip" hidden>🔁 재시험 <b id="evFRetest">0</b></button>
-              <button class="fchip abs" data-emf="absent" type="button" id="evFAbsentChip" hidden>🚫 미응시 <b id="evFAbsent">0</b></button>
+              <button class="fchip abs" data-emf="absent" type="button" id="evFAbsentChip" hidden><span id="evFAbsentIc">🚫</span> <span id="evFAbsentLbl">미응시</span> <b id="evFAbsent">0</b></button>
             </div>
             <div class="ev-rost-head">
               <span id="evRostHeadLbl">번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
                 <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span></span>
                 <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
-                <span id="evLegendMs" hidden><b>🚫</b> 미응시</span>
+                <span id="evLegendMs" hidden><b id="evLegendMsIc">🚫</b> <span id="evLegendMsTx">미응시</span></span>
               </span>
             </div>
             <div class="ev-rost" id="evRost"></div>
@@ -6132,9 +6147,10 @@ body.app-locked{overflow:hidden}
       <div class="ev-miss-seg" id="evMissSeg">
         <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
         <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
+        <button type="button" data-emv="absent" aria-pressed="false">🚫 미응시<b id="evAbsSegN">0</b></button>
       </div>
       <div class="ev-miss-list" id="evMissList"></div>
-      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 미실시(또는 재시험) 학생만 보이게 걸러 줍니다.</p>
+      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 고른 묶음(미실시·재시험·미응시) 학생만 보이게 걸러 줍니다.</p>
     </div>
     <div class="mfoot"><button class="btn-primary" id="evMissDone" type="button">확인</button></div>
   </div>
@@ -10788,8 +10804,16 @@ body.app-locked{overflow:hidden}
   /* v2.8.2 — 채점했는지(등급이나 점수 중 하나라도 있으면 실시) · 재시험 대상인지 */
   function evDone(r, no){ return !!(evGradeOf(r, no) || evScoreOf(r, no) != null); }
   function evRetestOf(r, no){ return !!(r && r.retest && r.retest[no]); }
-  /* v3.0.0 ④ — 단원평가 미응시(🚫) : 결석 등으로 보지 않고 넘어간 학생 */
+  /* v3.0.0 ④ — ‘보지 않고 넘어간 학생’은 평가 종류에 따라 부르는 이름이 달라요
+     · 단원평가 : ❌ 제외  — 결석 등으로 보지 않고 넘어간 학생 (다시 챙길 일 없는 기록)
+     · 수행평가 : 🚫 미응시 — 아직 채점하지 않아 나중에 챙겨야 하는 학생
+     둘 다 평균·응시율·채점현황에서는 빼고, 저장은 같은 r.miss[번호] 한 곳에 합니다. */
   function evMissOf(r, no){ return !!(r && r.miss && r.miss[no]); }
+  function evAbsentMeta(r){
+    return (r && r.type) === "perf"
+      ? {ic:"🚫", label:"미응시", cls:"perf"}
+      : {ic:"❌", label:"제외", cls:"unit"};
+  }
   function evIsPerf(r){ return (r && r.type) === "perf"; }
   /* v2.9.1 — 단원평가 단계(기초·기본·심화) 읽기·통계 */
   function evTierOf(r, no){ return (r && r.tiers && r.tiers[no]) || ""; }
@@ -10966,7 +10990,7 @@ body.app-locked{overflow:hidden}
     var l1 = '<span class="l1"><span class="ev-bdg ' + (perf ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
       '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span></span>';
     /* v3.0.0 ③ — 마지막 줄은 단원·수행평가 둘 다 ‘실시일 · 응시율 · 채점현황’ */
-    var fullInfo = "응시 " + t.applied + "/" + t.total + "명" + (t.absent ? " · 미응시 " + t.absent + "명" : "") + " · 채점 " + t.graded + "/" + t.applied + "명";
+    var fullInfo = "응시 " + t.applied + "/" + t.total + "명" + (t.absent ? " · " + evAbsentMeta(r).label + " " + t.absent + "명" : "") + " · 채점 " + t.graded + "/" + t.applied + "명";
     var status = '<span class="l3" title="' + esc(fullInfo) + '"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 응시율 <b>' + evPctTxt(t.attPct) + '</b>' +
         ' <span class="k">·</span> 채점 <b>' + t.graded + '/' + t.applied + '명</b></span>';
     var body;
@@ -11023,6 +11047,7 @@ body.app-locked{overflow:hidden}
     if(evMissFilter === "miss") rosters = rosters.filter(function(st){ return !evMissOf(r, st.no) && !evDone(r, st.no); });
     else if(evMissFilter === "retest") rosters = rosters.filter(function(st){ return evRetestOf(r, st.no); });
     else if(evMissFilter === "absent") rosters = rosters.filter(function(st){ return evMissOf(r, st.no); });
+    var apLbl = evAbsentMeta(r);
     if($("#evRost")){
       $("#evRost").classList.toggle("is-perf", evIsPerf(r));
       $("#evRost").classList.toggle("is-unit", !evIsPerf(r));
@@ -11030,12 +11055,12 @@ body.app-locked{overflow:hidden}
         ? rosters.map(function(st){ return evRowHtml(r, st); }).join("")
         : '<div class="ev-miss-none">' + (evMissFilter === "miss" ? "🎉 미실시한 학생이 없어요 — 모두 채점했어요."
             : evMissFilter === "retest" ? "🔁 재시험 대상으로 표시한 학생이 없어요."
-            : evMissFilter === "absent" ? "🚫 미응시로 표시한 학생이 없어요."
+            : evMissFilter === "absent" ? apLbl.ic + " " + apLbl.label + "로 표시한 학생이 없어요."
             : "학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.") + '</div>';
     }
   }
 
-  /* 채점표 위 거르기 — 전체 / 미실시 N / 미응시 N(단원) / 재시험 N(수행) */
+  /* 채점표 위 거르기 — 전체 / 미실시 N / 재시험 N(수행) / 미응시 N(수행) · 제외 N(단원) */
   function renderEvFilters(r){
     if(!r || !$("#evFilters")) return;
     var total = DB.students.length, miss = 0, ret = 0, absent = 0;
@@ -11044,21 +11069,28 @@ body.app-locked{overflow:hidden}
       if(!evDone(r, st.no)) miss++;
       if(evRetestOf(r, st.no)) ret++;
     });
-    var perf = evIsPerf(r);
-    if(perf && evMissFilter === "retest") evMissFilter = "all";
-    if(perf && evMissFilter === "absent") evMissFilter = "all";
+    var perf = evIsPerf(r), ap = evAbsentMeta(r);
+    if(!perf && evMissFilter === "retest") evMissFilter = "all";
     if($("#evFAll")) $("#evFAll").textContent = total;
     if($("#evFMiss")) $("#evFMiss").textContent = miss;
     if($("#evFRetest")) $("#evFRetest").textContent = ret;
     if($("#evFAbsent")) $("#evFAbsent").textContent = absent;
     if($("#evFRetestChip")) $("#evFRetestChip").hidden = !perf;
-    if($("#evFAbsentChip")) $("#evFAbsentChip").hidden = perf;
+    if($("#evFAbsentChip")){
+      $("#evFAbsentChip").hidden = false;
+      $("#evFAbsentChip").classList.toggle("exc", !perf);
+      $("#evFAbsentChip").title = perf ? "아직 보지 않은(미응시) 학생만 모아 봐요" : "보지 않고 넘어간(제외) 학생만 모아 봐요";
+    }
+    if($("#evFAbsentIc")) $("#evFAbsentIc").textContent = ap.ic;
+    if($("#evFAbsentLbl")) $("#evFAbsentLbl").textContent = ap.label;
     if($("#evLegendRt")) $("#evLegendRt").hidden = !perf;
-    if($("#evLegendMs")) $("#evLegendMs").hidden = perf;
+    if($("#evLegendMs")) $("#evLegendMs").hidden = false;
+    if($("#evLegendMsIc")) $("#evLegendMsIc").textContent = ap.ic;
+    if($("#evLegendMsTx")) $("#evLegendMsTx").textContent = ap.label;
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = perf ? "inline-flex" : "none";
     if($("#evFillAll")) $("#evFillAll").hidden = !perf;
-    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 점수" : "번호 · 이름 · 단계 · 미응시 · 점수";
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 재시험 · 미응시 · 점수" : "번호 · 이름 · 단계 · 제외 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -11097,7 +11129,7 @@ body.app-locked{overflow:hidden}
             : ''))) +
         tierStat +
         '<span class="ev-stat">응시<b>' + t.applied + '</b>/' + t.total + '명</span>' +
-        (t.absent ? '<span class="ev-stat">미응시<b>' + t.absent + '</b>명</span>' : '') +
+        (t.absent ? '<span class="ev-stat">' + evAbsentMeta(r).label + '<b>' + t.absent + '</b>명</span>' : '') +
         '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.applied + '명</span>';
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
@@ -11107,6 +11139,7 @@ body.app-locked{overflow:hidden}
   function evRowHtml(r, st){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
     var perf = evIsPerf(r), rt = evRetestOf(r, st.no), tier = evTierOf(r, st.no), ms = evMissOf(r, st.no);
+    var ap = evAbsentMeta(r);
     return '<div class="ev-row' + ((g || s != null || tier) && !ms ? " graded" : "") + (perf ? " has-rt" : " unit-only has-ms") + (rt ? " rt" : "") + (ms ? " ms" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
@@ -11121,10 +11154,12 @@ body.app-locked{overflow:hidden}
             '" aria-pressed="' + on + '" title="' + T.label + (on ? " — 누르면 해제" : " 단계로 표시") + '" aria-label="' + esc(st.name + " " + T.label) + '">' + T.label + '</button>';
         }).join("") + '</span>') +
       (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
-        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>'
-        /* v3.0.0 ④ — 수행평가 재시험 자리에 단원평가는 ‘미응시’ */
-        : '<button type="button" class="ev-ms' + (ms ? " on" : "") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
-          '" title="' + (ms ? "미응시 — 누르면 해제" : "미응시로 표시 (평균·응시율에서 빼요)") + '" aria-label="' + esc(st.name + " 미응시") + '">🚫</button>') +
+        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
+      /* v3.0.0 — 재시험 옆에 ‘보지 않은 학생’ 단추: 수행평가 🚫 미응시 · 단원평가 ❌ 제외 */
+      '<button type="button" class="ev-ms' + (ms ? " on" : "") + (perf ? "" : " exc") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
+        '" title="' + (ms ? ap.label + " — 누르면 해제"
+          : perf ? "미응시로 표시 (아직 안 봤어요 · 평균·응시율에서 빼요)" : "제외로 표시 (보지 않고 넘어감 · 평균·응시율에서 빼요)") +
+        '" aria-label="' + esc(st.name + " " + ap.label) + '">' + ap.ic + '</button>' +
       '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
         (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">' +
     '</div>';
@@ -11155,27 +11190,33 @@ body.app-locked{overflow:hidden}
     save();
     renderEval();
   }
-  /* v3.0.0 ④ — 단원평가 미응시 토글 (결석 등으로 보지 않고 넘어간 학생)
-     · 미응시로 표시하면 그 학생의 등급·점수·단계를 비우고 평균·응시율에서 빼요
+  /* v3.0.0 — ‘보지 않은 학생’ 토글 : 수행평가 🚫 미응시 · 단원평가 ❌ 제외
+     · 표시하면 그 학생의 등급·점수·단계를 비우고 평균·응시율·채점현황에서 빼요
      · 다시 누르면 해제되고, 점수·등급은 다시 적으면 돼요 */
   function evToggleMiss(no){
     var r = evalById(evSelId);
     if(!r) return;
+    var ap = evAbsentMeta(r), perf = evIsPerf(r);
     r.miss = r.miss || {};
     var nm = stName(Number(no));
     if(r.miss[no]){
       delete r.miss[no];
       save(); renderEval();
-      toast("✅ " + nm + " 미응시를 풀었어요 — 다시 점수를 적을 수 있어요");
+      toast("✅ " + nm + " " + ap.label + "를 풀었어요 — 다시 점수를 적을 수 있어요");
       return;
     }
     var had = !!((r.grades && r.grades[no] != null) || (r.scores && r.scores[no] != null) || (r.tiers && r.tiers[no]));
+    var hadRt = !!(r.retest && r.retest[no]);
     r.miss[no] = true;
     if(r.grades) delete r.grades[no];
     if(r.scores) delete r.scores[no];
     if(r.tiers) delete r.tiers[no];
+    if(r.retest) delete r.retest[no];   /* 아직 안 본 학생은 재시험 대상이 아니에요 */
     save(); renderEval();
-    toast("🚫 " + nm + " 미응시 — 평균·응시율에서 뺐어요" + (had ? " · 적어 둔 점수·등급·단계는 비웠어요" : ""));
+    toast(ap.ic + " " + nm + " " + ap.label + " — 평균·응시·채점에서 뺐어요" +
+      (had ? " · 적어 둔 점수·등급" + (perf ? "을" : "·단계를") + " 비웠어요" : "") +
+      (hadRt ? " · 재시험 표시도 풀었어요" : "") +
+      (perf ? " · 채점할 땐 " + ap.ic + "를 다시 눌러 주세요" : ""));
   }
   /* v2.9.1 — 단원평가 학생별 단계(기초/기본/심화) 원터치 토글 · 다시 누르면 해제 */
   function evSetTier(no, k){
@@ -11296,7 +11337,10 @@ body.app-locked{overflow:hidden}
       var items = [];
       evSemesterEvals().forEach(function(r){
         if(kind === "retest"){
-          if(evIsPerf(r) && evRetestOf(r, st.no)) items.push(r);
+          if(evIsPerf(r) && evRetestOf(r, st.no) && !evMissOf(r, st.no)) items.push(r);
+        } else if(kind === "absent"){
+          /* v3.0.0 — 수행평가 미응시(🚫)만 모아요. 단원평가의 ❌ 제외는 그 평가 안에서만 봐요 */
+          if(evIsPerf(r) && evMissOf(r, st.no)) items.push(r);
         } else if(!evMissOf(r, st.no) && !evDone(r, st.no)) items.push(r);
       });
       if(items.length) out.push({st:st, items:items});
@@ -11304,7 +11348,7 @@ body.app-locked{overflow:hidden}
     return out;
   }
   function openEvMissing(kind){
-    evMissKind = (kind === "retest") ? "retest" : "miss";
+    evMissKind = (kind === "retest" || kind === "absent") ? kind : "miss";
     renderEvMissing();
     openModal("#evMissModal");
   }
@@ -11312,8 +11356,11 @@ body.app-locked{overflow:hidden}
     var groups = evMissingGroups(evMissKind);
     if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss").length;
     if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest").length;
+    if($("#evAbsSegN")) $("#evAbsSegN").textContent = evMissingGroups("absent").length;
     if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · " + (evMissKind === "retest"
       ? "수행평가 재시험 대상(🔁)을 학생별로 모았어요"
+      : evMissKind === "absent"
+      ? "수행평가 미응시(🚫) — 아직 보지 않아 나중에 챙길 학생을 모았어요"
       : "아직 채점하지 않은 평가를 학생별로 모았어요");
     $$("#evMissSeg [data-emv]").forEach(function(b){
       var on = b.dataset.emv === evMissKind;
@@ -11324,19 +11371,21 @@ body.app-locked{overflow:hidden}
     if(!groups.length){
       $("#evMissList").innerHTML = '<div class="ev-miss-none">' + (evMissKind === "retest"
         ? "🔁 재시험 대상으로 표시한 학생이 없어요."
+        : evMissKind === "absent" ? "🎉 수행평가 미응시로 표시한 학생이 없어요 — 모두 채점했어요."
         : "🎉 이 학기 평가를 모두 채점했어요 — 미실시한 학생이 없어요.") + '</div>';
       return;
     }
+    var goLbl = evMissKind === "miss" ? "입력 →" : "채점 →";
     $("#evMissList").innerHTML = groups.map(function(g){
       return '<div class="ev-miss-row">' +
         '<div class="ev-miss-stu"><span class="n">' + g.st.no + '</span>' + esc(g.st.name) +
-          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : "건 미실시") + '</span></div>' +
+          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : evMissKind === "absent" ? "건 미응시" : "건 미실시") + '</span></div>' +
         '<div class="ev-miss-tests">' + g.items.map(function(r){
           var t = evIsPerf(r);
           return '<button type="button" class="ev-miss-chip" data-evjump="' + esc(String(r.id)) + '">' +
             '<span class="tp ' + (t ? "perf" : "unit") + '">' + (t ? "수행" : "단원") + '</span>' +
             esc(r.subject || "") + ' · ' + esc(r.title || "") +
-            '<span class="go">' + (evMissKind === "retest" ? "채점 →" : "입력 →") + '</span></button>';
+            '<span class="go">' + goLbl + '</span></button>';
         }).join("") + '</div></div>';
     }).join("");
   }
@@ -11345,28 +11394,29 @@ body.app-locked{overflow:hidden}
     if(!r) return;
     evSem = String(r.sem || "1");
     evType = "all"; evSubjFilter = "all"; evSelId = r.id;
-    evMissFilter = (kind === "retest") ? "retest" : "miss";
+    evMissFilter = (kind === "retest") ? "retest" : (kind === "absent" ? "absent" : "miss");
     closeModal("#evMissModal");
     renderEval();
     var w = $("#evRost");
     if(w){ try{ w.scrollIntoView({block:"nearest"}); }catch(e){} }
-    toast((kind === "retest" ? "🔁 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
+    toast((kind === "retest" ? "🔁 " : kind === "absent" ? "🚫 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
   }
 
   function exportEvalCsv(){
     var r = evalById(evSelId);
     if(!r){ toast("평가를 먼저 골라 주세요."); return; }
-    /* v3.0.0 ④ — 미응시 학생이 있을 때만 ‘미응시’ 칼럼을 마지막에 더해요 (평소 나이스 양식 그대로) */
+    /* v3.0.0 — 보지 않은 학생이 있을 때만 마지막 칸을 더해요 (수행 🚫 미응시 · 단원 ❌ 제외, 평소 나이스 양식 그대로) */
     var anyAbsent = DB.students.some(function(st){ return evMissOf(r, st.no); });
+    var apCsv = evAbsentMeta(r);
     var head = ["학기","구분","과목","평가명","날짜","번호","이름","등급","점수","단계"];
-    if(anyAbsent) head.push("미응시");
+    if(anyAbsent) head.push(apCsv.label);
     var rows = [head.join(",")];
     DB.students.forEach(function(st){
       var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
       var gl = (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).label || "";
       var line = [evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
         st.no, st.name, gl, (sc == null ? "" : sc), (evTierOf(r, st.no) ? (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "" : "")];
-      if(anyAbsent) line.push(evMissOf(r, st.no) ? "미응시" : "");
+      if(anyAbsent) line.push(evMissOf(r, st.no) ? apCsv.label : "");
       rows.push(line.map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"});
@@ -14274,20 +14324,21 @@ body.app-locked{overflow:hidden}
         : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
           "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>" +
           (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : "");
-      /* v3.0.0 ③④ — 응시율·채점현황을 적고, 미응시 학생이 있으면 칸을 하나 더 둡니다 */
+      /* v3.0.0 ③④ — 응시율·채점현황을 적고, 보지 않은 학생(수행 🚫 미응시 · 단원 ❌ 제외)이 있으면 칸을 하나 더 둡니다 */
+      var apArc = evAbsentMeta(r);
       sub += "<p class=\"ln\"><b>응시</b> 응시율 " + evPctTxt(t.attPct) + " · 채점 " + t.graded + "/" + t.applied + "명" +
-        (t.absent ? " · 미응시 " + t.absent + "명" : "") + "</p>";
+        (t.absent ? " · " + apArc.label + " " + t.absent + "명" : "") + "</p>";
       var anyAbs = stuList.some(function(st){ return evMissOf(r, st.no); });
       function evTable(list){
-        return "<table class=\"g ev\"><thead><tr><th>번호</th><th>이름</th>" + (perf ? "<th>등급</th>" : "<th>단계</th>") + (anyAbs ? "<th>미응시</th>" : "") + "<th>점수</th></tr></thead><tbody>" +
+        return "<table class=\"g ev\"><thead><tr><th>번호</th><th>이름</th>" + (perf ? "<th>등급</th>" : "<th>단계</th>") + (anyAbs ? "<th>" + apArc.label + "</th>" : "") + "<th>점수</th></tr></thead><tbody>" +
           list.map(function(st){
             var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
             var gLabel = g ? (((EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).mark) || "") : "";
             var tLabel = (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "";
             var ab = evMissOf(r, st.no);
-            return "<tr" + dS(st.no + " " + st.name + " " + gLabel + " " + tLabel + " " + (sc == null ? "" : sc) + (ab ? " 미응시" : "")) + "><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
+            return "<tr" + dS(st.no + " " + st.name + " " + gLabel + " " + tLabel + " " + (sc == null ? "" : sc) + (ab ? " " + apArc.label : "")) + "><td class=\"c\">" + st.no + "</td><td>" + E(st.name) + "</td>" +
               (perf ? "<td>" + E(gLabel) + "</td>" : "<td>" + E(tLabel) + "</td>") +
-              (anyAbs ? "<td class=\"c\">" + (ab ? "🚫" : "") + "</td>" : "") +
+              (anyAbs ? "<td class=\"c\">" + (ab ? apArc.ic : "") + "</td>" : "") +
               "<td class=\"c\">" + (sc == null ? "" : sc) + "</td></tr>";
           }).join("") + "</tbody></table>";
       }
@@ -16588,7 +16639,9 @@ body.app-locked{overflow:hidden}
      ============================================================ */
   /* v2.9.2 — 레일은 화면 위·아래 끝까지 풀높이(CSS)로 고정합니다.
      예전 판이 남겨 둔 인라인 top·높이만 지워 주고, 폰·세로 화면은 아래 가로 바(CSS)가 맞아요.
-     데스크톱은 헤더 왼쪽 끝도 본문 카드와 같은 시작선에 서고, 레일은 그 카드 윗줄에서 시작합니다. */
+     데스크톱은 헤더 왼쪽 끝도 본문 카드와 같은 시작선에 서고, 레일은 그 카드 윗줄에서 시작합니다.
+     v3.0.0 — 왼쪽 세로 메뉴는 가로 화면(landscape) 전용. 세로 화면(폰·세로 태블릿)은 아래 가로 바라서
+     인라인 top 을 비우고 그대로 돌아갑니다(남아 있으면 바가 화면 가운데로 떠요). */
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
@@ -16598,7 +16651,7 @@ body.app-locked{overflow:hidden}
     if(top) top.style.marginLeft = "";
     var wzw = $("#wizard");
     if(wzw && wzw.classList.contains("open")) fitWzStuGrid($$("#wzStudents .wz2-stu").length);
-    if(window.innerWidth <= 960) return;   /* 폰·세로 화면은 아래 가로 바가 맞아요 */
+    if(window.innerWidth <= 960 || window.innerHeight > window.innerWidth) return;   /* 폰·세로 화면은 아래 가로 바가 맞아요 */
     var host = document.querySelector(".view.active") || document.getElementById("view-today");
     var first = host ? host.firstElementChild : null;
     if(first){
