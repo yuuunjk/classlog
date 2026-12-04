@@ -4069,32 +4069,71 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .theme-card .tc-nm small{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3)}
 @media (max-width:560px){ .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} }
 
-/* ---------- ⑫ 하교 배정 ---------- */
+/* ---------- ⑫ 하교 배정 (v3.1.0 r6 — 분기는 위에서 한 번, 학생은 하교 방식) ---------- */
 #periods .period.dismissal-row{cursor:pointer;background:#FFFDF4;border:1px dashed #EBD79F}
 #periods .period.dismissal-row .p-no{background:#FFF3CE;border-color:#F1E2B4;color:#7C6320}
 #periods .period.dismissal-row .p-sub{font-weight:800;color:#7A5309}
 .dsm-chips{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 .dsm-chips .dc{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;border:1px solid #EFE1BE;background:#fff;color:#7A6A4E;white-space:nowrap}
-.dsm-chips .dc.after{background:#EEF6EC;border-color:#CDE6D3;color:#37744B}
+.dsm-chips .dc b{font-weight:800;color:#5C4406}
 .dsm-note{font-size:11px;font-weight:700;color:var(--ink-3)}
-.dsm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
-@media (max-width:760px){ .dsm-grid{grid-template-columns:minmax(0,1fr)} }
-.dsm-row{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:9px}
-.dsm-row:hover{background:#FFFCF0}
+.dsm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dsm-top .aft-btn{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 12px;border-radius:10px;border:1px solid #E7D8B2;
+  background:#FFFDF6;font-family:inherit;font-size:12px;font-weight:800;color:#6E5F45;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-sm)}
+.dsm-top .aft-btn:hover{background:#FFF7E0}
+.dsm-range{font-size:11.5px;font-weight:800;color:var(--ink-3);white-space:nowrap}
+.dsm-seg{display:inline-flex;align-items:center;gap:2px;background:#FBF3DF;border:1px solid #F4E6C4;border-radius:11px;padding:3px;margin-left:auto}
+.dsm-top .dsm-range{margin-left:2px}
+.dsm-seg button{height:27px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;
+  font-family:inherit;font-size:12px;font-weight:800;color:#7A6A4E;cursor:pointer;white-space:nowrap}
+.dsm-seg button.on{background:linear-gradient(180deg,#453D2C,#2E2819);border-color:#2E2819;color:#FFF6DC;box-shadow:0 1px 3px rgba(60,45,10,.22)}
+.dsm-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:11px}
+.dsm-sum .sc{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:7px 10px;min-width:0}
+.dsm-sum .sc .ic{font-size:15px;line-height:1;flex:0 0 auto}
+.dsm-sum .sc .tx{min-width:0;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.dsm-sum .sc b{font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.dsm-sum .sc .lb{font-size:11px;font-weight:700;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsm-sum .sc.gate{background:#FFFCF4}
+.dsm-sum .sc.care{background:#F4FBF6;border-color:#D9EDE2}
+.dsm-sum .sc.ncare{background:#F5F9FE;border-color:#DCE8F6}
+.dsm-sum .sc.after{background:#FFFAF0;border-color:#F3E2BE}
+.dsm-sum .sc.total{background:linear-gradient(180deg,#453D2C,#2E2819);border-color:#2E2819}
+.dsm-sum .sc.total b,.dsm-sum .sc.total .lb{color:#FFF6DC}
+.dsm-headline{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin:0 0 3px}
+.dsm-hint{font-size:11px;font-weight:600;color:var(--ink-3);margin:0 0 9px;line-height:1.5}
+.dsm-grid{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-content:start}
+@media (max-width:900px){ .dsm-grid{grid-template-columns:minmax(0,1fr);grid-auto-flow:row} .dsm-sum{grid-template-columns:repeat(2,minmax(0,1fr))} .dsm-sum .sc.total{grid-column:1/-1} }
+.dsm-cell{min-width:0}
+.dsm-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;padding:5px 7px;border:1px solid #F2E8D4;border-radius:11px;background:#FFFDF8;min-width:0}
+.dsm-row.on-after{border-color:#EFD9A8;background:#FFFCF0}
 .dsm-row .no{width:20px;font-size:11.5px;font-weight:700;color:var(--ink-3);text-align:right;flex:0 0 auto}
-.dsm-row .nm{font-size:13px;font-weight:700;color:var(--ink);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsm-q{display:inline-flex;gap:2px;flex:0 0 auto}
-.dsm-q button{height:23px;padding:0 6px;border-radius:7px;border:1px solid #EFE1BE;background:#fff;font-family:inherit;
-  font-size:10.5px;font-weight:800;color:#8A7A60;cursor:pointer;line-height:1}
-.dsm-q button.on[data-q="1"]{background:#FBEBBE;border-color:#E2C377;color:#7A5309}
-.dsm-q button.on[data-q="2"]{background:#DCEEE4;border-color:#A9D8B8;color:#37744B}
-.dsm-q button.on[data-q="3"]{background:#E4EFFB;border-color:#BFD6EF;color:#2C5C8F}
-.dsm-q button.on[data-q="4"]{background:#F5E7F7;border-color:#DCC0E4;color:#7A4A8A}
-.dsm-q button.on[data-q="after"]{background:#3B3324;border-color:#3B3324;color:#FFF6DC}
-.dsm-after-picks{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 0}
-.dsm-after-picks button{height:26px;padding:0 9px;border-radius:999px;border:1px solid #EFE1BE;background:#fff;
-  font-family:inherit;font-size:11.5px;font-weight:700;color:#7A6A4E;cursor:pointer}
-.dsm-after-picks button.on{background:#EAF4EA;border-color:#A9D8B8;color:#37744B}
+.dsm-row .nm{font-size:13px;font-weight:700;color:var(--ink);flex:0 1 74px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsm-way{display:inline-flex;gap:2px;flex:0 0 auto;background:#FBF3DF;border:1px solid #F4E6C4;border-radius:8px;padding:2px}
+.dsm-way button{height:24px;padding:0 8px;border-radius:6px;border:1px solid transparent;background:transparent;
+  font-family:inherit;font-size:10.5px;font-weight:800;color:#8A7A60;cursor:pointer;white-space:nowrap;line-height:1}
+.dsm-way button.on[data-dw="gate"]{background:#3E3626;border-color:#3E3626;color:#FFF6DC}
+.dsm-way button.on[data-dw="care"]{background:#37744B;border-color:#37744B;color:#fff}
+.dsm-way button.on[data-dw="ncare"]{background:#2C5C8F;border-color:#2C5C8F;color:#fff}
+.dsm-way button.on[data-dw="after"]{background:#C08A16;border-color:#A9760B;color:#fff}
+.dsm-picks{display:inline-flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
+.dsm-sub{height:22px;padding:0 8px;border-radius:999px;border:1px solid #E7D8B2;background:#fff;
+  font-family:inherit;font-size:10.5px;font-weight:800;color:#6E5F45;cursor:pointer;white-space:nowrap}
+.dsm-sub:hover{background:#FFF7E0}
+.dsm-plus{width:22px;height:22px;border-radius:50%;border:1px dashed #D9C79A;background:#fff;color:#8A7A60;
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:0 0 auto}
+.dsm-plus:hover{background:#FFF7E0}
+.dsm-dash{color:#CFC1A2;font-weight:800;font-size:11px}
+.dsm-picklist{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0 0 26px;padding:6px 8px;border:1px dashed #E7D8B2;border-radius:10px;background:#FFFDF6}
+.dsm-picklist .dsm-sub.on{background:#FBEBBE;border-color:#E2C377;color:#7A5309}
+.dsm-picklist .dsm-note{font-size:11px}
+#dsmModal .mfoot{border-top:1px solid #F4E6C4;background:linear-gradient(180deg,rgba(255,255,255,.94),#fff 45%)}
+
+@media (max-width:760px){
+  .dsm-way button{padding:0 5px;font-size:10px}
+  .dsm-row .nm{flex:0 1 auto;max-width:96px}
+  .dsm-picks{flex:1 1 100%;padding-left:26px}
+  .dsm-picklist{margin-left:0}
+}
 .aft-table{min-width:0}
 .aft-row{display:grid;grid-template-columns:1.05fr 1fr .85fr .85fr 90px 30px;gap:5px;align-items:center;margin-bottom:4px}
 .aft-row input{width:100%;min-width:0;height:29px;border:1px solid var(--line);border-radius:8px;padding:0 7px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink);background:#fff}
@@ -5664,20 +5703,31 @@ body.app-locked{overflow:hidden}
 
 <!-- ================= 하교 배정 (v2.11.0) ================= -->
 <div class="modal" id="dsmModal" aria-hidden="true">
-  <div class="mcard" style="width:min(880px,100%)" role="dialog" aria-modal="true" aria-labelledby="dsmTitle">
+  <div class="mcard" style="width:min(1120px,100%)" role="dialog" aria-modal="true" aria-labelledby="dsmTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#FFF3C4,#FBDD8C)">🚸</div>
-      <div><h2 id="dsmTitle">하교 배정</h2><p id="dsmSub">학생마다 하교 분기와 방과후 과목을 정해요</p></div>
+      <div><h2 id="dsmTitle">하교 배정</h2><p id="dsmSub">분기는 위에서 고르고, 학생마다 하교 방식을 정해요</p></div>
       <button class="mx" id="dsmClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
-      <div class="dsm-chips" id="dsmHeadChips" style="margin-bottom:8px"></div>
+      <div class="dsm-top">
+        <button class="aft-btn" id="dsmAfters" type="button">🏫 방과후학교 정보</button>
+        <span class="dsm-seg" id="dsmQSeg" role="tablist" aria-label="하교 분기">
+          <button type="button" data-dq="1">1분기</button>
+          <button type="button" data-dq="2">2분기</button>
+          <button type="button" data-dq="3">3분기</button>
+          <button type="button" data-dq="4">4분기</button>
+        </span>
+        <span class="dsm-range" id="dsmRange">12월 - 2월</span>
+      </div>
+      <div class="dsm-sum" id="dsmSum"></div>
+      <div class="dsm-headline" id="dsmHL">4분기 하교 배정</div>
+      <p class="dsm-hint">학생마다 한 곳을 고르면 바로 저장됩니다 · 기본값은 정문 · 방과후교실은 과목을 1~2개(그 이상도) 고를 수 있어요</p>
       <div class="dsm-grid" id="dsmBody"></div>
     </div>
     <div class="mfoot">
-      <button class="btn-mini ghost" id="dsmAfters" type="button">🍱 방과후 과목 관리</button>
-      <span style="flex:1"></span>
-      <button class="btn-primary" id="dsmSave" type="button">저장</button>
+      <span class="dsm-note" style="margin-right:auto">바꾸면 바로 이 기기에 저장돼요</span>
+      <button class="btn-primary" id="dsmSave" type="button">확인</button>
     </div>
   </div>
 </div>
@@ -5687,10 +5737,19 @@ body.app-locked{overflow:hidden}
   <div class="mcard" style="width:min(720px,100%)" role="dialog" aria-modal="true" aria-labelledby="aftTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#EAF6EC,#CFEAD6)">🍱</div>
-      <div><h2 id="aftTitle">방과후 과목 관리</h2><p>과목·교실·수업시간·강사를 적고, 하교 배정에서 골라요</p></div>
+      <div><h2 id="aftTitle">방과후학교 정보</h2><p>분기마다 과목·교실·수업시간·강사를 적고, 하교 배정에서 골라요</p></div>
       <button class="mx" id="aftClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
+      <div class="dsm-top" style="margin-bottom:9px">
+        <span class="dsm-range" id="aftRange">4분기 · 12월 - 2월</span>
+        <span class="dsm-seg" id="aftQSeg" role="tablist" aria-label="방과후 분기">
+          <button type="button" data-afq="1">1분기</button>
+          <button type="button" data-afq="2">2분기</button>
+          <button type="button" data-afq="3">3분기</button>
+          <button type="button" data-afq="4">4분기</button>
+        </span>
+      </div>
       <div class="aft-row" style="font-size:11px;font-weight:800;color:#8A7A60">
         <span>과목</span><span>교실</span><span>수업시간</span><span>강사</span><span style="text-align:center">신청 인원</span><span></span>
       </div>
@@ -18632,8 +18691,23 @@ body.app-locked{overflow:hidden}
     }catch(e){ toast("이 브라우저에서는 내보내기를 지원하지 않아요"); }
   }
 
-  /* ---------------- ⑫ 하교 관리 · 방과후 배정 ---------------- */
-  var DSM_QLABEL = {"1":"1분기","2":"2분기","3":"3분기","4":"4분기","after":"방과후"};
+  /* ---------------- ⑫ 하교 관리 · 방과후 배정 ----------------
+     v3.1.0 r6 — 분기(1~4분기)는 팝업 위에서 한 번만 고르고,
+     학생마다 하교 방식(정문 · 돌봄교실 · 늘봄교실 · 방과후교실)을 정합니다.
+     방과후교실은 그 분기의 방과후 과목을 1개 이상 골라요.
+     저장 구조: DB.dismissal = { on, q, afters:[{subject,room,time,teacher,q}], students:{ 분기: { 번호: {way, afters[]} } } } */
+  var DSM_QLABEL = {"1":"1분기","2":"2분기","3":"3분기","4":"4분기"};
+  var DSM_QRANGE = {"1":"3월 - 5월","2":"6월 - 8월","3":"9월 - 11월","4":"12월 - 2월"};
+  var DSM_WAYS = [
+    {k:"gate",  label:"정문",      ic:"🚪"},
+    {k:"care",  label:"돌봄교실",  ic:"🏠"},
+    {k:"ncare", label:"늘봄교실",  ic:"🌤"},
+    {k:"after", label:"방과후교실", ic:"🎒"}
+  ];
+  function dsmWayLabel(k){
+    for(var i = 0; i < DSM_WAYS.length; i++){ if(DSM_WAYS[i].k === k) return DSM_WAYS[i].label; }
+    return "정문";
+  }
   function dismissal(){
     if(!DB.dismissal || typeof DB.dismissal !== "object" || Array.isArray(DB.dismissal)) DB.dismissal = {};
     var D = DB.dismissal;
@@ -18641,23 +18715,53 @@ body.app-locked{overflow:hidden}
     if(!/^[1-4]$/.test(String(D.q))) D.q = "1";
     if(!D.students || typeof D.students !== "object" || Array.isArray(D.students)) D.students = {};
     if(!Array.isArray(D.afters)) D.afters = [];
+    /* v3.1.0 r6 — 예전 판(학생마다 분기·방과후)을 새 모양으로 옮깁니다
+       예전: students["12"] = {q:"4", afters:[]} · 새 판: students["4"]["12"] = {way:"gate", afters:[]} */
+    var legacy = Object.keys(D.students).some(function(k){
+      if(!/^\d+$/.test(k)) return false;
+      var v = D.students[k];
+      return !v || typeof v !== "object" || ("way" in v) || ("q" in v);
+    });
+    if(legacy){
+      var moved = {"1":{}, "2":{}, "3":{}, "4":{}};
+      Object.keys(D.students).forEach(function(k){
+        if(!/^\d+$/.test(k)) return;
+        var v = D.students[k] || {};
+        var q = /^[1-4]$/.test(String(v.q)) ? String(v.q) : String(D.q);
+        moved[q][k] = { way: v.q === "after" ? "after" : "gate", afters: Array.isArray(v.afters) ? v.afters.slice() : [] };
+      });
+      D.students = moved;
+    }
+    ["1","2","3","4"].forEach(function(q){
+      if(!D.students || typeof D.students[q] !== "object" || Array.isArray(D.students[q])) D.students[q] = {};
+    });
+    /* 과목은 분기마다 따로 — 예전 과목은 지금 분기에 넣어 둡니다 */
+    D.afters.forEach(function(a){ if(!/^[1-4]$/.test(String(a.q))) a.q = String(D.q); });
     return D;
   }
-  function dsmOf(no){
-    var D = dismissal();
-    var v = D.students[String(no)];
-    if(!v || typeof v !== "object"){
-      return {q:D.q, afters:[]};
-    }
-    if(!/^[1-4]$|^after$/.test(String(v.q))) v.q = D.q;
+  function dsmSheet(q){
+    var D = dismissal(), k = String(q || D.q);
+    if(!D.students[k]) D.students[k] = {};
+    return D.students[k];
+  }
+  function dsmOf(no, q){
+    var sheet = dsmSheet(q), v = sheet[String(no)];
+    if(!v || typeof v !== "object"){ v = sheet[String(no)] = {way:"gate", afters:[]}; }
+    if(["gate","care","ncare","after"].indexOf(String(v.way)) < 0) v.way = "gate";
     if(!Array.isArray(v.afters)) v.afters = [];
     return v;
   }
-  function dsmCounts(){
-    var D = dismissal(), c = {"1":0, "2":0, "3":0, "4":0, after:0};
+  /* 지금 분기의 방과후 과목 */
+  function dsmQuarterAfters(q){
+    var D = dismissal(), k = String(q || D.q);
+    return D.afters.filter(function(a){ return String(a.q) === k && String(a.subject || "").trim(); });
+  }
+  function dsmCounts(q){
+    var c = {gate:0, care:0, ncare:0, after:0, total:0};
     DB.students.forEach(function(s){
-      var v = dsmOf(s.no);
-      if(c[v.q] != null) c[v.q]++;
+      var v = dsmOf(s.no, q);
+      if(c[v.way] != null) c[v.way]++;
+      c.total++;
     });
     return c;
   }
@@ -18665,93 +18769,129 @@ body.app-locked{overflow:hidden}
     var D = dismissal();
     if(!D.on) return "";
     var c = dsmCounts();
-    var chips = ["1","2","3","4"].map(function(q){ return '<span class="dc">' + q + '분기 ' + c[q] + '</span>'; }).join("") +
-      '<span class="dc after">방과후 ' + c.after + '</span>';
+    var chips = [["gate","정문"],["care","돌봄"],["ncare","늘봄"],["after","방과후"]].map(function(p){
+      return '<span class="dc">' + p[1] + ' <b>' + c[p[0]] + '</b></span>';
+    }).join("");
     return '<div class="period dismissal-row" id="dismissalRow" role="button" tabindex="0" aria-label="하교 배정 열기">' +
       '<span class="p-no">🚸</span>' +
       '<span class="p-subwrap"><span class="p-sub">하교</span><span class="p-pages">배정</span></span>' +
       '<span class="p-prog"><span class="dsm-chips">' + chips + '</span></span>' +
-      '<span class="p-time"><span>14:40</span><span></span></span>' +
+      '<span class="p-time"><span>' + DSM_QLABEL[D.q] + '</span><span></span></span>' +
       '<button class="rowx" type="button" aria-label="하교 배정 열기" title="하교 배정">›</button>' +
     '</div>';
   }
+  var dsmPickNo = "";
   function renderDsm(){
-    var D = dismissal();
-    var c = dsmCounts();
-    if($("#dsmSub")) $("#dsmSub").textContent = "학생마다 하교 분기와 방과후 과목을 정해요 · 지금 " + DSM_QLABEL[D.q] + " 기준";
-    if($("#dsmHeadChips")){
-      $("#dsmHeadChips").innerHTML = ["1","2","3","4"].map(function(q){
-        return '<span class="dc">' + q + '분기 <b>' + c[q] + '</b>명</span>';
-      }).join("") + '<span class="dc after">🍱 방과후 <b>' + c.after + '</b>명</span>';
+    var D = dismissal(), c = dsmCounts(), q = String(D.q);
+    if($("#dsmSub")) $("#dsmSub").textContent = "분기와 학생마다의 하교 방식을 정해요";
+    if($("#dsmRange")) $("#dsmRange").textContent = DSM_QRANGE[q];
+    $$("#dsmQSeg [data-dq]").forEach(function(b){
+      var on = b.dataset.dq === q;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if($("#dsmSum")){
+      $("#dsmSum").innerHTML = DSM_WAYS.map(function(w){
+        return '<div class="sc ' + w.k + '"><span class="ic">' + w.ic + '</span><span class="tx"><b>' + c[w.k] + '</b><span class="lb">' + w.label + '</span></span></div>';
+      }).join("") + '<div class="sc total"><span class="ic">🚸</span><span class="tx"><b>' + c.total + '</b><span class="lb">오늘 하교 인원</span></span></div>';
     }
+    if($("#dsmHL")) $("#dsmHL").textContent = DSM_QLABEL[q] + " 하교 배정";
     var host = $("#dsmBody");
     if(!host) return;
+    var subs = dsmQuarterAfters(q);
+    var nStu = DB.students.length;
+    host.style.gridTemplateRows = "repeat(" + Math.max(1, Math.ceil(nStu / 2)) + ",auto)";
     host.innerHTML = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).map(function(s){
-      var v = dsmOf(s.no);
-      var qs = ["1","2","3","4"].map(function(q){
-        return '<button type="button" data-dq="' + q + '" data-no="' + s.no + '" class="' + (v.q === q ? "on" : "") + '" aria-pressed="' + (v.q === q) + '">' + q + '</button>';
-      }).join("") + '<button type="button" data-dq="after" data-no="' + s.no + '" class="' + (v.q === "after" ? "on" : "") + '" aria-pressed="' + (v.q === "after") + '">방과후</button>';
-      var aft = "";
-      if(v.q === "after"){
-        aft = '<div class="dsm-after-picks" data-aftno="' + s.no + '">' +
-          (D.afters.length ? D.afters.map(function(a){
-            var on = v.afters.indexOf(a.subject) >= 0;
-            return '<button type="button" data-daft="' + s.no + '|' + esc(a.subject) + '" class="' + (on ? "on" : "") + '">' + esc(a.subject) + '</button>';
-          }).join("") : '<span class="dsm-note">방과후 과목을 먼저 ‘방과후 과목 관리’에서 넣어 주세요</span>') + '</div>';
+      var v = dsmOf(s.no), after = v.way === "after";
+      var ways = DSM_WAYS.map(function(w){
+        var on = v.way === w.k;
+        return '<button type="button" data-dw="' + w.k + '" data-no="' + s.no + '" class="' + (on ? "on" : "") +
+          '" aria-pressed="' + on + '" title="' + w.label + '">' + w.label + '</button>';
+      }).join("");
+      var picks = "";
+      if(after){
+        picks = '<span class="dsm-picks">' + (v.afters.length ? v.afters.map(function(sub){
+          return '<button type="button" class="dsm-sub" data-dfs="" data-no="' + s.no + '" data-sub="' + esc(sub) + '" title="누르면 뺍니다">' + esc(sub) + '</button>';
+        }).join("") : '<span class="dsm-dash">—</span>') +
+          '<button type="button" class="dsm-plus" data-dplus="' + s.no + '" aria-label="' + esc(s.name) + ' 방과후 과목 고르기" title="방과후 과목 고르기">＋</button></span>';
+      } else {
+        picks = '<span class="dsm-picks"><span class="dsm-dash">—</span></span>';
       }
-      return '<div><div class="dsm-row"><span class="no">' + s.no + '</span><span class="nm">' + esc(s.name) + '</span>' +
-        '<span class="dsm-q">' + qs + '</span></div>' + aft + '</div>';
+      var pick = "";
+      if(after && String(dsmPickNo) === String(s.no)){
+        pick = '<div class="dsm-picklist">' + (subs.length ? subs.map(function(a){
+          var on = v.afters.indexOf(a.subject) >= 0;
+          return '<button type="button" class="dsm-sub' + (on ? " on" : "") + '" data-dpick="' + s.no + '" data-sub="' + esc(a.subject) + '">' + esc(a.subject) + '</button>';
+        }).join("") : '<span class="dsm-note">이 분기에 넣은 방과후 과목이 없어요 · 🏫 방과후학교 정보에서 먼저 넣어 주세요</span>') + '</div>';
+      }
+      return '<div class="dsm-cell"><div class="dsm-row' + (after ? " on-after" : "") + '">' +
+        '<span class="no">' + s.no + '</span><span class="nm" title="' + esc(s.name) + '">' + esc(s.name) + '</span>' +
+        '<span class="dsm-way">' + ways + '</span>' + picks + '</div>' + pick + '</div>';
     }).join("");
   }
-  function openDsm(){ renderDsm(); openModal("#dsmModal"); }
+  function openDsm(){ dsmPickNo = ""; renderDsm(); openModal("#dsmModal"); }
 
   function renderAfters(){
-    var D = dismissal();
+    var D = dismissal(), q = String(D.q);
+    if($("#aftRange")) $("#aftRange").textContent = DSM_QLABEL[q] + " · " + DSM_QRANGE[q];
+    $$("#aftQSeg [data-afq]").forEach(function(b){
+      var on = b.dataset.afq === q;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     var host = $("#aftList");
     if(!host) return;
     var use = {};
-    DB.students.forEach(function(s){
-      var v = dsmOf(s.no);
+    DB.students.forEach(function(st){
+      var v = dsmOf(st.no, q);
       (v.afters || []).forEach(function(sub){ use[sub] = (use[sub] || 0) + 1; });
     });
-    host.innerHTML = D.afters.map(function(a, i){
+    var idxs = [];
+    D.afters.forEach(function(a, i){ if(String(a.q) === q) idxs.push(i); });
+    host.innerHTML = idxs.map(function(i){
+      var a = D.afters[i] || {};
       return '<div class="aft-row" data-afti="' + i + '">' +
         '<input type="text" data-af="subject" value="' + esc(a.subject || "") + '" placeholder="과목" aria-label="과목">' +
         '<input type="text" data-af="room" value="' + esc(a.room || "") + '" placeholder="교실" aria-label="교실">' +
-        '<input type="text" data-af="time" value="' + esc(a.time || "") + '" placeholder="15:10~16:00" aria-label="수업시간">' +
+        '<input type="text" data-af="time" value="' + esc(a.time || "") + '" placeholder="수업시간" aria-label="수업시간">' +
         '<input type="text" data-af="teacher" value="' + esc(a.teacher || "") + '" placeholder="강사" aria-label="강사">' +
-        '<span class="cnt">' + (use[a.subject] || 0) + '명</span>' +
-        '<button class="icon-btn" type="button" data-aftdel="' + i + '" aria-label="과목 삭제">✕</button>' +
+        '<span class="cnt" title="이 분기 방과후교실로 고른 학생 수">' + (use[a.subject] || 0) + '명</span>' +
+        '<button type="button" class="btn-mini ghost" data-aftdel="' + i + '" aria-label="이 과목 지우기" title="지우기">✕</button>' +
       '</div>';
-    }).join("") || '<div class="ssm-empty" style="padding:10px">아직 과목이 없어요 · ＋ 과목 추가로 넣어 주세요</div>';
+    }).join("") || '<div class="ssm-empty" style="padding:10px">' + DSM_QLABEL[q] + '에는 아직 과목이 없어요 · ＋ 과목 추가로 넣어 주세요</div>';
   }
   function openAfters(){ renderAfters(); openModal("#aftModal"); }
   function collectAfters(){
-    var D = dismissal();
-    var rows = $$("#aftList .aft-row");
-    var out = [];
-    rows.forEach(function(row){
-      function v(k){ var el = row.querySelector('[data-af="' + k + '"]'); return el ? String(el.value || "").trim() : ""; }
+    var D = dismissal(), q = String(D.q);
+    var idxs = [];
+    D.afters.forEach(function(a, i){ if(String(a.q) === q) idxs.push(i); });
+    $$("#aftList .aft-row").forEach(function(row, k){
+      var i = idxs[k];
+      if(i == null) return;
+      function v(key){ var el = row.querySelector('[data-af="' + key + '"]'); return el ? String(el.value || "").trim() : ""; }
+      var e = D.afters[i];
       var sub = v("subject");
-      if(!sub) return;
-      out.push({subject:sub, room:v("room"), time:v("time"), teacher:v("teacher")});
+      e.__drop = !sub;
+      if(sub) e.subject = sub;
+      e.room = v("room"); e.time = v("time"); e.teacher = v("teacher"); e.q = q;
     });
-    D.afters = out;
+    D.afters = D.afters.filter(function(a){ return !a.__drop; });
   }
   function saveAfters(){
     collectAfters();
-    /* 사라진 과목은 학생 배정에서도 정리 */
+    /* 그 분기에서 사라진 과목은 학생 배정에서도 정리 */
+    var D = dismissal(), q = String(D.q);
     var subs = {};
-    dismissal().afters.forEach(function(a){ subs[a.subject] = 1; });
-    Object.keys(dismissal().students).forEach(function(no){
-      var v = dismissal().students[no];
-      if(v && Array.isArray(v.afters)) v.afters = v.afters.filter(function(s){ return subs[s]; });
+    dsmQuarterAfters(q).forEach(function(a){ subs[a.subject] = 1; });
+    Object.keys(dsmSheet(q)).forEach(function(no){
+      var v = dsmSheet(q)[no];
+      if(v && Array.isArray(v.afters)) v.afters = v.afters.filter(function(sb){ return subs[sb]; });
     });
     save();
     renderAfters();
     closeModal("#aftModal");
     if($("#dsmModal").classList.contains("open")) renderDsm();
-    toast("🍱 방과후 과목을 저장했어요");
+    toast("🏫 " + DSM_QLABEL[q] + " 방과후 과목을 저장했어요");
   }
 
   /* ---------------- ⑨ 예산 항목별 모아보기 ---------------- */
@@ -18865,39 +19005,76 @@ body.app-locked{overflow:hidden}
       if(e.target.closest("#dismissalRow") && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openDsm(); }
     });
     if($("#dsmClose")) $("#dsmClose").addEventListener("click", function(){ closeModal("#dsmModal"); });
+    if($("#dsmQSeg")) $("#dsmQSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-dq]");
+      if(!b) return;
+      dismissal().q = b.dataset.dq;
+      dsmPickNo = "";
+      save();
+      renderDsm();
+      renderPeriods();
+    });
     if($("#dsmBody")) $("#dsmBody").addEventListener("click", function(e){
-      var qb = e.target.closest("[data-dq]");
-      if(qb){
-        var no = String(qb.dataset.no), D3 = dismissal();
-        var v = D3.students[no] || (D3.students[no] = {q:D3.q, afters:[]});
-        v.q = qb.dataset.dq;
-        if(v.q !== "after") v.afters = [];
+      /* 학생마다 하교 방식 — 정문 · 돌봄교실 · 늘봄교실 · 방과후교실 */
+      var wb = e.target.closest("[data-dw]");
+      if(wb){
+        var no = String(wb.dataset.no), v = dsmOf(no);
+        v.way = wb.dataset.dw;
+        if(v.way !== "after") v.afters = [];
+        dsmPickNo = "";
         save();
         renderDsm();
         renderPeriods();
         return;
       }
-      var ab = e.target.closest("[data-daft]");
-      if(ab){
-        var parts = ab.dataset.daft.split("|"), no2 = parts[0], sub = parts.slice(1).join("|");
-        var D4 = dismissal();
-        var v2 = D4.students[no2] || (D4.students[no2] = {q:"after", afters:[]});
-        var at = v2.afters.indexOf(sub);
-        if(at >= 0) v2.afters.splice(at, 1); else v2.afters.push(sub);
+      /* 고른 과목을 다시 누르면 뺍니다 */
+      var sb = e.target.closest("[data-dfs]");
+      if(sb){
+        var no2 = String(sb.dataset.no), v2 = dsmOf(no2), sub2 = sb.dataset.sub;
+        var at = v2.afters.indexOf(sub2);
+        if(at >= 0) v2.afters.splice(at, 1);
+        save();
+        renderDsm();
+        return;
+      }
+      /* ＋ — 그 분기 과목 목록 열고 닫기 */
+      var pb = e.target.closest("[data-dplus]");
+      if(pb){
+        var no3 = String(pb.dataset.dplus);
+        dsmPickNo = (String(dsmPickNo) === no3) ? "" : no3;
+        renderDsm();
+        return;
+      }
+      /* 목록에서 과목 고르기 */
+      var kb = e.target.closest("[data-dpick]");
+      if(kb){
+        var no4 = String(kb.dataset.dpick), v4 = dsmOf(no4), sub4 = kb.dataset.sub;
+        var at2 = v4.afters.indexOf(sub4);
+        if(at2 >= 0) v4.afters.splice(at2, 1); else v4.afters.push(sub4);
         save();
         renderDsm();
         return;
       }
     });
     if($("#dsmSave")) $("#dsmSave").addEventListener("click", function(){
-      save(); renderPeriods(); closeModal("#dsmModal"); toast("🚸 하교 배정을 저장했어요");
+      dsmPickNo = "";
+      save(); renderPeriods(); closeModal("#dsmModal"); toast("🚸 " + DSM_QLABEL[dismissal().q] + " 하교 배정을 저장했어요");
     });
     if($("#dsmAfters")) $("#dsmAfters").addEventListener("click", openAfters);
     if($("#aftClose")) $("#aftClose").addEventListener("click", function(){ closeModal("#aftModal"); });
     if($("#aftSave")) $("#aftSave").addEventListener("click", saveAfters);
+    if($("#aftQSeg")) $("#aftQSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-afq]");
+      if(!b) return;
+      collectAfters();
+      dismissal().q = b.dataset.afq;
+      save();
+      renderAfters();
+      if($("#dsmModal").classList.contains("open")) renderDsm();
+    });
     if($("#aftAddRow")) $("#aftAddRow").addEventListener("click", function(){
       collectAfters();
-      dismissal().afters.push({subject:"", room:"", time:"", teacher:""});
+      dismissal().afters.push({subject:"", room:"", time:"", teacher:"", q:String(dismissal().q)});
       renderAfters();
       var rows = $$("#aftList .aft-row");
       var last = rows[rows.length - 1];
@@ -18906,9 +19083,16 @@ body.app-locked{overflow:hidden}
     if($("#aftList")) $("#aftList").addEventListener("click", function(e){
       var b = e.target.closest("[data-aftdel]");
       if(!b) return;
+      var row = b.closest(".aft-row");
+      var rows = $$("#aftList .aft-row");
+      var k = rows.indexOf(row);                 /* 이 분기 목록에서 몇 번째 줄인지 */
       collectAfters();
-      dismissal().afters.splice(Number(b.dataset.aftdel), 1);
+      var D = dismissal(), q = String(D.q), idxs = [];
+      D.afters.forEach(function(a, i){ if(String(a.q) === q) idxs.push(i); });
+      if(k >= 0 && idxs[k] != null) D.afters.splice(idxs[k], 1);
+      save();
       renderAfters();
+      if($("#dsmModal").classList.contains("open")) renderDsm();
     });
 
     /* 자리배치 */
