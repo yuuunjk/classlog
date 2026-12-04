@@ -18269,8 +18269,9 @@ body.app-locked{overflow:hidden}
         d.g = undefined;
       });
     } else {
-      var per = Math.max(2, Math.min(6, Math.ceil(blanks.length / 4)));
-      var nG = Math.max(1, Math.ceil(blanks.length / per));
+      /* 27명이면 5·5·5·4·4·4 처럼 6모둠으로 고르게 */
+      var nG = Math.max(1, Math.min(6, Math.ceil(blanks.length / 5)));
+      var per = Math.max(2, Math.ceil(blanks.length / nG));
       blanks.forEach(function(d, i){
         var g = Math.floor(i / per), k = i % per;
         d.g = Math.min(6, g + 1);
