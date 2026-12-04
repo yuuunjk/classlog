@@ -1424,7 +1424,7 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
   background:#FFF6D6;border:1.5px solid #F2D88A;padding:7px 16px;border-radius:999px;
   font-size:18px;font-weight:700;color:#2D261C;margin-bottom:16px;max-width:100%;
 }
-.cute-top .daisy{width:20px;height:20px;flex:0 0 auto;display:inline-block;}
+.cute-top .daisy{width:22px;height:22px;flex:0 0 auto;display:inline-block;border-radius:7px;object-fit:cover;box-shadow:0 1px 2px rgba(120,90,20,.12)}
 .cute-mode-tabs{
   display:inline-flex;background:#FBF4DF;border:1px solid #EFE3B8;border-radius:999px;
   padding:4px;gap:4px;margin-bottom:16px;
@@ -2959,28 +2959,33 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .ev-empty{display:grid;place-items:center;gap:7px;padding:52px 12px;color:var(--ink-4);font-size:13px;text-align:center;line-height:1.6}
 .ev-empty .big{font-size:30px}
 .ev-dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
-.ev-dtitle{min-width:0}
+.ev-dtitle{min-width:0;flex:1 1 auto}
 .ev-dtitle h3{margin:3px 0 0;font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.35;word-break:keep-all}
 .ev-dsub{font-size:12px;color:var(--ink-3);font-weight:600}
 .ev-dacts{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
-.ev-analysis{display:grid;grid-template-columns:minmax(0,0.86fr) minmax(0,1.24fr);gap:9px 12px;background:#FFFCF3;border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px}
-.ev-prog-top{display:flex;align-items:baseline;gap:3px}
-.ev-prog-top b{font-size:24px;font-weight:700;color:#8A6A15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
-.ev-prog-top span{font-size:12.5px;color:var(--ink-3);font-weight:600}
-.ev-prog-top em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#37744B;background:#E9F6EE;border-radius:999px;padding:1px 8px}
-.ev-bar{height:7px;border-radius:99px;background:#F1E7CE;overflow:hidden;margin-top:7px}
+/* v3.1.0 r4 — 평가 현황은 얇은 한 줄 요약 바로: 진행 · 응시/채점 · 등급 칩 · 점수 통계 */
+.ev-analysis{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;background:#FFFCF3;border:1px solid var(--line-soft);border-radius:12px;padding:7px 11px}
+.ev-prog{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.ev-prog-top{display:inline-flex;align-items:baseline;gap:2px}
+.ev-prog-top b{font-size:16px;font-weight:700;color:#8A6A15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+.ev-prog-top span{font-size:11px;color:var(--ink-3);font-weight:600}
+.ev-prog-top em{margin-left:4px;font-style:normal;font-size:10.5px;font-weight:700;color:#37744B;background:#E9F6EE;border-radius:999px;padding:0 6px;line-height:1.7}
+.ev-bar{width:76px;height:4px;border-radius:99px;background:#F1E7CE;overflow:hidden;flex:0 0 auto}
 .ev-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F9D976,#EFA92B);transition:width .2s}
-.ev-dist{display:flex;flex-wrap:wrap;gap:5px;align-content:start}
-.ev-dchip{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:3px 6px;font-size:10.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.ev-dist{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ev-dist:empty{display:none}
+.ev-dchip{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:1px 6px;font-size:10px;line-height:1.55;font-weight:600;border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ev-dchip b{font-weight:700;font-variant-numeric:tabular-nums}
-.ev-dchip em{font-style:normal;font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;margin-left:3px;letter-spacing:-.02em}
+.ev-dchip em{font-style:normal;font-size:9.5px;opacity:.8;font-variant-numeric:tabular-nums;margin-left:3px;letter-spacing:-.02em}
 .ev-dchip.v-very{color:#2F6B41;background:#E9F6EE;border-color:#C9E6D3}
 .ev-dchip.v-good{color:#2C5C8F;background:#E9F2FC;border-color:#C9DDF3}
 .ev-dchip.v-mid{color:#8A6004;background:#FDF1C2;border-color:#EFD67A}
 .ev-dchip.v-low{color:#99352E;background:#FAD3D0;border-color:#EEA9A3}
-.ev-stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
-.ev-stat{font-size:12px;color:var(--ink-3);font-weight:600}
-.ev-stat b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:3px}
+.ev-stats{display:inline-flex;gap:9px;flex-wrap:wrap;align-items:center}
+.ev-stat{font-size:11px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.ev-stat b{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
+.ev-score{display:inline-flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ev-score:empty{display:none}
 .ev-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:1/-1;margin-top:1px}
 .ev-rostwrap{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:9px}
 .ev-rost-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3);font-weight:600;margin-bottom:6px;flex-wrap:wrap}
@@ -3124,7 +3129,7 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
   .ev-grid{grid-template-columns:minmax(0,1fr)}
   .ev-cards{display:flex;flex-direction:column;max-height:none;gap:6px}
   .ev-cards{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-  .ev-analysis{grid-template-columns:minmax(0,1fr)}
+  .ev-dinfo{grid-template-columns:minmax(0,1fr)}
   .ev-main{min-height:0}
 }
 @media (max-width:760px){
@@ -3499,9 +3504,8 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
    v2.8.4 — ① 단원평가는 등급 비율 배지 없이 점수 통계만
             ② 채점표 명단 3열(1~9 · 10~18 · 19~27) · 이름·점수 칸 확대
    ===================================================================== */
-/* ① 단원평가 — ◎/○/△/✕ 비율 알약은 감추고, 채점 진행 막대를 한 줄로 넓게 */
-.ev-analysis.unit-mode{grid-template-columns:minmax(0,1fr)}
-.ev-analysis.unit-mode .ev-prog{grid-column:1/-1}
+/* ① 단원평가 — ◎/○/△/✕ 비율 알약은 감춥니다 (v3.1.0 r4: 현황 줄은 수행·단원 모두 한 줄 그대로) */
+.ev-analysis.unit-mode .ev-bar{width:96px}
 
 /* ② 채점표 — 이름과 점수 칸을 키워 잘못 누르지 않게 */
 .ev-row{gap:5px;padding:4px 5px;border-radius:9px}
@@ -4520,8 +4524,12 @@ body.app-locked{overflow:hidden}
 .mt-body-wrap{margin-top:3px}
 .mt-ink{display:block;width:100%;max-width:520px;height:auto;border:1px solid #F0E6CC;border-radius:10px;padding:4px;background:#fff}
 /* ⑩ 평가 상세 머리 — 실시일 · 단원 · 내용 · 방법 */
-.ev-dinfo{margin-top:5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
-.ev-dinfo span.k{font-size:10px;font-weight:800;color:var(--ink-3)}
+/* v3.1.0 r4 — 실시일·단원·평가 내용·평가 방법은 라벨 폭을 고정한 2열 표로 */
+.ev-dinfo{margin-top:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;font-size:11.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+.ev-dinfo:empty{display:none}
+.ev-dinfo .di{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;gap:7px;min-width:0}
+.ev-dinfo span.k{font-size:10px;font-weight:800;color:var(--ink-3);white-space:nowrap}
+.ev-dinfo span.v{font-weight:800;color:#6B5B39;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .ev-dinfo b{font-weight:800;color:#6B5B39}
 .ev-dinfo span.sep{color:#D8CFBC;font-weight:700}
 /* ⑩ 미실시자 검색 */
@@ -4579,7 +4587,7 @@ body.app-locked{overflow:hidden}
   <span id="backupLbl" hidden></span>
 
   <div class="demo-bar" id="demoBar" hidden>
-    <span id="demoBarText">🌼 지금은 예시 학급으로 둘러보는 중이에요</span>
+    <span id="demoBarText">📋 지금은 예시 학급으로 둘러보는 중이에요</span>
     <button id="demoStart" type="button">내 반으로 시작하기</button>
   </div>
 
@@ -4916,7 +4924,7 @@ body.app-locked{overflow:hidden}
     <div class="lock-wrap" id="stuLock">
       <div class="cute-lock-card" id="stuCard">
       
-      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="stuLockTitle">학생기초자료</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="stuLockTitle">학생기초자료</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="stuModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -5158,8 +5166,9 @@ body.app-locked{overflow:hidden}
               <div class="ev-prog-top"><b id="evGraded">0</b><span id="evGradedOf">/0명</span><em id="evPct">0%</em></div>
               <div class="ev-bar"><i id="evBar" style="width:0%"></i></div>
             </div>
-            <div class="ev-dist" id="evDist"></div>
             <div class="ev-stats" id="evStats"></div>
+            <div class="ev-dist" id="evDist"></div>
+            <div class="ev-score" id="evScore"></div>
           </div>
 
           <div class="ev-rostwrap">
@@ -6012,7 +6021,7 @@ body.app-locked{overflow:hidden}
   <div role="dialog" aria-modal="true" aria-labelledby="stLockTitle">
     <div class="cute-lock-card" id="stLockCard">
       <button class="cute-lock-close" id="stLockClose" type="button" aria-label="닫기">✕</button>
-      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="stLockTitle">설정</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="stLockTitle">설정</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="stLockModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -6043,7 +6052,7 @@ body.app-locked{overflow:hidden}
 <div class="app-lock-overlay" id="appLock" hidden>
   <div class="cute-lock-card" id="appLockCard">
       
-      <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="appLockClassTitle">우리 반 학급일지</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="appLockClassTitle">우리 반 학급일지</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="appLockModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -6073,7 +6082,7 @@ body.app-locked{overflow:hidden}
 <div class="modal" id="patSetupModal" aria-hidden="true">
   <div class="cute-lock-card" role="dialog" aria-modal="true" aria-labelledby="patSetupTitle">
     <button class="cute-lock-close" id="patSetupClose" type="button" aria-label="닫기">✕</button>
-    <div class="cute-top"><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg><span id="patSetupTitle">패턴 등록</span><svg class="daisy" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32)"><g fill="#FFFFFF" stroke="#E2B94B" stroke-width="2"><ellipse rx="7" ry="15" transform="rotate(0) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(45) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(90) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(135) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(180) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(225) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(270) translate(0,-14)"/><ellipse rx="7" ry="15" transform="rotate(315) translate(0,-14)"/></g><circle r="9.5" fill="#F5B82E" stroke="#C78A10" stroke-width="2"/><circle cx="-3" cy="-1.5" r="1.3" fill="#4A360A"/><circle cx="3" cy="-1.5" r="1.3" fill="#4A360A"/><path d="M-2.5 2.2 Q0 4.5 2.5 2.2" fill="none" stroke="#4A360A" stroke-width="1.5" stroke-linecap="round"/></g></svg></div>
+    <div class="cute-top"><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"><span id="patSetupTitle">패턴 등록</span><img class="daisy" src="icon-192.png?v=311" alt="" aria-hidden="true"></div>
     <p class="pat-step-lbl" id="patSetupStep">원하는 패턴을 그려 주세요 (4개 이상)</p>
     <div class="pat-box" id="patSetupBox">
       <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="patSetupLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
@@ -11170,13 +11179,14 @@ body.app-locked{overflow:hidden}
     }
     if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
     if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
-    /* v3.1.0 ⑩ — 왼쪽 목록처럼 실시일 · 단원 · 평가 내용 · 평가 방법을 머리에 */
+    /* v3.1.0 r4 — 실시일 · 단원 · 평가 내용 · 평가 방법을 라벨 폭 고정 2열로 */
     if($("#evDInfo")){
-      var bits = ['<span class="k">실시일</span> <b>' + esc(evDateLabel(r.date)) + '</b>'];
-      bits.push('<span class="k">단원</span> <b>' + esc(r.title || "—") + '</b>');
-      if(String(r.content || "").trim()) bits.push('<span class="k">평가 내용</span> ' + esc(r.content));
-      if(String(r.method || "").trim()) bits.push('<span class="k">평가 방법</span> ' + esc(r.method));
-      $("#evDInfo").innerHTML = bits.join('<span class="sep">·</span>');
+      var bits = [["실시일", evDateLabel(r.date)], ["단원", r.title || "—"]];
+      if(String(r.content || "").trim()) bits.push(["평가 내용", r.content]);
+      if(String(r.method || "").trim()) bits.push(["평가 방법", r.method]);
+      $("#evDInfo").innerHTML = bits.map(function(p){
+        return '<span class="di"><span class="k">' + p[0] + '</span><span class="v">' + esc(p[1]) + '</span></span>';
+      }).join("");
     }
     updateEvAnalysis(r);
     renderEvFilters(r);
@@ -11251,24 +11261,27 @@ body.app-locked{overflow:hidden}
       $("#evDist").innerHTML = isPerfEval ? EVAL_GRADES.map(function(G){
         var c = t.counts[G.k] || 0;
         var pc = t.applied ? Math.round(c / t.applied * 1000) / 10 : 0;
-        return '<span class="ev-dchip v-' + G.k + '"><b>' + G.mark + '</b> ' + G.label + ' <b>' + c + '</b><em>' + pc + '%</em></span>';
+        return '<span class="ev-dchip v-' + G.k + '" title="' + esc(G.label) + ' ' + c + '명 · ' + pc + '%"><b>' + G.mark + '</b>' + c + '<em>(' + pc + '%)</em></span>';
       }).join("") : "";
     }
     var evAnBox = document.querySelector("#evDetail .ev-analysis");
     if(evAnBox) evAnBox.classList.toggle("unit-mode", !isPerfEval);
     if($("#evStats")){
-      $("#evStats").innerHTML = (t.avg != null
+      $("#evStats").innerHTML =
+        '<span class="ev-stat">응시<b>' + t.applied + '</b>/' + t.total + '</span>' +
+        '<span class="ev-stat">채점<b>' + t.graded + '</b></span>' +
+        (t.absent ? '<span class="ev-stat">' + evAbsentMeta(r).label + '<b>' + t.absent + '</b></span>' : '');
+    }
+    if($("#evScore")){
+      $("#evScore").innerHTML = (t.avg != null
         ? '<span class="ev-stat">평균<b>' + (Math.round(t.avg * 10) / 10) + '</b></span>' +
           '<span class="ev-stat">최고<b>' + t.hi + '</b></span>' +
           '<span class="ev-stat">최저<b>' + t.lo + '</b></span>' +
-          (t.mode ? '<span class="ev-stat">최다 구간<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
+          (t.mode ? '<span class="ev-stat">최다<b>' + esc(t.mode.label) + '</b>(' + t.mode.n + '명)</span>' : '')
         : (isPerfEval ? '' : (t.scores.length
             ? '<span class="ev-stat">평균<b>-</b></span><span class="ev-stat">기초만 채점되어 평균에서 뺐어요</span>'
             : ''))) +
-        tierStat +
-        '<span class="ev-stat">응시<b>' + t.applied + '</b>/' + t.total + '명</span>' +
-        (t.absent ? '<span class="ev-stat">' + evAbsentMeta(r).label + '<b>' + t.absent + '</b>명</span>' : '') +
-        '<span class="ev-stat">채점<b>' + t.graded + '</b>/' + t.applied + '명</span>';
+        tierStat;
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
     if($("#evFillAll")) $("#evFillAll").hidden = !isPerfEval;
@@ -12678,7 +12691,7 @@ body.app-locked{overflow:hidden}
     bar.hidden = !on;
     if(on){
       var tx = $("#demoBarText");
-      if(tx) tx.innerHTML = "🌼 지금은 <b>예시 학급(" + DB.students.length + "명)</b>으로 둘러보는 중이에요 · 실제 반 기록은 구글 시트에서 불러와요";
+      if(tx) tx.innerHTML = "📋 지금은 <b>예시 학급(" + DB.students.length + "명)</b>으로 둘러보는 중이에요 · 실제 반 기록은 구글 시트에서 불러와요";
     }
     /* 예시 안내 줄이 나타나고 사라질 때 본문 시작선이 움직이므로 레일도 따라 맞춥니다 */
     if(typeof layoutRail === "function") layoutRail();
@@ -13074,8 +13087,9 @@ body.app-locked{overflow:hidden}
     if(!ts) return "—";
     var d = new Date(Number(ts));
     if(isNaN(d.getTime())) return "—";
+    /* v3.1.0 r4 — 등록·완료 날짜는 12.4 대신 12월 4일 모양으로 */
     var y = d.getFullYear(), nowY = new Date().getFullYear();
-    return (y !== nowY ? y + "." : "") + (d.getMonth() + 1) + "." + d.getDate();
+    return (y !== nowY ? y + "년 " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   }
   function renderCheck(){
     var total = DB.checks.length;
@@ -13128,7 +13142,7 @@ body.app-locked{overflow:hidden}
           '<span class="ck-ex"><b class="ck-x-mark">✕</b>' + ex + '</span>' +
           '<span class="ck-bar"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="ck-pc">' + tail + '</span></div>' +
         '<div class="ck-when"><span>등록 ' + esc(ckDateLabel(card.createdAt)) + '</span>' +
-          (card.doneAt ? '<span class="sep">·</span><span class="done">✓ 완료 ' + esc(ckDateLabel(card.doneAt)) + '</span>' : '') + '</div>' +
+          (card.doneAt ? '<span class="sep">·</span><span class="done">완료 ' + esc(ckDateLabel(card.doneAt)) + '</span>' : '') + '</div>' +
       '</article>';
     }).join("");
     if(!shown.length){
@@ -14546,7 +14560,7 @@ body.app-locked{overflow:hidden}
       "<style>" + ARCHIVE_CSS + "</style></head><body>";
 
     /* 표지 */
-    h += "<header class=\"cov\"><div class=\"daisy\">🌼</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
+    h += "<header class=\"cov\"><div class=\"daisy\">📒</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
       "<p class=\"sub\">" + E(sy) + "학년도 마감 · 영구 보관본</p>" +
       "<p class=\"meta\">학생 " + stuList.length + "명 · 일지 " + days.length + "일 · 출결 " + att.length + "건 · 누가기록 " + recs.length +
       "건 · 상담 " + cs.length + "건 · 평가 " + ev.length + "개 · 회의 " + mtAllList.length + "건 · 지출 " + BD.items.length + "건</p>" +
@@ -14772,7 +14786,7 @@ body.app-locked{overflow:hidden}
 
     h += "</main>";
 
-    h += "<footer>🌼 " + E((DB.className || "우리 반")) + " · " + E(sy) + "학년도 학급일지 최종본 · " + E(made) + "<br>" +
+    h += "<footer>📒 " + E((DB.className || "우리 반")) + " · " + E(sy) + "학년도 학급일지 최종본 · " + E(made) + "<br>" +
       "이 파일은 탭으로 나눈 보관본입니다. 인터넷 없이 이 파일 하나로 열리고 인쇄되며, 안에 든 기록은 아래 JSON에도 그대로 들어 있어요.</footer>";
     h += "<script type=\"application/json\" id=\"classlog-archive-data\">" +
       JSON.stringify({v:2, kind:"classlog-archive", year:sy, made:made, className:DB.className, db:DB}).replace(/<\//g, "<\\/") +
@@ -17197,42 +17211,50 @@ body.app-locked{overflow:hidden}
     {k:"yellow", label:"옐로우", hint:"기본", hue:null,
      sw:["#FFFCF3","#FDE68A","#F59E0B"], rule:"#EFE3C6", petal:"#FFFFFF", petalLine:"#E2B94B", core:"#F5B82E", coreLine:"#C78A10"},
     /* v3.1.0 ⑭ — 옐로우의 맑은 명도(L)·채도(S)를 기준으로, 탁하지 않은 여리여리 파스텔 톤
-       (핑크 = 화사한 연벚꽃) · sat 은 테마 CSS 색을 옮길 때 곱하는 채도, cap 은 채도 상한 */
-    {k:"pink", label:"핑크", hint:"연벚꽃", hue:342, sat:.62, cap:.62,
-     bg:"#FFF9FB", cream:"#FFF3F7", line:"#F2D5DF", lineSoft:"#F9E7ED",
-     ink:"#33262B", ink2:"#6B535C", ink3:"#A08A93", ink4:"#CBB6BE",
-     amber:"#E88AA8", amberDeep:"#B85F7E", butter:"#FBD9E3", butterSoft:"#FDEBF1",
-     railBg:"#FFF9FB", railTop:"#FCE4EC", railBot:"#F8C8D8", railLine:"#EAAEC2", railInk:"#5A3B46",
-     sw:["#FFF9FB","#FBD9E3","#E88AA8"], rule:"#F6E1E8", petal:"#FFF4F8", petalLine:"#EAAEC2", core:"#F0A8BE", coreLine:"#C57C95"},
-    {k:"mint", label:"민트", hint:"연민트", hue:152, sat:.55, cap:.58,
-     bg:"#F9FDFB", cream:"#F2FBF6", line:"#D5EEE2", lineSoft:"#E7F7EF",
-     ink:"#23302B", ink2:"#51655C", ink3:"#8CA299", ink4:"#B8CAC2",
-     amber:"#7FBF9A", amberDeep:"#4E8A67", butter:"#D6F1E3", butterSoft:"#EAF9F1",
-     railBg:"#F9FDFB", railTop:"#DFF4E9", railBot:"#C6EBD9", railLine:"#9AD3B7", railInk:"#2F5C46",
-     sw:["#F9FDFB","#D6F1E3","#7FBF9A"], rule:"#E2F2E8", petal:"#F3FBF6", petalLine:"#A8D8BE", core:"#86C7A2", coreLine:"#59946F"},
-    {k:"blue", label:"블루", hint:"연하늘", hue:208, sat:.55, cap:.58,
-     bg:"#F9FBFE", cream:"#F3F8FD", line:"#D8E6F5", lineSoft:"#E9F2FB",
-     ink:"#232B36", ink2:"#54626F", ink3:"#8C9BAA", ink4:"#B9C6D2",
-     amber:"#8AB2D6", amberDeep:"#5480A8", butter:"#DCEBF9", butterSoft:"#EEF6FD",
-     railBg:"#F9FBFE", railTop:"#E3F0FC", railBot:"#CBE3F7", railLine:"#A6C8E6", railInk:"#2F4C66",
-     sw:["#F9FBFE","#DCEBF9","#8AB2D6"], rule:"#E4EEF8", petal:"#F5FAFE", petalLine:"#B4D0E9", core:"#96BCDF", coreLine:"#6489AC"},
-    {k:"beige", label:"베이지", hint:"따뜻한 모래", hue:36, sat:.45, cap:.48,
-     bg:"#FDFAF4", cream:"#FAF5EA", line:"#ECDFC9", lineSoft:"#F5ECDD",
-     ink:"#302B23", ink2:"#655C4E", ink3:"#9A8F7D", ink4:"#C3B8A4",
-     amber:"#C0A075", amberDeep:"#85694A", butter:"#F0E4CD", butterSoft:"#F8F0E1",
-     railBg:"#FDFAF4", railTop:"#F7EDDA", railBot:"#EDDFC2", railLine:"#D8C4A0", railInk:"#5A4A33",
-     sw:["#FDFAF4","#F0E4CD","#C0A075"], rule:"#EFE6D3", petal:"#FBF8F1", petalLine:"#DCC8A8", core:"#CCB18D", coreLine:"#9C7E58"},
-    {k:"gray", label:"그레이", hint:"조용한 회색", hue:45, sat:.07, cap:.08,
-     bg:"#FBFAF8", cream:"#F6F5F2", line:"#E4E2DC", lineSoft:"#EFEDE8",
-     ink:"#2C2B28", ink2:"#605E57", ink3:"#939089", ink4:"#BEBAB2",
-     amber:"#ABA79E", amberDeep:"#736F67", butter:"#E7E4DD", butterSoft:"#F3F1EC",
-     railBg:"#FBFAF8", railTop:"#F1EFEA", railBot:"#E4E1DA", railLine:"#CFCBC3", railInk:"#4A4842",
-     sw:["#FBFAF8","#E6E3DC","#A8A49B"], rule:"#E9E7E2", petal:"#FAF9F6", petalLine:"#D1CDC6", core:"#C7C3BB", coreLine:"#98948C"}
+       (핑크 = 자주빛 없는 뽀용한 베이비핑크 · hue 354) · sat 은 테마 CSS 색을 옮길 때 곱하는 채도, cap 은 채도 상한 */
+    {k:"pink", label:"핑크", hint:"뽀용 연핑크", hue:354, sat:.62, cap:.62,
+     bg:"#FFFAFB", cream:"#FFF4F6", line:"#F7D6DF", lineSoft:"#FCEAEF",
+     ink:"#3A2B2E", ink2:"#785E63", ink3:"#AD9096", ink4:"#DCC5CA",
+     amber:"#FF8CA8", amberDeep:"#C95272", butter:"#FFD3DF", butterSoft:"#FFEAF0",
+     railBg:"#FFFAFB", railTop:"#FFE3EA", railBot:"#FFD1DC", railLine:"#F2B4C4", railInk:"#5C3E45",
+     sw:["#FFFAFB","#FFD1DC","#FF8CA8"], rule:"#FBE0E7", petal:"#FFF5F8", petalLine:"#F2B4C4", core:"#FF9FB7", coreLine:"#C95272"},
+    /* v3.1.0 r4 — 민트 대신 뽀용한 파스텔 라벤더 (옐로우·베이비핑크와 나란히 놓아도 칙칙하지 않은 연보라) */
+    {k:"lavender", label:"라벤더", hint:"뽀용 연보라", hue:257, sat:.55, cap:.58,
+     bg:"#FAF8FF", cream:"#F5F0FF", line:"#E2D6FA", lineSoft:"#EFE8FD",
+     ink:"#2E273B", ink2:"#685D7A", ink3:"#A093B2", ink4:"#D2C9DE",
+     amber:"#9C7CF0", amberDeep:"#6445B5", butter:"#E7DCFE", butterSoft:"#F3EDFF",
+     railBg:"#FAF8FF", railTop:"#ECE2FF", railBot:"#DDD0FD", railLine:"#C5B0F2", railInk:"#453A5E",
+     sw:["#FAF8FF","#DDD0FD","#9C7CF0"], rule:"#EDE4FD", petal:"#F8F5FF", petalLine:"#C5B0F2", core:"#A78BF2", coreLine:"#6445B5"},
+    /* v3.1.0 r4 — 슬프고 어두운 블루 대신, 눈 아프지 않은 선까지 밝힌 맑은 스카이 베이비블루 */
+    {k:"blue", label:"블루", hint:"맑은 하늘", hue:208, sat:.58, cap:.60,
+     bg:"#F6FBFF", cream:"#EDF6FF", line:"#CFE5FA", lineSoft:"#E6F2FE",
+     ink:"#1F2D3D", ink2:"#4B5C6E", ink3:"#8A9AAA", ink4:"#BCCADA",
+     amber:"#52A6F2", amberDeep:"#2570B8", butter:"#D8EDFF", butterSoft:"#EAF5FF",
+     railBg:"#F6FBFF", railTop:"#D8EDFF", railBot:"#C2E2FF", railLine:"#B8DAFA", railInk:"#24486B",
+     sw:["#F6FBFF","#C2E2FF","#52A6F2"], rule:"#DFEEFB", petal:"#F7FBFF", petalLine:"#B8DAFA", core:"#6FB6F7", coreLine:"#2570B8"},
+    /* v3.1.0 r4 — 베이지는 라떼·토프(따뜻한 모카)로, 그레이와 확실히 갈리는 따뜻한 쪽 */
+    {k:"beige", label:"베이지", hint:"라떼 토프", hue:30, sat:.42, cap:.46,
+     bg:"#FAF7F4", cream:"#F3ECE5", line:"#E5D9CD", lineSoft:"#F0E8E0",
+     ink:"#362C25", ink2:"#63564B", ink3:"#9A8B7C", ink4:"#C8BBAE",
+     amber:"#A68B76", amberDeep:"#7C6450", butter:"#E9DED3", butterSoft:"#F5EEE7",
+     railBg:"#FAF7F4", railTop:"#E8DDD2", railBot:"#DBCCC0", railLine:"#DFD2C5", railInk:"#523F31",
+     sw:["#FAF7F4","#DBCCC0","#A68B76"], rule:"#EDE3D9", petal:"#FBF8F4", petalLine:"#DBCCC0", core:"#B49B86", coreLine:"#7C6450"},
+    /* v3.1.0 r4 — 밋밋한 흑백이 아닌, 시원하게 정돈된 모던 블루-실버 그레이 (베이지와 구분) */
+    {k:"gray", label:"그레이", hint:"모던 실버", hue:212, sat:.14, cap:.16,
+     bg:"#F7F8FA", cream:"#EFF2F6", line:"#DCE2EA", lineSoft:"#EBEFF4",
+     ink:"#242A33", ink2:"#55606D", ink3:"#8B95A2", ink4:"#BFC7D1",
+     amber:"#6B7687", amberDeep:"#4E5866", butter:"#E3E9F0", butterSoft:"#F2F5F8",
+     railBg:"#F7F8FA", railTop:"#E1E6EE", railBot:"#D2DAE5", railLine:"#D6DCE5", railInk:"#394250",
+     sw:["#F7F8FA","#D2DAE5","#6B7687"], rule:"#E6EBF1", petal:"#F8FAFB", petalLine:"#D2DAE5", core:"#8E99A8", coreLine:"#4E5866"}
   ];
   var BASE_CSS = null, THEME_RULE = "#EFE3C6", brandHtmlCache = null;
 
   function themeDef(k){
     for(var i = 0; i < THEMES.length; i++){ if(THEMES[i].k === k) return THEMES[i]; }
+    /* v3.1.0 r4 — 민트를 빼고 라벤더로 바꿨어요. 예전에 ‘민트’를 저장해 둔 기기는 라벤더로 이어집니다. */
+    if(k === "mint"){
+      for(var j = 0; j < THEMES.length; j++){ if(THEMES[j].k === "lavender") return THEMES[j]; }
+    }
     return THEMES[0];
   }
   function rgb2hls(r, g, b){
@@ -17275,8 +17297,7 @@ body.app-locked{overflow:hidden}
     var hls = rgb2hls(r, g, b), h = hls[0], l = hls[1], s = hls[2];
     if(s < .035) return "#" + H;                 /* 거의 회색은 그대로 */
     if(!(h >= 15 && h <= 85)) return "#" + H;     /* 초록·파랑·빨강은 그대로 */
-    var nh = def.hue;
-    if(def.hue === 152 && h < 60) nh = 152;       /* 민트는 노랑→초록으로 */
+    var nh = def.hue;       /* v3.1.0 r4 — 민트를 뺐으니 예외 없이 테마 색상(hue) 하나로 모읍니다 */
     /* v3.1.0 ⑭ — 예전엔 s×0.52, 상한 0.62, 밝은 색은 0.38 로 깎아 테마가 탁해졌어요.
        이제 테마마다 정한 채도(거의 그대로)와 상한만 써서 맑게 옮깁니다. */
     var ns = Math.min(s * (def.sat == null ? .6 : def.sat), def.cap || .7);
