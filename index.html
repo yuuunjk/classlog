@@ -4221,6 +4221,178 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .seat-import{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:ui-monospace,monospace;
   font-size:11.5px;line-height:1.5;color:var(--ink);background:#FFFDF6;resize:vertical}
 
+/* =====================================================================
+   v2.12.0 — 10건 일괄 반영
+   ① 서류 미제출 반응형 말줄임 ② 출결 학생별 정리 ③ 주간·월간 할 일 통일
+   ④ 잠금 재잠금 ⑤ 오늘일지 진도 정렬 ⑥ 생활 메모 #태그 자동 연동
+   ⑦ 자리배치 HTML 내보내기 ⑧ 교사용/학생용 시점 ⑨ 현재 자리
+   ⑩ 체크리스트 진행중/완료 탭 + 날짜
+   ===================================================================== */
+
+/* ---------- ① 서류 미제출 — 넓은 화면은 내용 전체, 좁은 화면만 … ---------- */
+@media (min-width:760px){
+  .att-doc-row{flex-wrap:nowrap}
+  .att-doc-row .adr-why{flex:1 1 160px;min-width:0;max-width:none;white-space:normal;overflow:visible;
+    text-overflow:clip;line-height:1.35;word-break:keep-all}
+  .att-doc-row .doc-pills{margin-left:auto;flex:0 0 auto}
+}
+@media (max-width:759px){
+  .att-doc-row{flex-wrap:wrap;row-gap:4px}
+  .att-doc-row .adr-why{display:block !important;order:5;flex:1 1 100%;max-width:none;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .att-doc-row .doc-pills{order:6;margin-left:0;width:100%}
+}
+
+/* ---------- ⑤ 오늘일지 진도 — 과목/쪽수 칸 고정 + 진도 시작선 정렬 ---------- */
+.periods .period{grid-template-columns:24px 122px minmax(0,1fr) 46px 22px !important}
+.period .p-subwrap{display:grid !important;grid-template-columns:minmax(0,1fr) 58px;align-items:baseline;column-gap:4px;min-width:0;white-space:nowrap}
+.period .p-subwrap .p-sub{overflow:hidden;text-overflow:ellipsis}
+.period .p-subwrap .p-pages{text-align:right}
+@media (max-width:560px){
+  .periods .period{grid-template-columns:20px 88px minmax(0,1fr) auto 18px !important}
+  .period .p-subwrap{grid-template-columns:minmax(0,1fr) 42px;column-gap:3px}
+}
+
+/* ---------- ② 출결 › 학생별 (v2.12.0 · 1안: 결과 칸 없음) ---------- */
+.attb-card{padding:12px 14px 10px}
+.attb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.attb-sort{display:flex;gap:4px;flex-wrap:wrap}
+.attb-sort .fchip{padding:3px 10px}
+.attb-note{font-size:12px;font-weight:600;color:var(--ink-4);white-space:nowrap}
+.attb-guide{margin:0 0 8px;font-size:11.5px;font-weight:600;color:var(--ink-4)}
+.attb-guide b{color:#8A6A15}
+.attb-tables{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}
+.attb-half{min-width:0}
+table.attb-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.attb-table th{background:#FFFBEF;color:var(--ink-3);font-size:11px;font-weight:700;letter-spacing:-.03em;
+  line-height:1.15;padding:3px 2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.attb-table thead tr.h1 th{padding-top:5px}
+.attb-table thead tr.h2 th{padding-bottom:5px}
+.attb-table th.grp-abs{color:var(--ink-2);font-size:11.5px;background:#FFF7E2;border-bottom:1px solid #F3E4BE}
+.attb-table th.sub{font-weight:600;font-size:10.5px;color:var(--ink-4);background:#FFFDF6}
+.attb-table th.sub:first-of-type,.attb-table th.grp-abs{border-left:1px solid #F3E8CC}
+.attb-table th.sub:last-of-type{border-right:1px solid #F3E8CC}
+.attb-table th.c-no,.attb-table th.c-nm{text-align:center}
+.attb-table th.c-nm{text-align:left;padding-left:4px}
+.attb-table th.c-fd{line-height:1.1;text-align:left;padding-left:10px}
+.attb-table th.c-fd span{display:block;font-size:9.5px;font-weight:600;color:#A9C2DD;letter-spacing:0;padding-top:3px}
+.attb-table td{border-bottom:1px solid #FBF4E2;height:31px;padding:0 2px;text-align:center;font-size:13px;font-weight:700;line-height:1.1;
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.attb-table tbody tr:hover td{background:#FFFCF4}
+.attb-table td.zero{color:#DFD3BB;font-weight:600}
+.attb-table td.c-no{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.attb-table td.c-nm{text-align:left;padding-left:4px}
+.attb-table td.sick{color:#A8463C;border-left:1px solid #FAF2DF}
+.attb-table td.appr{color:#37744B}
+.attb-table td.other{color:#99352E}
+.attb-table td.late{color:#8A6004}
+.attb-table td.early{color:#9B5717}
+.stu-link{border:0;background:none;padding:0;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);
+  cursor:pointer;letter-spacing:-.03em;border-bottom:1px dotted transparent;line-height:1.2}
+.stu-link:hover{color:#8A6A15;border-bottom-color:#E2C77C}
+.attb-table td.c-fd{text-align:left !important;padding:0 1px 0 10px}
+.fd{display:inline-flex;align-items:baseline;justify-content:flex-start;gap:1px;line-height:1}
+.fd b{font-size:13px;font-weight:700;color:var(--field-ink);line-height:1;font-variant-numeric:tabular-nums}
+.fd em{font-style:normal;font-size:10.5px;font-weight:600;color:#A9BED8;line-height:1}
+.fd-up{display:inline;font-style:normal;font-size:9px;font-weight:600;color:#A3B9D2;line-height:1;margin-left:3px;letter-spacing:-.02em}
+.attb-table td.c-fd.near .fd{background:#FFF8E0;border-radius:7px;padding:2px 7px;margin-left:-7px}
+.attb-table td.c-fd.near .fd b{color:#A96C05}
+.attb-table td.c-fd.near .fd em,.attb-table td.c-fd.near .fd-up{color:#B08B45}
+.doc-n{display:inline-grid;place-items:center;min-width:17px;height:16px;padding:0 4px;border-radius:6px;
+  background:#FAD3D0;color:#99352E;font-size:11px;font-weight:800;line-height:1}
+.attb-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:9px;padding-top:8px;border-top:1px dashed var(--line-soft);font-size:11.5px;font-weight:600;color:var(--ink-4)}
+.attb-foot b{color:#8A6A15;font-weight:700}
+/* 모바일 — 학생 카드 */
+.attb-list{display:none;flex-direction:column;gap:5px}
+.attb-row{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;font-family:inherit;
+  background:#fff;border:1px solid #F3E9D2;border-radius:10px;padding:7px 9px;cursor:pointer}
+.attb-row:hover{background:#FFFCF0;border-color:#EFD67A}
+.ar-top{display:flex;align-items:center;gap:8px;min-width:0}
+.ar-nm{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink);min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-no{font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3);background:#FBF3DF;border-radius:6px;
+  min-width:20px;height:18px;display:inline-grid;place-items:center;flex:0 0 auto}
+.m-fd{margin-left:auto;display:inline-flex;align-items:baseline;gap:1px;background:var(--field-bg);border-radius:8px;
+  padding:2px 7px;font-size:11.5px;font-weight:700;color:var(--field-ink);flex:0 0 auto}
+.m-fd b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.m-fd em{font-style:normal;font-size:10.5px;font-weight:600;color:#7FA3CC}
+.m-fd i{font-style:normal;font-size:9.5px;font-weight:600;color:#8FB0D6;margin-left:4px}
+.m-fd.near{background:#FFF3D6;color:#A96C05}
+.m-fd.near b{color:#A96C05}
+.m-fd.near em,.m-fd.near i{color:#BB9450}
+.ar-bot{display:flex;align-items:center;gap:6px;min-width:0}
+.ar-chips{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.ch{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ch.sick{color:#A8463C;background:#FDF0EE}
+.ch.appr{color:#37744B;background:#EAF6EE}
+.ch.other{color:#99352E;background:#FAD3D0}
+.ch.late{color:#8A6004;background:var(--late-bg)}
+.ch.early{color:#9B5717;background:var(--early-bg)}
+.ch.none{color:var(--ink-4);background:#FBF7EC;font-weight:600}
+.m-doc{margin-left:auto;font-size:11px;font-weight:800;color:#99352E;background:#FAD3D0;border-radius:6px;
+  padding:1px 5px;flex:0 0 auto}
+@media (max-width:1080px){
+  .attb-tables{display:none}
+  .attb-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .attb-card{padding:11px 11px 9px}
+  .attb-note{white-space:normal;line-height:1.3;font-size:11.5px}
+  .attb-bar{gap:6px;margin-bottom:7px}
+}
+@media (max-width:700px){
+  .attb-list{display:flex}
+}
+@media (max-width:420px){
+  .attb-sort .fchip{font-size:11.5px;padding:3px 8px}
+}
+
+/* ---------- ⑩ 체크리스트 진행중/완료 탭 + 날짜 ---------- */
+.ck-tabs{display:inline-flex;align-items:center;gap:2px;background:#FBF3DF;border:1px solid #F4E6C4;border-radius:12px;padding:3px;flex:0 0 auto}
+.ck-tabs button{height:28px;padding:0 12px;border:1px solid transparent;border-radius:9px;background:transparent;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#7A6A4E;white-space:nowrap;cursor:pointer}
+.ck-tabs button b{font-weight:800;color:#A08A5A;margin-left:3px;font-variant-numeric:tabular-nums}
+.ck-tabs button.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#4A3818;box-shadow:0 1px 3px rgba(160,120,30,.16)}
+.ck-tabs button.on b{color:#8A6A15}
+.ck-when{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line-soft);
+  font-size:10.5px;font-weight:600;color:var(--ink-4);letter-spacing:-.01em;line-height:1.3}
+.ck-when .sep{color:#E7DCC2}
+.ck-when .done{color:#5E9B72;font-weight:700}
+
+/* ---------- ⑨ 자리배치 버튼 ·  잠금 상태 ---------- */
+body.app-locked{overflow:hidden}
+/* ---------- ⑧ 자리배치 학생용 시점 (칠판이 아래 · 선생님 오른쪽) ---------- */
+.seat-scene.student-view .seat-plan{overflow:auto}
+.seat-free .seat-desk{width:84px}
+.seat-free .seat-gbox{position:absolute;border:1.5px dashed var(--gc,#DDB45F);border-radius:12px;background:var(--gt,rgba(251,244,220,.45));pointer-events:none}
+.seat-free .seat-gbox .gtag{position:absolute;left:6px;top:-8px;display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 6px;border-radius:999px;
+  background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap}
+.seat-free .seat-gbox .gtag span{opacity:.65;font-weight:700}
+.seat-free .seat-desk[style*="--gc"]{border-color:var(--gc)}
+.seat-free .seat-desk::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:2.5px;border-radius:2px;background:var(--gc,transparent);opacity:.55}
+.seat-scene.student-view .seat-board{top:auto;bottom:10px}
+.seat-scene.student-view .seat-teacher{left:auto;right:18px;top:auto;bottom:16px}
+.seat-scene.student-view.is-free{height:560px}
+@media (max-width:760px){ .seat-scene.student-view.is-free{height:540px} }
+.seat-scene.student-view .seat-clock{right:auto;left:26px;top:auto;bottom:20px}
+.seat-scene.student-view .wall{top:auto;bottom:0;height:96px;background:linear-gradient(0deg,#E9F7F0 0%,#E2F2E9 78%,#DCEFE4 100%)}
+.seat-scene.student-view .wall::after{top:0;bottom:auto}
+.seat-scene.student-view .floor{top:0;bottom:96px;background:
+  repeating-linear-gradient(0deg, rgba(199,158,105,.20) 0 1px, transparent 1px 26px),
+  repeating-linear-gradient(90deg, rgba(206,167,116,.13) 0 1px, transparent 1px 96px),
+  linear-gradient(0deg,#F9E9CE 0%,#F4DCB8 100%)}
+.seat-scene.student-view .seat-plan{top:20px;bottom:110px}
+.seat-scene.student-view .seat-grid-wrap{flex-direction:column-reverse;justify-content:flex-end}
+.seat-scene.student-view .seat-grid-wrap > .seat-rows{flex-direction:column-reverse}
+.seat-scene.student-view .seat-rows{flex-direction:column-reverse}
+.seat-scene.student-view .seat-row{flex-direction:row-reverse}
+
+.seat-view-chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:11px;border:1px solid #BFD6EF;
+  background:#EFF6FE;color:#2C5C8F;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.seat-view-chip:hover{background:#E4EFFB}
+.btn-seat-current{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:11px;border:1px solid #BFD3EA;
+  background:#F4F9FF;color:#2C5C8F;font-family:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.btn-seat-current:hover{background:#E8F2FD}
+
 </style>
 </head>
 <body>
@@ -4482,7 +4654,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     <!-- v2.10.0 — 🗓️ 월별 출결 ↔ 📋 서류 미제출 전체 보기 -->
     <div class="att-viewbar">
       <div class="seg-butter lg" id="attViewSeg" role="tablist" aria-label="출결 보기">
-        <button class="on" data-attview="month" role="tab" aria-selected="true" type="button">🗓️ 월별 출결</button>
+        <button class="on" data-attview="month" role="tab" aria-selected="true" type="button">🗓️ 일자별</button>
+        <button data-attview="student" role="tab" aria-selected="false" type="button">👦 학생별</button>
         <button data-attview="docs" role="tab" aria-selected="false" type="button">📋 서류 미제출 <b id="attDocsN">0</b></button>
       </div>
     </div>
@@ -4545,20 +4718,40 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           <div class="sec-lbl">상태별 인원 <span>오늘</span></div>
           <div class="reasons" id="attTodayStats"></div>
         </section>
-        <section class="card">
-          <div class="card-head" style="margin-bottom:7px"><div class="card-title"><span class="ic">👤</span>학생별 누계</div></div>
-          <!-- v2.10.0 — 1학기 · 2학기 · 전체 -->
-          <div class="seg-butter sem-pills" id="attSemSeg" role="tablist" aria-label="학기 선택">
-            <button class="on" data-sem="1" role="tab" aria-selected="true" type="button">1학기</button>
-            <button data-sem="2" role="tab" aria-selected="false" type="button">2학기</button>
-            <button data-sem="all" role="tab" aria-selected="false" type="button">전체</button>
-          </div>
-          <div class="watch" id="attStudentTotals"></div>
-          <div class="perfect-note">학생을 누르면 그 학생 기록만 보여요.</div>
-        </section>
       </aside>
     </div>
     </div><!-- /#attMonthView -->
+
+    <!-- v2.12.0 — 👦 학생별 정리 (1안: 결과 칸 없음 · 등록된 예정일까지 더한 체험학습 연간 누적) -->
+    <div id="attStuView" hidden>
+      <section class="card attb-card">
+        <div class="card-head" style="margin-bottom:6px">
+          <div class="card-title"><span class="ic">👦</span>학생별 출결 <span class="muted" id="attbCount">—</span></div>
+          <div class="head-right">
+            <div class="seg-butter sem-pills" id="attStuSem" role="tablist" aria-label="학기 선택">
+              <button class="on" data-sem="all" role="tab" aria-selected="true" type="button">전체</button>
+              <button data-sem="1" role="tab" aria-selected="false" type="button">1학기</button>
+              <button data-sem="2" role="tab" aria-selected="false" type="button">2학기</button>
+            </div>
+          </div>
+        </div>
+        <div class="attb-bar">
+          <div class="attb-sort" id="attStuSort" role="group" aria-label="정렬">
+            <button class="fchip on" data-sort="no" type="button">번호순</button>
+            <button class="fchip" data-sort="abs" type="button">결석·지각 많은 순</button>
+            <button class="fchip" data-sort="field" type="button">체험학습 많은 순</button>
+          </div>
+          <span class="attb-note" id="attbRange">—</span>
+        </div>
+        <p class="attb-guide">체험학습은 <b>등록된 예정일까지 더한 연간 누적</b>이에요 · 이름을 누르면 <b>학생 한 명 통합 보기</b>가 열려요</p>
+        <div class="attb-tables" id="attbTables"></div>
+        <div class="attb-list" id="attbList"></div>
+        <div class="attb-foot">
+          <span>결석은 <b>질병 · 인정 · 기타</b>로 나눠 세요 · 서류는 남은 건수</span>
+          <span id="attbSemNote">—</span>
+        </div>
+      </section>
+    </div>
 
     <!-- v2.10.0 — 학년도 전체 서류 미제출 모아보기 (목록 안에서 바로 서류 상태 변경) -->
     <div id="attDocsView" class="att-docs" hidden>
@@ -4996,10 +5189,11 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
           <span class="ctl-sep"></span>
           <button class="btn-mini" id="seatFixedBtn" type="button">📌 고정석 <b id="seatFixedN">0</b></button>
           <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0쌍</b></button>
-          <button class="btn-mini" id="seatWhoBtn" type="button" title="학생용은 이름 대신 번호만 보여 줘요">🔄 교사용</button>
-          <button class="btn-mini" id="seatPrintBtn" type="button">🖨️ 인쇄</button>
+          <button class="seat-view-chip" id="seatWhoBtn" type="button" title="교사용은 선생님·칠판 기준, 학생용은 칠판이 아래로 바뀌어 학생이 자기 자리를 찾기 쉬워요">👩‍🏫 교사용 시점</button>
+          <button class="btn-mini" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그대로 html 파일로 내려받아요">⬇️ HTML로 내보내기</button>
           <button class="btn-mini" id="seatImportBtn" type="button">📥 이전 짝 기록</button>
           <div class="ctl-right">
+            <button class="btn-seat-current" id="seatCurrentBtn" type="button" title="가장 최근에 만들거나 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
             <button class="btn-shuffle" id="seatShuffle" type="button">🎲 새 자리 추천</button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
           </div>
@@ -5039,6 +5233,10 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     <div class="ck-top">
       <div class="card-title" style="font-size:13.5px"><span class="ic">✅</span>체크리스트</div>
       <span class="hd-chip" id="checkTotalChip">6개 항목 · 24명</span>
+      <div class="ck-tabs" id="ckTabs" role="tablist" aria-label="체크리스트 진행 상태">
+        <button class="on" data-cktab="doing" role="tab" aria-selected="true" type="button">진행중 <b id="ckDoingN">0</b></button>
+        <button data-cktab="done" role="tab" aria-selected="false" type="button">완료 <b id="ckDoneN">0</b></button>
+      </div>
       <span class="ck-legend" aria-hidden="true"><span><i class="ck-o-ring lg-o-ring"></i>완료</span><span><b class="ck-x-mark">✕</b>제외</span></span>
       <div class="ck-search" id="ckSearchWrap">
         <span class="ck-search-ic">🔍</span>
@@ -5623,7 +5821,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v2.11.0</span>
+          <span class="hd-chip blue">v2.12.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -6106,6 +6304,11 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     {id:"c5", title:"받아쓰기", color:"green", marks:list(1,20)},
     {id:"c6", title:"안전교육 이수", color:"green", marks:[2,3,5,6,8,10,13,17,19,22,24,26]}
   ];
+  /* v2.12.0 — 예시 카드에도 등록일(과 끝난 카드의 완료일)을 넣어 둡니다 */
+  CHECK_SEED.forEach(function(c, i){
+    c.createdAt = Date.now() - (CHECK_SEED.length - i) * 86400000;
+    c.doneAt = 0;
+  });
   function list(a,b){ var r=[]; for(var i=a;i<=b;i++) r.push(i); return r; }
 
   function demoCounsel(){
@@ -6217,7 +6420,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     out.days = {};
     out.counsel = [];
     out.events = [];
-    out.checks = CHECK_SEED.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[]}; });
+    out.checks = CHECK_SEED.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[], createdAt:c.createdAt, doneAt:0}; });
     Object.keys(s.att || {}).forEach(function(key){
       var list = s.att[key] || [];
       if(!list.length) return;
@@ -8477,6 +8680,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     });
     if(list.length > 60) list.length = 60;
     save();
+    syncMemoTagsAfterSave();
     $("#memoSaved").textContent = "✓ 저장됨";
     renderTags();
     renderWeek();
@@ -8929,7 +9133,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     try{ sessionStorage.setItem("classlog.cal", JSON.stringify({y: attMonth.y, m: attMonth.m})); }catch(e){}
   }
   /* v2.10.0 — 출결 보기 전환(월별 ↔ 서류 미제출) · 학생별 누계 학기 필터 */
-  var attView = "month", attSem = "all";
+  var attView = "month", attSem = "all", attStuSort = "no";
   function attSemRange(sem){
     var a = (DB.settings && DB.settings.acad) || {};
     var y = Number(TODAY_ISO.slice(0,4)), m = Number(TODAY_ISO.slice(5,7));
@@ -8940,16 +9144,165 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     return {from: sy + "-03-01", to: (sy + 1) + "-02-28"};
   }
   function setAttView(v){
-    attView = (v === "docs") ? "docs" : "month";
-    var mv = $("#attMonthView"), dv = $("#attDocsView");
-    if(mv) mv.hidden = attView === "docs";
+    attView = (v === "docs") ? "docs" : (v === "student") ? "student" : "month";
+    var mv = $("#attMonthView"), dv = $("#attDocsView"), sv = $("#attStuView");
+    if(mv) mv.hidden = attView !== "month";
     if(dv) dv.hidden = attView !== "docs";
+    if(sv) sv.hidden = attView !== "student";
     $$("#attViewSeg button").forEach(function(b){
       var on = b.dataset.attview === attView;
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
     if(attView === "docs") renderAttDocs();
+    if(attView === "student") renderAttb();
+  }
+
+  /* ============================================================
+     v2.12.0 — ② 출결 › 학생별 정리 (1안 · 결과 칸 없음)
+     · 결석은 질병 · 인정 · 기타로 나누고, 체험학습은 등록된 예정일까지
+       더한 연간 누적(연 20일)으로 보여 줍니다. 예정일은 따로 ‘예정 N일’.
+     · 학기 선택은 결석/지각/조퇴/서류에 적용하고, 체험학습은 연간 누적.
+     ============================================================ */
+  function attbFieldAcc(){
+    var b = schoolYearBounds(TODAY_ISO), out = {};
+    Object.keys(DB.days || {}).forEach(function(k){
+      if(k < b.start || k > b.end) return;
+      ((DB.days[k] || {}).attendance || []).forEach(function(a){
+        if(bucketOf(a.s, a.sub) !== "field") return;
+        var d = Number(a.fieldDays) > 0 ? Number(a.fieldDays)
+              : (String(a.sub || "").indexOf("반일") >= 0 ? 0.5 : 1);
+        var g = out[a.no] = out[a.no] || {total:0, up:0};
+        g.total += d;
+        if(k > TODAY_ISO) g.up += d;
+      });
+    });
+    return out;
+  }
+  function attbRows(){
+    var rg = attSemRange(attSem);
+    var fd = attbFieldAcc();
+    var map = {};
+    DB.students.forEach(function(st){
+      map[st.no] = {no:st.no, name:st.name, sick:0, appr:0, other:0, late:0, early:0, docs:0,
+                    field:(fd[st.no] ? fd[st.no].total : 0), up:(fd[st.no] ? fd[st.no].up : 0)};
+    });
+    allAttendance().forEach(function(r){
+      if(r.date < rg.from || r.date > rg.to) return;
+      var g = map[r.no];
+      if(!g) return;
+      var b = bucketOf(r.s, r.sub);
+      if(b === "abs"){
+        var sub = String(r.sub || "");
+        if(sub.indexOf("병") >= 0) g.sick++;
+        else if(sub === "인정") g.appr++;
+        else g.other++;
+      } else if(b === "late") g.late++;
+      else if(b === "early") g.early++;
+      if(b !== "field" && isDocMissing(r)) g.docs++;
+    });
+    var list = DB.students.map(function(st){ return map[st.no]; }).filter(Boolean);
+    if(attStuSort === "abs"){
+      list.sort(function(a, c){
+        var x = a.sick + a.appr + a.other + a.late + a.early;
+        var y = c.sick + c.appr + c.other + c.late + c.early;
+        return y !== x ? y - x : a.no - c.no;
+      });
+    } else if(attStuSort === "field"){
+      list.sort(function(a, c){ return c.field !== a.field ? c.field - a.field : a.no - c.no; });
+    } else {
+      list.sort(function(a, c){ return a.no - c.no; });
+    }
+    return list;
+  }
+  function attbNum(v, cls){
+    v = Number(v) || 0;
+    if(!v) return '<td class="zero">–</td>';
+    var t = (Math.round(v * 10) / 10);
+    return '<td class="' + cls + '">' + String(t).replace(/\.0$/, "") + '</td>';
+  }
+  function attbFieldCell(r){
+    var near = r.field >= 16;
+    if(!r.field && !r.up) return '<td class="c-fd zero">–</td>';
+    var tot = String(Math.round(r.field * 10) / 10).replace(/\.0$/, "");
+    return '<td class="c-fd' + (near ? " near" : "") + '">' +
+      '<span class="fd"><b>' + tot + '</b><em>/20</em>' +
+      (r.up ? '<i class="fd-up">예정 ' + String(Math.round(r.up * 10) / 10).replace(/\.0$/, "") + '일</i>' : '') +
+      '</span></td>';
+  }
+  function attbDocCell(r){
+    if(!r.docs) return '<td class="zero">–</td>';
+    return '<td><span class="doc-n" title="미제출 서류 ' + r.docs + '건">' + r.docs + '</span></td>';
+  }
+  function attbTableHtml(rows, label){
+    var head = '<colgroup>' +
+        '<col style="width:6.6%"><col style="width:19%"><col style="width:7.6%"><col style="width:7.6%"><col style="width:7.6%">' +
+        '<col style="width:8%"><col style="width:8%"><col style="width:21%"><col style="width:8.6%"></colgroup>' +
+      '<thead>' +
+        '<tr class="h1"><th rowspan="2" class="c-no">번호</th><th rowspan="2" class="c-nm">이름</th>' +
+          '<th colspan="3" class="grp-abs">결석</th><th rowspan="2">지각</th><th rowspan="2">조퇴</th>' +
+          '<th rowspan="2" class="c-fd">체험학습<span>연 20일</span></th><th rowspan="2">서류</th></tr>' +
+        '<tr class="h2"><th class="sub">질병</th><th class="sub">인정</th><th class="sub">기타</th></tr>' +
+      '</thead>';
+    var body = rows.map(function(r){
+      return '<tr><td class="c-no">' + r.no + '</td>' +
+        '<td class="c-nm"><button class="stu-link" type="button" data-ssm="' + r.no + '" title="' + esc(r.name + ' · 학생 한 명 통합 보기') + '">' + esc(r.name) + '</button></td>' +
+        attbNum(r.sick, "sick") + attbNum(r.appr, "appr") + attbNum(r.other, "other") +
+        attbNum(r.late, "late") + attbNum(r.early, "early") + attbFieldCell(r) + attbDocCell(r) + '</tr>';
+    }).join("");
+    return '<div class="attb-half"><table class="attb-table" aria-label="' + esc(label) + '">' + head + '<tbody>' + body + '</tbody></table></div>';
+  }
+  function attbCardHtml(r){
+    var chips = "";
+    if(r.sick) chips += '<span class="ch sick">병결 ' + r.sick + '</span>';
+    if(r.appr) chips += '<span class="ch appr">인정 ' + r.appr + '</span>';
+    if(r.other) chips += '<span class="ch other">기타 ' + r.other + '</span>';
+    if(r.late) chips += '<span class="ch late">지각 ' + r.late + '</span>';
+    if(r.early) chips += '<span class="ch early">조퇴 ' + r.early + '</span>';
+    if(!chips && !r.field && !r.up && !r.docs) chips = '<span class="ch none">특이 출결 없음</span>';
+    var fd = (r.field || r.up)
+      ? '<span class="m-fd' + (r.field >= 16 ? " near" : "") + '"><b>' + String(Math.round(r.field * 10) / 10).replace(/\.0$/, "") + '</b><em>/20</em>' +
+        (r.up ? '<i>예정 ' + String(Math.round(r.up * 10) / 10).replace(/\.0$/, "") + '일</i>' : '') + '</span>'
+      : '';
+    var doc = r.docs ? '<span class="m-doc" title="미제출 서류 ' + r.docs + '건">📄 ' + r.docs + '</span>' : '';
+    return '<button class="attb-row" type="button" data-ssm="' + r.no + '">' +
+      '<span class="ar-top"><span class="ar-nm"><i class="ar-no">' + r.no + '</i>' + esc(r.name) + '</span>' + fd + '</span>' +
+      ((chips || doc) ? '<span class="ar-bot"><span class="ar-chips">' + chips + '</span>' + doc + '</span>' : '') +
+    '</button>';
+  }
+  function renderAttb(){
+    var tables = $("#attbTables"), list = $("#attbList");
+    if(!tables || !list) return;
+    var rows = attbRows();
+    var b = schoolYearBounds(TODAY_ISO), sy = b.start.slice(0, 4);
+    if($("#attbCount")) $("#attbCount").textContent = rows.length + "명 · " + sy + "학년도";
+    var rg = attSemRange(attSem);
+    var semWord = attSem === "1" ? "1학기" : attSem === "2" ? "2학기" : "전체";
+    if($("#attbRange")) $("#attbRange").textContent = (attSem === "all" ? sy + "학년도 전체 · 3.1 ~ 2.28" : mmddDot(rg.from) + " ~ " + mmddDot(rg.to) + " · " + semWord);
+    if($("#attbSemNote")){
+      var r2 = attSemRange("2"), nowSem = (TODAY_ISO <= attSemRange("1").to) ? "1학기" : (TODAY_ISO >= r2.from ? "2학기" : "방학");
+      $("#attbSemNote").innerHTML = "3.1 ~ 2.28 · <b>" + nowSem + " 진행 중</b>";
+    }
+    $$("#attStuSem button").forEach(function(btn){
+      var on = btn.dataset.sem === attSem;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $$("#attStuSort button").forEach(function(btn){
+      btn.classList.toggle("on", btn.dataset.sort === attStuSort);
+    });
+    if(!rows.length){
+      tables.innerHTML = '<div class="att-doc-empty">학생 명단이 비어 있어요.<br>학생기초자료에 학생을 먼저 넣어 주세요.</div>';
+      list.innerHTML = "";
+      return;
+    }
+    var half = Math.ceil(rows.length / 2);
+    tables.innerHTML = attbTableHtml(rows.slice(0, half), "1~" + rows[half - 1].no + "번 학생별 출결") +
+      attbTableHtml(rows.slice(half), rows[half].no + "~" + rows[rows.length - 1].no + "번 학생별 출결");
+    list.innerHTML = rows.map(attbCardHtml).join("");
+  }
+  function mmddDot(iso){
+    return Number(String(iso).slice(5, 7)) + "." + Number(String(iso).slice(8, 10));
   }
   function attDocsRows(){
     var b = schoolYearBounds(TODAY_ISO);
@@ -9270,8 +9623,9 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   }
 
   function renderAtt(){
-    if($("#attMonthView")) $("#attMonthView").hidden = attView === "docs";
+    if($("#attMonthView")) $("#attMonthView").hidden = attView !== "month";
     if($("#attDocsView")) $("#attDocsView").hidden = attView !== "docs";
+    if($("#attStuView")) $("#attStuView").hidden = attView !== "student";
     renderAttCal();
     var ym = attMonth.y + "-" + pad(attMonth.m + 1);
     var ymKo = attMonth.y + "년 " + (attMonth.m + 1) + "월";
@@ -9325,36 +9679,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       return '<span class="reason">' + STATUS[s].label + ' <b>' + c[s] + '</b></span>';
     }).join("");
 
-    /* v2.10.0 — 학생별 누계: 1학기 · 2학기 · 전체 */
-    var rg = attSemRange(attSem);
-    var agg = new Map();
-    allAttendance().forEach(function(r){
-      if(r.date < rg.from || r.date > rg.to) return;
-      if(!agg.has(r.no)) agg.set(r.no, {n:0, abs:0, late:0, early:0, field:0});
-      var g = agg.get(r.no); g.n++;
-      var b = bucketOf(r.s, r.sub); if(g[b] !== undefined) g[b]++;
-    });
-    var rowsTot = DB.students.map(function(st){
-      var g = agg.get(st.no) || {n:0, abs:0, late:0, early:0, field:0};
-      return {no:st.no, g:g};
-    }).sort(function(a, b){
-      if(b.g.n !== a.g.n) return b.g.n - a.g.n;
-      return a.no - b.no;
-    });
-    $$("#attSemSeg button").forEach(function(b){
-      var on = b.dataset.sem === attSem;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    $("#attStudentTotals").innerHTML = rowsTot.length ? rowsTot.map(function(en){
-      var g = en.g;
-      var parts = [];
-      if(g.abs) parts.push("결 " + g.abs);
-      if(g.late) parts.push("지 " + g.late);
-      if(g.early) parts.push("조 " + g.early);
-      if(g.field) parts.push("체 " + g.field);
-      return '<button class="watch-row" data-goto="' + en.no + '" type="button"><span class="nm">' + esc(nameOf(en.no)) + '</span><span class="n">' + g.n + '건</span><span class="rs">' + (parts.join(" · ") || "특이 출결 없음") + '</span></button>';
-    }).join("") : '<div class="watch-row"><span class="nm">학생 명단이 비어 있어요</span></div>';
+    /* v2.12.0 — 학생별 누계는 ‘👦 학생별’ 보기로 옮겼어요 (일자별 화면의 작은 카드는 중복이라 뺐습니다) */
+    if($("#attbTables")) renderAttb();
 
     /* 서류 미제출 전체 건수 — 보기 전환 버튼에 늘 보이게 */
     if($("#attDocsN")) $("#attDocsN").textContent = attDocsRows().length;
@@ -9953,6 +10279,96 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   /* 생활 메모 줄에 붙은 #학생이름 태그만 떼어 냅니다 */
   function recPlain(text){ return String(text || "").replace(/#[가-힣]{2,4}/g, " ").replace(/\s+/g, " ").trim(); }
 
+  /* v2.12.0 — ⑥ 생활 메모 · 수업 필기의 #학생이름 줄을 기록(DB.records)으로 자동 연동
+     · 업무 메모가 회의에 저절로 모이듯, 저장하는 순간 그 줄이 기록으로 들어가요.
+     · 줄마다 안정적인 key(날짜·학생·출처·교시·줄번호)를 두어 고쳐 써도 새 줄이 쌓이지 않고
+       같은 기록을 고쳐요. 예전 ‘가져오기’로 담은 기록(key 없는 hash)도 찾아 이어 붙입니다. */
+  function recLineKey(day, no, src, pno, idx){
+    return "ml|" + day + "|" + Number(no) + "|" + src + "|" + (pno == null ? "" : pno) + "|" + idx;
+  }
+  function recHashKey(day, no, src, pno, text){
+    return src === "life" ? recMemoKey(day, no, text)
+                          : "p|" + day + "|" + Number(no) + "|" + pno + "|" + recHash(text);
+  }
+  function syncMemoLine(day, no, src, pno, idx, text){
+    var plain = recPlain(text);
+    if(!plain) return 0;
+    var key = recLineKey(day, no, src, pno, idx);
+    var list = records(), hit = null, i;
+    for(i = 0; i < list.length; i++){ if(list[i] && list[i].key === key){ hit = list[i]; break; } }
+    if(!hit){
+      var legacy = recHashKey(day, no, src, pno, text);
+      for(i = 0; i < list.length; i++){ if(list[i] && list[i].key === legacy){ hit = list[i]; hit.key = key; break; } }
+    }
+    if(!hit){
+      for(i = 0; i < list.length; i++){
+        var r = list[i];
+        if(!r || Number(r.no) !== Number(no) || r.date !== day) continue;
+        if(String(r.text || "") !== plain) continue;
+        if(r.src && r.src !== "memo" && r.src !== "class") continue;
+        hit = r; r.key = key; break;
+      }
+    }
+    if(hit){
+      /* 선생님이 기록에서 직접 고친 줄(auto=false)은 메모가 덮어쓰지 않아요 */
+      if(hit.auto === false) return 0;
+      if(String(hit.text || "") !== plain){ hit.text = plain; hit.auto = true; return 2; }
+      return 0;
+    }
+    list.push({id:recId(), no:Number(no), date:day, cat:"char", text:plain,
+               src:(src === "class" ? "class" : "memo"), key:key, madeAt:Date.now(), auto:true});
+    return 1;
+  }
+  function syncMemoTagsDay(day){
+    var rec = DB.days[day];
+    if(!rec) return 0;
+    var changed = 0;
+    function scan(text, src, pno){
+      String(text || "").split(/\r?\n/).forEach(function(line, idx){
+        var t = String(line).trim();
+        if(!t) return;
+        var tags = t.match(/#[가-힣]{2,4}/g) || [];
+        if(!tags.length) return;
+        var seen = {};
+        tags.forEach(function(tag){
+          var nm = tag.slice(1);
+          if(seen[nm]) return;
+          seen[nm] = 1;
+          var st = DB.students.filter(function(x){ return x.name === nm; })[0];
+          if(!st) return;
+          changed += syncMemoLine(day, st.no, src, pno, idx, t);
+        });
+      });
+    }
+    if(typeof rec.memo === "string") scan(rec.memo, "life", null);
+    var pn = rec.pnotes;
+    if(pn && typeof pn === "object" && !Array.isArray(pn)){
+      Object.keys(pn).forEach(function(pno){
+        var n = pn[pno];
+        if(n && typeof n.memo === "string") scan(n.memo, "class", pno);
+      });
+    }
+    return changed;
+  }
+  function syncMemoTagsAll(){
+    var b = schoolYearBounds(TODAY_ISO), n = 0;
+    Object.keys(DB.days || {}).forEach(function(k){
+      if(k < b.start || k > b.end) return;
+      n += syncMemoTagsDay(k);
+    });
+    return n;
+  }
+  /* 메모를 저장하는 순간 불러 봅니다 — 새로 담긴 줄이 있을 때만 알려 줘요 */
+  function syncMemoTagsAfterSave(){
+    try{
+      var n = syncMemoTagsDay(TODAY_ISO);
+      if(!n) return;
+      save();
+      if(currentView === "record") renderRecord();
+      toast("📒 #태그 " + n + "줄을 기록에 담았어요");
+    }catch(e){}
+  }
+
   /* 이 학생 이름으로 단 메모 줄 — v2.10.0 부터 ✏️ 수업 필기(교시별) + 📝 생활 메모 둘 다
      이미 가져온 줄은 done 으로 표시 */
   function memoTagItems(no){
@@ -10122,7 +10538,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var editing = !!rcEditId;
     if(editing){
       var r = records().filter(function(x){ return String(x.id) === String(rcEditId); })[0];
-      if(r){ r.date = date; r.cat = cat; r.text = txt; }
+      if(r){ r.date = date; r.cat = cat; r.text = txt; r.auto = false; }
       rcEditId = null;
     } else {
       records().push({id:recId(), no:st.no, date:date, cat:cat, text:txt, src:"manual", madeAt:Date.now()});
@@ -12178,8 +12594,30 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   var CK_COLORS = {red:"#E05A4E", orange:"#F08A24", green:"#3FA45B"};
   var CK_GREEN = "#3FA45B";    /* 체크리스트 동그라미는 초록 한 가지로 통일 */
 
-  var ckQuery = "";
-
+  var ckQuery = "", ckTab = "doing";
+  /* v2.12.0 — 카드가 다 끝났는지(남은 학생 0명) · 등록일/완료일 표기 */
+  function ckComplete(card){
+    if(!card || !DB.students.length) return false;
+    var marks = card.marks || [], exs = card.excludes || [];
+    for(var i = 0; i < DB.students.length; i++){
+      var no = DB.students[i].no;
+      if(marks.indexOf(no) < 0 && exs.indexOf(no) < 0) return false;
+    }
+    return true;
+  }
+  function ckMarkDone(card){
+    var on = ckComplete(card);
+    if(on && !card.doneAt) card.doneAt = Date.now();
+    else if(!on && card.doneAt) card.doneAt = 0;
+    return on;
+  }
+  function ckDateLabel(ts){
+    if(!ts) return "—";
+    var d = new Date(Number(ts));
+    if(isNaN(d.getTime())) return "—";
+    var y = d.getFullYear(), nowY = new Date().getFullYear();
+    return (y !== nowY ? y + "." : "") + (d.getMonth() + 1) + "." + d.getDate();
+  }
   function renderCheck(){
     var total = DB.checks.length;
     var q = ckQuery.trim().toLowerCase();
@@ -12187,7 +12625,17 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var ordered = DB.checks.map(function(c, i){ return {c:c, i:i, t:Number(c.createdAt) || 0}; })
       .sort(function(a, b){ return (a.t !== b.t) ? (b.t - a.t) : (a.i - b.i); })
       .map(function(x){ return x.c; });
-    var shown = q ? ordered.filter(function(c){ return String(c.title || "").toLowerCase().indexOf(q) >= 0; }) : ordered;
+    var doing = ordered.filter(function(c){ return !ckComplete(c); });
+    var doneList = ordered.filter(function(c){ return ckComplete(c); });
+    if($("#ckDoingN")) $("#ckDoingN").textContent = doing.length;
+    if($("#ckDoneN")) $("#ckDoneN").textContent = doneList.length;
+    $$("#ckTabs button").forEach(function(b){
+      var on = b.dataset.cktab === ckTab;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var base = (ckTab === "done") ? doneList : doing;
+    var shown = q ? base.filter(function(c){ return String(c.title || "").toLowerCase().indexOf(q) >= 0; }) : base;
     $("#checkTotalChip").textContent = total + "개 항목 · " + DB.students.length + "명" + (q ? " · " + shown.length + "개 찾음" : "");
     var clearBtn = $("#ckSearchClear");
     if(clearBtn) clearBtn.hidden = !q;
@@ -12220,10 +12668,15 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         '<div class="ck-foot"><span class="ck-o"><i class="ck-o-ring"></i>' + done + '</span>' +
           '<span class="ck-ex"><b class="ck-x-mark">✕</b>' + ex + '</span>' +
           '<span class="ck-bar"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="ck-pc">' + tail + '</span></div>' +
+        '<div class="ck-when"><span>등록 ' + esc(ckDateLabel(card.createdAt)) + '</span>' +
+          (card.doneAt ? '<span class="sep">·</span><span class="done">✓ 완료 ' + esc(ckDateLabel(card.doneAt)) + '</span>' : '') + '</div>' +
       '</article>';
     }).join("");
-    if(q && !shown.length){
-      html = '<div class="ck-empty">‘' + esc(ckQuery.trim()) + '’가 들어간 카드가 없어요</div>';
+    if(!shown.length){
+      html = '<div class="ck-empty">' + (q
+        ? '‘' + esc(ckQuery.trim()) + '’가 들어간 카드가 없어요'
+        : (ckTab === "done" ? '아직 다 끝난 체크리스트가 없어요 · 진행중 카드를 끝까지 채우면 여기로 옮겨져요'
+                            : '진행중인 체크리스트가 없어요 · ＋ 새 체크리스트 카드로 시작해 보세요')) + '</div>';
     }
     $("#checkGrid").innerHTML = html;
   }
@@ -14161,7 +14614,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     });
     $("#textBtn").addEventListener("click", function(){
       memo.textMode = !memo.textMode;
-      if(!memo.textMode){ memoStore().memo = $("#memoText").value; save(); }
+      if(!memo.textMode){ memoStore().memo = $("#memoText").value; save(); syncMemoTagsAfterSave(); }
       renderMemoTools();
       if(memo.textMode) setTimeout(function(){ $("#memoText").focus(); }, 40);
     });
@@ -14172,6 +14625,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     });
     $("#memoText").addEventListener("blur", function(){
       memoStore().memo = this.value; save(); $("#memoSaved").textContent = "✓ 저장됨"; renderWeek();
+      syncMemoTagsAfterSave();   /* v2.12.0 — #학생이름 줄을 기록으로 바로 */
     });
 
     /* v2.8.1 — 수업 필기 / 생활 메모 탭 · 교시별 쪽수·한 줄 진도 */
@@ -14466,25 +14920,23 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if($("#attViewSeg")) $("#attViewSeg").addEventListener("click", function(e){
       var b = e.target.closest("[data-attview]"); if(b) setAttView(b.dataset.attview);
     });
-    if($("#attSemSeg")) $("#attSemSeg").addEventListener("click", function(e){
+    if($("#attStuSem")) $("#attStuSem").addEventListener("click", function(e){
       var b = e.target.closest("[data-sem]"); if(!b) return;
       attSem = b.dataset.sem;
-      renderAtt();
+      renderAttb();
+    });
+    if($("#attStuSort")) $("#attStuSort").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sort]"); if(!b) return;
+      attStuSort = b.dataset.sort;
+      renderAttb();
+    });
+    if($("#attStuView")) $("#attStuView").addEventListener("click", function(e){
+      var b = e.target.closest("[data-ssm]");
+      if(b){ e.preventDefault(); openStudentSummary(Number(b.dataset.ssm)); }
     });
     if($("#attDocsView")) $("#attDocsView").addEventListener("click", function(e){
       var dc = e.target.closest("[data-doc]");
       if(dc){ if(toggleAttDoc(dc.dataset.doc)) renderAtt(); }
-    });
-    /* 학생별 누계 — 학생을 누르면 아래 출결 기록을 그 학생만 보기 (상담 탭으로 가지 않아요) */
-    if($("#attStudentTotals")) $("#attStudentTotals").addEventListener("click", function(e){
-      var b = e.target.closest("[data-goto]"); if(!b) return;
-      e.stopPropagation();
-      var no = Number(b.dataset.goto);
-      attQuery = String(no);
-      if($("#attSearch")) $("#attSearch").value = nameOf(no);
-      attPage = 1;
-      attFilter = "all";
-      renderAtt();
     });
     if($("#attPager")) $("#attPager").addEventListener("click", function(e){
       var b = e.target.closest("[data-pg]");
@@ -15336,7 +15788,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     /* 체크리스트 */
     function addCheckCard(){
       /* 새 카드는 맨 앞(왼쪽 위) — 최신순으로 보여요 */
-      var card = {id:"c" + Date.now(), title:"", color:"red", marks:[], excludes:[], createdAt:Date.now()};
+      var card = {id:"c" + Date.now(), title:"", color:"red", marks:[], excludes:[], createdAt:Date.now(), doneAt:0};
       DB.checks.unshift(card);
       save(); renderCheck();
       var inp = $('.ck-title[data-title="' + card.id + '"]');
@@ -15344,6 +15796,12 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       toast("새 체크리스트 카드를 만들었어요. 제목을 적어 주세요.");
     }
     $("#ckAddTop").addEventListener("click", addCheckCard);
+    /* v2.12.0 — 진행중 / 완료 탭 */
+    if($("#ckTabs")) $("#ckTabs").addEventListener("click", function(e){
+      var b = e.target.closest("[data-cktab]"); if(!b) return;
+      ckTab = b.dataset.cktab === "done" ? "done" : "doing";
+      renderCheck();
+    });
     /* 체크리스트 제목 검색 — 입력할 때마다 바로 걸러서 보여 줍니다 */
     var ckTimer = null;
     $("#ckSearch").addEventListener("input", function(){
@@ -15393,8 +15851,11 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
         }
         card2.marks.sort(function(a,b){ return a-b; });
         card2.excludes.sort(function(a,b){ return a-b; });
+        /* v2.12.0 — 다 채우면 완료일을 적고, 하나라도 비우면 완료를 풀어요 */
+        var wasDone = !!card2.doneAt;
+        var nowDone = ckMarkDone(card2);
         save(); renderCheck();
-        toast(no + "번 " + nameOf(no) + stateMsg);
+        toast(no + "번 " + nameOf(no) + stateMsg + (!wasDone && nowDone ? " · 🎉 완료 탭으로 옮겼어요" : (wasDone && !nowDone ? " · 진행중으로 돌아왔어요" : "")));
       }
     });
     $("#checkGrid").addEventListener("change", function(e){
@@ -15890,26 +16351,41 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   }
 
   var appLockTimer = null;
+  var appLocked = false;          /* v2.12.0 — 잠김 상태를 분명히 들고 갑니다 */
+  var appAwayAt = 0;              /* 앱을 떠나 있던 시각 (다시 들어오면 재잠금) */
   function showAppLock(){
-    if(!$("#appLock")) return;
-    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
-    if($("#appLockPw")) $("#appLockPw").value = "";
-    updatePinDots("appLock", 0);
-    if($("#appLockErr")) $("#appLockErr").textContent = "";
-    syncLockCard("appLock");
-    $("#appLock").hidden = false;
+    var ov = $("#appLock");
+    if(!ov) return;
+    appLocked = true;
+    clearTimeout(appLockTimer);   /* 수동으로 잠갔으면 자동 잠금 예약은 지워요 */
+    ov.hidden = false;            /* 먼저 확실히 띄우고 나머지를 맞춥니다 */
+    try{
+      var ae = document.activeElement;
+      if(ae && ae.blur && ae !== document.body) ae.blur();
+      if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
+      if($("#appLockPw")) $("#appLockPw").value = "";
+      updatePinDots("appLock", 0);
+      if($("#appLockErr")) $("#appLockErr").textContent = "";
+      syncLockCard("appLock");
+      var scene = document.querySelector(".seat-scene");
+      if(scene) scene.classList.remove("student-view");
+      try{ appLockSetupNote(); }catch(e){}
+    }catch(e){}
+    document.body.classList.add("app-locked");
   }
   function unlockApp(pw, isPattern){
-    var ok = isPattern ? (DB.settings.pattern && String(pw) === String(DB.settings.pattern))
-                       : (String(pw) === String(DB.settings.pw) || String(pw) === EMERGENCY_PW);
+    var ok = isPattern ? (!!DB.settings.pattern && String(pw) === String(DB.settings.pattern))
+                       : (String(pw) === String(DB.settings.pw) || String(pw) === String(EMERGENCY_PW));
     if(!ok){
       if($("#appLockErr")) $("#appLockErr").textContent = isPattern ? "패턴이 맞지 않아요" : "비밀번호가 맞지 않아요";
       if(!isPattern && $("#appLockPw")){ $("#appLockPw").value = ""; updatePinDots("appLock", 0); }
       return;
     }
+    appLocked = false;
     if($("#appLockErr")) $("#appLockErr").textContent = "";
     if($("#appLockPw")){ $("#appLockPw").value = ""; updatePinDots("appLock", 0); }
     $("#appLock").hidden = true;
+    document.body.classList.remove("app-locked");
     scheduleAppLock();
   }
   function scheduleAppLock(){
@@ -15919,6 +16395,22 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       if(DB.settings.appLock) showAppLock();
     }, (DB.settings.lockMin || 5) * 60000);
   }
+  /* v2.12.0 — 앱을 떠나 있었다가 다시 들어오면 다시 잠급니다 (30초 이상 비웠을 때)
+     잠금 화면은 늘 같은 자리에서 다시 그려지므로 몇 번을 잠가도 똑같이 동작해요. */
+  (function(){
+    document.addEventListener("visibilitychange", function(){
+      if(document.hidden){
+        appAwayAt = Date.now();
+        return;
+      }
+      if(!appAwayAt) return;
+      var away = Date.now() - appAwayAt;
+      appAwayAt = 0;
+      if(!DB.settings.appLock || appLocked) return;
+      if(away >= 30000) showAppLock();
+      else scheduleAppLock();
+    });
+  })();
 
   function boot(){
     $("#classBadge").textContent = DB.className;
@@ -16339,6 +16831,68 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   /* ---------------- ⑮ 교실형 스마트 자리배치 ---------------- */
   var seatPending = null, seatSel = -1, seatGroupPick = null, seatSnap = true, seatStudentView = false;
 
+  /* v2.12.0 — 2026 현재 자리 (사진으로 받은 1~6모둠 27명 배치)
+     칠판이 위(row 0) · 모둠 번호와 모둠 안 번호(n)를 그대로 살렸습니다.
+     좌표는 640×420 자유배치 판에 맞춘 값 (칸 89px · 줄 80px). */
+  var SEAT_LAYOUT = [
+    {g:1, n:1, name:"채율",  row:0, col:0}, {g:1, n:4, name:"하빈",  row:0, col:1},
+    {g:1, n:2, name:"하나",  row:1, col:0}, {g:1, n:3, name:"채아2", row:1, col:1},
+    {g:3, n:1, name:"연우",  row:0, col:2}, {g:3, n:4, name:"준수",  row:0, col:3},
+    {g:3, n:2, name:"정민",  row:1, col:2}, {g:3, n:3, name:"지호",  row:1, col:3},
+    {g:5, n:1, name:"채아1", row:0, col:5}, {g:5, n:4, name:"효원",  row:0, col:6},
+    {g:5, n:2, name:"대준",  row:1, col:5}, {g:5, n:3, name:"주영",  row:1, col:6},
+    {g:2, n:1, name:"가람",  row:2, col:0}, {g:2, n:2, name:"청담",  row:2, col:1},
+    {g:2, n:3, name:"치우",  row:3, col:0}, {g:2, n:4, name:"은선",  row:3, col:1},
+    {g:4, n:1, name:"하윤",  row:2, col:2}, {g:4, n:2, name:"현준",  row:2, col:3},
+    {g:4, n:3, name:"율",    row:2, col:4},
+    {g:4, n:4, name:"보연",  row:3, col:2}, {g:4, n:5, name:"다해",  row:3, col:3},
+    {g:6, n:1, name:"우진",  row:2, col:5}, {g:6, n:2, name:"예건",  row:2, col:6},
+    {g:6, n:4, name:"준회",  row:3, col:5}, {g:6, n:5, name:"대한",  row:3, col:6},
+    {g:2, n:5, name:"민수",  row:4, col:2}, {g:6, n:3, name:"현진",  row:4, col:3}
+  ];
+  function seatLayoutDesks(){
+    var byName = {};
+    DB.students.forEach(function(st){ if(st.name) byName[String(st.name).trim()] = st.no; });
+    var desks = SEAT_LAYOUT.map(function(x){
+      return {no:(byName[String(x.name).trim()] != null ? byName[String(x.name).trim()] : null),
+              g:x.g, n:x.n, x:10 + x.col * 89, y:20 + x.row * 80};
+    });
+    var placed = {};
+    desks.forEach(function(d){ if(d.no != null) placed[d.no] = 1; });
+    var rest = DB.students.slice().sort(function(a, b){ return a.no - b.no; })
+      .filter(function(st){ return !placed[st.no]; });
+    desks.forEach(function(d){ if(d.no == null && rest.length){ d.no = rest.shift().no; placed[d.no] = 1; } });
+    return desks;
+  }
+  function seatApplyLayout(){
+    var S = seating();
+    if(S.layout === "2026-12" || !DB.students.length) return false;
+    S.cur.mode = "free";
+    S.cur.desks = seatLayoutDesks();
+    S.current = {mode:"free", desks:clone(S.cur.desks), at:Date.now(), label:"2026 현재 자리"};
+    S.layout = "2026-12";
+    save({ noSync:true });
+    return true;
+  }
+  function seatRestoreCurrent(){
+    var S = seating(), cur = S.current;
+    if(!cur || !Array.isArray(cur.desks) || !cur.desks.length){
+      toast("아직 저장한 현재 자리가 없어요 · 💾 저장을 먼저 눌러 주세요");
+      return;
+    }
+    S.cur.mode = cur.mode || "free";
+    S.cur.desks = clone(cur.desks);
+    seatPending = null; seatSel = -1;
+    save();
+    renderSeating();
+    toast("🪑 현재 자리로 돌아왔어요" + (cur.at ? " · " + seatWhenLabel(cur.at) + " 저장" : ""));
+  }
+  function seatWhenLabel(ts){
+    var d = new Date(Number(ts));
+    if(isNaN(d.getTime())) return "";
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+  }
+
   function seating(){
     if(!DB.seating || typeof DB.seating !== "object" || Array.isArray(DB.seating)) DB.seating = {};
     var S = DB.seating;
@@ -16374,14 +16928,16 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if(!d || d.no == null) return {nm:"빈 책상", no:""};
     var st = byNo(Number(d.no));
     var nm = st ? st.name : "?";
-    if(seatStudentView) nm = "학생 " + (d.n != null ? d.n : d.no);
-    return {nm:nm, no:(!seatStudentView && d.no != null ? d.no : "")};
+    /* v2.12.0 — 교사용·학생용 모두 이름을 보여 줍니다 (시점만 바뀌어요)
+       작은 번호는 모둠 안 번호(1~5)가 있으면 그것을, 없으면 반 번호를 씁니다 */
+    return {nm:nm, no:(d.n != null ? d.n : (d.no != null ? d.no : ""))};
   }
   function seatDeskHtml(d, idx, S){
     var L = seatDeskLabel(d, S);
     var cls = "seat-desk" + (seatSel === idx ? " sel" : "") + (d && d.no == null ? " blank" : "");
     var g = d && d.g ? ' style="--gc:' + SEAT_GROUP_COLORS[d.g - 1] + '"' : "";
-    return '<div class="' + cls + '" data-idx="' + idx + '" ' + (d && d.no == null ? 'data-blank="1"' : '') + '>' +
+    return '<div class="' + cls + '" data-idx="' + idx + '" ' + (d && d.no == null ? 'data-blank="1"' : '') +
+      (d && d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
       (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
       '<span class="nm">' + esc(L.nm) + '</span>' +
       (d && d.no != null && S.fixed.indexOf(Number(d.no)) >= 0 ? '<span class="pin">📌</span>' : '') +
@@ -16405,13 +16961,17 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if($("#seatNote")) $("#seatNote").textContent = mode === "pair" ? "짝꿍형" : mode === "group" ? "모둠형" : "자유배치";
     if($("#seatFixedN")) $("#seatFixedN").textContent = String(S.fixed.length);
     if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "쌍";
-    if($("#seatWhoBtn")) $("#seatWhoBtn").textContent = seatStudentView ? "🔄 학생용" : "🔄 교사용";
+    if($("#seatWhoBtn")){
+      $("#seatWhoBtn").textContent = seatStudentView ? "🎒 학생용 시점" : "👩‍🏫 교사용 시점";
+      $("#seatWhoBtn").title = seatStudentView ? "지금은 칠판이 아래 — 학생이 자기 자리를 찾기 쉬운 시점이에요 (누르면 교사용으로)" : "지금은 선생님·칠판 기준 시점이에요 (누르면 학생용으로)";
+      $("#seatWhoBtn").setAttribute("aria-pressed", seatStudentView ? "true" : "false");
+    }
     if($("#seatCycleChip")) $("#seatCycleChip").textContent = "이전 짝 " + (Object.keys(S.past).length + Object.keys(S.pastG).length) + "쌍";
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
-    if(!desks.length && DB.students.length){
-      /* 처음 열 때 — 번호 순서로 한 번 깔아 둡니다 */
-      seatPending = seatDefaultDesks(mode);
+    if(DB.students.length && (!desks.length || !desks.some(function(d){ return d && d.no != null; }))){
+      /* v2.12.0 — 예시 자리 대신 실제 우리 반 현재 자리(1~6모둠 27명)를 깔아 둡니다 */
+      seatPending = seatLayoutDesks();
       desks = seatPending;
     }
     if(!desks.length){
@@ -16423,7 +16983,11 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     else if(mode === "group") host.innerHTML = seatGroupHtml(desks, S);
     else host.innerHTML = seatPairHtml(desks, S);
     var scene = document.querySelector(".seat-scene");
-    if(scene) scene.classList.toggle("is-free", mode === "free");
+    if(scene){
+      scene.classList.toggle("is-free", mode === "free");
+      scene.classList.toggle("student-view", !!seatStudentView);
+    }
+    if(mode === "free" && seatStudentView) seatFreeScale();
     bindSeatDrag();
     renderSeatStatus(S);
   }
@@ -16479,6 +17043,43 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   }
   function seatFreeHtml(desks, S){
     var html = '<div class="seat-free" style="width:640px;height:420px;transform-origin:top left">';
+    /* v2.12.0 — 학생용 시점은 좌표를 180° 돌려서 그려요 (이름·모둠 이름표는 바로 읽히게) */
+    var flip = !!seatStudentView;
+    function fx(x){ return flip ? (640 - (x + 84)) : x; }
+    function fy(y){ return flip ? (420 - (y + 38)) : y; }
+    /* v2.12.0 — 모둠 자리에는 사진처럼 점선 테두리와 ①모둠 이름표를 그려 둡니다 */
+    var gb = {};
+    desks.forEach(function(d){
+      if(d.g == null || d.no == null) return;
+      var b = gb[d.g] = gb[d.g] || {items:[], n:0};
+      b.items.push({x:fx(d.x == null ? 14 : d.x), y:fy(d.y == null ? 10 : d.y)});
+      b.n++;
+    });
+    /* 뒤에 따로 앉은 학생(사진의 민수·현진 자리처럼)은 모둠 테두리 밖에 두어요 */
+    Object.keys(gb).forEach(function(g){
+      var b = gb[g], all = b.items;
+      var near = all.filter(function(a){
+        return all.some(function(c){
+          if(a === c) return false;
+          var dx = a.x - c.x, dy = a.y - c.y;
+          return Math.sqrt(dx * dx + dy * dy) <= 150;
+        });
+      });
+      var use = near.length ? near : all;
+      b.x = 1e9; b.y = 1e9; b.x2 = -1e9; b.y2 = -1e9;
+      use.forEach(function(a){
+        b.x = Math.min(b.x, a.x); b.y = Math.min(b.y, a.y);
+        b.x2 = Math.max(b.x2, a.x + 84); b.y2 = Math.max(b.y2, a.y + 38);
+      });
+    });
+    Object.keys(gb).map(Number).sort(function(a, b){ return a - b; }).forEach(function(g){
+      var b = gb[g];
+      var px = 3, pt = 11, pb = 3;
+      html += '<div class="seat-gbox" data-g="' + g + '" style="left:' + (b.x - px) + 'px;top:' + (b.y - pt) + 'px;' +
+        'width:' + (b.x2 - b.x + px * 2) + 'px;height:' + (b.y2 - b.y + pt + pb) + 'px;' +
+        '--gc:' + SEAT_GROUP_COLORS[(g - 1) % 6] + ';--gt:' + SEAT_GROUP_TINTS[(g - 1) % 6] + ';--gci:' + SEAT_GROUP_INKS[(g - 1) % 6] + '">' +
+        '<span class="gtag">' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + b.n + '명</span></span></div>';
+    });
     desks.forEach(function(d, i){
       if(d.x == null || d.y == null){
         d.x = 14 + (i % 5) * 122; d.y = 10 + Math.floor(i / 5) * 62;
@@ -16487,7 +17088,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       d.y = Math.max(0, Math.min(420 - 38, d.y));
       var L = seatDeskLabel(d, S);
       var cls = "seat-desk" + (seatSel === i ? " sel" : "");
-      html += '<div class="' + cls + '" data-idx="' + i + '" style="left:' + d.x + 'px;top:' + d.y + 'px' + (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '">' +
+      html += '<div class="' + cls + '" data-idx="' + i + '" style="left:' + fx(d.x) + 'px;top:' + fy(d.y) + 'px' + (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
+        (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
         (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
         '<span class="nm">' + esc(L.nm) + '</span>' +
         (d.no != null && S.fixed.indexOf(Number(d.no)) >= 0 ? '<span class="pin">📌</span>' : '') +
@@ -16501,7 +17103,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var w = plan.clientWidth || 640;
     var sc = Math.min(1, Math.max(.42, w / 640));
     free.style.transform = "scale(" + sc + ")";
-    free.style.transformOrigin = "top " + (w > 660 ? "left" : "left");
+    free.style.transformOrigin = "top left";
     free.style.marginLeft = (w > 660 ? Math.round((w - 640 * sc) / 2) : 0) + "px";
     free.dataset.scale = sc;
     return sc;
@@ -16517,7 +17119,8 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       if(lastKeys[seatKey(a, b)]) n -= 1;
       return n <= 0;
     }
-    if(S.cur.mode === "group" || (seatPending && S.cur.mode === "group")){
+    var anyGroup = desks.some(function(d){ return d && d.g; });
+    if(S.cur.mode === "group" || (seatPending && S.cur.mode === "group") || anyGroup){
       var gm = {};
       desks.forEach(function(d){ if(d.no != null) (gm[d.g || 1] = gm[d.g || 1] || []).push(d.no); });
       Object.keys(gm).forEach(function(g){
@@ -16555,7 +17158,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span><span style="color:#DDCFB2">·</span>' +
       '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>쌍 지킴</span><span style="color:#DDCFB2">·</span>' +
       '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") + '<b>' + desks.filter(function(d){ return d.no != null; }).length + '</b>자리</span>' +
-      '<span class="right">' + (seatStudentView ? "학생용 — 이름 대신 번호" : "교사용 — 이름 보임") + '</span>';
+      '<span class="right">' + (seatStudentView ? "🧒 학생용 — 칠판이 아래 · 이름 그대로" : "👩‍🏫 교사용 — 선생님·칠판 기준") + '</span>';
   }
   function seatSnapshot(){
     var S = seating();
@@ -16674,11 +17277,24 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       for(var q = 0; q < n && pool.length; q++){
         if(!slots[q]) slots[q] = {no:pool.shift().no};
       }
-      seatPending = slots.filter(Boolean).map(function(s, i){
-        var d = {no:s.no};
-        if(mode === "free"){ d.x = 14 + (i % 5) * 122; d.y = 10 + Math.floor(i / 5) * 62; }
-        return d;
-      });
+      var orderedNos = slots.filter(Boolean).map(function(s){ return s.no; });
+      if(mode === "free"){
+        /* v2.12.0 — 자유배치는 지금 책상 자리(모둠·위치)는 그대로 두고 학생만 새로 앉혀요 */
+        var spots = seatCurrentDesks().slice().sort(function(a, b){
+          return (Number(a.y) || 0) - (Number(b.y) || 0) || (Number(a.x) || 0) - (Number(b.x) || 0);
+        });
+        var usedNo = {}, qi = 0;
+        seatPending = spots.map(function(d){
+          var no = null;
+          while(qi < orderedNos.length && usedNo[orderedNos[qi]]) qi++;
+          if(qi < orderedNos.length){ no = orderedNos[qi]; usedNo[no] = 1; qi++; }
+          return {no:no, x:d.x, y:d.y, g:d.g, n:d.n};
+        });
+        var left = orderedNos.filter(function(no){ return !usedNo[no]; });
+        left.forEach(function(no, i){ seatPending.push({no:no, x:14 + (i % 5) * 122, y:340}); });
+      } else {
+        seatPending = orderedNos.map(function(no){ return {no:no}; });
+      }
     }
     seatSel = -1;
     renderSeating();
@@ -16692,13 +17308,20 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     var S = seating();
     var desks = JSON.parse(JSON.stringify(seatCurrentDesks()));
     if(!desks.length){ toast("자리가 비어 있어요."); return; }
+    /* v2.12.0 — 자유배치도 모둠이 있으면 모둠 단위로 짝 기록을 남겨요 (배열 순서로 짝을 만들지 않음) */
+    var hasGroup = desks.some(function(d){ return d && d.g && d.no != null; });
     var pairs = [];
-    for(var i = 0; i < desks.length; i += 2){
-      if(desks[i] && desks[i + 1] && desks[i].no != null && desks[i + 1].no != null) pairs.push([desks[i].no, desks[i + 1].no]);
+    if(S.cur.mode !== "free" && !hasGroup){
+      for(var i = 0; i < desks.length; i += 2){
+        if(desks[i] && desks[i + 1] && desks[i].no != null && desks[i + 1].no != null) pairs.push([desks[i].no, desks[i + 1].no]);
+      }
     }
     var groups = {};
-    if(S.cur.mode === "group") desks.forEach(function(d){ if(d.g && d.no != null)(groups[d.g] = groups[d.g] || []).push(d.no); });
+    if(S.cur.mode === "group" || (S.cur.mode === "free" && hasGroup))
+      desks.forEach(function(d){ if(d.g && d.no != null)(groups[d.g] = groups[d.g] || []).push(d.no); });
     S.cur.desks = desks;
+    /* v2.12.0 — 저장한 자리가 곧 ‘현재 자리’ (🪑 현재 자리 버튼이 이 자리로 돌아와요) */
+    S.current = {mode:S.cur.mode, desks:JSON.parse(JSON.stringify(desks)), at:Date.now(), label:"저장한 자리"};
     S.history.push({date:TODAY_ISO, mode:S.cur.mode, pairs:pairs, groups:groups});
     if(S.history.length > 30) S.history = S.history.slice(-30);
     pairs.forEach(function(p){
@@ -16727,6 +17350,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     plan.__seatBound = true;
     var drag = null, undoPushed = false;
     plan.addEventListener("pointerdown", function(e){
+      if(seatStudentView) return;   /* v2.12.0 — 학생용 시점에서는 자리를 옮기지 않아요 */
       var el = e.target.closest(".seat-free .seat-desk");
       if(!el) return;
       var idx = Number(el.dataset.idx);
@@ -16875,37 +17499,114 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     closeModal("#seatImportModal");
     toast("📥 이전 짝 " + n + "쌍을 불러왔어요 · 새 자리 추천에 반영돼요");
   }
-  function printSeating(){
+  /* v2.12.0 — ⑦ 인쇄 대신 ‘HTML로 내보내기’
+     지금 화면에 보이는 자리(시점·모둠 색·이름·번호)를 그대로 재어서
+     혼자서도 열리는 html 파일 하나로 내려받아요. */
+  function exportSeatingHtml(){
+    var plan = $("#seatPlan");
+    if(!plan){ toast("자리배치 화면을 먼저 열어 주세요"); return; }
     var S = seating();
-    var desks = seatCurrentDesks();
-    var title = (DB.className || "우리 반") + " 자리배치";
-    var html = "";
-    if(S.cur.mode === "group"){
-      var gm = {};
-      desks.forEach(function(d){ if(d.no != null)(gm[d.g || 1] = gm[d.g || 1] || []).push(d.no); });
-      html = Object.keys(gm).sort(function(a, b){ return a - b; }).map(function(g){
-        return '<h2>' + g + '모둠</h2><table>' + gm[g].sort(function(a, b){ return a - b; }).map(function(no){
-          return '<tr><td>' + no + '</td><td>' + esc(stName(no)) + '</td></tr>';
-        }).join("") + '</table>';
-      }).join("");
-    } else {
-      html = '<table>' + desks.map(function(d, i){
-        if(d.no == null) return '';
-        return '<tr><td>' + (i + 1) + '</td><td>' + d.no + '</td><td>' + esc(seatStudentView ? "학생 " + d.no : stName(d.no)) + '</td></tr>';
-      }).join("") + '</table>';
+    var mode = S.cur.mode || "pair";
+    var modeLabel = mode === "group" ? "모둠형" : mode === "free" ? "자유배치" : "짝꿍형";
+    var pr = plan.getBoundingClientRect();
+    function rectOf(el){
+      var r = el.getBoundingClientRect();
+      return {x:r.left - pr.left, y:r.top - pr.top, w:r.width, h:r.height};
     }
-    var w = window.open("", "_blank");
-    if(!w){ toast("팝업이 막혀 인쇄 창을 열지 못했어요"); return; }
-    w.document.open();
-    w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
-      'body{font-family:"Batang",serif;padding:14mm}h1{font-size:19pt;margin:0 0 9px}h2{font-size:12pt;margin:12px 0 4px}' +
-      'table{border-collapse:collapse;font-size:10.5pt;margin-bottom:8px}td{border:1px solid #999;padding:4px 9px}' +
-      '@page{size:A4;margin:12mm}</style></head><body><h1>' + esc(title) + '</h1>' +
-      '<div style="font-size:9.5pt;color:#555;margin-bottom:9px">' + TODAY_ISO + ' · ' + (S.cur.mode === "group" ? "모둠형" : "짝꿍형") + '</div>' + html + '</body></html>');
-    w.document.close();
-    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 350);
+    var groups = [];
+    plan.querySelectorAll(".seat-group, .seat-gbox").forEach(function(g){
+      var r = rectOf(g); if(!r.w) return;
+      var tag = g.querySelector(".tag, .gtag");
+      groups.push({x:r.x, y:r.y, w:r.w, h:r.h,
+                   gc:g.style.getPropertyValue("--gc") || "#DDB45F",
+                   label:(tag ? tag.textContent : "").replace(/\s+/g, " ").trim()});
+    });
+    var desks = [];
+    plan.querySelectorAll(".seat-desk").forEach(function(el){
+      var r = rectOf(el); if(!r.w) return;
+      var nm = el.querySelector(".nm"), sno = el.querySelector(".sno");
+      desks.push({x:r.x, y:r.y, w:r.w, h:r.h,
+                  name:nm ? nm.textContent : "", no:sno ? sno.textContent : "",
+                  gc:el.style.getPropertyValue("--gc") || "", pin:!!el.querySelector(".pin")});
+    });
+    if(!desks.length){ toast("내보낼 자리가 없어요"); return; }
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    groups.concat(desks).forEach(function(o){
+      minX = Math.min(minX, o.x); minY = Math.min(minY, o.y);
+      maxX = Math.max(maxX, o.x + o.w); maxY = Math.max(maxY, o.y + o.h);
+    });
+    var pad = 22;
+    var W = Math.round(maxX - minX + pad * 2), H = Math.round(maxY - minY + pad * 2);
+    function place(o){
+      return 'left:' + Math.round(o.x - minX + pad) + 'px;top:' + Math.round(o.y - minY + pad) + 'px;' +
+        'width:' + Math.round(o.w) + 'px;height:' + Math.round(o.h) + 'px';
+    }
+    var title = (DB.className || "우리 반") + " 자리배치";
+    var boardFirst = !seatStudentView;
+    var board = '<div class="board"><span>칠판</span><p>자기 이름이 적힌 자리에 앉으세요!</p></div>';
+    var body = groups.map(function(g){
+      return '<div class="gbox" style="' + place(g) + ';border-color:' + esc(g.gc) + '">' +
+        (g.label ? '<span class="gtag" style="border-color:' + esc(g.gc) + '">' + esc(g.label) + '</span>' : '') + '</div>';
+    }).join("") +
+    desks.map(function(d){
+      return '<div class="desk" style="' + place(d) + ';' + (d.gc ? "--gc:" + esc(d.gc) + ";" : "") + '">' +
+        (d.no !== "" ? '<span class="sno">' + esc(d.no) + '</span>' : '') +
+        '<span class="nm">' + esc(d.name) + '</span>' +
+        (d.pin ? '<span class="pin">📌</span>' : '') +
+      '</div>';
+    }).join("");
+    var html = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + esc(title) + '</title><style>' +
+      ':root{--cream:#FFFCF3;--line:#EDE1C6;--ink:#3B3324}' +
+      '*{box-sizing:border-box}' +
+      'body{margin:0;padding:22px 18px 30px;background:var(--cream);color:var(--ink);' +
+      'font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}' +
+      'h1{margin:0 0 3px;font-size:21px;letter-spacing:-.03em}' +
+      '.meta{margin:0 0 14px;font-size:12.5px;font-weight:600;color:#8A7650}' +
+      '.board{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#2A7A56,#1B5C40);' +
+      'border:5px solid #8C5F3D;border-radius:8px;padding:10px 16px;margin:0 auto 12px;max-width:620px;' +
+      'color:#F3FBF5;font-weight:800;font-size:13.5px;box-shadow:0 6px 14px rgba(90,60,30,.22)}' +
+      '.board span{background:rgba(255,255,255,.16);border-radius:6px;padding:2px 8px;font-size:11.5px}' +
+      '.board p{margin:0}' +
+      '.stage{position:relative;width:' + W + 'px;max-width:100%;min-height:' + H + 'px;margin:0 auto;' +
+      'background:repeating-linear-gradient(0deg,rgba(199,158,105,.18) 0 1px,transparent 1px 26px),' +
+      'repeating-linear-gradient(90deg,rgba(206,167,116,.12) 0 1px,transparent 1px 96px),' +
+      'linear-gradient(180deg,#F9E9CE,#F4DCB8);border:1px solid #E7D8B2;border-radius:14px;overflow:hidden}' +
+      '.gbox{position:absolute;border:1.5px dashed rgba(160,130,70,.5);border-radius:13px;background:rgba(255,252,240,.42)}' +
+      '.gtag{position:absolute;left:8px;top:-9px;background:#fff;border:1.2px solid;border-radius:99px;' +
+      'padding:0 6px;font-size:9.5px;font-weight:800;color:#7A6A4E;line-height:15px}' +
+      '.desk{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:7px 7px 5px 5px;' +
+      'background:repeating-linear-gradient(90deg,rgba(186,137,80,.07) 0 1px,transparent 1px 13px),' +
+      'linear-gradient(180deg,#FCE7C6,#F6D3A1 58%,#EDC089);border:1px solid var(--gc,#E0B279);' +
+      'box-shadow:0 2px 0 #D6A268,0 4px 7px rgba(140,95,40,.13),inset 0 1px 0 #FFF8EA}' +
+      '.desk .nm{font-size:12.5px;font-weight:800;color:#4E3417;letter-spacing:-.02em;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}' +
+      '.desk .sno{position:absolute;left:3px;top:2px;min-width:12px;height:12px;padding:0 3px;border-radius:4px;' +
+      'background:rgba(255,255,255,.85);border:1px solid #C7DAF0;color:#2F6499;font-size:9px;font-weight:800;' +
+      'line-height:10px;text-align:center}' +
+      '.desk .pin{position:absolute;right:3px;top:-1px;font-size:9.5px}' +
+      '.foot{margin:12px auto 0;max-width:640px;text-align:center;font-size:11.5px;font-weight:600;color:#9A8A6A}' +
+      '@media print{body{padding:10mm;background:#fff}.stage{border-color:#D9C9A6}h1{font-size:17pt}}' +
+      '@page{size:A4 landscape;margin:10mm}' +
+      '</style></head><body>' +
+      '<h1>' + esc(title) + '</h1>' +
+      '<p class="meta">' + esc(TODAY_ISO) + ' · ' + esc(modeLabel) + ' · ' + (seatStudentView ? "학생용 시점 (칠판이 아래)" : "교사용 시점 (칠판이 위)") + '</p>' +
+      (boardFirst ? board : "") +
+      '<div class="stage">' + body + '</div>' +
+      (boardFirst ? "" : board) +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v2.12.0 에서 내보냄</p>' +
+      '</body></html>';
+    try{
+      var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "자리배치_" + TODAY_ISO + ".html";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); try{ document.body.removeChild(a); }catch(e){} }, 1200);
+      toast("⬇️ 자리배치를 html 파일로 내보냈어요 · 다운로드 폴더를 확인해 주세요");
+    }catch(e){ toast("이 브라우저에서는 내보내기를 지원하지 않아요"); }
   }
-
 
   /* ---------------- ⑫ 하교 관리 · 방과후 배정 ---------------- */
   var DSM_QLABEL = {"1":"1분기","2":"2분기","3":"3분기","4":"4분기","after":"방과후"};
@@ -17068,6 +17769,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 
   /* ---------------- v2.11.0 초기화 · 연결 ---------------- */
   function initV211(){
+    initV212();
     if(DB.settings.theme == null) DB.settings.theme = "yellow";
     applyTheme(DB.settings.theme || "yellow");
     /* 설정 — 하교 관리 */
@@ -17195,8 +17897,11 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
       seatStudentView = !seatStudentView;
       renderSeating();
+      toast(seatStudentView ? "🎒 학생용 시점 — 칠판이 아래로 바뀌었어요 (이름은 그대로 보여요)"
+                           : "👩‍🏫 교사용 시점 — 선생님·칠판 기준으로 돌아왔어요");
     });
-    if($("#seatPrintBtn")) $("#seatPrintBtn").addEventListener("click", printSeating);
+    if($("#seatExportBtn")) $("#seatExportBtn").addEventListener("click", exportSeatingHtml);
+    if($("#seatCurrentBtn")) $("#seatCurrentBtn").addEventListener("click", seatRestoreCurrent);
     if($("#seatImportBtn")) $("#seatImportBtn").addEventListener("click", openSeatImport);
     if($("#seatFixedBtn")) $("#seatFixedBtn").addEventListener("click", openSeatRules);
     if($("#seatAvoidBtn")) $("#seatAvoidBtn").addEventListener("click", openSeatRules);
@@ -17307,6 +18012,32 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
       if(b) openStudentSummary(Number(b.dataset.ssm));
     });
   }
+  /* ---------------- v2.12.0 초기화 ---------------- */
+  function initV212(){
+    /* ⑨ 예시 자리를 지우고 실제 ‘현재 자리’(1~6모둠 27명)를 기본으로 */
+    try{ seatApplyLayout(); }catch(e){}
+    /* ⑩ 이미 다 끝난 체크리스트에 완료일이 없으면 오늘 날짜로 한 번만 적어 둡니다 */
+    try{
+      if(!DB.meta.ckDoneFix){
+        (DB.checks || []).forEach(function(c){
+          if(!c) return;
+          if(!c.createdAt) c.createdAt = 0;
+          if(ckComplete(c) && !c.doneAt) c.doneAt = Date.now();
+        });
+        DB.meta.ckDoneFix = "2.12.0";
+        save({ noSync:true });
+      }
+    }catch(e){}
+    /* ⑥ 지금까지 적어 둔 생활 메모·수업 필기의 #학생이름 줄도 기록으로 한 번 모읍니다 */
+    try{
+      if(!DB.meta.memoSyncFix){
+        var n = syncMemoTagsAll();
+        DB.meta.memoSyncFix = "2.12.0";
+        if(n) save();
+      }
+    }catch(e){}
+  }
+
   if(document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", function(){ setTimeout(initV211, 0); });
   } else {
