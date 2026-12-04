@@ -4362,7 +4362,7 @@ table.attb-table{width:100%;border-collapse:collapse;table-layout:fixed}
 body.app-locked{overflow:hidden}
 /* ---------- ⑧ 자리배치 학생용 시점 (칠판이 아래 · 선생님 오른쪽) ---------- */
 .seat-scene.student-view .seat-plan{overflow:auto}
-.seat-free .seat-desk{width:84px}
+.seat-free .seat-desk{width:84px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .seat-free .seat-gbox{position:absolute;border:1.5px dashed var(--gc,#DDB45F);border-radius:12px;background:var(--gt,rgba(251,244,220,.45));pointer-events:none}
 .seat-free .seat-gbox .gtag{position:absolute;left:6px;top:-8px;display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 6px;border-radius:999px;
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap}
@@ -17087,7 +17087,7 @@ body.app-locked{overflow:hidden}
       if(d.x == null || d.y == null){
         d.x = 14 + (i % 5) * 122; d.y = 10 + Math.floor(i / 5) * 62;
       }
-      d.x = Math.max(0, Math.min(640 - 96, d.x));
+      d.x = Math.max(0, Math.min(640 - 84, d.x));
       d.y = Math.max(0, Math.min(420 - 38, d.y));
       var L = seatDeskLabel(d, S);
       var cls = "seat-desk" + (seatSel === i ? " sel" : "");
@@ -17167,6 +17167,7 @@ body.app-locked{overflow:hidden}
       '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span><span style="color:#DDCFB2">·</span>' +
       '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>쌍 지킴</span><span style="color:#DDCFB2">·</span>' +
       '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") + '<b>' + desks.filter(function(d){ return d.no != null; }).length + '</b>자리</span>' +
+      ((S.cur.mode === "free" && !seatStudentView) ? '<span style="color:#B58527">✋ 책상을 끌어 옮길 수 있어요</span><span style="color:#DDCFB2">·</span>' : '') +
       '<span class="right">' + (seatStudentView ? "🧒 학생용 — 칠판이 아래 · 이름 그대로" : "👩‍🏫 교사용 — 선생님·칠판 기준") + '</span>';
   }
   function seatSnapshot(){
@@ -17353,55 +17354,93 @@ body.app-locked{overflow:hidden}
     toast("💾 " + (S.cur.mode === "group" ? "모둠" : "짝") + " 자리를 저장했어요 · 다음 추천에 반영돼요");
   }
 
+  /* v2.12.0-r2 — 자유배치 책상 끌기 (터치 · S펜 · 마우스 같은 길)
+     · 누르기는 판(#seatPlan)에서 받아 책상을 찾고, 움직임·놓기는 window 에서 받습니다.
+       손가락이 판 밖으로 나가거나 판이 다시 그려져도 이벤트를 놓치지 않아요.
+     · 책상에 touch-action:none 이 있어 끄는 동안 화면이 스크롤되지 않고,
+       pointercancel 이 곧바로 오지 않습니다. */
   function bindSeatDrag(){
     var plan = $("#seatPlan");
     if(!plan || plan.__seatBound) return;
     plan.__seatBound = true;
-    var drag = null, undoPushed = false;
+    var drag = null;
+    var W = 84, H = 38, BW = 640, BH = 420;
+    function cx(v){ return Math.max(0, Math.min(BW - W, v)); }
+    function cy(v){ return Math.max(0, Math.min(BH - H, v)); }
+
     plan.addEventListener("pointerdown", function(e){
-      if(seatStudentView) return;   /* v2.12.0 — 학생용 시점에서는 자리를 옮기지 않아요 */
-      var el = e.target.closest(".seat-free .seat-desk");
-      if(!el) return;
+      if(drag) return;                                       /* 두 번째 손가락은 무시 */
+      if(e.pointerType === "mouse" && e.button !== 0) return; /* 오른쪽·가운데 버튼 제외 */
+      var el = e.target && e.target.closest ? e.target.closest(".seat-free .seat-desk") : null;
+      if(!el || !plan.contains(el)) return;
+      if(seatStudentView){
+        toast("👩‍🏫 교사용 시점에서 자리를 옮길 수 있어요");
+        return;
+      }
       var idx = Number(el.dataset.idx);
       var free = plan.querySelector(".seat-free");
+      if(!free) return;
       if(!seatPending) seatPending = JSON.parse(JSON.stringify(seating().cur.desks));
       var d = seatPending[idx];
-      if(!d || !free) return;
+      if(!d) return;
       var sc = Number(free.dataset.scale) || 1;
       var fr = free.getBoundingClientRect();
-      drag = {idx:idx, el:el, rect:fr, scale:sc, dx:e.clientX - el.getBoundingClientRect().left, dy:e.clientY - el.getBoundingClientRect().top, moved:false, startX:d.x, startY:d.y};
+      var er = el.getBoundingClientRect();
+      drag = {pid:e.pointerId, idx:idx, el:el, rect:fr, scale:sc,
+              dx:e.clientX - er.left, dy:e.clientY - er.top,
+              cx:e.clientX, cy:e.clientY, moved:false};
       try{ el.setPointerCapture(e.pointerId); }catch(err){}
-      e.preventDefault();
+      if(e.cancelable) e.preventDefault();
     });
-    plan.addEventListener("pointermove", function(e){
+
+    function onMove(e){
       if(!drag) return;
-      var r = drag.rect, sc = drag.scale || 1;
-      var nx = (e.clientX - r.left - drag.dx) / sc;
-      var ny = (e.clientY - r.top - drag.dy) / sc;
-      nx = Math.max(0, Math.min(640 - 96, nx)); ny = Math.max(0, Math.min(420 - 38, ny));
-      if(seatSnap){ nx = Math.round(nx / 8) * 8; ny = Math.round(ny / 8) * 8; }
-      if(Math.abs(nx - drag.startX) > 2 || Math.abs(ny - drag.startY) > 2) drag.moved = true;
-      var d = seatPending[drag.idx];
-      if(!d) return;
-      d.x = nx; d.y = ny;
-      drag.el.style.left = nx + "px"; drag.el.style.top = ny + "px";
-      drag.el.classList.add("dragging");
-      seatDirty();
-    });
-    function up(e){
-      if(!drag) return;
-      drag.el.classList.remove("dragging");
+      if(drag.pid != null && e.pointerId !== drag.pid) return;
       if(!drag.moved){
-        seatSel = (seatSel === drag.idx ? -1 : drag.idx);
-        if(seatGroupPick && seatPending[drag.idx]){ seatPending[drag.idx].g = seatGroupPick; }
-        renderSeating();
-      } else {
-        renderSeatStatus(seating());
+        /* 화면 픽셀 기준 4px — 손가락이 조금 흔들린 탭은 그대로 ‘누르기’로 둡니다 */
+        if(Math.abs(e.clientX - drag.cx) + Math.abs(e.clientY - drag.cy) < 4) return;
+        drag.moved = true;
       }
-      drag = null;
+      var r = drag.rect, sc = drag.scale || 1;
+      var nx = cx((e.clientX - r.left - drag.dx) / sc);
+      var ny = cy((e.clientY - r.top - drag.dy) / sc);
+      if(seatSnap){ nx = cx(Math.round(nx / 8) * 8); ny = cy(Math.round(ny / 8) * 8); }
+      var d = seatPending && seatPending[drag.idx];
+      if(!d){ drag = null; return; }
+      d.x = nx; d.y = ny;
+      if(drag.el && drag.el.isConnected){
+        drag.el.style.left = nx + "px"; drag.el.style.top = ny + "px";
+        drag.el.classList.add("dragging");
+      }
+      if(e.cancelable) e.preventDefault();
+      seatDirty();
     }
-    plan.addEventListener("pointerup", up);
-    plan.addEventListener("pointercancel", up);
+
+    function onUp(e, cancelled){
+      if(!drag) return;
+      if(drag.pid != null && e.pointerId != null && e.pointerId !== drag.pid) return;
+      var el = drag.el, idx = drag.idx, moved = drag.moved, pid = drag.pid;
+      drag = null;
+      if(el){
+        el.classList.remove("dragging");
+        try{ if(el.hasPointerCapture && el.hasPointerCapture(pid)) el.releasePointerCapture(pid); }catch(err){}
+      }
+      if(cancelled && !moved) return;   /* 끌지도 않았는데 브라우저가 끊은 경우는 그냥 둡니다 */
+      if(!moved){
+        /* 끌지 않고 눌렀을 때 — 책상 고르기 · 모둠 묶기 */
+        seatSel = (seatSel === idx ? -1 : idx);
+        if(seatGroupPick && seatPending && seatPending[idx]){ seatPending[idx].g = seatGroupPick; }
+      } else {
+        seatSel = idx;
+      }
+      /* 놓은 자리 기준으로 모둠 점선·이름표를 다시 그립니다 (자리는 seatPending 에 남아 있어요) */
+      renderSeating();
+    }
+
+    window.addEventListener("pointermove", onMove, {passive:false});
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", function(e){ onUp(e, true); });
+    window.addEventListener("blur", function(){ if(drag) onUp({pointerId:drag.pid}); });
   }
 
   function seatAddDesk(){
