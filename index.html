@@ -16986,6 +16986,7 @@ body.app-locked{overflow:hidden}
     if(scene){
       scene.classList.toggle("is-free", mode === "free");
       scene.classList.toggle("student-view", !!seatStudentView);
+      if(mode !== "free") scene.style.height = "";
     }
     if(mode === "free" && seatStudentView) seatFreeScale();
     bindSeatDrag();
@@ -17106,6 +17107,12 @@ body.app-locked{overflow:hidden}
     free.style.transformOrigin = "top left";
     free.style.marginLeft = (w > 660 ? Math.round((w - 640 * sc) / 2) : 0) + "px";
     free.dataset.scale = sc;
+    /* v2.12.0 — 좁은 화면에서도 빈 바닥이 남지 않게 판 높이에 맞춰 장면 높이를 줄여요 */
+    var scene = plan.closest ? plan.closest(".seat-scene") : null;
+    if(scene){
+      var topOff = seatStudentView ? 20 : 104, botOff = seatStudentView ? 110 : 28;
+      scene.style.height = Math.round(420 * sc + topOff + botOff) + "px";
+    }
     return sc;
   }
   function seatStats(S){
