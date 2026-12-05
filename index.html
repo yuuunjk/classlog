@@ -3998,6 +3998,12 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .bud-card{border:1px solid #F0E2BE;border-radius:16px;background:#FFFCF1;padding:11px 13px;min-width:0}
 .bud-card.add{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;background:#FFFDF7;color:#8A6A15;font-weight:700;font-size:13px;cursor:pointer}
 .bud-card.add:hover{background:#FFF6DC;border-color:#EBCB63}
+/* v3.2.0 r8 — 항목 카드를 누르면 그 항목 지출만 (누른 카드는 테두리·바탕으로 표시) */
+.bud-card[data-cat]{cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s}
+.bud-card[data-cat]:hover{background:#FFF7DE;border-color:#EBCB63}
+.bud-card[data-cat].on{background:#FFF4D2;border-color:#D9A21C;box-shadow:0 0 0 2px rgba(224,166,42,.42)}
+.bud-card[data-cat].on .bud-ctop b{color:#6B4A00}
+.bud-pct .bud-on{color:#8A6A15}
 .bud-ctop{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .bud-ctop b{font-size:13.5px;font-weight:800;color:#4A3818;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bud-ctop .bud-edit{margin-left:auto;border:0;background:transparent;color:#9A8A66;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px;border-radius:6px;white-space:nowrap}
@@ -4101,10 +4107,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 #dayModal .mfoot{justify-content:flex-start}
 #dayModal .mfoot .btn-danger{margin-right:auto}
 
-/* ---------- ⑨ 예산 항목 필터 · ⑬ 412 제목 줄바꿈 ---------- */
-.bud-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-.bud-filter .bf-lb{font-size:11.5px;font-weight:800;color:#8A7A60;margin-right:2px;white-space:nowrap}
-.bud-filter .fchip{height:27px}
+/* ---------- ⑨ 예산 항목 카드를 눌러 모아 보기 · ⑬ 412 제목 줄바꿈 ---------- */
 #budHeadNote .bn2{display:inline}
 #budHeadNote .bn2::before{content:" · "}
 @media (max-width:560px){
@@ -5941,10 +5944,10 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
         <div class="card-head">
           <div class="card-title"><span class="ic">💰</span>예산 <span class="muted" id="budHeadNote">항목별 배정 · 지출</span></div>
           <div class="head-right">
+            <button class="btn-mini ghost" id="budClear" type="button" hidden>✕ 전체 보기</button>
             <button class="btn-mini ghost" id="budCsv" type="button">📥 CSV 내려받기</button>
           </div>
         </div>
-        <div class="bud-filter" id="budFilter" role="group" aria-label="예산 항목별 보기"></div>
         <div class="bud-summary" id="budCats"></div>
         <div class="bud-form" id="budForm">
           <label><span>날짜</span><input id="budDate" type="date" aria-label="지출 날짜"></label>
@@ -13207,14 +13210,15 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       totalAlloc += alloc; totalSpent += spent;
       var p = alloc > 0 ? Math.max(0, Math.round(spent / alloc * 100)) : (spent > 0 ? 100 : 0);
       var editing = budEditCat === c.id;
-      return '<div class="bud-card" data-cat="' + esc(c.id) + '">' +
+      return '<div class="bud-card' + (budFilter === c.id ? " on" : "") + '" data-cat="' + esc(c.id) + '"' +
+        ' title="' + (budFilter === c.id ? "한 번 더 누르면 전체 지출을 봐요" : "누르면 이 항목 지출만 모아 봐요") + '">' +
         '<div class="bud-ctop"><b>' + esc(c.name) + '</b>' +
           (editing ? '' : '<button class="bud-edit" data-budcedit="' + esc(c.id) + '" type="button">✎ 수정</button>' +
             '<button class="bud-cdel" data-budcdel="' + esc(c.id) + '" type="button" title="항목 삭제" aria-label="' + esc(c.name) + ' 항목 삭제">✕</button>') + '</div>' +
         '<div class="bud-left' + (left < 0 ? " neg" : "") + '">' + won(left) + '<small>원 남음</small></div>' +
         '<div class="bud-eq">배정 <b>' + won(alloc) + '</b> − 지출 <b>' + won(spent) + '</b></div>' +
         '<div class="bud-bar"><i class="' + (p > 100 ? "full" : "") + '" style="width:' + Math.min(100, p) + '%"></i></div>' +
-        '<div class="bud-pct">집행 ' + p + '%</div>' +
+        '<div class="bud-pct">집행 ' + p + '%' + (budFilter === c.id ? ' · <span class="bud-on">보는 중</span>' : '') + '</div>' +
         (editing
           ? '<div class="bud-cform"><input type="text" data-budcname value="' + esc(c.name) + '" placeholder="항목 이름" aria-label="항목 이름">' +
               '<input type="text" inputmode="numeric" data-budcamt value="' + (Number(c.amount) || 0) + '" placeholder="배정액" aria-label="배정액">' +
@@ -13267,7 +13271,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
         (orphan.length ? ' · 지운 항목 <b>' + orphan.length + '건 ' + won(orphanSum) + '원</b>' : '') +
         (budFilter !== "all" ? ' · <b>' + esc(budCatName(budFilter)) + '</b>만 보는 중' : '');
     }
-    if(typeof renderBudFilter === "function") renderBudFilter();
+    if($("#budClear")) $("#budClear").hidden = (budFilter === "all");
   }
   function budNum(sel){
     var el = $(sel);
@@ -22495,20 +22499,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     toast("🏫 " + DSM_QLABEL[q] + " 방과후 과목을 저장했어요");
   }
 
-  /* ---------------- ⑨ 예산 항목별 모아보기 ---------------- */
+  /* ---------------- ⑨ 예산 — 항목 카드를 눌러 그 항목 지출만 모아 보기 ---------------- */
   var budFilter = "all";
-  function renderBudFilter(){
-    var host = $("#budFilter");
-    if(!host) return;
-    var B = budget();
-    var all = B.items.length;
-    host.innerHTML = '<span class="bf-lb">항목별 보기</span>' +
-      '<button class="fchip' + (budFilter === "all" ? " on" : "") + '" type="button" data-bf="all">전체 <b>' + all + '</b></button>' +
-      B.cats.map(function(c){
-        var n = B.items.filter(function(it){ return it.cat === c.id; }).length;
-        return '<button class="fchip' + (budFilter === c.id ? " on" : "") + '" type="button" data-bf="' + esc(c.id) + '">' + esc(c.name) + ' <b>' + n + '</b></button>';
-      }).join("");
-  }
 
   /* ---------------- ⑩ 잠금 화면 — 아직 비번·패턴이 없을 때 ---------------- */
   function appLockSetupNote(){
@@ -22854,7 +22846,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       $$("#stDismissalSeg button").forEach(function(b){ b.classList.toggle("on", (b.dataset.val === "1") === !!D.on); });
     }
     if($("#stDismissalQ")) $("#stDismissalQ").value = D.q;
-    renderBudFilter();
     renderSeating();
     appLockSetupNote();
 
@@ -22952,20 +22943,21 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       if(e.target === this) closeDayModal();
     });
 
-    /* 예산 필터 */
-    if($("#budFilter")) $("#budFilter").addEventListener("click", function(e){
-      var b = e.target.closest("[data-bf]");
-      if(!b) return;
-      budFilter = b.dataset.bf;
-      renderBudget();
-    });
+    /* 예산 — 항목 카드를 누르면 그 항목 지출만 · 같은 카드를 다시 누르거나 ✕ 전체 보기면 전체 */
     if($("#budCats")) $("#budCats").addEventListener("click", function(e){
       if(e.target.closest("button,input,select,textarea,label")) return;
       var card = e.target.closest(".bud-card[data-cat]");
       if(!card) return;
-      budFilter = (budFilter === card.dataset.cat) ? "all" : card.dataset.cat;
+      var on = (budFilter !== card.dataset.cat);
+      budFilter = on ? card.dataset.cat : "all";
       renderBudget();
-      toast("💰 " + budCatName(card.dataset.cat) + " 지출만 모아 봐요");
+      toast(on ? "💰 " + budCatName(card.dataset.cat) + " 지출만 모아 봐요" : "💰 전체 지출을 모아 봐요");
+    });
+    if($("#budClear")) $("#budClear").addEventListener("click", function(){
+      if(budFilter === "all") return;
+      budFilter = "all";
+      renderBudget();
+      toast("💰 전체 지출을 모아 봐요");
     });
 
     /* 하교 관리 설정 */
