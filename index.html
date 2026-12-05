@@ -4432,14 +4432,9 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-fresh-pop b{font-weight:800;color:#7A5A08}
 .seat-fresh-pop .sf-tip{color:var(--ink-4);font-weight:600}
 .seat-row .seat-desk{position:relative}
-.seat-status{display:flex;align-items:center;gap:18px;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--ink-3);flex-wrap:wrap}
-.seat-status b{color:#7A5A08;font-weight:800}
-/* v3.2.0 r4 — 📌 0 · 🚫 0 이 붙어 답답해 보이지 않게: 두 배지 사이를 넉넉히 띄우고 이모지와 숫자도 살짝 */
-.seat-status .seat-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;line-height:1}
-/* 1368×855 가로에서 자리배치 탭도 한 화면에 — 아래 상태 줄까지 5px 넘치던 것을 맞춤 */
+/* 1368×855 가로에서 자리배치 탭도 한 화면에 */
 @media (min-width:1081px){
   #view-info .seat-card .card-head{margin-bottom:5px}
-  #view-info .seat-status{margin-top:2px}
   #view-info .seat-card{padding-bottom:2px}
 }
 .seat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
@@ -4482,10 +4477,6 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   box-shadow:0 1px 2px rgba(160,120,40,.06);cursor:pointer;user-select:none;touch-action:none}
 .namecard:hover{background:#FFF9E8;border-color:#E2C377}
 .namecard.picked{background:#FFF6D9;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.16)}
-.seat-tray .tray-foot{margin-top:10px;padding-top:9px;border-top:1px dashed #F0E4C5;display:flex;align-items:center;gap:18px;
-  font-size:11.5px;font-weight:800;color:#8A7650;letter-spacing:-.02em}
-.seat-tray .tray-foot b{color:#8A6004;font-weight:800}
-.seat-tray .tray-foot > span{display:inline-flex;align-items:center;gap:5px;line-height:1}
 .eb-btn[hidden]{display:none}
 .eb-btn.nameclear{background:#FFFCFA;border-color:#F0D8D1;color:#A2605A}
 .eb-btn.nameclear:hover{background:#FFF6F3;border-color:#E9C4BA}
@@ -4501,7 +4492,6 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   .seat-tray .tray-head{margin-bottom:7px}
   .seat-tray .tray-t{font-size:12.5px}
   .seat-tray .tray-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:118px}
-  .seat-tray .tray-foot{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap;margin-top:7px;padding-top:6px;font-size:10.5px}
 }
 /* 선택 도구 막대의 오른쪽 안내 문구는 좁은 화면에서 숨겨 가로 넘침을 막습니다 */
 @media (max-width:1100px){
@@ -4514,7 +4504,6 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   .seat-tray .tray-t{font-size:12px}
   .seat-tray .tray-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:150px}
   .namecard{height:32px;font-size:12.5px;border-radius:9px}
-  .seat-tray .tray-foot{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;margin-top:7px;padding-top:5px;font-size:10.5px}
   /* 도구 줄은 옆으로 넘기는 한 줄로 — 교실·이름 카드가 화면 안에 들어오게 */
   .seat-card .seat-ctl .seg{width:100%;order:1}
   .seat-card .seat-ctl .seg button{flex:1 1 0;justify-content:center}
@@ -6099,10 +6088,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
               <span class="tray-n">미배치 <b id="seatTrayN">0</b>명</span>
             </div>
             <div class="tray-grid" id="seatTrayGrid"></div>
-            <div class="tray-foot" id="seatTrayFoot"></div>
           </aside>
         </div>
-        <div class="seat-status" id="seatStatus"></div>
       </section>
     </div>
   </section>
@@ -19766,7 +19753,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     }
     if(!desks.length){
       host.innerHTML = '<div class="ssm-empty">학생 명단이 비어 있어요.<br>학생기초자료에 학생을 먼저 넣어 주세요.</div>';
-      renderSeatStatus(S);
       renderSeatTray(S, desks, mode);
       return;
     }
@@ -19785,7 +19771,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     seatFillStudio();
     updateSeatFlow();
     bindSeatDrag();
-    renderSeatStatus(S);
     renderSeatTray(S, desks, mode);
     if($("#seatSavesN")) $("#seatSavesN").textContent = String(seatSaves().length);
   }
@@ -20127,14 +20112,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     var pastN = Object.keys(S.past).length + Object.keys(S.pastG).length;
     if(last && Array.isArray(last.pairs)) pastN = Math.max(0, pastN - last.pairs.length);    return {fresh:fresh, total:total, pastN:pastN};
   }
-  function renderSeatStatus(S){
-    var host = $("#seatStatus");
-    if(!host) return;
-    /* v3.2.0 r3 — 긴 설명 없이 이모지+숫자만 (아이들이 함께 봐도 오해 없게) */
-    host.innerHTML =
-      '<span class="seat-badge" title="늘 같은 자리에 앉는 학생 ' + S.fixed.length + '명">📌 <b>' + S.fixed.length + '</b></span>' +
-      '<span class="seat-badge" title="같이 앉지 않을 조합 ' + S.avoid.length + '세트">🚫 <b>' + S.avoid.length + '</b></span>';
-  }
   function seatSnapshot(){
     seatEnsurePending();
     seatSelClear();
@@ -20324,12 +20301,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
           esc(st.name) + '</button>';
       }).join("") : '<div class="tray-none">모두 자리에 앉았어요 🎉<br>🧹 이름 비우기로 다시 배치할 수 있어요</div>';
       grid.classList.toggle("is-long", left.length > 12);
-    }
-    if($("#seatTrayFoot")){
-      /* v3.2.0 r3 — 설명 없이 이모지+숫자만 */
-      $("#seatTrayFoot").innerHTML =
-        '<span title="늘 같은 자리에 앉는 학생 ' + S.fixed.length + '명">📌 <b>' + S.fixed.length + '</b></span>' +
-        '<span title="같이 앉지 않을 조합 ' + S.avoid.length + '세트">🚫 <b>' + S.avoid.length + '</b></span>';
     }
   }
   /* ＋ 책상 놓기 — 이제는 이름 없이 빈 책상만 놓습니다 */
