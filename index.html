@@ -9,6 +9,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="학급일지">
+<script>
+/* v3.2.0 — 밤 모드로 저장해 둔 기기는 첫 그림부터 어둡게 그립니다.
+   (예전에는 CSS·본문이 먼저 밝게 그려진 뒤 테마가 붙어 새로고침마다 흰 화면이 번쩍였어요) */
+(function(){
+  try{
+    var raw = localStorage.getItem("classlog.v2");
+    if(!raw) return;
+    var db = JSON.parse(raw) || {};
+    if(!db.settings || !db.settings.nightMode) return;
+    var h = document.documentElement;
+    h.setAttribute("data-theme", "night");
+    h.style.backgroundColor = "#17191E";
+    h.style.colorScheme = "dark";
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if(mc) mc.setAttribute("content", "#17191E");
+  }catch(e){}
+})();
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=312">
@@ -16,6 +34,8 @@
 <title>우리 반 학급일지</title>
 <style>
 
+html[data-theme="night"]{background:#17191E}
+html{background:#FFFCF3}
 @font-face{
   font-family:"Pretendard";
   src:url("assets/PretendardVariable.woff2") format("woff2-variations");
@@ -3677,20 +3697,6 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 /* =====================================================================
    v3.1.0 r11 — 🔍 통합 검색 · 🎓 D-day
    ===================================================================== */
-/* --- D-day 줄 --- */
-.dday-strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 10px}
-.dday-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#FFFDF7;
-  border-radius:999px;padding:6px 12px 6px 10px;font-family:inherit;cursor:pointer;max-width:100%;
-  box-shadow:0 1px 0 #FFFFFF inset;transition:background .12s,border-color .12s}
-.dday-chip:hover{background:#FFF7E0;border-color:#EBDCB0}
-.dday-chip .dd-n{font-size:12.5px;font-weight:800;color:#B4762A;letter-spacing:-.02em;flex:0 0 auto}
-.dday-chip .dd-n.pin{color:#8C5CC4}
-.dday-chip .dd-t{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dday-chip .dd-d{font-size:11px;font-weight:600;color:var(--ink-3);flex:0 0 auto}
-.dday-chip.on{background:#FFF4D6;border-color:#E7C97A}
-.dday-add{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--line);background:transparent;
-  border-radius:999px;padding:6px 11px;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-3);cursor:pointer}
-.dday-add:hover{color:var(--amber-deep);border-color:var(--amber)}
 /* --- D-day 관리 --- */
 .dday-form{display:grid;grid-template-columns:minmax(0,1fr) 138px auto;gap:7px;align-items:center;margin-bottom:10px}
 .dday-form .dd-pin{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap;grid-column:1/-1}
@@ -4656,7 +4662,7 @@ table.attb-table{width:100%;border-collapse:collapse;table-layout:fixed}
 /* ---------- ⑨ 자리배치 버튼 ·  잠금 상태 ---------- */
 body.app-locked{overflow:hidden}
 /* ---------- ⑧ 자리배치 학생용 시점 (칠판이 아래 · 선생님 오른쪽) ---------- */
-.seat-scene.student-view .seat-plan{overflow:auto}
+.seat-scene.teacher-view .seat-plan{overflow:auto}
 .seat-free .seat-desk{width:82px;height:38px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .seat-free .seat-gbox{position:absolute;border:1.5px dashed var(--gc,#DDB45F);border-radius:12px;background:var(--gt,rgba(251,244,220,.45));pointer-events:none}
 .seat-free .seat-gbox .gtag{position:absolute;left:6px;top:-8px;display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 6px;border-radius:999px;
@@ -4670,22 +4676,22 @@ body.app-locked{overflow:hidden}
 .seat-free .seat-gtag span{opacity:.65;font-weight:700}
 .seat-free .seat-desk[style*="--gc"]{border-color:var(--gc)}
 .seat-free .seat-desk::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:2.5px;border-radius:2px;background:var(--gc,transparent);opacity:.55}
-.seat-scene.student-view .seat-board{top:auto;bottom:10px}
-.seat-scene.student-view .seat-teacher{left:auto;right:18px;top:auto;bottom:16px}
-.seat-scene.student-view.is-free{height:560px}
-@media (max-width:760px){ .seat-scene.student-view.is-free{height:540px} }
-.seat-scene.student-view .seat-clock{right:auto;left:26px;top:auto;bottom:20px}
-.seat-scene.student-view .wall{top:auto;bottom:0;height:96px;background:linear-gradient(0deg,#E9F7F0 0%,#E2F2E9 78%,#DCEFE4 100%)}
-.seat-scene.student-view .wall::after{top:0;bottom:auto}
-.seat-scene.student-view .floor{top:0;bottom:96px;background:
+.seat-scene.teacher-view .seat-board{top:auto;bottom:10px}
+.seat-scene.teacher-view .seat-teacher{left:auto;right:18px;top:auto;bottom:16px}
+.seat-scene.teacher-view.is-free{height:560px}
+@media (max-width:760px){ .seat-scene.teacher-view.is-free{height:540px} }
+.seat-scene.teacher-view .seat-clock{right:auto;left:26px;top:auto;bottom:20px}
+.seat-scene.teacher-view .wall{top:auto;bottom:0;height:96px;background:linear-gradient(0deg,#E9F7F0 0%,#E2F2E9 78%,#DCEFE4 100%)}
+.seat-scene.teacher-view .wall::after{top:0;bottom:auto}
+.seat-scene.teacher-view .floor{top:0;bottom:96px;background:
   repeating-linear-gradient(0deg, rgba(199,158,105,.20) 0 1px, transparent 1px 26px),
   repeating-linear-gradient(90deg, rgba(206,167,116,.13) 0 1px, transparent 1px 96px),
   linear-gradient(0deg,#F9E9CE 0%,#F4DCB8 100%)}
-.seat-scene.student-view .seat-plan{top:20px;bottom:110px}
-.seat-scene.student-view .seat-grid-wrap{flex-direction:column-reverse;justify-content:flex-end}
-.seat-scene.student-view .seat-grid-wrap > .seat-rows{flex-direction:column-reverse}
-.seat-scene.student-view .seat-rows{flex-direction:column-reverse}
-.seat-scene.student-view .seat-row{flex-direction:row-reverse}
+.seat-scene.teacher-view .seat-plan{top:20px;bottom:110px}
+.seat-scene.teacher-view .seat-grid-wrap{flex-direction:column-reverse;justify-content:flex-end}
+.seat-scene.teacher-view .seat-grid-wrap > .seat-rows{flex-direction:column-reverse}
+.seat-scene.teacher-view .seat-rows{flex-direction:column-reverse}
+.seat-scene.teacher-view .seat-row{flex-direction:row-reverse}
 
 /* v3.1.0 ① — 순서 표시 · 모양 단추 · 선으로 묶기 */
 .seat-flow{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap}
@@ -4840,6 +4846,266 @@ body.app-locked{overflow:hidden}
   .seat-editbar .studio-field input{width:28px}
 }
 
+/* =====================================================================
+   시안 — 헤더 오른쪽 🎓 D-day 배지 (관리 단추는 ⚙️ 설정 안으로)
+   · 헤더는 [학급일지 · 반 · 날짜] 왼쪽 / D-day 배지 오른쪽 두 덩이만
+   · 배지는 가까운 날짜 순 2~4개, 한 줄 알약 안에 얇은 세로줄로 나눕니다
+   ===================================================================== */
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:nowrap}
+.top-dday{display:flex;align-items:center;justify-content:flex-end;min-width:0;margin-left:auto}
+.top-dday:empty{display:none}
+.dday-group{display:inline-flex;align-items:center;gap:1px;max-width:100%;
+  padding:3px;background:#FFFDF6;border:1px solid #EFE3C6;border-radius:999px;
+  box-shadow:0 1px 2px rgba(186,146,58,.06), inset 0 1px 0 #FFFFFF}
+.dday-item{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 10px;
+  border:0;border-radius:999px;background:transparent;font-family:inherit;cursor:pointer;
+  min-width:0;transition:background .12s}
+.dday-item:hover{background:#FFF4D6}
+.dday-item:active{background:#FFEDBE}
+.dday-item .dd-ic{font-size:13px;line-height:1;flex:0 0 auto}
+.dday-item .dd-t{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.025em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
+.dday-item .dd-n{display:inline-flex;align-items:center;height:19px;padding:0 7px;flex:0 0 auto;
+  border:1px solid #F0DCA0;border-radius:999px;background:#FFF1C4;color:#8A6004;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dday-item:hover .dd-n{background:#FFE9A6;border-color:#E8CB78;color:#7A5309}
+.dday-sep{width:1px;height:15px;flex:0 0 auto;background:#EFE3C6;margin:0 1px}
+/* 설정 안 D-day 관리 줄이 위에 뜨도록 */
+#ddayModal{z-index:9300}
+/* 밤 모드 색은 NIGHT_EXTRA에서 정합니다(아래 스크립트) — 여기 쓴 색은 밤 변환에 함께 뒤집혀요 */
+/* 세로형(폰·세로 태블릿): 배지는 헤더 둘째 줄에 오른쪽 정렬 — 윗줄은 잠금·설정 단추 자리를 비워 둡니다 */
+@media (max-width:960px), (orientation:portrait){
+  .top{padding-right:0;flex-wrap:wrap;align-items:center;row-gap:7px}
+  .brand{padding-right:196px}
+  .top-dday{flex:1 1 100%;justify-content:flex-end;margin-left:0;min-width:0}
+  .dday-group{max-width:100%}
+}
+@media (max-width:520px){
+  .dday-item .dd-t{max-width:96px}
+}
+/* 좁은 화면에서는 배지 수를 줄여 한 줄에 단정하게 — 660 이하 3개, 500 이하 2개 */
+@media (max-width:660px){
+  .dday-item:nth-of-type(n+4){display:none}
+  .dday-sep:nth-of-type(n+3){display:none}
+}
+@media (max-width:500px){
+  .dday-item:nth-of-type(n+3){display:none}
+  .dday-sep:nth-of-type(n+2){display:none}
+}
+/* ============================================================
+   시안 v3 — 자리배치 「4단계 = 탭」
+   ① 제목 줄 : 🪑 자리배치 + [1 조건][2 모둠][3 배치][4 배치도] …… 📂 저장함 · 💾 저장
+   ② 도구 줄 : 고른 탭의 도구만 **한 줄** (3줄 → 1줄)
+   ③ 늘어난 세로 공간만큼 교실 판을 넓게
+   ============================================================ */
+
+/* ── ① 제목 줄 + 단계이자 탭 ───────────────────────────────── */
+.seat-top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 9px}
+.seat-top .card-title{flex:0 0 auto;white-space:nowrap}
+.seat-side{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.edit-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;
+  background:#FFF3D2;border:1px solid #E6C879;color:#7A5A08;font-size:11.5px;font-weight:800;white-space:nowrap}
+
+.seat-tabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:12px;flex:0 0 auto;
+  background:#F8F0D9;border:1px solid #EFE0BC}
+.stab{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid transparent;
+  border-radius:9px;background:transparent;color:#8C7A56;font-family:inherit;font-size:12.5px;font-weight:800;
+  letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:background .13s,border-color .13s,color .13s}
+.stab .tn{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#EFE2BE;
+  color:#9A8458;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.stab:hover{background:#FFFAEC;color:#6E5C38}
+.stab.on{background:#fff;border-color:#E3C87F;color:#4A3810;box-shadow:0 1px 3px rgba(160,120,40,.16)}
+.stab.on .tn{background:linear-gradient(180deg,#FCE6A0 0%,#F2D370 100%);color:#6E4E06;box-shadow:inset 0 1px 0 #FFF6D6}
+.stab:focus-visible{outline:2px solid #7FA9DA;outline-offset:1px}
+
+/* ── ② 도구 한 줄 ──────────────────────────────────────────── */
+.seat-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:36px;
+  margin:0 0 9px;padding:0 1px 9px;border-bottom:1px dashed #F2E6C9}
+.stab-pane{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.stab-pane[hidden]{display:none}
+.tb-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:9px;
+  border:1px solid transparent;background:transparent;color:#5B5347;font-family:inherit;font-size:12.5px;
+  font-weight:800;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:.13s}
+.tb-btn:hover{background:#FFF6DC;color:#7A5A08}
+.tb-btn b{font-variant-numeric:tabular-nums;color:#8A6004;font-weight:800}
+.tb-btn.nameclear{color:#A2605A}
+.tb-btn.nameclear:hover{background:#FFF4F0;color:#8E4A44}
+.tb-cap{font-size:10.5px;font-weight:800;color:#BFAD8A;letter-spacing:-.01em;padding:0 2px 0 4px;white-space:nowrap}
+.tb-rule{width:1px;height:18px;background:#EFE2C2;flex:0 0 auto;margin:0 3px}
+.tb-hint{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;
+  color:#B9A987;letter-spacing:-.02em;white-space:nowrap;padding:0 2px}
+.tb-hint b{color:#8A7650;font-weight:800}
+.tb-seg{display:inline-flex;align-items:center;height:30px;border:1px solid #EFE1BE;border-radius:9px;
+  background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(160,120,40,.06);flex:0 0 auto}
+.tb-seg > button{height:100%;padding:0 10px;border:0;border-left:1px solid #F6EBD2;background:transparent;
+  color:#5B5347;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.tb-seg > button:first-child{border-left:0}
+.tb-seg > button:hover{background:#FFF6DC;color:#7A5A08}
+.tb-seg > button.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);color:#4A3818;
+  box-shadow:inset 0 1px 0 #FFF6D6}
+.tb-seg.viewseg > button{padding:0 11px;font-size:12.5px}
+.tb-undo{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;
+  border:1px solid transparent;background:transparent;color:#AB9B7C;font-family:inherit;font-size:13px;
+  cursor:pointer;transition:.13s}
+.tb-undo:hover{background:#FFF6DC;color:#7A5A08;border-color:#EFE1BE}
+/* 같은 이름의 앱 부품을 한 줄 높이에 맞춤 */
+.seat-tools .studio-field{height:30px}
+.seat-tools .btn-generate{height:30px}
+.seat-tools .btn-generate .sub{font-size:10.5px;font-weight:700;opacity:.72}
+.seat-tools .gchips{gap:3px}
+.seat-tools .gchip{height:30px;padding:0 8px}
+.seat-tools .btn-shuffle{height:30px;padding:0 14px;font-size:12.5px}
+
+/* 책상을 고르면 — 도구 줄 자리에 선택 도구가 열려요 (교실 판은 안 밀림) */
+.seat-selbar{display:none;align-items:center;gap:5px;flex:1 1 auto;min-width:0;height:30px;min-height:30px;
+  margin:0;padding:0;border:0;background:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.seat-selbar::-webkit-scrollbar{display:none}
+.seat-selbar.on{display:flex}
+.seat-selbar > *{flex:0 0 auto}
+.seat-tools.has-sel .stab-pane{display:none}
+.seat-selbar .selbtn{height:30px}
+/* 선택 상태에서는 2 모둠의 ①~⑥ 칸이 숨어서, 묶기·풀기를 여기서 할 수 있게 남겨 둡니다 */
+.seat-selbar [data-selact="group"]{color:#3E6B37;border-color:#CBDDBF;background:#F7FBF3}
+.seat-selbar [data-selact="group"]:hover{background:#EDF7E6;border-color:#B4D2A4}
+.seat-selbar .sel-hint{margin-left:auto;font-size:11px;font-weight:600;color:#B2A281;white-space:nowrap;letter-spacing:-.02em}
+.seat-selbar .sel-hint b{color:#8A7650;font-weight:800}
+
+/* ── ③ 교실 판 — 늘어난 공간을 다 씀 ─────────────────────────── */
+@media (min-width:961px) and (orientation:landscape){
+  .seat-plan{top:100px}
+}
+
+/* ── 좁은·세로 화면 ────────────────────────────────────────── */
+@media (max-width:1180px){
+  .tb-hint{display:none}
+  .stab{padding:0 8px;font-size:12px}
+}
+@media (max-width:1100px),(orientation:portrait){
+  /* 좁은 화면 — 되돌리기 단추가 줄 끝에서 혼자 다음 줄로 떨어져서 숨깁니다
+     (실제 반영 시에는 선택 도구 줄 안으로 옮기는 게 좋아요) */
+  .seat-tools .tb-undo{display:none}
+  .seat-top{gap:8px}
+  .seat-tabs{order:2}
+  .seat-side{order:3}
+  .seat-tools{padding-bottom:8px}
+  .tb-btn{padding:0 8px;font-size:12px}
+  .tb-rule{margin:0 2px}
+  .seat-tools .btn-shuffle{margin-left:auto}
+}
+@media (max-width:900px){
+  /* 800 세로형 — 도구가 한 줄에 들어가도록 조금 조입니다 */
+  .seat-tools{gap:5px}
+  .stab-pane{gap:1px}
+  .tb-btn{padding:0 7px;font-size:11.5px;gap:4px}
+  .tb-seg > button{padding:0 8px;font-size:11.5px}
+  .seat-tools .gchip{padding:0 6px}
+  .tb-cap{padding:0 1px}
+  .tb-rule{margin:0 1px}
+  .seat-top .card-title{font-size:16px}
+  .stab{padding:0 8px;font-size:12px}
+  .stab .tn{width:15px;height:15px;font-size:9.5px}
+  .seat-saves-btn{height:32px;padding:0 10px}
+  .seat-side{gap:5px}
+}
+@media (max-width:720px){
+  .seat-tabs{order:3;width:100%;justify-content:space-between}
+  .stab{flex:1 1 0;justify-content:center}
+  .seat-side{order:2;margin-left:auto}
+}
+@media (max-width:560px){
+  .seat-top .card-title{font-size:15px}
+  .stab{font-size:11.5px;gap:3px;padding:0 5px}
+  .badge-soft{font-size:11.5px}
+}
+
+/* ── 🌙 밤 모드 — 앱이 main style 을 어둡게 바꿔 주므로, 그 위에 얹는 보정만 ── */
+html[data-theme="night"] .seat-tabs{background:#2B2E27;border-color:#41443A}
+html[data-theme="night"] .stab{color:#B7AC92}
+html[data-theme="night"] .stab .tn{background:#3A3D33;color:#A99C7E}
+html[data-theme="night"] .stab:hover{background:#33372E;color:#E4D7B6}
+html[data-theme="night"] .stab.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4;box-shadow:none}
+html[data-theme="night"] .stab.on .tn{background:linear-gradient(180deg,#5A4A22 0%,#463A1B 100%);color:#F0D9A2}
+html[data-theme="night"] .seat-tools{border-bottom-color:#33352C}
+html[data-theme="night"] .tb-btn{color:#C9BD9F}
+html[data-theme="night"] .tb-btn:hover{background:#33372E;color:#F0D9A2}
+html[data-theme="night"] .tb-btn b{color:#EBCE8B}
+html[data-theme="night"] .tb-cap{color:#7E7763}
+html[data-theme="night"] .tb-rule{background:#3A3B31}
+html[data-theme="night"] .tb-seg{background:#2B2E27;border-color:#41443A}
+html[data-theme="night"] .tb-seg > button{color:#C9BD9F;border-left-color:#3A3B31}
+html[data-theme="night"] .tb-seg > button.on{background:linear-gradient(180deg,#5A4A22 0%,#463A1B 100%);color:#F6E3B4}
+html[data-theme="night"] .tb-hint{color:#7E7763}
+html[data-theme="night"] .tb-hint b{color:#B7AC92}
+
+/* 가로형(1368×855) — 메뉴는 앱 원래 왼쪽 세로 레일 그대로 (건드리지 않음).
+   도구가 1줄로 줄어서 남는 세로 공간만큼 교실 판을 키웁니다. */
+@media (min-width:961px) and (orientation:landscape){
+  .seat-plan{max-width:852px}
+}
+
+/* 🕘 시계 9시 */
+.seat-clock::before{transform:translate(-50%,-100%) rotate(0deg)}      /* 분침 → 12 */
+.seat-clock::after{transform:translate(-50%,-100%) rotate(-90deg)}     /* 시침 → 9 */
+
+
+/* v3.2.0 — 4단계 탭 아래에서도 선택 도구 줄이 한 줄로 서게 */
+.seat-tools.has-sel .tb-undo{display:none}
+
+/* =====================================================================
+   v3.2.0 — 💬 상담: 여러 학생 동시 작성 · 📷 진술서 사진 첨부
+   ===================================================================== */
+.cn-who{flex:1 1 100%}
+.cn-fld>span b{color:#8A6004;font-weight:800}
+.cn-who-box{display:flex;flex-wrap:wrap;gap:4px;max-height:112px;overflow:auto;padding:6px;
+  border:1px solid #D9C7A0;border-radius:10px;background:#FFFDF6;scrollbar-width:thin}
+.cn-wchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:999px;
+  border:1px solid #EFE1BE;background:#FFFBEE;color:#5B5241;font-family:inherit;font-size:12.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.cn-wchip b{font-size:10.5px;font-weight:800;color:#B39A5E;font-variant-numeric:tabular-nums}
+.cn-wchip:hover{background:#FFF4D2;border-color:#E7C97A}
+.cn-wchip.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#5C4406;
+  box-shadow:0 1px 2px rgba(180,140,40,.16)}
+.cn-wchip.on b{color:#8A6004}
+.cn-wempty{font-size:12px;font-weight:700;color:#A2936F;padding:4px 6px}
+
+.cn-photo{margin-top:2px;border:1px dashed #EFE1BE;border-radius:11px;padding:8px 9px;background:#FFFCF1}
+.cn-photo-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cn-photo-t{font-size:12.5px;font-weight:800;color:#7A5A08}
+.cn-photo-n{font-size:11.5px;font-weight:800;color:#8A7650;background:#FFF3D2;border:1px solid #F0DCA0;border-radius:999px;padding:1px 8px}
+.cn-photo-head .btn-mini{margin-left:auto}
+.cn-photo-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.cn-photo-grid:empty{display:none}
+.cn-ph{position:relative;width:76px;height:76px;border-radius:9px;overflow:hidden;border:1px solid #EADDBB;
+  background:#fff;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(150,120,60,.12)}
+.cn-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cn-ph .ph-del{position:absolute;right:2px;top:2px;width:19px;height:19px;border-radius:50%;border:0;
+  background:rgba(40,30,10,.66);color:#fff;font-size:11px;line-height:1;cursor:pointer;padding:0}
+.cn-photo-note{margin:6px 0 0;font-size:11px;font-weight:600;color:#A2936F;line-height:1.45}
+.cn-photo-busy{font-size:11.5px;font-weight:700;color:#8A6004;margin-top:6px}
+
+.c-photos{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:7px 0 2px}
+.c-photos .c-ph{width:54px;height:54px;border-radius:8px;overflow:hidden;border:1px solid #EADDBB;
+  background:#fff;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(150,120,60,.12)}
+.c-photos .c-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.c-photos .c-ph-more{font-size:11.5px;font-weight:800;color:#8A7650}
+
+/* 사진 크게 보기 */
+.cn-pmodal{position:fixed;inset:0;z-index:9500;background:rgba(30,24,10,.74);display:flex;
+  align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.cn-pmodal[hidden]{display:none}
+.cn-pm-card{width:min(940px,100%);max-height:92vh;display:flex;flex-direction:column;
+  background:#221F19;border-radius:16px;overflow:hidden;box-shadow:0 26px 64px rgba(0,0,0,.52)}
+.cn-pm-head{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#F3EBD8;font-size:13px;font-weight:700}
+.cn-pm-head b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-pm-btns{margin-left:auto;display:inline-flex;gap:5px;flex:0 0 auto}
+.cn-pm-btns button{width:30px;height:30px;border-radius:9px;border:1px solid #4A4437;background:#2C2820;
+  color:#EDE3CC;font-family:inherit;font-size:14px;cursor:pointer}
+.cn-pm-btns button:hover{background:#393325}
+.cn-pm-body{flex:1 1 auto;overflow:auto;display:flex;align-items:center;justify-content:center;padding:0 10px 10px}
+.cn-pm-body img{max-width:100%;max-height:100%;display:block;border-radius:8px;cursor:zoom-in}
+.cn-pm-body img.zoom{max-width:none;max-height:none;width:auto;cursor:zoom-out}
+.cn-pm-foot{margin:0;padding:0 12px 12px;font-size:11.5px;font-weight:600;color:#B8AB8C;text-align:center}
+
 </style>
 </head>
 <body>
@@ -4855,6 +5121,8 @@ body.app-locked{overflow:hidden}
         <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
       </div>
     </div>
+    <!-- 시안 — 🎓 D-day 배지는 헤더 오른쪽에, 가까운 날짜 순 2~4개 (관리는 ⚙️ 설정 › D-day) -->
+    <div class="top-dday" id="ddayStrip" role="group" aria-label="D-day"></div>
   </header>
 
   <!-- v2.9.2 — 오른쪽 세로 메뉴: 화면 위·아래 끝까지 풀높이, 맨 위에 🔒 잠금 · ⚙️ 설정 -->
@@ -4887,8 +5155,6 @@ body.app-locked{overflow:hidden}
 
   <!-- ================= 1. 오늘 일지 ================= -->
   <section class="view active" id="view-today">
-    <!-- v3.1.0 r11 — 🎓 D-day: 다가오는 것 1~2개만 작게, 누르면 관리 팝업 -->
-    <div class="dday-strip" id="ddayStrip"></div>
     <!-- v2.8.1 — 오늘 급식 줄은 시간표 4·5교시 사이 ‘점심’ 줄로 옮겼습니다 -->
     <div class="today-grid">
       <div class="col-left">
@@ -5065,7 +5331,7 @@ body.app-locked{overflow:hidden}
       <div class="card-head">
         <div class="card-title"><span class="ic">📅</span>주간 일지 요약 <span class="muted" id="weekRange">11월 23일 ~ 11월 27일</span></div>
         <div class="head-right">
-          <span class="hd-chip">오늘 일지가 자동으로 모임</span>
+          <button class="btn-mini ghost" id="weekAutoBtn" type="button" title="드라이브의 주간학습안내(.hwpx)에서 이번 주 시간표를 채워요">📥 주간학습안내 시간표 자동 채우기</button>
           <div class="week-nav2">
             <button class="wnav" id="weekPrev" type="button" aria-label="이전 주">‹</button>
             <b id="weekLabel">11월 4주</b>
@@ -5316,7 +5582,11 @@ body.app-locked{overflow:hidden}
         <div class="cn-stu-banner" id="counselStuBanner" hidden></div>
         <div class="c-form cn-form" id="counselForm" hidden>
           <div class="row">
-            <label class="cn-fld"><span>학생</span><select id="cNo" aria-label="학생"></select></label>
+            <div class="cn-fld cn-who">
+              <span>상담한 학생 <b id="cWhoN">0명</b><small id="cWhoHint" style="font-weight:600;color:#A2936F">여러 명을 한 번에 골라도 돼요</small></span>
+              <div class="cn-who-box" id="cWhoBox" role="group" aria-label="상담한 학생 고르기"></div>
+              <select id="cNo" aria-label="학생" hidden tabindex="-1"></select>
+            </div>
             <label class="cn-fld"><span>대상</span><select id="cTarget" aria-label="상담 대상">
               <option value="student">🧒 학생</option>
               <option value="parent">👨‍👩‍👧 학부모</option>
@@ -5336,6 +5606,17 @@ body.app-locked{overflow:hidden}
             <label class="cn-fld"><span>날짜</span><input id="cDate" type="date" aria-label="날짜"></label>
           </div>
           <textarea id="cBody" placeholder="나눈 이야기와 다음에 할 일을 적어 주세요" aria-label="상담 내용"></textarea>
+          <div class="cn-photo">
+            <div class="cn-photo-head">
+              <span class="cn-photo-t">📷 진술서 · 사진</span>
+              <span class="cn-photo-n" id="cPhotoN">0장</span>
+              <span class="cn-photo-busy" id="cPhotoBusy"></span>
+              <button class="btn-mini ghost" id="cPhotoAdd" type="button" title="진술서·현장 사진을 붙여요">📎 사진 첨부</button>
+              <input type="file" id="cPhotoFile" accept="image/*" multiple hidden>
+            </div>
+            <div class="cn-photo-grid" id="cPhotoGrid"></div>
+            <p class="cn-photo-note">사진은 이 기기에 <b>줄여서(압축)</b> 저장하고, 백업 JSON·드라이브 동기화에도 함께 담겨요 · 글자로 바꾸지 않습니다</p>
+          </div>
           <div class="acts">
             <label class="cn-check"><input type="checkbox" id="cFollow"><span>📌 후속 확인 필요</span></label>
             <span class="cn-form-btns">
@@ -5613,61 +5894,69 @@ body.app-locked{overflow:hidden}
     <!-- 🪑 자리배치 — 짝꿍형 · 모둠형 · 자유배치 -->
     <div class="wt-pane" data-wtpane="seat">
       <section class="card seat-card">
-        <div class="card-head">
-          <div class="card-title"><span class="ic">🪑</span>자리배치 <span class="muted" id="seatNote">격자에 맞춰 끌고, 여러 책상을 한 번에</span></div>
-          <div class="head-right">
-            <span class="badge-soft" id="seatCycleChip">이전 짝 기록 0회</span>
+        <!-- ── 제목 + 단계이자 탭 4개 + 📂 저장함 · 💾 저장 ───────────────── -->
+        <div class="seat-top">
+          <div class="card-title"><span class="ic">🪑</span>자리배치</div>
+          <div class="seat-tabs" id="seatTabs" role="tablist" aria-label="자리배치 단계">
+            <button class="stab on" data-stab="1" type="button" role="tab" aria-selected="true"
+                    title="1 조건 — 고정 · 짝 피하기 · 모둠 피하기 · 이전 짝 기록 · 현재 자리 · 이름 비우기"><span class="tn">1</span><span class="tt">조건</span></button>
+            <button class="stab" data-stab="2" type="button" role="tab" aria-selected="false"
+                    title="2 모둠 — 기본틀 · 책상 · 격자 · 모둠 묶기 · 풀기 · 번호"><span class="tn">2</span><span class="tt">모둠</span></button>
+            <button class="stab" data-stab="3" type="button" role="tab" aria-selected="false"
+                    title="3 배치 — 인원·분단·짝꿍 배치 · 🎲 새 자리 추천"><span class="tn">3</span><span class="tt">배치</span></button>
+            <button class="stab" data-stab="4" type="button" role="tab" aria-selected="false"
+                    title="4 배치도 — 교사용·학생용 시점 · HTML 내보내기"><span class="tn">4</span><span class="tt">배치도</span></button>
+          </div>
+          <div class="seat-side">
+            <span class="badge-soft" id="seatCycleChip">이전 짝 0쌍</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
-          </div>
-        </div>
-        <div class="seat-ctl">
-          <!-- v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로: 빈 책상 → 선으로 묶기 → 이름 카드/추천 -->
-          <div class="seat-flow" aria-label="자리배치 순서">
-            <span class="sf-step sf1 on">① 빈 책상</span><span class="sf-ar">→</span>
-            <span class="sf-step sf2">② 골라서 모둠</span><span class="sf-ar">→</span>
-            <span class="sf-step sf3">③ 이름 카드 · 🎲</span>
-          </div>
-          <span class="ctl-sep"></span>
-          <div class="ctl-tools">
-            <button class="btn-mini" id="seatFixedBtn" type="button">📌 고정석 <b id="seatFixedN">0</b></button>
-            <button class="btn-mini" id="seatAvoidBtn" type="button">🚫 피할 조합 <b id="seatAvoidN">0세트</b></button>
-            <button class="seat-view-chip" id="seatWhoBtn" type="button" title="교사용은 선생님·칠판 기준, 학생용은 칠판이 아래로 바뀌어 학생이 자기 자리를 찾기 쉬워요">👩‍🏫 교사용 시점</button>
-            <button class="btn-mini" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그대로 html 파일로 내려받아요">⬇️ HTML로 내보내기</button>
-            <button class="btn-mini" id="seatImportBtn" type="button">📥 이전 짝 기록</button>
-          </div>
-          <div class="ctl-right">
-            <button class="btn-mini seat-saves-btn" id="seatTplBtn" type="button" title="책상 위치·모둠만 담은 기본 틀을 저장하거나 깔아요 (이름·짝 기록은 그대로)">📐 기본 틀</button>
-            <button class="btn-mini seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
-            <button class="btn-seat-current" id="seatCurrentBtn" type="button" title="가장 최근에 만들거나 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
-            <button class="btn-shuffle" id="seatShuffle" type="button" title="자유배치는 빈 책상만 채우고, 이미 앉힌 학생과 📌 고정석은 그대로 둡니다">🎲 새 자리 추천</button>
+            <button class="seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
+            <button id="seatWhoBtn" type="button" hidden aria-hidden="true" tabindex="-1"></button>
           </div>
         </div>
-        <div class="seat-editbar" id="seatEditbar">
-          <span class="ebgrp">
-            <button class="eb-btn" data-sact="adddesk" type="button">＋ 책상 놓기</button>
-            <span class="eb-mini">
-              <button class="eb-btn sm" data-sact="shape-row" type="button" title="빈 책상을 한 줄(일렬)로 놓아요">일렬</button>
-              <button class="eb-btn sm" data-sact="shape-pair" type="button" title="빈 책상을 짝꿍 모양으로 놓아요">짝꿍</button>
-              <button class="eb-btn sm" data-sact="shape-group" type="button" title="빈 책상을 모둠 모양으로 놓아요">모둠</button>
-            </span>
-            <button class="eb-btn" data-sact="deldest" type="button">🗑️ 책상 빼기</button>
-            <button class="eb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다 (모둠·번호·위치는 그대로)">🧹 이름 비우기</button>
-          </span>
-          <span class="ebgrp">
-          <span class="eb-label">🧩 모둠</span>
-          <div class="gchips" id="seatGroupChips">
-            <button class="gchip" data-sg="1" type="button"><span style="color:#4F9463">①</span></button>
-            <button class="gchip" data-sg="2" type="button"><span style="color:#3F72AC">②</span></button>
-            <button class="gchip" data-sg="3" type="button"><span style="color:#C08A22">③</span></button>
-            <button class="gchip" data-sg="4" type="button"><span style="color:#866BC0">④</span></button>
-            <button class="gchip" data-sg="5" type="button"><span style="color:#3F948C">⑤</span></button>
-            <button class="gchip" data-sg="6" type="button"><span style="color:#C4736B">⑥</span></button>
+
+        <!-- ── 고른 탭의 도구 — 한 줄만 ──────────────────────────────────── -->
+        <div class="seat-tools" id="seatEditbar">
+          <div class="stab-pane" data-pane="1">
+            <button class="tb-btn" id="seatFixedBtn" type="button" title="늘 같은 자리에 앉는 학생">📌 고정 <b id="seatFixedN">0</b></button>
+            <button class="tb-btn" id="seatAvoidBtn" type="button" title="같은 짝이 되지 않을 조합">🚫 짝 피하기 <b id="seatAvoidN">0세트</b></button>
+            <button class="tb-btn" id="seatAvoidGBtn" type="button" title="같은 모둠이 되지 않을 조합">🚫 모둠 피하기 <b id="seatAvoidGN">0세트</b></button>
+            <span class="tb-rule" aria-hidden="true"></span>
+            <button class="tb-btn" id="seatImportBtn" type="button" title="지난 짝 기록을 JSON 으로 불러와요">📜 이전 짝 기록</button>
+            <button class="tb-btn" id="seatCurrentBtn" type="button" title="가장 최근에 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
+            <button class="tb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다">🧹 이름 비우기</button>
+            <span class="tb-hint">고정석·피하기는 <b>새 자리 추천</b>에 반영돼요</span>
           </div>
-          <button class="eb-btn" data-sact="number" type="button">🔢 모둠 번호</button>
-          </span>
-          <span class="ebgrp boxed">
-            <span class="studio-tag">⚡ 기본 배치</span>
+
+          <div class="stab-pane" data-pane="2" hidden>
+            <button class="tb-btn" id="seatTplBtn" type="button" title="책상 위치·모둠만 담은 기본 틀 — 깔기 / 기본 틀로 저장">📐 기본틀</button>
+            <span class="tb-rule" aria-hidden="true"></span>
+            <button class="tb-btn" data-sact="adddesk" type="button" title="빈 책상 하나를 놓아요">＋ 책상</button>
+            <button class="tb-btn" data-sact="deldest" type="button" title="고른 책상을 빼요">－ 책상</button>
+            <span class="tb-rule" aria-hidden="true"></span>
+            <span class="tb-cap">격자</span>
+            <span class="tb-seg" id="seatSnapSeg" role="group" aria-label="격자 스냅">
+              <button data-snap="off" type="button" title="격자에 맞추지 않고 자유롭게">끄기</button>
+              <button data-snap="half" type="button" title="반 칸에 맞춤">반 칸</button>
+              <button data-snap="full" class="on" type="button" title="한 칸에 맞춤">한 칸</button>
+            </span>
+            <span class="tb-rule" aria-hidden="true"></span>
+            <span class="tb-cap">모둠 묶기</span>
+            <div class="gchips" id="seatGroupChips">
+              <button class="gchip" data-sg="1" type="button" title="1모둠으로 묶기"><span style="color:#4F9463">①</span></button>
+              <button class="gchip" data-sg="2" type="button" title="2모둠으로 묶기"><span style="color:#3F72AC">②</span></button>
+              <button class="gchip" data-sg="3" type="button" title="3모둠으로 묶기"><span style="color:#C08A22">③</span></button>
+              <button class="gchip" data-sg="4" type="button" title="4모둠으로 묶기"><span style="color:#866BC0">④</span></button>
+              <button class="gchip" data-sg="5" type="button" title="5모둠으로 묶기"><span style="color:#3F948C">⑤</span></button>
+              <button class="gchip" data-sg="6" type="button" title="6모둠으로 묶기"><span style="color:#C4736B">⑥</span></button>
+            </div>
+            <button class="tb-btn" data-selact="ungroup" type="button" title="고른 책상을 모둠에서 풀어요">✂️ 풀기</button>
+            <button class="tb-btn" data-sact="number" type="button" title="모둠 안에서 1번부터 번호를 매겨요">🔢 번호</button>
+          </div>
+
+          <div class="stab-pane" data-pane="3" hidden>
+            <span class="tb-cap">기본 배치</span>
             <span class="studio-field">
               <input id="seatStuN" type="text" inputmode="numeric" value="27" aria-label="학생 수">
               <button class="studio-step" data-sstep="stu:-1" type="button" aria-label="한 명 줄이기">−</button>
@@ -5680,29 +5969,37 @@ body.app-locked{overflow:hidden}
               <button class="studio-step" data-sstep="bun:1" type="button" aria-label="분단 하나 늘리기">＋</button>
               <span>분단</span>
             </span>
-            <button class="btn-generate" id="seatGenBtn" type="button" title="N명을 N분단 짝꿍 자리로 한 번에 깔아요 (↩️ 되돌리기 가능)">짝꿍 배치 깔기</button>
-            <button class="btn-generate alt" id="seat232Btn" type="button" title="2자리 · 3자리 · 2자리 — 3분단으로 한 줄에 7명씩 깔아요 (↩️ 되돌리기 가능)">2-3-2 (3분단)</button>
-          </span>
-          <span class="ebgrp">
-            <span class="snap-seg" id="seatSnapSeg" role="group" aria-label="격자 스냅">
-              <span class="snap-lb">📐 격자 스냅</span>
-              <button data-snap="off" type="button">끄기</button>
-              <button data-snap="half" type="button">반 칸</button>
-              <button data-snap="full" class="on" type="button">한 칸</button>
+            <button class="btn-generate" id="seatGenBtn" type="button" title="N명을 N분단 짝꿍 자리로 한 번에 깔아요">짝꿍 배치 깔기</button>
+            <button class="btn-generate alt" id="seat232Btn" type="button" title="2자리 · 3자리 · 2자리 — 3분단으로 한 줄에 7명씩">2-3-2 <span class="sub">3분단</span></button>
+            <span class="tb-hint">빈 책상만 채우고, 앉힌 학생과 고정석은 그대로 둬요</span>
+            <button class="btn-shuffle" id="seatShuffle" type="button" title="빈 책상만 채우고, 앉힌 학생과 📌 고정석은 그대로 둡니다">🎲 새 자리 추천</button>
+          </div>
+
+          <div class="stab-pane" data-pane="4" hidden>
+            <span class="tb-cap">보는 시점</span>
+            <span class="tb-seg viewseg" id="seatViewSeg" role="group" aria-label="보는 시점">
+              <button data-view="student" class="on" type="button" title="칠판이 위 — 학생이 자기 자리를 찾기 쉬운 시점">🧑‍🎓 학생용</button>
+              <button data-view="teacher" type="button" title="칠판이 아래 — 선생님 자리에서 본 시점">👩‍🏫 교사용</button>
             </span>
-            <button class="eb-btn" data-sact="undo" type="button" title="편집을 한 단계씩 되돌려요">↩️ 되돌리기</button>
-          </span>
-        </div>
-        <div class="seat-selbar" id="seatSelbar">
-          <span class="selcount">🖐️ <b id="seatSelN">0</b>개 선택</span>
-          <button class="selbtn" data-selact="rotate" type="button">↻ 90° 회전 <span class="kb">R</span></button>
-          <button class="selbtn" data-selact="group" type="button">🧩 모둠 묶기</button>
-          <button class="selbtn" data-selact="ungroup" type="button">✂️ 모둠 풀기</button>
-          <button class="selbtn danger" data-selact="delete" type="button">🗑️ 삭제 <span class="kb">Del</span></button>
-          <span class="eb-sep"></span>
-          <button class="selbtn sq" data-selact="left" type="button" aria-label="한 칸 왼쪽으로">←</button>
-          <button class="selbtn sq" data-selact="right" type="button" aria-label="한 칸 오른쪽으로">→</button>
-          <span class="sel-hint"><b>드래그</b>로 여러 책상 고르기 · <b>Shift+클릭</b> 하나씩 더 · <b>Esc</b> 풀기</span>
+            <span class="tb-hint">학생용은 <b>칠판이 위</b>, 교사용은 <b>칠판이 아래</b>로 그려요</span>
+            <span class="tb-rule" aria-hidden="true"></span>
+            <button class="tb-btn" id="seatExportBtn" type="button" title="지금 보이는 자리배치를 그림처럼 html 파일로 내려받아요">🖼️ HTML 내보내기</button>
+          </div>
+
+          <!-- 책상을 고르면 도구 줄 자리에 그대로 열려요 (교실 판은 안 밀림) -->
+          <div class="seat-selbar" id="seatSelbar">
+            <span class="selcount">🖐️ <b id="seatSelN">0</b>개 선택</span>
+            <button class="selbtn" data-selact="rotate" type="button">↻ 90° 회전 <span class="kb">R</span></button>
+            <button class="selbtn" data-selact="group" type="button">🧩 모둠 묶기</button>
+            <button class="selbtn" data-selact="ungroup" type="button">✂️ 모둠 풀기</button>
+            <button class="selbtn danger" data-selact="delete" type="button">🗑️ 삭제 <span class="kb">Del</span></button>
+            <span class="eb-sep"></span>
+            <button class="selbtn sq" data-selact="left" type="button" aria-label="한 칸 왼쪽으로">←</button>
+            <button class="selbtn sq" data-selact="right" type="button" aria-label="한 칸 오른쪽으로">→</button>
+            <span class="sel-hint"><b>Shift+클릭</b> 하나씩 더 · <b>Esc</b> 풀기</span>
+          </div>
+
+          <button class="tb-undo" data-sact="undo" type="button" title="편집을 한 단계씩 되돌려요" aria-label="되돌리기">↩</button>
         </div>
         <div class="seat-workspace" id="seatWorkspace">
           <div class="seat-scene">
@@ -6238,12 +6535,28 @@ body.app-locked{overflow:hidden}
   </div>
 </div>
 
+<!-- ================= 📷 상담 사진 크게 보기 (v3.2.0) ================= -->
+<div class="cn-pmodal" id="cPhotoModal" hidden>
+  <div class="cn-pm-card" role="dialog" aria-modal="true" aria-label="상담 사진 크게 보기">
+    <div class="cn-pm-head">
+      <b id="cPhotoTitle">사진</b>
+      <span class="cn-pm-btns">
+        <button type="button" id="cPhotoPrev" aria-label="이전 사진" title="이전 사진">‹</button>
+        <button type="button" id="cPhotoNext" aria-label="다음 사진" title="다음 사진">›</button>
+        <button type="button" id="cPhotoClose" aria-label="닫기" title="닫기">✕</button>
+      </span>
+    </div>
+    <div class="cn-pm-body" id="cPhotoBody"><img id="cPhotoImg" alt="상담 사진"></div>
+    <p class="cn-pm-foot" id="cPhotoFoot">그림을 누르면 크게 보기 ↔ 화면에 맞추기가 바뀌어요</p>
+  </div>
+</div>
+
 <!-- ================= 🎓 D-day 관리 (v3.1.0 r11) ================= -->
 <div class="modal" id="ddayModal" aria-hidden="true">
   <div class="mcard" style="width:min(620px,100%)" role="dialog" aria-modal="true" aria-labelledby="ddayTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#F3ECFB,#DCCBF3);box-shadow:inset 0 0 0 1px #CDB8EA">🎓</div>
-      <div><h2 id="ddayTitle">D-day</h2><p>시험·행사·마감까지 남은 날을 적어 두면 오늘 화면 위에 작게 떠요</p></div>
+      <div><h2 id="ddayTitle">D-day</h2><p>시험·행사·마감까지 남은 날을 적어 두면 헤더 오른쪽에 작게 떠요</p></div>
       <button class="mx" id="ddayClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
@@ -6254,7 +6567,7 @@ body.app-locked{overflow:hidden}
         <label class="dd-pin"><input id="ddayNewPin" type="checkbox"> ⭐ 상단 고정</label>
       </div>
       <div class="dday-list" id="ddayList"></div>
-      <p class="set-note" style="margin:10px 0 0;text-align:left">지난 날짜는 오늘 화면에서 저절로 숨겨지고, 여기 목록에는 남아요. 개수 제한은 없어요.</p>
+      <p class="set-note" style="margin:10px 0 0;text-align:left">지난 날짜는 헤더에서 저절로 숨겨지고, 여기 목록에는 남아요. 헤더에는 가까운 날짜 순 4개까지 보여요.</p>
     </div>
     <div class="mfoot"><button class="btn-ghost" id="ddayDone" type="button">닫기</button></div>
   </div>
@@ -6282,6 +6595,14 @@ body.app-locked{overflow:hidden}
         <div class="right">
           <input id="stClassName" type="text" maxlength="20" placeholder="6학년 2반" style="width:min(150px,44vw)" aria-label="학급 이름">
           <button class="btn-mini" id="stClassNameSave" type="button">저장</button>
+        </div>
+      </div>
+<div class="set-sec">🎓 D-day</div>
+      <div class="set-row">
+        <div class="lb">헤더 D-day<small>가까운 일정을 헤더 오른쪽에 2~4개까지 보여 줘요. 여기서 추가·수정해요</small></div>
+        <div class="right">
+          <span class="hd-chip" id="stDdayChip">0개</span>
+          <button class="btn-mini" id="stDdayBtn" type="button">🎓 D-day 관리</button>
         </div>
       </div>
 <div class="set-sec">🔐 잠금</div>
@@ -6487,7 +6808,7 @@ body.app-locked{overflow:hidden}
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.1.0</span>
+          <span class="hd-chip blue">v3.2.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -7169,6 +7490,9 @@ body.app-locked{overflow:hidden}
   if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
   /* v2.8.2 — 기록(학생별 누가기록) */
   if(!Array.isArray(DB.records)) DB.records = [];
+  /* v3.2.0 — 📷 상담 진술서 사진은 한 곳(DB.photos)에 두고 기록은 id 만 가리켜요
+     (같은 사진을 여러 학생 기록에 붙여도 용량이 늘지 않습니다) */
+  if(!DB.photos || typeof DB.photos !== "object" || Array.isArray(DB.photos)) DB.photos = {};
   /* v2.10.0 — 📒 교무수첩 › 🗣️ 회의 기록 · 💰 예산 */
   if(!Array.isArray(DB.meetings)) DB.meetings = [];
   if(!DB.budget || typeof DB.budget !== "object" || Array.isArray(DB.budget)) DB.budget = {cats:[], items:[]};
@@ -7649,6 +7973,15 @@ body.app-locked{overflow:hidden}
       ids[String(r.id)] = true;
     });
   }
+  function mergeCloudPhotos(remPhotos){
+    if(!remPhotos || typeof remPhotos !== "object" || Array.isArray(remPhotos)) return;
+    if(!DB.photos || typeof DB.photos !== "object" || Array.isArray(DB.photos)) DB.photos = {};
+    Object.keys(remPhotos).forEach(function(id){
+      var p = remPhotos[id];
+      if(!p || !p.data) return;
+      if(!DB.photos[id]) DB.photos[id] = p;
+    });
+  }
   function mergeCloudChecks(remChecks){
     if(!Array.isArray(remChecks) || !remChecks.length) return;
     DB.checks = DB.checks || [];
@@ -7769,6 +8102,7 @@ body.app-locked{overflow:hidden}
     });
     DB.days = days;
     mergeCloudCounsel(rem.counsel, fresh);
+    mergeCloudPhotos(rem.photos);
     mergeCloudChecks(rem.checks);
     mergeCloudEvals(rem.evals, rem.evalSubjects);
     mergeCloudRecords(rem.records);
@@ -7846,7 +8180,8 @@ body.app-locked{overflow:hidden}
     /* v2.6.2 — 예시 모드(빈 기기)에서는 syncRev 를 찍지 않아요.
        찍으면 드라이브의 진짜 백업보다 "내가 최신"이 되어 아무것도 못 불러옵니다. */
     if(!noSync && DB.mode === "mine") DB.meta.syncRev = Date.now();
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+    lastSaveOK = true;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ lastSaveOK = false; }
     var t = new Date();
     if($("#saveState")) $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
     if(!noSync && DB.mode === "mine") cloudDirty = true;   /* 바로 보내지 않고 변경만 표시 (v2.5.5) */
@@ -10657,6 +10992,7 @@ body.app-locked{overflow:hidden}
       '</div>' +
       (showTitle ? '<b class="c-rec-title">' + esc(r.title) + '</b>' : '') +
       '<p class="c-body">' + esc(r.body) + '</p>' +
+      cnPhotoStrip(r) +
       (r.next ? '<div class="c-next"><span>다음</span>' + esc(r.next) + '</div>' : '') +
       '<div class="c-rec-foot">' +
         '<button class="c-name" data-cno="' + r.no + '" type="button">#' + esc(nameOf(r.no)) + '</button>' +
@@ -10942,6 +11278,211 @@ body.app-locked{overflow:hidden}
     renderCounsel();
   }
 
+
+  /* ============================================================
+     v3.2.0 — 💬 상담: 여러 학생을 한 번에 · 📷 진술서 사진
+     · 고른 학생마다 같은 내용으로 기록을 1건씩 따로 남깁니다 (+1건).
+     · 사진은 줄여서 DB.photos 에 한 번만 담고, 기록은 사진 id 만 가집니다.
+     ============================================================ */
+  var cWhoSel = {}, cWhoSingle = false;
+  var cPhotos = [], cPhotoBusy = 0;
+  var CN_PHOTO_MAX = 6;                 /* 기록 한 건에 붙일 수 있는 사진 수 */
+  var CN_PHOTO_BYTES = 220 * 1024;      /* 사진 한 장 목표 용량 */
+  var CN_DB_LIMIT = 1700000;            /* 이 기기 저장소를 넘지 않게 (글자 수 기준) */
+
+  function cnWhoList(){
+    return Object.keys(cWhoSel).map(Number).filter(function(x){ return isFinite(x) && x > 0; })
+      .sort(function(a, b){ return a - b; });
+  }
+  function cnWhoPaint(){
+    var host = $("#cWhoBox");
+    if(!host) return;
+    if(!DB.students.length){
+      host.innerHTML = '<span class="cn-wempty">학생 명단이 비어 있어요 · 학생기초자료에 먼저 넣어 주세요</span>';
+    } else {
+      host.innerHTML = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).map(function(st){
+        var on = !!cWhoSel[st.no];
+        return '<button class="cn-wchip' + (on ? " on" : "") + '" type="button" data-cwho="' + st.no + '"' +
+          ' aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(st.no + ". " + st.name) + '">' +
+          '<b>' + st.no + '</b>' + esc(st.name) + '</button>';
+      }).join("");
+    }
+    var list = cnWhoList();
+    if($("#cWhoN")) $("#cWhoN").textContent = list.length + "명";
+    if($("#cWhoHint")) $("#cWhoHint").textContent = cWhoSingle ? "수정할 때는 한 학생만 골라요" : "여러 명을 한 번에 골라도 돼요";
+    if($("#cNo")) $("#cNo").value = list.length ? String(list[0]) : "";
+  }
+  function cnWhoSet(pick, single){
+    cWhoSel = {};
+    cWhoSingle = !!single;
+    (pick || []).forEach(function(no){ no = Number(no); if(no) cWhoSel[no] = 1; });
+    cnWhoPaint();
+  }
+  function cnWhoToggle(no){
+    no = Number(no);
+    if(!no) return;
+    if(cWhoSingle){
+      cWhoSel = {}; cWhoSel[no] = 1;
+    } else if(cWhoSel[no]){
+      delete cWhoSel[no];
+    } else {
+      cWhoSel[no] = 1;
+    }
+    cnWhoPaint();
+  }
+
+  /* ---------- 사진 ---------- */
+  function cnPhotoGet(id){ return (DB.photos && DB.photos[id]) || null; }
+  function cnPhotoPending(id){
+    for(var i = 0; i < cPhotos.length; i++){ if(cPhotos[i].id === id) return cPhotos[i]; }
+    return null;
+  }
+  function cnPhotoBytesOf(list){
+    var b = 0;
+    (list || []).forEach(function(p){ b += p && p.data ? p.data.length : 0; });
+    return b;
+  }
+  function cnDbChars(){
+    try{ return JSON.stringify(DB).length; }catch(e){ return 0; }
+  }
+  function cnPhotoRead(file){
+    return new Promise(function(res){
+      if(!file || !/^image\//.test(String(file.type || ""))){ res(null); return; }
+      var url = null;
+      try{ url = URL.createObjectURL(file); }catch(e){ res(null); return; }
+      var img = new Image();
+      img.onload = function(){ res({img:img, url:url, name:file.name || "사진"}); };
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} res(null); };
+      img.src = url;
+    });
+  }
+  /* 사진 줄이기 — 긴 변 1400px, 220KB 아래로 (원본은 남기지 않아요) */
+  function cnPhotoShrink(file){
+    return cnPhotoRead(file).then(function(o){
+      if(!o) return null;
+      var img = o.img, W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+      if(!W || !H){ try{ URL.revokeObjectURL(o.url); }catch(e){} return null; }
+      var sc = Math.min(1, 1400 / Math.max(W, H));
+      var w = Math.max(1, Math.round(W * sc)), h = Math.max(1, Math.round(H * sc));
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
+      try{ g.drawImage(img, 0, 0, w, h); }catch(e){}
+      try{ URL.revokeObjectURL(o.url); }catch(e){}
+      var q = 0.78, url = cv.toDataURL("image/jpeg", q);
+      while(url.length * 0.75 > CN_PHOTO_BYTES && q > 0.44){ q -= 0.08; url = cv.toDataURL("image/jpeg", q); }
+      if(url.length * 0.75 > CN_PHOTO_BYTES){
+        var cv2 = document.createElement("canvas");
+        cv2.width = Math.max(1, Math.round(w * 0.74)); cv2.height = Math.max(1, Math.round(h * 0.74));
+        cv2.getContext("2d").drawImage(cv, 0, 0, cv2.width, cv2.height);
+        w = cv2.width; h = cv2.height;
+        url = cv2.toDataURL("image/jpeg", 0.68);
+      }
+      return {id:"ph" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              name:String(o.name || "사진").slice(0, 60), type:"image/jpeg",
+              w:w, h:h, data:url, at:Date.now()};
+    }).catch(function(){ return null; });
+  }
+  function cnPhotoRender(){
+    var host = $("#cPhotoGrid");
+    if(!host) return;
+    if($("#cPhotoN")) $("#cPhotoN").textContent = (cPhotos.length + "장");
+    host.innerHTML = cPhotos.map(function(p){
+      return '<figure class="cn-ph" data-cpph="' + esc(p.id) + '" title="' + esc(p.name) + '">' +
+        '<img src="' + p.data + '" alt="' + esc(p.name) + '">' +
+        '<button class="ph-del" type="button" data-cpdel="' + esc(p.id) + '" aria-label="이 사진 빼기" title="빼기">✕</button>' +
+      '</figure>';
+    }).join("");
+  }
+  function cnPhotosSet(ids){
+    cPhotos = [];
+    (ids || []).forEach(function(id){ var p = cnPhotoGet(id); if(p) cPhotos.push(p); });
+    cnPhotoRender();
+  }
+  function cnPhotoAdd(files){
+    var list = [].slice.call(files || []);
+    if(!list.length) return;
+    var room = CN_PHOTO_MAX - cPhotos.length;
+    if(room <= 0){ toast("사진은 한 기록에 " + CN_PHOTO_MAX + "장까지 붙일 수 있어요"); return; }
+    if(list.length > room){ toast("사진은 " + CN_PHOTO_MAX + "장까지만 담아요 · 앞의 " + room + "장만 담을게요"); list = list.slice(0, room); }
+    var left = cnDbChars() + cnPhotoBytesOf(cPhotos);
+    cPhotoBusy++;
+    cnPhotoBusyPaint();
+    Promise.all(list.map(function(f){
+      return cnPhotoShrink(f).then(function(p){
+        if(!p) return null;
+        if(left + p.data.length > CN_DB_LIMIT){ return "FULL"; }
+        left += p.data.length;
+        return p;
+      });
+    })).then(function(got){
+      var full = false, added = 0;
+      got.forEach(function(p){
+        if(p === "FULL"){ full = true; return; }
+        if(p){ cPhotos.push(p); added++; }
+      });
+      cPhotoBusy--;
+      cnPhotoRender();
+      cnPhotoBusyPaint();
+      if(added) toast("📷 사진 " + added + "장을 줄여서 담았어요 · 저장을 눌러 기록에 붙여 주세요");
+      if(full) toast("⚠️ 이 기기의 저장 공간이 거의 찼어요 · 사진을 더 담으려면 지난 사진을 지워 주세요");
+    });
+  }
+  function cnPhotoBusyPaint(){
+    var host = $("#cPhotoBusy");
+    if(host) host.textContent = cPhotoBusy > 0 ? "사진을 줄이는 중…" : "";
+  }
+  function cnPhotoCommit(){
+    cPhotos.forEach(function(p){
+      if(!DB.photos) DB.photos = {};
+      if(!DB.photos[p.id]) DB.photos[p.id] = {id:p.id, name:p.name, type:p.type, w:p.w, h:p.h, data:p.data, at:p.at || Date.now()};
+    });
+  }
+  function cnPhotoGc(){
+    if(!DB.photos || typeof DB.photos !== "object") return;
+    var used = {};
+    (DB.counsel || []).forEach(function(r){ (r.photos || []).forEach(function(id){ used[id] = 1; }); });
+    Object.keys(DB.photos).forEach(function(id){ if(!used[id]) delete DB.photos[id]; });
+  }
+  function cnPhotoStrip(r){
+    var ids = (r && Array.isArray(r.photos)) ? r.photos.filter(function(id){ return cnPhotoGet(id); }) : [];
+    if(!ids.length) return "";
+    var cells = ids.slice(0, 4).map(function(id){
+      var p = cnPhotoGet(id);
+      return '<button class="c-ph" type="button" data-cphoto="' + esc(id) + '" data-cid="' + esc(String(r.id)) +
+        '" title="' + esc(p.name || "상담 사진") + '"><img src="' + p.data + '" alt="' + esc(p.name || "상담 사진") + '" loading="lazy"></button>';
+    }).join("");
+    return '<div class="c-photos">' + cells + (ids.length > 4 ? '<span class="c-ph-more">+' + (ids.length - 4) + '장</span>' : "") + '</div>';
+  }
+  /* 사진 크게 보기 */
+  var cnPmList = [], cnPmIdx = 0, cnPmZoom = false;
+  function cnPhotoViewer(list, idx){
+    cnPmList = (list || []).filter(Boolean);
+    if(!cnPmList.length) return;
+    cnPmIdx = Math.max(0, Math.min(cnPmList.length - 1, Number(idx) || 0));
+    cnPmZoom = false;
+    cnPhotoViewerPaint();
+    var m = $("#cPhotoModal");
+    if(m) m.hidden = false;
+  }
+  function cnPhotoViewerPaint(){
+    var p = cnPmList[cnPmIdx];
+    if(!p) return;
+    if($("#cPhotoImg")){ $("#cPhotoImg").src = p.data; $("#cPhotoImg").classList.toggle("zoom", cnPmZoom); }
+    if($("#cPhotoTitle")) $("#cPhotoTitle").textContent = p.name || "사진";
+    if($("#cPhotoFoot")) $("#cPhotoFoot").textContent = (cnPmIdx + 1) + " / " + cnPmList.length +
+      " · " + Math.round((p.w || 0)) + "×" + Math.round((p.h || 0)) + " · 그림을 누르면 크게 보기 ↔ 화면에 맞추기";
+    if($("#cPhotoPrev")) $("#cPhotoPrev").disabled = cnPmList.length < 2;
+    if($("#cPhotoNext")) $("#cPhotoNext").disabled = cnPmList.length < 2;
+  }
+  function cnPhotoViewerClose(){
+    var m = $("#cPhotoModal");
+    if(m) m.hidden = true;
+    if($("#cPhotoImg")){ $("#cPhotoImg").removeAttribute("src"); $("#cPhotoImg").classList.remove("zoom"); }
+    cnPmList = []; cnPmIdx = 0; cnPmZoom = false;
+  }
+
   function openCounselForm(rec){
     var form = $("#counselForm");
     $("#cNo").innerHTML = DB.students.map(function(st){
@@ -10953,6 +11494,8 @@ body.app-locked{overflow:hidden}
     typeSel.innerHTML = opts.map(function(t){ return '<option>' + esc(t) + '</option>'; }).join("");
     if(rec){
       cEditId = rec.id;
+      cnWhoSet([rec.no], true);
+      cnPhotosSet(rec.photos || []);
       $("#cNo").value = String(rec.no);
       if($("#cTarget")) $("#cTarget").value = targetOfCounsel(rec);
       typeSel.value = counselMethodOf(rec);
@@ -10962,6 +11505,8 @@ body.app-locked{overflow:hidden}
       if($("#cFollow")) $("#cFollow").checked = isFollow(rec);
     } else {
       cEditId = null;
+      cnWhoSet([Number(cFilter || (DB.students[0] ? DB.students[0].no : 0))], false);
+      cnPhotosSet([]);
       $("#cNo").value = String(cFilter || (DB.students[0] ? DB.students[0].no : ""));
       if($("#cTarget")) $("#cTarget").value = (cTargetFilter === "parent" ? "parent" : "student");
       typeSel.value = (cTargetFilter === "parent" ? "전화" : "면담");
@@ -15416,6 +15961,7 @@ body.app-locked{overflow:hidden}
     });
     DB.days = days;
     DB.counsel = Array.isArray(rem.counsel) ? clone(rem.counsel) : [];
+    DB.photos = (rem.photos && typeof rem.photos === "object" && !Array.isArray(rem.photos)) ? clone(rem.photos) : {};
     /* 체크리스트는 그 시점 모습 그대로(등록일·완료일도 함께) */
     DB.checks = (Array.isArray(rem.checks) ? rem.checks : []).filter(Boolean).map(function(c){
       var o = clone(c);
@@ -15843,6 +16389,8 @@ body.app-locked{overflow:hidden}
     });
     $("#subPeriodBtn").addEventListener("click", function(){ dropLastPeriod(TODAY_ISO, true); });
     $("#autoTimetableBtn").addEventListener("click", function(){ renderAutoModal(); openModal("#autoModal"); });
+    /* v3.2.0 — 주간일지 제목 줄의 ‘주간학습안내 시간표 자동 채우기’ */
+    if($("#weekAutoBtn")) $("#weekAutoBtn").addEventListener("click", function(){ renderAutoModal(); openModal("#autoModal"); });
     $("#atClose").addEventListener("click", function(){ closeModal("#autoModal"); });
     $("#atCancel").addEventListener("click", function(){ closeModal("#autoModal"); });
     $("#atApply").addEventListener("click", applyAutoTimetable);
@@ -16897,9 +17445,51 @@ body.app-locked{overflow:hidden}
     });
     /* 종류(방법)를 바꿔도 대상(학생/학부모)은 직접 고른 값을 그대로 둡니다 */
     if($("#counselNew")) $("#counselNew").addEventListener("click", function(){ openCounselForm(null); });
+    /* v3.2.0 — 상담한 학생 여러 명 고르기 · 진술서 사진 */
+    if($("#cWhoBox")) $("#cWhoBox").addEventListener("click", function(e){
+      var b = e.target.closest("[data-cwho]");
+      if(b) cnWhoToggle(b.getAttribute("data-cwho"));
+    });
+    if($("#cPhotoAdd")) $("#cPhotoAdd").addEventListener("click", function(){ if($("#cPhotoFile")) $("#cPhotoFile").click(); });
+    if($("#cPhotoFile")) $("#cPhotoFile").addEventListener("change", function(){
+      cnPhotoAdd(this.files);
+      try{ this.value = ""; }catch(e){}
+    });
+    if($("#cPhotoGrid")) $("#cPhotoGrid").addEventListener("click", function(e){
+      var del = e.target.closest("[data-cpdel]");
+      if(del){
+        var did = del.getAttribute("data-cpdel");
+        cPhotos = cPhotos.filter(function(p){ return p.id !== did; });
+        cnPhotoRender();
+        return;
+      }
+      var cell = e.target.closest("[data-cpph]");
+      if(cell){
+        var cid = cell.getAttribute("data-cpph");
+        cnPhotoViewer(cPhotos.slice(), cPhotos.map(function(p){ return p.id; }).indexOf(cid));
+      }
+    });
+    if($("#cPhotoImg")) $("#cPhotoImg").addEventListener("click", function(){
+      cnPmZoom = !cnPmZoom;
+      this.classList.toggle("zoom", cnPmZoom);
+      var b = $("#cPhotoBody");
+      if(b && cnPmZoom){ setTimeout(function(){ try{ b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; b.scrollTop = (b.scrollHeight - b.clientHeight) / 2; }catch(e){} }, 30); }
+    });
+    if($("#cPhotoClose")) $("#cPhotoClose").addEventListener("click", cnPhotoViewerClose);
+    if($("#cPhotoBody")) $("#cPhotoBody").addEventListener("click", function(e){ if(e.target === this) cnPhotoViewerClose(); });
+    if($("#cPhotoPrev")) $("#cPhotoPrev").addEventListener("click", function(){
+      if(cnPmList.length < 2) return;
+      cnPmIdx = (cnPmIdx - 1 + cnPmList.length) % cnPmList.length; cnPmZoom = false; cnPhotoViewerPaint();
+    });
+    if($("#cPhotoNext")) $("#cPhotoNext").addEventListener("click", function(){
+      if(cnPmList.length < 2) return;
+      cnPmIdx = (cnPmIdx + 1) % cnPmList.length; cnPmZoom = false; cnPhotoViewerPaint();
+    });
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
     if($("#cSave")) $("#cSave").addEventListener("click", function(){
-      var no = Number($("#cNo").value);
+      var nos = cnWhoList();
+      if(!nos.length){ toast("상담한 학생을 한 명 이상 골라 주세요."); return; }
+      var no = Number(nos[0]);
       var body = $("#cBody").value.trim();
       if(!body){ toast("나눈 이야기를 한 줄이라도 적어 주세요."); $("#cBody").focus(); return; }
       var dISO = String($("#cDate").value || "").trim();
@@ -16911,6 +17501,9 @@ body.app-locked{overflow:hidden}
       var followVal = !!($("#cFollow") && $("#cFollow").checked);
       var titleVal = body.split(/[.\n]/)[0].slice(0, 34);
       var saved = null;
+      /* v3.2.0 — 사진은 한 곳(DB.photos)에 담고, 기록은 id 만 가리켜요 */
+      cnPhotoCommit();
+      var photoIds = cPhotos.map(function(p){ return p.id; });
       if(cEditId){
         var rec = DB.counsel.filter(function(r){ return r.id === cEditId; })[0];
         if(rec){
@@ -16919,14 +17512,20 @@ body.app-locked{overflow:hidden}
           rec.date = mdLabel(dISO); rec.dow = DOW[dObj.getDay()];
           rec.dateISO = dISO; rec.ymd = dISO;
           rec.title = titleVal; rec.body = body; rec.followup = followVal;
+          if(photoIds.length) rec.photos = photoIds.slice(); else delete rec.photos;
           saved = rec;
         }
       } else {
-        saved = {id:Date.now(), date:mdLabel(dISO), dow:DOW[dObj.getDay()], dateISO:dISO, ymd:dISO,
-                 no:no, target:targetVal, method:typeVal, topic:topicVal, type:typeVal,
-                 title:titleVal, body:body, followup:followVal};
-        DB.counsel.unshift(saved);
+        nos.forEach(function(nno, i){
+          var nr = {id:Date.now() + i, date:mdLabel(dISO), dow:DOW[dObj.getDay()], dateISO:dISO, ymd:dISO,
+                    no:nno, target:targetVal, method:typeVal, topic:topicVal, type:typeVal,
+                    title:titleVal, body:body, followup:followVal};
+          if(photoIds.length) nr.photos = photoIds.slice();
+          DB.counsel.unshift(nr);
+          if(!i) saved = nr;
+        });
       }
+      cnPhotoGc();
       cEditId = null;
       $("#counselForm").hidden = true;
       /* 방금 저장한 기록이 화면에 보이도록 필터를 풀어 줍니다 */
@@ -16940,9 +17539,25 @@ body.app-locked{overflow:hidden}
         cPage = 1;
       }
       save(); renderCounsel();
-      toast(nameOf(no) + " 상담 기록을 저장했어요.");
+      if(!lastSaveOK){
+        toast("⚠️ 이 기기의 저장 공간이 모자라 사진이 저장되지 않았어요 · 사진을 줄이거나 지난 사진을 정리해 주세요");
+      } else if(!cEditId && nos.length > 1){
+        var nmTxt = nos.slice(0, 3).map(function(x){ return nameOf(x); }).join("·") +
+                    (nos.length > 3 ? " 외 " + (nos.length - 3) + "명" : "");
+        toast("💬 " + nmTxt + " · 상담 기록 " + nos.length + "건을 각각 저장했어요");
+      } else {
+        toast(nameOf(nos[0]) + " 상담 기록을 저장했어요.");
+      }
     });
     $("#counselList").addEventListener("click", function(e){
+      var ph = e.target.closest("[data-cphoto]");
+      if(ph){
+        var pid = ph.getAttribute("data-cphoto"), pcid = ph.getAttribute("data-cid");
+        var prec = DB.counsel.filter(function(r){ return String(r.id) === String(pcid); })[0];
+        var list = prec ? (prec.photos || []).map(cnPhotoGet).filter(Boolean) : [cnPhotoGet(pid)];
+        cnPhotoViewer(list, list.map(function(x){ return x.id; }).indexOf(pid));
+        return;
+      }
       var pn = e.target.closest("[data-cpin]");
       if(pn){
         var pid = Number(pn.dataset.cpin);
@@ -16968,6 +17583,7 @@ body.app-locked{overflow:hidden}
         if(!target) return;
         askConfirm("상담 기록 삭제", nameOf(target.no) + " · " + target.title + " 기록을 지웁니다.", function(){
           DB.counsel = DB.counsel.filter(function(r){ return r.id !== id; });
+          cnPhotoGc();
           save(); renderCounsel(); toast("상담 기록을 지웠어요.");
         });
       }
@@ -18134,6 +18750,14 @@ body.app-locked{overflow:hidden}
     ".class-badge{background:#25231E;border-color:#322F27;color:#B4A98E}" +
     ".live{color:#8FAF9A}.live i{background:#6F9079}" +
     ".badge-soft{background:#25231E;border-color:#322F27;color:#B4A98E}" +
+    /* 시안 — 헤더 D-day 배지: 카드와 같은 어두운 알약, D-day 숫자만 은은한 금색 */
+    ".dday-group{background:#1D1F24;border-color:#2E323B;box-shadow:none}" +
+    ".dday-item .dd-t{color:#E2DCCA}" +
+    ".dday-item:hover{background:#262A31}" +
+    ".dday-item:active{background:#2C3038}" +
+    ".dday-item .dd-n{background:#3A3220;border-color:#4A3F27;color:#E9C97A}" +
+    ".dday-item:hover .dd-n{background:#443A24;border-color:#574A2C;color:#F0D48A}" +
+    ".dday-sep{background:#2E323B}" +
     /* ── 탭·레일 ── */
     ".tabs{background:#1B1E24;border-color:#252931}" +
     ".tab{color:#9DA0A8}.tab:hover{background:#22252C;color:#CFCBC2}" +
@@ -18301,7 +18925,16 @@ body.app-locked{overflow:hidden}
     ".toast{background:#2E2B24;color:#D8CDB4;border:1px solid #3A362C}" +
     ".pill{background:#1D2026;border-color:#2A2E36;color:#B0AEA7}" +
     ".theme-card{background:#1D2026;border-color:#2C3038}" +
-    ".theme-card.on{border-color:#55503F;background:#232220}";
+    ".theme-card.on{border-color:#55503F;background:#232220}" +
+    /* v3.2.0 — 책상은 밝은 나무색 그대로라, 이름·번호는 어두운 글씨로 되돌립니다 (하얗게 변해 안 보이던 버그) */
+    ".seat-desk .nm{color:#4E3417}" +
+    ".seat-desk.blank .nm{color:#98866A}" +
+    ".seat-desk .sno{background:rgba(255,255,255,.9);border-color:#C7DAF0;color:#2F6499}" +
+    ".seat-desk.blank .sno{background:#FFFDF6;border-color:#D3E0F0;color:#6B6049}" +
+    ".seat-free .seat-gtag{background:#FFFDF6;border-color:var(--gc,#DDB45F);color:var(--gci,#8A6004)}" +
+    ".seat-tray .tray-t{color:#E2DCCA}" +
+    ".namecard{background:#262A31;border-color:#3A3F49;color:#E2DCCA}" +
+    ".seat-status .spill{background:#2A2820;border-color:#3A362C;color:#C9B98A}";
 
   function themeOverrides(def){
     if(def.k === "yellow") return "";
@@ -18343,6 +18976,10 @@ body.app-locked{overflow:hidden}
       if(!el){ el = document.createElement("style"); el.id = "themeCss"; document.head.appendChild(el); }
       if(el.textContent !== css) el.textContent = css;
     }
+    try{
+      document.documentElement.style.backgroundColor = night ? "#17191E" : "";
+      document.documentElement.style.colorScheme = night ? "dark" : "";
+    }catch(e){}
     THEME_RULE = night ? NIGHT_DEF.rule : def.rule;
     try{ if(typeof fitCanvases === "function") fitCanvases(); }catch(e){}
     try{ document.querySelector('meta[name="theme-color"]') && document.querySelector('meta[name="theme-color"]').setAttribute("content", night ? "#17191E" : (def.bg || "#FFFCF3")); }catch(e){}
@@ -18555,7 +19192,9 @@ body.app-locked{overflow:hidden}
      · 책상 90° 회전(가로 ↔ 세로) · 모둠 묶기/풀기 · 한 칸 밀기 · 삭제 · ↩️ 되돌리기
      · N명 · N분단 짝꿍 배치를 한 번에 깔기
      저장은 지금처럼 책상마다 x·y(px)와 rot(0/90/180/270)만 담아 예전 자리 데이터와 그대로 호환됩니다. */
-  var seatPending = null, seatGroupPick = null, seatStudentView = false;
+  var lastSaveOK = true;   /* v3.2.0 — 저장 공간이 모자라 저장이 막혔는지 */
+  var seatPending = null, seatGroupPick = null, seatStudentView = true;   /* v3.2.0 — 기본은 학생용(칠판 위) */
+  var seatTab = 1;   /* v3.2.0 — 자리배치 4단계 탭 (1 조건 · 2 모둠 · 3 배치 · 4 배치도) */
   var seatCardPick = null;   /* v3.0.0 — 이름 카드 트레이에서 집어 든 학생 번호 */
   var seatSnapMode = "full"; /* v3.1.0 r8 — "off" | "half" | "full" */
   var seatSelSet = {};       /* v3.1.0 r8 — 골라 둔 책상(인덱스) */
@@ -18570,6 +19209,52 @@ body.app-locked{overflow:hidden}
   var SEAT_CW = 44, SEAT_CH = 44;         /* 격자 한 칸 */
   var SEAT_DW = 82, SEAT_DH = 38;         /* 가로 책상 = 두 칸 × 한 칸 */
   var seatBBox = {w:SEAT_MIN_W, h:SEAT_H};
+
+  /* v3.2.0 — 4단계 = 탭: 고른 탭의 도구만 한 줄로 보여 줍니다 */
+  function seatSetTab(n){
+    n = Number(n);
+    seatTab = (n >= 1 && n <= 4) ? n : 1;
+    var tabs = document.querySelectorAll("#seatTabs .stab");
+    [].forEach.call(tabs, function(t){
+      var on = Number(t.getAttribute("data-stab")) === seatTab;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    var panes = document.querySelectorAll("#seatEditbar .stab-pane");
+    [].forEach.call(panes, function(p){
+      var show = Number(p.getAttribute("data-pane")) === seatTab;
+      if(show) p.removeAttribute("hidden"); else p.setAttribute("hidden", "hidden");
+    });
+    var card = document.querySelector(".seat-card");
+    if(card) card.setAttribute("data-stab", String(seatTab));
+    seatSyncSel();
+  }
+  /* 책상을 고르면 도구 줄 자리에 선택 도구가 열려요 (교실 판은 안 밀림) */
+  function seatSyncSel(){
+    var tools = $("#seatEditbar"), bar = $("#seatSelbar");
+    if(tools && bar) tools.classList.toggle("has-sel", bar.classList.contains("on"));
+  }
+  /* 보는 시점 — 학생용(칠판 위) / 교사용(칠판 아래) */
+  function seatTeacherView(){ return !seatStudentView; }
+  function seatSetView(teacher){
+    var want = !!teacher;
+    if(seatTeacherView() === want){ renderSeatView(); return; }
+    seatStudentView = !want;
+    seatCardPick = null;
+    renderSeating();
+    toast(want ? "👩‍🏫 교사용 시점 — 칠판이 아래로, 선생님 자리에서 본 그대로예요"
+               : "🧑‍🎓 학생용 시점 — 칠판이 위, 이름·자리 그대로예요");
+  }
+  function renderSeatView(){
+    var seg = $("#seatViewSeg");
+    if(!seg) return;
+    [].forEach.call(seg.querySelectorAll("button[data-view]"), function(b){
+      var isT = b.getAttribute("data-view") === "teacher";
+      b.classList.toggle("on", isT ? seatTeacherView() : !seatTeacherView());
+      b.setAttribute("aria-pressed", (isT ? seatTeacherView() : !seatTeacherView()) ? "true" : "false");
+    });
+  }
 
   function seatRoomWide(){
     var plan = $("#seatPlan");
@@ -18906,10 +19591,11 @@ body.app-locked{overflow:hidden}
     if($("#seatFixedN")) $("#seatFixedN").textContent = String(S.fixed.length);
     if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "세트";
     if($("#seatWhoBtn")){
-      $("#seatWhoBtn").textContent = seatStudentView ? "🎒 학생용 시점" : "👩‍🏫 교사용 시점";
-      $("#seatWhoBtn").title = seatStudentView ? "지금은 칠판이 아래 — 학생이 자기 자리를 찾기 쉬운 시점이에요 (누르면 교사용으로)" : "지금은 선생님·칠판 기준 시점이에요 (누르면 학생용으로)";
-      $("#seatWhoBtn").setAttribute("aria-pressed", seatStudentView ? "true" : "false");
+      $("#seatWhoBtn").textContent = seatStudentView ? "🧑‍🎓 학생용 시점" : "👩‍🏫 교사용 시점";
+      $("#seatWhoBtn").title = seatStudentView ? "지금은 칠판이 위 — 학생이 자기 자리를 찾기 쉬운 시점이에요 (누르면 교사용으로)" : "지금은 칠판이 아래 — 선생님 자리에서 본 시점이에요 (누르면 학생용으로)";
+      $("#seatWhoBtn").setAttribute("aria-pressed", seatStudentView ? "false" : "true");
     }
+    renderSeatView();
     if($("#seatCycleChip")) $("#seatCycleChip").textContent = "이전 짝 " + (Object.keys(S.past).length + Object.keys(S.pastG).length) + "쌍";
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
@@ -18930,9 +19616,12 @@ body.app-locked{overflow:hidden}
     var scene = document.querySelector(".seat-scene");
     if(scene){
       scene.classList.add("is-free");
-      scene.classList.toggle("student-view", !!seatStudentView);
+      /* v3.2.0 — 교사용(칠판 아래)일 때만 180° 돌립니다 */
+      scene.classList.toggle("teacher-view", seatTeacherView());
     }
     renderSeatSelbar();
+    seatSyncSel();
+    seatSetTab(seatTab);
     renderSeatSnap();
     seatFillStudio();
     updateSeatFlow();
@@ -18992,7 +19681,7 @@ body.app-locked{overflow:hidden}
     return '<div class="seat-grid-wrap" style="flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px">' + html + '</div>';
   }
   function seatGuidesHtml(){
-    if(!seatDrag || !seatDrag.moved || !seatDrag.anchorBox || seatStudentView) return "";
+    if(!seatDrag || !seatDrag.moved || !seatDrag.anchorBox || seatTeacherView()) return "";
     var x = seatDrag.anchorBox.x, y = seatDrag.anchorBox.y;
     var html = '<div class="snap-guide v" style="left:' + x + 'px;top:0;height:' + seatBBox.h + 'px"></div>' +
       '<div class="snap-guide h" style="top:' + y + 'px;left:0;width:' + seatBBox.w + 'px"></div>';
@@ -19003,7 +19692,7 @@ body.app-locked{overflow:hidden}
   }
   function seatGhostHtml(desks){
     if(!seatDrag || !seatDrag.moved || !seatDrag.targets) return "";
-    var flip = !!seatStudentView;
+    var flip = seatTeacherView();
     return seatDrag.targets.map(function(t){
       var b = seatBox(desks[t.i] || {});
       var x = flip ? (seatBBox.w - (t.x + b.w)) : t.x, y = flip ? (seatBBox.h - (t.y + b.h)) : t.y;
@@ -19013,7 +19702,7 @@ body.app-locked{overflow:hidden}
     }).join("");
   }
   function seatMarqueeHtml(){
-    if(!seatMarq || !seatMarq.moved || !seatMarq.box || seatStudentView) return "";
+    if(!seatMarq || !seatMarq.moved || !seatMarq.box || seatTeacherView()) return "";
     var b = seatMarq.box;
     return '<div class="seat-marquee" style="left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px">' +
       '<span class="mq-tag">' + seatSelCount() + '개 선택</span></div>';
@@ -19194,8 +19883,8 @@ body.app-locked{overflow:hidden}
     seatBBox = {w:BW, h:SEAT_H};
     var html = '<div class="seat-free" style="width:' + BW + 'px;height:' + SEAT_H + 'px;transform-origin:top left">';
     html += '<div class="seat-grid" aria-hidden="true" style="width:' + BW + 'px;height:' + SEAT_H + 'px"></div>';
-    /* v2.12.0 — 학생용 시점은 좌표를 180° 돌려서 그려요 (이름은 그대로 정방향) */
-    var flip = !!seatStudentView;
+    /* v3.2.0 — 교사용 시점(칠판 아래)은 좌표를 180° 돌려서 그려요 (이름은 그대로 정방향) */
+    var flip = seatTeacherView();
     function fx(x, w){ return flip ? (BW - (x + w)) : x; }
     function fy(y, h){ return flip ? (SEAT_H - (y + h)) : y; }
     /* 모둠 자리 — 합집합 윤곽 + ①모둠 이름표 (v3.1.0 r9) */
@@ -19241,7 +19930,7 @@ body.app-locked{overflow:hidden}
     var scene = plan.closest ? plan.closest(".seat-scene") : null;
     if(scene){
       /* v3.0.0 — 좁은 화면에서는 판이 위로 올라와서(top 값이 작아서) 그 값을 그대로 씁니다 */
-      var topOff = seatStudentView ? 20 : (plan.offsetTop || 104), botOff = seatStudentView ? 110 : 28;
+      var topOff = seatTeacherView() ? 20 : (plan.offsetTop || 104), botOff = seatTeacherView() ? 110 : 28;
       scene.style.height = Math.round(SEAT_H * sc + topOff + botOff) + "px";
     }
     return sc;
@@ -19295,8 +19984,8 @@ body.app-locked{overflow:hidden}
       '<span>📌 고정석 <b>' + S.fixed.length + '</b>곳 그대로</span><span style="color:#DDCFB2">·</span>' +
       '<span>🚫 피할 조합 <b>' + S.avoid.length + '</b>세트 지킴</span><span style="color:#DDCFB2">·</span>' +
       '<span>' + (Object.keys(groups).length ? "🧩 " + Object.keys(groups).length + "모둠 · " : "") + '<b>' + desks.filter(function(d){ return d.no != null; }).length + '</b>자리</span>' +
-      ((!seatStudentView) ? '<span style="color:#B58527">🖐️ 빈 바닥을 끌어 여러 책상 선택 · ↻ 회전 · 🧩 모둠</span><span style="color:#DDCFB2">·</span>' : '') +
-      '<span class="right">' + (seatStudentView ? "🧒 학생용 — 칠판이 아래 · 이름 그대로" : "👩‍🏫 교사용 — 선생님·칠판 기준") + '</span>';
+      ((seatStudentView) ? '<span style="color:#B58527">🖐️ 빈 바닥을 끌어 여러 책상 선택 · ↻ 회전 · 🧩 모둠</span><span style="color:#DDCFB2">·</span>' : '') +
+      '<span class="right">' + (seatStudentView ? "🧑‍🎓 학생용 — 칠판이 위 · 이름 그대로" : "👩‍🏫 교사용 — 칠판이 아래 · 선생님 자리에서") + '</span>';
   }
   function seatSnapshot(){
     seatEnsurePending();
@@ -19464,7 +20153,7 @@ body.app-locked{overflow:hidden}
     var tray = $("#seatTray");
     if(!tray) return;
     desks = desks || seatCurrentDesks() || [];
-    var show = (mode === "free") && DB.students.length > 0 && !seatStudentView;   /* 학생들 보여 줄 땐 이름 카드 감춤 */
+    var show = (mode === "free") && DB.students.length > 0 && seatStudentView;   /* 학생들 보여 줄 땐 이름 카드 감춤 */
     tray.hidden = !show;
     if($("#seatWorkspace")) $("#seatWorkspace").classList.toggle("has-tray", show);
     if(!show) return;
@@ -20098,8 +20787,8 @@ body.app-locked{overflow:hidden}
       var pt = seatPlanPoint(e);
       if(!pt) return;
       var deskEl = e.target && e.target.closest ? e.target.closest(".seat-desk") : null;
-      if(seatStudentView){
-        if(deskEl) toast("👩‍🏫 교사용 시점에서 자리를 옮길 수 있어요");
+      if(seatTeacherView()){
+        if(deskEl) toast("🧑‍🎓 학생용 시점에서 자리를 옮길 수 있어요");
         return;
       }
       if(deskEl){
@@ -20225,11 +20914,27 @@ body.app-locked{overflow:hidden}
     var groups = {};
     seatPending.forEach(function(d){ (groups[d.g || 1] = groups[d.g || 1] || []).push(d); });
     Object.keys(groups).forEach(function(g){
-      groups[g].sort(function(a, b){ return (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0); })
-        .forEach(function(d, i){ d.n = i + 1; });
+      var list = groups[g].slice();
+      list.sort(function(a, b){ return (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0); });
+      var ys = {}, order = null;
+      list.forEach(function(d){ ys[Math.round((d.y || 0) / 10)] = 1; });
+      var rows = Object.keys(ys).length;
+      /* 4명 모둠 — 2×2면 왼쪽 위부터 반시계(↺): 왼위 1 → 왼아래 2 → 오른아래 3 → 오른위 4 */
+      if(list.length === 4 && rows === 2){
+        var top = Math.min.apply(null, list.map(function(d){ return Math.round((d.y || 0) / 10); }));
+        var upper = list.filter(function(d){ return Math.round((d.y || 0) / 10) === top; });
+        var lower = list.filter(function(d){ return Math.round((d.y || 0) / 10) !== top; });
+        upper.sort(function(a, b){ return (a.x || 0) - (b.x || 0); });
+        lower.sort(function(a, b){ return (a.x || 0) - (b.x || 0); });
+        if(upper.length === 2 && lower.length === 2){
+          order = [upper[0], lower[0], lower[1], upper[1]];
+        }
+      }
+      /* 5명 모둠과 나머지 — Z 순서: 윗줄 1·2·3 → 아랫줄 4·5 (위→아래, 왼→오른) */
+      (order || list).forEach(function(d, i){ d.n = i + 1; });
     });
     renderSeating(); seatDirty();
-    toast("🔢 모둠 안 번호를 위에서 아래로 다시 매겼어요");
+    toast("🔢 모둠 안 번호를 다시 매겼어요 · 4명은 왼쪽 위부터 반시계, 5명은 Z 순서");
   }
   function seatUndo(){
     if(seatUndoStack.length){
@@ -20466,7 +21171,168 @@ body.app-locked{overflow:hidden}
   /* v2.12.0 — ⑦ 인쇄 대신 ‘HTML로 내보내기’
      지금 화면에 보이는 자리(시점·모둠 색·이름·번호)를 그대로 재어서
      혼자서도 열리는 html 파일 하나로 내려받아요. */
+  /* ============================================================
+     v3.2.0 — 🖼️ HTML 내보내기 = 자리배치도를 ‘화면 그대로’ 그림으로
+     · 지금 보이는 교실 장면(칠판 · 시계 · 선생님 책상 · 모둠 윤곽 · 책상 · 이름)을
+       그대로 SVG 로 한 번 옮겨 그린 뒤 PNG 로 구워 html 안에 넣습니다.
+     · 그래서 받은 파일은 인터넷이 없어도, 글꼴이 없어도 화면과 똑같이 보여요.
+     ============================================================ */
+  var seatSnapFont = null;
+  function seatSnapFontCss(){
+    if(seatSnapFont != null) return Promise.resolve(seatSnapFont);
+    if(!window.fetch || !window.FileReader) { seatSnapFont = ""; return Promise.resolve(""); }
+    var base = "https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95";
+    var list = [["L", 300], ["M", 500], ["B", 700]];
+    return Promise.all(list.map(function(x){
+      return fetch(base + x[0] + ".woff2").then(function(r){ return r.ok ? r.blob() : null; })
+        .then(function(bl){
+          return new Promise(function(res){
+            if(!bl){ res(null); return; }
+            var fr = new FileReader();
+            fr.onload = function(){ res({w:x[1], d:String(fr.result || "")}); };
+            fr.onerror = function(){ res(null); };
+            fr.readAsDataURL(bl);
+          });
+        }).catch(function(){ return null; });
+    })).then(function(fs){
+      seatSnapFont = fs.filter(Boolean).map(function(f){
+        return '@font-face{font-family:"SeatSnap";src:url("' + f.d + '") format("woff2");font-weight:' + f.w + ';font-style:normal}';
+      }).join("\n");
+      return seatSnapFont;
+    }).catch(function(){ seatSnapFont = ""; return ""; });
+  }
+  function seatScenePng(){
+    return new Promise(function(resolve){
+      var scene = document.querySelector(".seat-scene");
+      if(!scene || !scene.getBoundingClientRect){ resolve(null); return; }
+      var r = scene.getBoundingClientRect();
+      var W = Math.round(r.width), H = Math.round(r.height);
+      if(W < 60 || H < 60){ resolve(null); return; }
+      var vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0, W + Math.ceil(r.left) + 12);
+      var vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0, H + Math.ceil(r.top) + 12);
+      /* 지금 이 화면에 걸린 CSS 전부 (테마 CSS 포함) */
+      var css = "";
+      try{
+        var sheets = document.styleSheets;
+        for(var i = 0; i < sheets.length; i++){
+          var rules = null;
+          try{ rules = sheets[i].cssRules; }catch(e){ rules = null; }
+          if(!rules) continue;
+          for(var j = 0; j < rules.length; j++){ css += rules[j].cssText + "\n"; }
+        }
+      }catch(e){}
+      css = css.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      /* 고른 책상 테두리·끌기 안내 같은 편집 흔적은 빼고 그림만 */
+      var clone = scene.cloneNode(true);
+      var junk = clone.querySelectorAll(".seat-ghost,.seat-marquee,.snap-guide,.snap-pill");
+      for(var k = 0; k < junk.length; k++){ if(junk[k].parentNode) junk[k].parentNode.removeChild(junk[k]); }
+      var sel = clone.querySelectorAll(".seat-desk.sel,.dragging");
+      for(var s = 0; s < sel.length; s++){ sel[s].classList.remove("sel"); sel[s].classList.remove("dragging"); }
+      /* 스크롤 막대는 그림에 안 나오게 */
+      var plans = clone.querySelectorAll(".seat-plan");
+      for(var pi = 0; pi < plans.length; pi++){ plans[pi].style.overflow = "hidden"; plans[pi].style.scrollbarWidth = "none"; }
+      /* 모둠 윤곽선 — 안쪽 <svg> 는 그림 속에서 그려지지 않아서, 같은 모양을 data-URL 그림 배경으로 바꿔 끼웁니다 */
+      var gsvgs = clone.querySelectorAll(".seat-gsvg");
+      for(var gi = 0; gi < gsvgs.length; gi++){
+        var gs = gsvgs[gi];
+        var gw = gs.getAttribute("width") || clone.style.width, gh = gs.getAttribute("height") || (SEAT_H + "");
+        var inner = gs.innerHTML || "";
+        if(!inner) continue;
+        var gsvgText = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + gw + ' ' + gh + '" width="' + gw + '" height="' + gh + '">' + inner + '</svg>';
+        var gdiv = document.createElement("div");
+        gdiv.setAttribute("aria-hidden", "true");
+        gdiv.style.cssText = "position:absolute;left:0;top:0;width:" + gw + "px;height:" + gh + "px;pointer-events:none;" +
+          "background-repeat:no-repeat;background-size:100% 100%";
+        gdiv.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gsvgText) + '")';
+        if(gs.parentNode) gs.parentNode.replaceChild(gdiv, gs);
+      }
+      clone.style.position = "absolute";
+      clone.style.left = Math.round(r.left) + "px";
+      clone.style.top = Math.round(r.top) + "px";
+      clone.style.width = W + "px";
+      clone.style.height = H + "px";
+      clone.style.margin = "0";
+      clone.style.zIndex = "1";
+      var themeAttr = document.documentElement.getAttribute("data-theme") || "";
+      var bodyCls = document.body ? (document.body.className || "") : "";
+      function build(fontCss){
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + vw + '" height="' + vh + '">' +
+          '<foreignObject x="0" y="0" width="' + vw + '" height="' + vh + '">' +
+          '<html xmlns="http://www.w3.org/1999/xhtml"><head><style>' + css + "\n" + (fontCss || "") + "\n" +
+          'body,.seat-scene,.seat-scene *{font-family:"SeatSnap","Pretendard",-apple-system,"Malgun Gothic",sans-serif}' +
+          '</style></head><body class="' + bodyCls + '"' + (themeAttr ? ' data-theme="' + themeAttr + '"' : "") + '>' +
+          '<div style="position:relative;width:' + vw + 'px;height:' + vh + 'px">' + clone.outerHTML + '</div>' +
+          '</body></html></foreignObject></svg>';
+        var img = new Image();
+        img.onload = function(){
+          try{
+            var scale = Math.min(2, 2600 / W);
+            var c = document.createElement("canvas");
+            c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+            var g = c.getContext("2d");
+            g.fillStyle = "#FFFDF6"; g.fillRect(0, 0, c.width, c.height);
+            g.drawImage(img, Math.round(r.left), Math.round(r.top), W, H, 0, 0, c.width, c.height);
+            resolve({url:c.toDataURL("image/png"), w:c.width, h:c.height});
+          }catch(e){ resolve(null); }
+        };
+        img.onerror = function(){ resolve(null); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+      seatSnapFontCss().then(function(f){ build(f || ""); }).catch(function(){ build(""); });
+    });
+  }
   function exportSeatingHtml(){
+    var plan = $("#seatPlan");
+    if(!plan){ toast("자리배치 화면을 먼저 열어 주세요"); return; }
+    if(!plan.querySelector(".seat-free")){ toast("내보낼 자리가 없어요"); return; }
+    toast("🖼️ 자리배치도를 그림으로 담는 중…");
+    seatScenePng().then(function(pic){
+      if(!pic || !pic.url){ exportSeatingHtmlLegacy(); return; }
+      var title = (DB.className || "우리 반") + " 자리배치";
+      var viewTxt = seatStudentView ? "🧑‍🎓 학생용 시점 (칠판이 위)" : "👩‍🏫 교사용 시점 (칠판이 아래)";
+      var html = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>' + esc(title) + '</title><style>' +
+        ':root{--cream:#FFFCF3;--ink:#3B3324}' +
+        '*{box-sizing:border-box}' +
+        'body{margin:0;padding:20px 16px 28px;background:var(--cream);color:var(--ink);' +
+        'font-family:"BusanDandiGothic","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}' +
+        '.wrap{max-width:1100px;margin:0 auto}' +
+        'h1{margin:0 0 3px;font-size:21px;letter-spacing:-.03em}' +
+        '.meta{margin:0 0 12px;font-size:12.5px;font-weight:700;color:#8A7650}' +
+        '.pic{margin:0;border:1px solid #E7D8B2;border-radius:14px;overflow:hidden;background:#FFFDF6;' +
+        'box-shadow:0 6px 18px rgba(186,146,58,.12)}' +
+        '.pic img{display:block;width:100%;height:auto}' +
+        '.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:11px 0 0;font-size:12px;color:#8A7650}' +
+        '.bar a{color:#7A5309;font-weight:800;text-decoration:none;border:1px solid #EFE1BE;background:#FFFCF1;' +
+        'border-radius:9px;padding:6px 11px;font-family:inherit}' +
+        '.bar a:hover{background:#FFF3D2}' +
+        '.foot{margin:14px 0 0;font-size:11.5px;font-weight:600;color:#9A8A6A;text-align:center}' +
+        '@media print{body{padding:8mm;background:#fff}.pic{box-shadow:none;border-color:#D9C9A6}.bar{display:none}' +
+        'h1{font-size:16pt}@page{size:A4 landscape;margin:8mm}}' +
+        '</style></head><body><div class="wrap">' +
+        '<h1>' + esc(title) + '</h1>' +
+        '<p class="meta">' + esc(TODAY_ISO) + ' · ' + esc(viewTxt) + '</p>' +
+        '<figure class="pic"><img src="' + pic.url + '" width="' + pic.w + '" height="' + pic.h +
+        '" alt="' + esc(title) + ' 자리배치도"></figure>' +
+        '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
+        '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.2.0 에서 내보냄</p>' +
+        '</div></body></html>';
+      try{
+        var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "자리배치_" + TODAY_ISO + ".html";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); try{ document.body.removeChild(a); }catch(e){} }, 1500);
+        toast("🖼️ 자리배치도를 그림으로 담아 html 로 내보냈어요 · 다운로드 폴더를 확인해 주세요");
+      }catch(e){ exportSeatingHtmlLegacy(); }
+    }).catch(function(){ exportSeatingHtmlLegacy(); });
+  }
+
+  /* (예비) 브라우저가 그림 담기를 막을 때 쓰는 예전 방식 */
+  function exportSeatingHtmlLegacy(){
     var plan = $("#seatPlan");
     if(!plan){ toast("자리배치 화면을 먼저 열어 주세요"); return; }
     var S = seating();
@@ -20524,7 +21390,7 @@ body.app-locked{overflow:hidden}
         'width:' + Math.round(o.w) + 'px;height:' + Math.round(o.h) + 'px';
     }
     var title = (DB.className || "우리 반") + " 자리배치";
-    var boardFirst = !seatStudentView;
+    var boardFirst = seatStudentView;
     var board = '<div class="board"><span>칠판</span><p>자기 이름이 적힌 자리에 앉으세요!</p></div>';
     var gsvg = groups.filter(function(g){ return g.d; }).map(function(g){
       return '<path d="' + g.d + '" fill="none" stroke="' + esc(g.gc) + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"/>';
@@ -20581,11 +21447,11 @@ body.app-locked{overflow:hidden}
       '@page{size:A4 landscape;margin:10mm}' +
       '</style></head><body>' +
       '<h1>' + esc(title) + '</h1>' +
-      '<p class="meta">' + esc(TODAY_ISO) + ' · ' + esc(modeLabel) + ' · ' + (seatStudentView ? "학생용 시점 (칠판이 아래)" : "교사용 시점 (칠판이 위)") + '</p>' +
+      '<p class="meta">' + esc(TODAY_ISO) + ' · ' + esc(modeLabel) + ' · ' + (seatStudentView ? "학생용 시점 (칠판이 위)" : "교사용 시점 (칠판이 아래)") + '</p>' +
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.1.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.2.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -21074,16 +21940,30 @@ body.app-locked{overflow:hidden}
   function renderDday(){
     var host = $("#ddayStrip");
     if(!host) return;
-    var up = ddayUpcoming().slice(0, 2);
-    var html = up.map(function(x){
-      return '<button class="dday-chip' + (x.pin ? " on" : "") + '" type="button" data-ddopen="' + esc(String(x.id)) + '" title="' + esc(x.title + " · " + mdLabel(x.date)) + '">' +
-        '<span class="dd-n' + (x.pin ? " pin" : "") + '">' + (x.pin ? "⭐ " : "") + ddayLabel(x.date) + '</span>' +
+    var all = ddayUpcoming();
+    if($("#stDdayChip")) $("#stDdayChip").textContent = all.length + "개";
+    /* 헤더에는 가까운 날짜 순 4개까지 — 관리 단추 없이 배지만 */
+    var up = all.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); }).slice(0, 4);
+    if(!up.length){ host.innerHTML = ""; return; }
+    host.innerHTML = '<div class="dday-group">' + up.map(function(x, i){
+      return (i ? '<span class="dday-sep" aria-hidden="true"></span>' : "") +
+        '<button class="dday-item" type="button" data-ddopen="' + esc(String(x.id)) + '" title="' + esc(x.title + " · " + mdLabel(x.date)) + '">' +
+        '<span class="dd-ic" aria-hidden="true">' + ddEmoji(x.title) + '</span>' +
         '<span class="dd-t">' + esc(x.title) + '</span>' +
-        '<span class="dd-d">' + esc(mdLabel(x.date)) + '</span></button>';
-    }).join("");
-    html += '<button class="dday-add" id="ddayOpenBtn" type="button" title="D-day 관리">' +
-      (ddays().length ? "🎓 D-day 관리" : "🎓 D-day 추가") + '</button>';
-    host.innerHTML = html;
+        '<span class="dd-n">' + ddayLabel(x.date) + '</span></button>';
+    }).join("") + '</div>';
+  }
+  /* 제목에 맞는 작은 그림 — 졸업 🎓 · 방학 🏫 · 학예회 🎄 · 체험 🚌 · 시험/마감 📝 */
+  function ddEmoji(title){
+    var t = String(title || "");
+    if(/졸업/.test(t)) return "🎓";
+    if(/방학|개학/.test(t)) return "🏫";
+    if(/학예회|발표회/.test(t)) return "🎄";
+    if(/축제|운동회|행사/.test(t)) return "🎉";
+    if(/체험|현장학습|수학여행/.test(t)) return "🚌";
+    if(/시험|평가|고사/.test(t)) return "📝";
+    if(/마감|제출/.test(t)) return "📌";
+    return "📌";
   }
   function renderDdayList(){
     var host = $("#ddayList");
@@ -21184,8 +22064,9 @@ body.app-locked{overflow:hidden}
 
     /* v3.1.0 r11 — 🎓 D-day */
     if($("#ddayStrip")) $("#ddayStrip").addEventListener("click", function(e){
-      if(e.target.closest("[data-ddopen]") || e.target.closest("#ddayOpenBtn")) openDday();
+      if(e.target.closest("[data-ddopen]")) openDday();
     });
+    if($("#stDdayBtn")) $("#stDdayBtn").addEventListener("click", function(){ openDday(); });
     if($("#ddayClose")) $("#ddayClose").addEventListener("click", function(){ closeModal("#ddayModal"); });
     if($("#ddayDone")) $("#ddayDone").addEventListener("click", function(){ closeModal("#ddayModal"); });
     if($("#ddayAdd")) $("#ddayAdd").addEventListener("click", ddayAdd);
@@ -21408,12 +22289,29 @@ body.app-locked{overflow:hidden}
       else if(act === "del") seatSaveDelete(id);
     });
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
-      seatStudentView = !seatStudentView;
-      seatCardPick = null;
-      renderSeating();
-      toast(seatStudentView ? "🎒 학생용 시점 — 칠판이 아래로, 앞줄이 칠판 쪽으로 바뀌었어요 (이름은 똑바로 그대로)"
-                           : "👩‍🏫 교사용 시점 — 칠판이 위, 이름·자리 그대로 돌아왔어요");
+      seatSetView(seatTeacherView() ? false : true);
     });
+    /* v3.2.0 — 4단계 탭 · 보는 시점 토글 */
+    if($("#seatTabs")) $("#seatTabs").addEventListener("click", function(e){
+      var b = e.target.closest(".stab");
+      if(b) seatSetTab(b.getAttribute("data-stab"));
+    });
+    if($("#seatTabs")) $("#seatTabs").addEventListener("keydown", function(e){
+      var tabs = [].slice.call(document.querySelectorAll("#seatTabs .stab"));
+      var i = tabs.indexOf(document.activeElement);
+      if(i < 0) return;
+      if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+        e.preventDefault();
+        var j = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[j].focus(); seatSetTab(tabs[j].getAttribute("data-stab"));
+      }
+    });
+    if($("#seatViewSeg")) $("#seatViewSeg").addEventListener("click", function(e){
+      var b = e.target.closest("button[data-view]");
+      if(!b) return;
+      seatSetView(b.getAttribute("data-view") === "teacher");
+    });
+    if($("#seatAvoidGBtn")) $("#seatAvoidGBtn").addEventListener("click", openSeatRules);
     if($("#seatExportBtn")) $("#seatExportBtn").addEventListener("click", exportSeatingHtml);
     if($("#seatCurrentBtn")) $("#seatCurrentBtn").addEventListener("click", seatRestoreCurrent);
     if($("#seatImportBtn")) $("#seatImportBtn").addEventListener("click", openSeatImport);
@@ -21447,6 +22345,15 @@ body.app-locked{overflow:hidden}
         }
         return;
       }
+      var unpick = e.target.closest("#seatEditbar .stab-pane [data-selact]");
+      if(unpick){
+        var ua = unpick.getAttribute("data-selact");
+        if(ua === "ungroup"){
+          if(seatSelCount()) seatUngroupSel();
+          else toast("모둠을 풀 책상을 먼저 골라 주세요");
+        }
+        return;
+      }
       var b = e.target.closest("[data-sact]");
       if(!b) return;
       var act = b.getAttribute("data-sact");
@@ -21475,7 +22382,7 @@ body.app-locked{overflow:hidden}
       if(!plan || !plan.offsetParent) return;              /* 자리배치 탭이 열려 있을 때만 */
       var tag = (document.activeElement && document.activeElement.tagName) || "";
       if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if(seatStudentView) return;
+      if(seatTeacherView()) return;
       if(e.key === "Escape"){ seatSelClear(); seatCardPick = null; renderSeating(); return; }
       if(!seatSelCount()) return;
       var k = String(e.key || "").toLowerCase();
