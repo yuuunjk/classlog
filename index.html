@@ -5143,13 +5143,12 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 .seat-tools .btn-generate.mini{height:30px;padding:0 8px;font-size:11.5px;background:#FFFDF6;
   border-color:#E7D9B7;color:#7A6A4E;box-shadow:none}
 .seat-tools .btn-generate.mini:hover{background:#FFF6DD}
-/* ③ 3 배치 — 🪑 현재 자리(보조) · 🎲 새 자리 추천(주 버튼) */
+/* ③ 3 배치 — 🎲 새 자리 추천(주 버튼·왼쪽) · 🪑 현재 자리(보조) */
 .seat-tools .tb-btn.cur{height:30px;background:#FFFDF6;border:1px dashed #C9B78F;color:#6E5F45}
 .seat-tools .tb-btn.cur:hover{background:#FFF6E0;border-color:#B9A275}
 .seat-tools .btn-shuffle.hero{height:38px;padding:0 20px;border-radius:12px;font-size:14.5px;font-weight:800;
   border:1.5px solid #DFA11C;background:linear-gradient(180deg,#FFDF8C 0%,#F7BC3C 100%);color:#4F3600;
   box-shadow:0 3px 10px rgba(214,155,25,.30),inset 0 1px 0 rgba(255,255,255,.55)}
-.seat-tools .btn-shuffle.hero .sub{font-size:10.5px;font-weight:800;opacity:.72;margin-left:4px;letter-spacing:-.02em}
 .seat-tools .btn-shuffle.hero:hover{filter:brightness(1.035)}
 .seat-tools .btn-shuffle.hero:active{transform:translateY(1px)}
 html[data-theme="night"] .seat-tools .btn-shuffle.hero{background:linear-gradient(180deg,#E8C46B 0%,#D9A22F 100%);
@@ -6035,9 +6034,9 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
           </div>
 
           <div class="stab-pane" data-pane="3" hidden>
-            <button class="tb-btn cur" id="seatCurrentBtn" type="button" title="가장 최근에 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
+            <button class="btn-shuffle hero" id="seatShuffle" type="button" title="빈 책상만 채우고, 앉힌 학생과 📌 고정석은 그대로 둡니다">🎲 새 자리 추천</button>
             <span class="tb-rule" aria-hidden="true"></span>
-            <button class="btn-shuffle hero" id="seatShuffle" type="button" title="빈 책상만 채우고, 앉힌 학생과 📌 고정석은 그대로 둡니다">🎲 새 자리 추천 <span class="sub">고정석·이전 짝 반영</span></button>
+            <button class="tb-btn cur" id="seatCurrentBtn" type="button" title="가장 최근에 저장한 자리로 돌아갑니다">🪑 현재 자리</button>
             <span class="tb-hint">빈 책상만 채워요 · 🧹 이름 비우기로 처음부터 다시 놓을 수 있어요</span>
           </div>
 
