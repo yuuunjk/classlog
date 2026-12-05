@@ -9,33 +9,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="학급일지">
-<script>
-/* v3.2.0 — 밤 모드로 저장해 둔 기기는 첫 그림부터 어둡게 그립니다.
-   (예전에는 CSS·본문이 먼저 밝게 그려진 뒤 테마가 붙어 새로고침마다 흰 화면이 번쩍였어요) */
-(function(){
-  try{
-    var raw = localStorage.getItem("classlog.v2");
-    if(!raw) return;
-    var db = JSON.parse(raw) || {};
-    if(!db.settings || !db.settings.nightMode) return;
-    var h = document.documentElement;
-    h.setAttribute("data-theme", "night");
-    h.style.backgroundColor = "#17191E";
-    h.style.colorScheme = "dark";
-    var mc = document.querySelector('meta[name="theme-color"]');
-    if(mc) mc.setAttribute("content", "#17191E");
-  }catch(e){}
-})();
-</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=312">
 <link rel="apple-touch-icon" href="./icon-180.png?v=312">
 <title>우리 반 학급일지</title>
-<style>
+<style id="baseCss">
 
 html[data-theme="night"]{background:#17191E}
 html{background:#FFFCF3}
+/* v3.3.0 — 밤 모드 첫 그림: 밤용 CSS(#themeCss)가 준비되기 전에는 본문을 감춰
+   낮 톤(흰색·노랑)이 한 프레임도 보이지 않게 합니다 (배경은 위의 #17191E 그대로) */
+html[data-theme="night"]:not([data-theme-ready="1"]) body{visibility:hidden}
 @font-face{
   font-family:"Pretendard";
   src:url("assets/PretendardVariable.woff2") format("woff2-variations");
@@ -5181,6 +5166,48 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 }
 
 </style>
+<script>
+/* v3.2.0 · v3.3.0 — 밤 모드로 저장해 둔 기기는 첫 그림부터 어둡게 그립니다.
+   (예전에는 CSS·본문이 먼저 밝게 그려진 뒤 테마가 붙어 새로고침마다 흰 화면이 번쩍였어요)
+   · 이 스크립트는 기본 CSS(<style id="baseCss">) 뒤에 있어요 — 여기서 넣는 #themeCss 가
+     기본 CSS 다음 순서가 되어야 밤 색이 그대로 이깁니다.
+   · 밤용 CSS 는 applyTheme() 이 만들어 sessionStorage 에 남겨 둔 것을 그대로 씁니다
+     (sessionStorage 라서 기록(localStorage) 용량을 잡아먹지 않아요).
+   · 캐시가 아직 없으면 본문은 잠깐 감춰 두었다가(html[data-theme="night"]:not([data-theme-ready="1"]) body)
+     applyTheme() 이 끝나는 순간 보여 줍니다 — 어느 쪽이든 낮 톤은 한 프레임도 안 보여요. */
+(function(){
+  try{
+    var raw = localStorage.getItem("classlog.v2");
+    if(!raw) return;
+    var db = JSON.parse(raw) || {};
+    if(!db.settings || !db.settings.nightMode) return;
+    var h = document.documentElement;
+    h.setAttribute("data-theme", "night");
+    h.style.backgroundColor = "#17191E";
+    h.style.colorScheme = "dark";
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if(mc) mc.setAttribute("content", "#17191E");
+    var css = "";
+    try{ css = sessionStorage.getItem("classlog.nightCss.v1") || ""; }catch(e){}
+    if(css){
+      var st = document.createElement("style");
+      st.id = "themeCss";
+      st.textContent = css;
+      document.head.appendChild(st);
+      h.setAttribute("data-theme-ready", "1");
+    }
+  }catch(e){}
+})();
+/* 스크립트가 어떤 이유로 멈춰도 화면이 영영 감춰져 있지 않게 — 4초 뒤에는 그냥 보여 줍니다 */
+setTimeout(function(){
+  try{
+    if(document.documentElement.getAttribute("data-theme") === "night" &&
+       document.documentElement.getAttribute("data-theme-ready") !== "1"){
+      document.documentElement.setAttribute("data-theme-ready", "1");
+    }
+  }catch(e){}
+}, 4000);
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -6195,7 +6222,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
               <input class="wz2-seqinp" id="wzEnd" type="text" inputmode="numeric" maxlength="10" placeholder="2026-12-04" aria-label="종료일" title="2026-12-04 · 26.12.4 · 12/4 · 1204 어느 쪽으로 써도 돼요">
               <button class="wz2-cbtn" id="wzEndCal" type="button" aria-label="달력에서 종료일 고르기" title="달력에서 종료일 고르기">📅</button>
             </span>
-            <span class="wz2-seqbadge" id="wzSeqBadge">주말 제외 3일</span>
+            <span class="wz2-seqbadge" id="wzSeqBadge">수업일 3일</span>
           </div>
         </div>
       </section>
@@ -8298,15 +8325,24 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     if(!DB.days[key]) DB.days[key] = blankDay();
     return DB.days[key];
   }
+  /* 원본 저장 레코드 — ‘그 날짜에 저장된 그대로’ (고치기·지우기는 반드시 이쪽) */
   function attMap(key){
     var m = new Map();
     var d = DB.days[key];
     (d ? d.attendance : []).forEach(function(a){ m.set(a.no, a); });
     return m;
   }
+  /* v3.3.0 — 그 날 실제로 적용되는 출결 (체험학습 기간·여러 날 기록을 펼친 것)
+     · 오늘·주간·월간·출결 탭에서 ‘보여 주기·세기’는 이쪽을 씁니다
+     · 기간 기록은 첫날에만 저장되므로, 이걸 안 쓰면 둘째 날부터 화면에서 빠집니다 */
+  function attEffMap(key){
+    var m = new Map();
+    attEntriesForDate(key).forEach(function(a){ if(!m.has(a.no)) m.set(a.no, a); });
+    return m;
+  }
   function attCounts(key){
     var c = {att:0,late:0,early:0,abs:0,field:0};
-    var ex = attMap(key);
+    var ex = attEffMap(key);
     DB.students.forEach(function(st){
       var a = ex.get(st.no);
       var b = a ? bucketOf(a.s, a.sub) : "att";
@@ -8353,14 +8389,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     rec.attendance.sort(function(a,b){ return a.no-b.no; });
     if(!noSave) save({ noSync: true });
   }
+  /* v3.3.0 — ‘수업일’ 기준(isSchoolDayISO): 주말·법정/임시 공휴일·재량휴업일·업무캘린더 휴업일은 빼요 */
   function schoolDaysOfMonth(y, m){
     var out = [], d = new Date(y, m, 1);
     while(d.getMonth() === m){
-      var wd = d.getDay();
-      if(wd !== 0 && wd !== 6){
-        var k = iso(d);
-        if(k <= TODAY_ISO) out.push(k);
-      }
+      var k = iso(d);
+      if(k <= TODAY_ISO && isSchoolDayISO(k)) out.push(k);
       d.setDate(d.getDate()+1);
     }
     return out;
@@ -8416,7 +8450,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
      ① 오늘 일지
      ============================================================ */
   function renderToday(){
-    var c = attCounts(todayViewISO());
+    var tIso = todayViewISO();
+    var c = attCounts(tIso);
     if($("#att3Ratio")) $("#att3Ratio").innerHTML = presentOf(c) + '<small>/' + DB.students.length + '</small>';
     if($("#att3Sum")){
       $("#att3Sum").innerHTML =
@@ -8428,8 +8463,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     }
     $("#attTodayMuted").textContent = mdLabel(todayViewISO()) + " (" + DOW[parseISO(todayViewISO()).getDay()] + ")";
 
-    var rec = dayOf(todayViewISO());
-    var list = rec ? rec.attendance.slice() : [];
+    /* v3.3.0 — 체험학습 기간처럼 여러 날 이어지는 기록도 그날그날 다 보이게 */
+    var list = attEntriesForDate(tIso).slice();
     list.sort(function(a,b){
       if(a.s === b.s) return a.no - b.no;
       return SORDER.indexOf(a.s) - SORDER.indexOf(b.s);
@@ -8439,7 +8474,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     } else {
       $("#attChips").innerHTML = list.map(function(a){
         var label = STATUS[a.s].label + (a.time ? "(" + a.time + ")" : (a.sub ? "(" + a.sub + ")" : ""));
-        return '<button class="st-chip ' + a.s + '" data-no="' + a.no + '" type="button" title="' + esc(nameOf(a.no) + " · " + label + (a.reason ? " · " + a.reason : "")) + '">' +
+        var srcDate = a._srcDate || tIso;
+        return '<button class="st-chip ' + a.s + '" data-no="' + a.no + '" data-src="' + srcDate + '"' + (a._isSpan ? ' data-span="1"' : '') + ' type="button" title="' + esc(nameOf(a.no) + " · " + label + (a.reason ? " · " + a.reason : "") + (a._isSpan ? " · " + mdLabel(srcDate) + "부터 이어지는 기록" : "")) + '">' +
           '<i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || a.reason || STATUS[a.s].label)) + '</span>' +
           '<em data-del="' + a.no + '" role="button" aria-label="' + esc(nameOf(a.no)) + ' 기록 삭제">✕</em></button>';
       }).join("");
@@ -9970,18 +10006,20 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     $("#weekDays").innerHTML = ds.map(function(key){
       var d = parseISO(key);
       var rec = dayOf(key);
+      var atts = attEntriesForDate(key);      /* v3.3.0 — 체험학습 기간 같은 여러 날 기록도 그날그날 */
       var isToday = key === TODAY_ISO;
-      var h = '<article class="wday' + (isToday ? " today" : "") + (rec ? "" : " empty") + '" data-date="' + key + '">' +
+      var h = '<article class="wday' + (isToday ? " today" : "") + ((rec || atts.length) ? "" : " empty") + '" data-date="' + key + '">' +
         '<div class="wd-head">' +
           '<span class="d' + (d.getDay()===0 ? " sun" : "") + '">' + DOW[d.getDay()] + ' <small>' + (d.getMonth()+1) + "/" + d.getDate() + '</small></span>' +
           (isToday ? '<span class="today-b">오늘</span>' : '') +
         '</div>';
-      if(!rec){
+      if(!rec && !atts.length){
         return h + '<div class="dm-empty" style="padding:8px 2px;text-align:center">일지가 없어요<br><button class="link-btn" data-edit="' + key + '" type="button">＋ 일지 쓰기</button></div></article>';
       }
+      if(!rec) rec = blankDay();             /* 일지는 없고 출결만 있는 날 */
       var subj = (rec.periods || []).map(function(p){ return '<span>' + p.p + ' ' + esc(p.sub || "—") + '</span>'; }).join("");
 
-      var ex = (rec.attendance || []);
+      var ex = atts;
       var attHtml = ex.length ? ex.map(function(a){
         var b = bucketOf(a.s, a.sub);
         return '<span class="a ' + b + '">' + esc(nameOf(a.no)) + ' ' + STATUS[a.s].short + '</span>';
@@ -10070,7 +10108,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 
     var agg = new Map();
     schoolDaysOfMonth(monthY, monthM).forEach(function(k){
-      (dayOf(k) ? dayOf(k).attendance : []).forEach(function(a){
+      /* v3.3.0 — 기간 기록도 수업일마다 한 번씩 세요 */
+      attEntriesForDate(k).forEach(function(a){
         if(a.s === "att") return;
         if(!agg.has(a.no)) agg.set(a.no, {n:0, kinds:{}, reasons:{}});
         var g = agg.get(a.no);
@@ -10088,7 +10127,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 
     var reasons = new Map();
     schoolDaysOfMonth(monthY, monthM).forEach(function(k){
-      (dayOf(k) ? dayOf(k).attendance : []).forEach(function(a){ if(a.reason) reasons.set(a.reason, (reasons.get(a.reason)||0)+1); });
+      attEntriesForDate(k).forEach(function(a){ if(a.reason) reasons.set(a.reason, (reasons.get(a.reason)||0)+1); });
     });
     if($("#monthReasons")) $("#monthReasons").innerHTML = Array.from(reasons.entries()).sort(function(a,b){ return b[1]-a[1]; })
       .map(function(en){ return '<span class="reason">' + esc(en[0]) + ' <b>' + en[1] + '</b></span>'; }).join("") || '<span class="reason">사유가 없어요</span>';
@@ -10174,10 +10213,16 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       h += '<div class="dm-sec"><h3>📅 학사일정 <span class="badge-soft">' + dmEvs.length + '건</span><span class="right" style="font-size:12.5px;font-weight:600;color:var(--ink-4)">업무 캘린더</span></h3>' +
         '<div class="dm-evs">' + dmEvs.map(evChip).join("") + '</div></div>';
     }
-    h += '<div class="dm-sec"><h3>🧾 출결 <span class="badge-soft">' + r.attendance.length + '건</span><span class="right"><button class="link-btn" data-dm="wizard" type="button">＋ 출결 등록</button></span></h3>' +
-      (r.attendance.length ? '<div class="dm-chips">' + r.attendance.map(function(a, i){
+    /* v3.3.0 — 그 날 실제로 적용되는 출결: 저장된 그대로 + 이어지는 기간 기록 */
+    var dmSpan = attEntriesForDate(dm.key).filter(function(a){ return a._isSpan; });
+    var dmAttN = r.attendance.length + dmSpan.length;
+    h += '<div class="dm-sec"><h3>🧾 출결 <span class="badge-soft">' + dmAttN + '건</span><span class="right"><button class="link-btn" data-dm="wizard" type="button">＋ 출결 등록</button></span></h3>' +
+      (dmAttN ? '<div class="dm-chips">' + r.attendance.map(function(a, i){
         return '<span class="st-chip ' + a.s + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
           '<em data-dma="' + i + '" role="button" aria-label="출결 삭제">✕</em></span>';
+      }).join("") + dmSpan.map(function(a){
+        return '<span class="st-chip ' + a.s + '" title="' + esc(mdLabel(a._srcDate) + "부터 이어지는 기록") + '"><i></i><b>' + esc(nameOf(a.no)) + '</b><span>' + esc(STATUS[a.s].label + (a.sub ? "(" + a.sub + ")" : "") + (a.reason ? " · " + a.reason : "")) + '</span>' +
+          '<em data-dmx="' + a._srcDate + '|' + a.no + '|' + dm.key + '" role="button" aria-label="이 날만 빼기" title="이 날만 빼기">↔</em></span>';
       }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
 
     h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right"><button class="link-btn" data-dm="autofill" type="button">📥 자동 채우기</button> <button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
@@ -10368,7 +10413,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       map[st.no] = {no:st.no, name:st.name, sick:0, appr:0, other:0, late:0, early:0, docs:0,
                     field:(fd[st.no] ? fd[st.no].total : 0), up:(fd[st.no] ? fd[st.no].up : 0)};
     });
-    allAttendance().forEach(function(r){
+    allAttendanceEff().forEach(function(r){
       if(r.date < rg.from || r.date > rg.to) return;
       var g = map[r.no];
       if(!g) return;
@@ -10380,7 +10425,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
         else g.other++;
       } else if(b === "late") g.late++;
       else if(b === "early") g.early++;
-      if(b !== "field" && isDocMissing(r)) g.docs++;
+      /* v3.3.0 — 서류는 원본 기록에서 한 번만 셉니다 (기간 기록이 날마다 중복되지 않게) */
+      if(b !== "field" && !r.span && isDocMissing(r)) g.docs++;
     });
     var list = DB.students.map(function(st){ return map[st.no]; }).filter(Boolean);
     if(attStuSort === "abs"){
@@ -10551,10 +10597,34 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   function allAttendance(){
     var out = [];
     Object.keys(DB.days).forEach(function(k){
-      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {}}); });
+      (DB.days[k].attendance || []).forEach(function(a){ out.push({date:k, srcDate:k, span:false, no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {}}); });
     });
     out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
     return out;
+  }
+  /* v3.3.0 — 화면에 보이는 그대로의 출결 줄: 기간 기록은 수업일마다 한 줄
+     · date = 그 줄이 적용되는 날 · srcDate = 실제 저장된 원본 날짜(고치기·서류에 씀) */
+  function allAttendanceEff(){
+    var out = [];
+    Object.keys(DB.days || {}).forEach(function(k){
+      attEntriesForDate(k).forEach(function(a){
+        out.push({date:k, srcDate:a._srcDate || k, span:!!a._isSpan,
+                  no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {}});
+      });
+    });
+    out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
+    return out;
+  }
+  /* v3.3.0 — 여러 날 기록에서 하루만 빼기 (원본 레코드는 그대로 둡니다) */
+  function excludeAttDay(srcIso, no, dayIso){
+    var rec = dayOf(srcIso);
+    if(!rec || !rec.attendance) return false;
+    var item = rec.attendance.filter(function(a){ return a.no === no; })[0];
+    if(!item) return false;
+    item.excludedDates = item.excludedDates || [];
+    if(item.excludedDates.indexOf(dayIso) < 0) item.excludedDates.push(dayIso);
+    save();
+    return true;
   }
 
   function docKindOf(r){
@@ -10575,7 +10645,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   function renderDocCell(r){
     var d = r.docs || {};
     var k = docKindOf(r);
-    var key = r.date + "|" + r.no;
+    /* v3.3.0 — 여러 날 기록은 원본 날짜에 서류가 달려 있어요 */
+    var key = (r.srcDate || r.date) + "|" + r.no;
     if(k === "none"){
       /* v3.1.0 ③ — 지각·조퇴는 출결 서류가 없어요 (시간은 구분 칸에 보여 줍니다) */
       return '<span class="muted" title="지각·조퇴는 출결 서류가 없어요">—</span>';
@@ -10674,18 +10745,23 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   }
   function attEntriesForDate(iso){
     var rec = dayOf(iso);
+    /* v3.3.0 — 기간 기록은 ‘수업일’에만 펼칩니다 (주말·법정/임시 공휴일·재량휴업일·업무캘린더 휴업일 제외) */
+    var schoolDay = isSchoolDayISO(iso);
     var direct = [];
     ((rec && rec.attendance) || []).forEach(function(a){
       /* v2.7.3 — 체험학습 기간이 적힌 기록은 그 기간 안에서만 보입니다.
          날짜(6일)와 기간(8일)이 어긋나 저장된 기록이 두 날에 겹쳐 보이고,
          하나를 지우면 둘 다 사라지던 문제를 막아요 */
       var sp = (a && a.s === "field") ? attSpanOf(a) : null;
-      if(sp && (iso < sp.start || iso > sp.end)) return;
+      if(sp){
+        if(!schoolDay) return;                      /* v3.3.0 — 기간 첫날이 토요일이어도 그날은 띄지 않아요 */
+        if(iso < sp.start || iso > sp.end) return;
+      }
       direct.push(Object.assign({}, a, {_srcDate: iso, _isSpan: false}));
     });
     var seen = {};
     direct.forEach(function(a){ seen[a.no] = true; });
-    if(isHolidayOrWeekend(iso)) return direct;
+    if(!schoolDay) return direct;
     Object.keys(DB.days || {}).sort().forEach(function(srcIso){
       if(srcIso === iso) return;
       var day = DB.days[srcIso];
@@ -10817,7 +10893,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     var ym = attMonth.y + "-" + pad(attMonth.m + 1);
     var ymKo = attMonth.y + "년 " + (attMonth.m + 1) + "월";
     if($("#attMonthNav")) $("#attMonthNav").textContent = ymKo;
-    var rows = allAttendance();
+    /* v3.3.0 — 기간 기록은 수업일마다 한 줄 (12/7~12/8 이면 두 줄) */
+    var rows = allAttendanceEff();
     var thisMonth = rows.filter(function(r){ return r.date.slice(0,7) === ym; });
     $("#attMonthLabel").textContent = ymKo + " · " + thisMonth.length + "건";
     $("#attFilters").innerHTML = [["all","전체"],["abs","결석"],["late","지각"],["early","조퇴"],["field","체험학습"],["nodoc","📄 서류 미제출"]]
@@ -10840,7 +10917,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     var shown = attPageSize > 0 ? list.slice(pageFrom, pageFrom + attPageSize) : list;
     $("#attBody").innerHTML = shown.length ? shown.map(function(r, i){
       return '<tr data-ai="' + i + '">' +
-        '<td class="ro">' + mdLabel(r.date) + '</td>' +
+        '<td class="ro">' + mdLabel(r.date) + (r.span ? ' <span title="' + esc(mdLabel(r.srcDate) + "부터 이어지는 기록") + '" style="color:var(--ink-3);font-size:10px">↔</span>' : '') + '</td>' +
         '<td class="ro">' + r.no + '</td>' +
         '<td class="tl">' + esc(nameOf(r.no)) + '</td>' +
         '<td><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></td>' +
@@ -10849,8 +10926,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
           : formatSubHtml(r.sub)) + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
         '<td>' + renderDocCell(r) + '</td>' +
-        '<td><span class="att-acts"><button class="icon-btn" data-aedit="' + r.date + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
-        '<button class="icon-btn" data-adel="' + r.date + '|' + r.no + '" type="button" title="삭제" aria-label="삭제">✕</button></span></td>' +
+        '<td><span class="att-acts"><button class="icon-btn" data-aedit="' + (r.srcDate || r.date) + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
+        '<button class="icon-btn" data-adel="' + (r.srcDate || r.date) + '|' + r.no + '|' + r.date + '" type="button" title="' + (r.span ? "이 날만 빼기" : "삭제") + '" aria-label="' + (r.span ? "이 날만 빼기" : "삭제") + '">✕</button></span></td>' +
       '</tr>';
     }).join("") : '<tr><td colspan="8" style="padding:16px;font-size:9.5px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
     renderAttPager(list.length, shown.length);
@@ -14455,7 +14532,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   /* ============================================================
      출결 등록 — 가로 4칸 한 화면 팝업 (v2.7.0)
      ① 학생 ② 출결·세부 ③ 사유 ④ 확인·등록
-     · 🔁 연속 : 시작일 ~ 종료일의 주말을 뺀 날마다 한 번에 등록
+     · 🔁 연속 : 시작일 ~ 종료일의 수업일(주말·공휴일·재량휴업일 제외)마다 한 번에 등록
      · ⚙️ 편집 : 자주 쓰는 사유를 지우고 더하기 (DB.settings.freqReasons · 드라이브 백업 포함)
      ============================================================ */
   var wz = {
@@ -14516,13 +14593,13 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     toast("‘" + name + "’ 를 자주 쓰는 사유에서 지웠어요.");
   }
 
-  /* 🔁 연속 — 주말(토·일)을 뺀 날 목록 */
+  /* 🔁 연속 — 수업일(주말·공휴일·재량휴업일 제외)만 골라요 (v3.3.0) */
   function weekdaysBetween(a, b){
     if(!a || !b || b < a) return [];
     var out = [], d = parseISO(a), last = parseISO(b);
     while(d.getTime() <= last.getTime()){
-      var wd = d.getDay();
-      if(wd !== 0 && wd !== 6) out.push(iso(d));
+      var k = iso(d);
+      if(isSchoolDayISO(k)) out.push(k);
       d.setDate(d.getDate() + 1);
     }
     return out;
@@ -14650,7 +14727,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     var badge = $("#wzSeqBadge");
     if(badge){
       badge.hidden = !wz.seq;
-      if(wz.seq) badge.textContent = dates.length ? "주말 제외 " + dates.length + "일" : "주말뿐이라 등록할 날이 없어요";
+      if(wz.seq) badge.textContent = dates.length ? "수업일 " + dates.length + "일" : "수업일이 없어요";
     }
     /* 연속을 끄면 ‘종료일’ 달력은 더 고를 게 없어요 */
     if(wzCal.tgt && wzCalTargets().map(function(t){ return t[0]; }).indexOf(wzCal.tgt) < 0) closeWzCal();
@@ -14839,7 +14916,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
                     : (wz.seq && dates.length > 1 ? "✓ " + dates.length + "일치 출결 등록하기" : "✓ 출결 등록하기");
     var hint = $("#wzFootHint");
     if(!wz.nos.length) hint.textContent = "학생을 고르면 등록할 수 있어요";
-    else if(!dates.length) hint.textContent = "주말뿐인 기간이라 등록할 날이 없어요";
+    else if(!dates.length) hint.textContent = "수업일이 없는 기간이라 등록할 날이 없어요";
     else if(wz.editing) hint.textContent = "고친 내용으로 이 기록을 저장해요";
     else hint.textContent = wz.nos.length + "명 · " + STATUS[wz.status].label + (tmTxt ? "(" + tmTxt + ")" : "") + " · " + dates.length + "일";
   }
@@ -15006,7 +15083,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   function wzAfterDateEdit(){
     var dates = wzDates();
     var badge = $("#wzSeqBadge");
-    if(badge){ badge.hidden = !wz.seq; if(wz.seq) badge.textContent = "주말 제외 " + dates.length + "일"; }
+    if(badge){ badge.hidden = !wz.seq; if(wz.seq) badge.textContent = "수업일 " + dates.length + "일"; }
     renderWzSummary();
     if($("#wzCal") && !$("#wzCal").hidden) renderWzCal();
   }
@@ -15031,7 +15108,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     if($("#wzFieldEnd")) $("#wzFieldEnd").value = wz.fieldEnd;
     wzFieldDaysAuto(s, e);
   }
-  /* 기간을 고르면 일수도 주말 뺀 날수로 (반일체험은 0.5일) */
+  /* 기간을 고르면 일수도 수업일수로 (반일체험은 0.5일) */
   function wzFieldDaysAuto(s, e){
     if(!s) return;
     if((wz.fieldKind || "전일체험") === "반일체험") wz.fieldDays = "0.5";
@@ -15069,7 +15146,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     }
     var dates = wzDates();
     if(!wz.nos.length){ toast("학생을 먼저 골라 주세요."); return; }
-    if(!dates.length){ toast("주말뿐인 기간이라 등록할 날이 없어요."); return; }
+    if(!dates.length){ toast("주말·공휴일뿐인 기간이라 등록할 수업일이 없어요."); return; }
     var sub = wz.sub || "";
     var reason = wz.reasonCustom || wz.reason || "";
     var timeTxt = wzTimeText();                       /* v3.1.0 ③ — 지각·조퇴 시간 */
@@ -16567,13 +16644,22 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       if(del){
         e.stopPropagation();
         var no = Number(del.dataset.del);
-        setAttendance(todayViewISO(), no, "att", "", "");
+        var chipEl = del.closest(".st-chip");
+        var srcIso = (chipEl && chipEl.dataset.src) || todayViewISO();
+        /* v3.3.0 — 여러 날 이어지는 기록은 그 하루만 빼기 (원본·기간은 그대로) */
+        if(chipEl && chipEl.dataset.span === "1" && srcIso !== todayViewISO()){
+          excludeAttDay(srcIso, no, todayViewISO());
+          renderAll();
+          toast(mdLabel(todayViewISO()) + " 하루만 뺐어요 · " + mdLabel(srcIso) + "부터의 기간 기록은 그대로예요.");
+          return;
+        }
+        setAttendance(srcIso, no, "att", "", "");
         renderAll();
         toast(nameOf(no) + " 기록을 지웠어요.");
         return;
       }
       var chip = e.target.closest(".st-chip");
-      if(chip) openWizard({date:todayViewISO(), no:Number(chip.dataset.no), editing:true});
+      if(chip) openWizard({date: chip.dataset.src || todayViewISO(), no:Number(chip.dataset.no), editing:true});
     });
 
     /* 오늘: 시간표 */
@@ -17036,6 +17122,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       if(tk){ var i = Number(tk.dataset.dmt); dm.rec.tasks[i].done = !dm.rec.tasks[i].done; renderDayModal(); return; }
       var a = e.target.closest("[data-dma]");
       if(a){ dm.rec.attendance.splice(Number(a.dataset.dma), 1); renderDayModal(); return; }
+      var mx = e.target.closest("[data-dmx]");
+      if(mx){
+        var mp = mx.dataset.dmx.split("|");
+        if(excludeAttDay(mp[0], Number(mp[1]), mp[2])){ renderDayModal(); renderWeek(); toast(mdLabel(mp[2]) + " 하루만 뺐어요."); }
+        return;
+      }
     });
     document.addEventListener("keydown", function(e){
       if(e.key === "Escape"){
@@ -17081,15 +17173,9 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       var ex = e.target.closest("[data-aexclude]");
       if(ex){
         var ep = ex.dataset.aexclude.split("|");
-        var recEx = dayOf(ep[0]);
-        if(recEx && recEx.attendance){
-          var itemEx = recEx.attendance.filter(function(a){ return a.no === Number(ep[1]); })[0];
-          if(itemEx){
-            itemEx.excludedDates = itemEx.excludedDates || [];
-            if(itemEx.excludedDates.indexOf(ep[2]) < 0) itemEx.excludedDates.push(ep[2]);
-            save(); renderAll(); openAttDayModal(admDate);
-            toast(mdLabel(ep[2]) + " 하루만 달력에서 제외했어요.");
-          }
+        if(excludeAttDay(ep[0], Number(ep[1]), ep[2])){
+          renderAll(); openAttDayModal(admDate);
+          toast(mdLabel(ep[2]) + " 하루만 뺐어요.");
         }
         return;
       }
@@ -17168,15 +17254,25 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       var dl = e.target.closest("[data-adel]");
       if(dl){
         var q = dl.dataset.adel.split("|");
-        askConfirm("출결 기록 삭제", mdLabel(q[0]) + " " + nameOf(Number(q[1])) + " 기록을 지웁니다.", function(){
-          setAttendance(q[0], Number(q[1]), "att", "", "");
+        var srcIso = q[0], delNo = Number(q[1]), dayIso = q[2] || q[0];
+        /* v3.3.0 — 여러 날 기록의 둘째 날 줄은 그 하루만 빼기 */
+        if(dayIso !== srcIso){
+          askConfirm("이 날만 빼기", mdLabel(dayIso) + " " + nameOf(delNo) + " 기록만 뺍니다. " + mdLabel(srcIso) + "부터 이어지는 기간 기록은 그대로예요.", function(){
+            excludeAttDay(srcIso, delNo, dayIso);
+            renderAll();
+            toast(mdLabel(dayIso) + " 하루만 뺐어요.");
+          }, "빼기");
+          return;
+        }
+        askConfirm("출결 기록 삭제", mdLabel(srcIso) + " " + nameOf(delNo) + " 기록을 지웁니다.", function(){
+          setAttendance(srcIso, delNo, "att", "", "");
           renderAll();
           toast("출결 기록을 지웠어요.");
         });
       }
     });
     $("#attCsvBtn").addEventListener("click", function(){
-      var rows = [["날짜","번호","이름","상태","세부","사유"]].concat(allAttendance().map(function(r){
+      var rows = [["날짜","번호","이름","상태","세부","사유"]].concat(allAttendanceEff().map(function(r){
         return [r.date, r.no, nameOf(r.no), STATUS[r.s].label, r.sub || "", r.reason || ""];
       }));
       var csv = rows.map(function(r){ return r.map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
@@ -18803,7 +18899,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       seatFreshBoards:seatFreshBoards, seatFreshChip:seatFreshChip, seatFreshFillIdx:seatFreshFillIdx,
       seatCurrentDesks:seatCurrentDesks,
       restoreBackup:restoreCloudBackup, mergeCloudDay:mergeCloudDay,
-      exportArchive:exportArchiveHtml
+      exportArchive:exportArchiveHtml,
+      /* v3.3.0 검증용 — 연속일 출결이 날짜마다 펼쳐지는지 밖에서 확인할 수 있게 */
+      attEntries:attEntriesForDate, attCounts:attCounts, attEffRows:allAttendanceEff,
+      attExcludeDay:excludeAttDay, weekdaysBetween:weekdaysBetween,
+      fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, todayView:todayViewISO, saveDB:save,
+      render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
     };
   }
 
@@ -19224,7 +19325,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   function applyTheme(k){
     var def = themeDef(k);
     if(!BASE_CSS){
-      var st = document.head ? document.head.querySelector("style") : null;
+      var st = document.getElementById("baseCss") || (document.head ? document.head.querySelector("style") : null);
       BASE_CSS = st ? st.textContent : "";
     }
     DB.settings.theme = def.k;
@@ -19233,6 +19334,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     var old = document.getElementById("themeCss");
     if(!night && def.k === "yellow"){
       if(old && old.parentNode) old.parentNode.removeChild(old);
+      try{ sessionStorage.removeItem("classlog.nightCss.v1"); }catch(e){}
     } else if(BASE_CSS){
       /* v3.1.0 r11 — 밤 모드: 어느 낮 톤을 골라 두었든 같은 차분한 나이트 CSS 한 벌을 씁니다 */
       var css = night
@@ -19241,7 +19343,15 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       var el = old;
       if(!el){ el = document.createElement("style"); el.id = "themeCss"; document.head.appendChild(el); }
       if(el.textContent !== css) el.textContent = css;
+      /* v3.3.0 — 다음 새로고침 때 첫 그림부터 어두울 수 있게 밤용 CSS 를 기억해 둡니다
+         (sessionStorage — 기록이 든 localStorage 용량은 건드리지 않아요) */
+      try{
+        if(night) sessionStorage.setItem("classlog.nightCss.v1", css);
+        else sessionStorage.removeItem("classlog.nightCss.v1");
+      }catch(e){ /* 용량이 모자라면 기억만 포기 — 화면은 그대로 괜찮아요 */ }
     }
+    /* v3.3.0 — 밤용 CSS 가 준비됐으니 감춰 둔 본문을 보여 줍니다 (낮 모드에서도 안전하게) */
+    try{ document.documentElement.setAttribute("data-theme-ready", "1"); }catch(e){}
     try{
       document.documentElement.style.backgroundColor = night ? "#17191E" : "";
       document.documentElement.style.colorScheme = night ? "dark" : "";
@@ -19290,7 +19400,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   var ssmNo = null;
   function stStatusCounts(no, from, to){
     var g = {att:0, abs:0, late:0, early:0, field:0, n:0};
-    allAttendance().forEach(function(r){
+    allAttendanceEff().forEach(function(r){
       if(Number(r.no) !== Number(no)) return;
       if(from && r.date < from) return;
       if(to && r.date > to) return;
