@@ -13446,7 +13446,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     if(payload.students && payload.students.length){
       /* 예시 학급을 둘러보던 중이면, 처음 시트를 받을 때 예시 기록을 지웁니다 */
       if(DB.mode !== "mine"){
-        DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; clearTimetableMarks();
+        DB.mode = "mine"; DB.days = {}; DB.counsel = []; DB.events = []; DB.photos = {}; clearTimetableMarks();
         DB.evals = []; DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
         /* v2.6.2 — 예시 체크 표시도 함께 지워요. 남겨 두면 새 기기가 “기록이 있다”고 착각해
            드라이브의 진짜 백업을 빈 상태로 덮어씁니다. */
@@ -15903,6 +15903,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         DB.evals = [];
         DB.records = [];
         DB.counsel = [];
+        DB.photos = {};
         DB.savedMemos = [];
         DB.meetings = [];
         /* v2.11.0 — 학급 이름도 비움 (다음 반 이름을 새로 적도록) */
@@ -18145,6 +18146,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
           DB.days = {};
           clearTimetableMarks();
           DB.counsel = [];
+          DB.photos = {};
           DB.events = [];
           DB.evals = [];
           DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
