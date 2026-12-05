@@ -4422,6 +4422,12 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-status b{color:#7A5A08;font-weight:800}
 .seat-status .right{margin-left:auto;color:var(--ink-4);font-weight:600}
 .seat-status .seat-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;line-height:1}
+/* 1368×855 가로에서 자리배치 탭도 한 화면에 — 아래 상태 줄까지 5px 넘치던 것을 맞춤 */
+@media (min-width:1081px){
+  #view-info .seat-card .card-head{margin-bottom:5px}
+  #view-info .seat-status{margin-top:2px}
+  #view-info .seat-card{padding-bottom:2px}
+}
 .seat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
 @media (max-width:760px){ .seat-list{grid-template-columns:minmax(0,1fr)} .seat-scene{height:420px} }
 .seat-pick{display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:9px}
@@ -5970,7 +5976,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
             <button class="stab" data-stab="2" type="button" role="tab" aria-selected="false"
                     title="2 자리 위치 — 기본틀 · 기본 배치(짝꿍·분단·줄) · 책상 · 격자 · 모둠 묶기 · 풀기 · 번호"><span class="tn">2</span><span class="tt">자리 위치</span></button>
             <button class="stab" data-stab="3" type="button" role="tab" aria-selected="false"
-                    title="3 배치 — 🪑 현재 자리 · 🎲 새 자리 추천"><span class="tn">3</span><span class="tt">배치</span></button>
+                    title="3 배치 — 🎲 새 자리 추천 · 🪑 현재 자리"><span class="tn">3</span><span class="tt">배치</span></button>
             <button class="stab" data-stab="4" type="button" role="tab" aria-selected="false"
                     title="4 배치도 — 교사용·학생용 시점 · HTML 내보내기"><span class="tn">4</span><span class="tt">배치도</span></button>
           </div>
@@ -20372,9 +20378,10 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     seatPending = desks;
     seatSelClear(); seatCardPick = null;
     renderSeating();
-    var st = seatStats(S);
-    var pct = st.total ? Math.round(st.fresh / st.total * 100) : 0;
+    /* 새 짝 % — 맞닿은 짝 기준(모둠 중복은 중복 0쌍인 해들 사이에서만 봐요) */
+    var pairN = seatPairsOf(desks).length;
     var dup = seatPairDupCount(S, desks);
+    var pct = pairN ? Math.round((pairN - dup) / pairN * 100) : 100;
     var tiredMsg = seatTiredToast(S);
     if(tiredMsg){
       toast(tiredMsg);                        /* 새 짝 100%가 안 되는 이유부터 알려 줘요 */
@@ -21487,22 +21494,30 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     if(!idxs.length) return;
     var D = seatEnsurePending();
     var step = (seatSnapMode === "half") ? SEAT_CW / 2 : SEAT_CW;
-    var mx = (Number(dx) || 0) * step, my = (Number(dy) || 0) * step;
-    if(!mx && !my) return;
+    var ux = Number(dx) || 0, uy = Number(dy) || 0;
+    if(!ux && !uy) return;
     var inside = {}; idxs.forEach(function(i){ inside[i] = 1; });
-    var ok = true;
-    idxs.forEach(function(i){
-      var d = D[i]; if(!d) return;
-      var r = seatDeskRect(d), nr = {x:r.x + mx, y:r.y + my, w:r.w, h:r.h};
-      if(nr.x < 0 || nr.x + nr.w > seatBBox.w || nr.y < 0 || nr.y + nr.h > seatBBox.h) ok = false;
-      D.forEach(function(o, j){
-        if(!o || inside[j]) return;
-        if(seatOverlapBox(nr, seatDeskRect(o))) ok = false;
+    function fits(mvx, mvy){
+      var ok = true;
+      idxs.forEach(function(i){
+        var d = D[i]; if(!d) return;
+        var r = seatDeskRect(d), nr = {x:r.x + mvx, y:r.y + mvy, w:r.w, h:r.h};
+        if(nr.x < -0.5 || nr.x + nr.w > seatBBox.w + 0.5 || nr.y < -0.5 || nr.y + nr.h > seatBBox.h + 0.5) ok = false;
+        D.forEach(function(o, j){
+          if(!o || inside[j]) return;
+          if(seatOverlapBox(nr, seatDeskRect(o))) ok = false;
+        });
       });
-    });
-    if(!ok){
-      toast(mx < 0 ? "← 왼쪽에 자리가 없어요" : mx > 0 ? "→ 오른쪽에 자리가 없어요"
-          : my < 0 ? "↑ 위에 자리가 없어요" : "↓ 아래에 자리가 없어요");
+      return ok;
+    }
+    /* v3.2.0 r3 — 한 칸이 안 들어가면 반 칸·1/4칸으로 조금씩 (판이 꽉 차 있어도 미세 이동) */
+    var mx = 0, my = 0, sizes = [step, step / 2, step / 4];
+    for(var si = 0; si < sizes.length; si++){
+      if(fits(ux * sizes[si], uy * sizes[si])){ mx = ux * sizes[si]; my = uy * sizes[si]; break; }
+    }
+    if(!mx && !my){
+      toast(ux < 0 ? "← 왼쪽에 자리가 없어요" : ux > 0 ? "→ 오른쪽에 자리가 없어요"
+          : uy < 0 ? "↑ 위에 자리가 없어요" : "↓ 아래에 자리가 없어요");
       return;
     }
     seatPushUndo();
