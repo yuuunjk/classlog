@@ -4397,7 +4397,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   background:radial-gradient(circle at 34% 28%,#FFFDF6,#F6F1E2);border:3px solid #E3D3AE;box-shadow:0 3px 8px rgba(120,95,55,.16)}
 .seat-clock::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:9px;background:#8A7650;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(18deg)}
 .seat-clock::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:7px;background:#C08A4A;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(126deg)}
-.seat-plan{position:absolute;left:12px;right:12px;top:104px;bottom:28px;overflow:auto}
+.seat-plan{position:absolute;left:12px;right:12px;top:104px;bottom:28px;overflow:auto;margin:0 auto}
 .seat-free{position:absolute;left:0;top:0;transform-origin:top left}
 /* v3.2.0 r3 — 빈 바닥을 끌어 여러 책상 고르기가 태블릿 터치에서도 되게:
    판 위에서는 브라우저가 스크롤·글자 선택으로 가로채지 않도록 (pointercancel 방지) */
@@ -19541,6 +19541,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     }
     S.cur.mode = cur.mode || "free";
     S.cur.desks = clone(cur.desks);
+    S.center = null;                                  /* v3.2.0 r9 — 칠판 가운데로 다시 맞춤 */
     seatPending = null; seatSelClear(); seatCardPick = null;
     save();
     renderSeating();
@@ -19605,6 +19606,54 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     S.room = "r9";
     save({ noSync:true });
     return true;
+  }
+
+  /* v3.2.0 r9 — 🎯 칠판 중앙 정렬
+     자리배치의 가로 기준축은 ‘칠판 그림의 가운데’입니다. 책상 묶음(가장 왼쪽 책상 왼끝 ~
+     가장 오른쪽 책상 오른끝)의 가운데가 판의 가운데(= 칠판 그림의 가운데)에 오도록
+     책상 x 를 옮깁니다(판 폭마다 한 번). 교사용(180° 반전)은 판 가운데를 축으로 뒤집기 때문에
+     학생용에서 맞춰 두면 교사용도 그대로 칠판 가운데에 섭니다. */
+  function seatBundleSpan(desks){
+    var lo = Infinity, hi = -Infinity;
+    (desks || []).forEach(function(d){
+      if(!d) return;
+      var b = seatBox(d), x = seatX(d);
+      lo = Math.min(lo, x); hi = Math.max(hi, x + b.w);
+    });
+    return (lo <= hi) ? {lo:lo, hi:hi, c:(lo + hi) / 2} : null;
+  }
+  /* 판 폭은 책상이 퍼진 만큼(최소 640, 최대 880) 정해지므로, 가운데로 옮기면 판 폭도 같이 줄어요.
+     그래서 ‘옮기고 → 판 폭 다시 재고’를 판 폭이 그대로일 때까지 몇 번만 되풀이해 정확히 맞춥니다. */
+  function seatCenterApply(desks, W){
+    var w = W || seatBBox.w || SEAT_MIN_W, total = 0;
+    for(var pass = 0; pass < 8; pass++){
+      var span = seatBundleSpan(desks);
+      if(!span) break;
+      var dx = Math.round((w / 2 - span.c) * 100) / 100;
+      if(!dx) break;
+      (desks || []).forEach(function(d){ if(d) d.x = Math.round((seatX(d) + dx) * 100) / 100; });
+      total += dx;
+      var next = seatBoardW(desks);
+      if(next === w) break;              /* 판 폭이 그대로면 이걸로 끝 */
+      w = next;
+    }
+    return Math.round(total * 100) / 100;
+  }
+  function seatCenterBoard(){
+    var S = seating(), plan = $("#seatPlan");
+    if(!plan || !plan.clientWidth) return false;      /* 자리배치 화면이 아직 안 보이면 다음 그릴 때 */
+    if(seatPending) return false;                     /* 편집 중에는 건드리지 않아요 */
+    var desks = S.cur.desks || [];
+    if(!desks.length){ S.center = "board:0"; return false; }
+    var W = seatBoardW(desks);
+    if(S.center === "board:" + W) return false;        /* 이미 이 판 폭에서 맞춰져 있어요 */
+    /* 넓은 판(880)에서 맞춰 둔 자리를 창이 잠깐 좁아졌다고 옮기지 않아요 */
+    if(S.center && W < SEAT_WIDE_W) return false;
+    var dx = seatCenterApply(desks, W);                /* 지금 자리 */
+    if(S.current && Array.isArray(S.current.desks)) seatCenterApply(S.current.desks, W);
+    S.center = "board:" + seatBoardW(desks);           /* 옮긴 뒤 판 폭으로 기억 */
+    save({ noSync:true });
+    return dx !== 0;
   }
 
   function seatWhenLabel(ts){
@@ -19732,6 +19781,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     try{ seatApplyLayout(); }catch(e){}
     /* v3.1.0 r9 — 넓은 화면에서 처음 열 때 지금 자리를 넓어진 판 가운데로 한 번 옮깁니다 */
     try{ if(!seatPending) seatWidenRoom(); }catch(e){}
+    /* v3.2.0 r9 — 🎯 책상 묶음 가운데를 칠판 그림 가운데에 (한 번만) */
+    try{ if(!seatPending) seatCenterBoard(); }catch(e){}
     var S = seating();
     /* v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로 합쳐 늘 자유배치 판을 씁니다 */
     var mode = "free";
@@ -21179,6 +21230,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
         if(d && d.n != null) o.n = d.n;
         return o;
       });
+      seatCenterApply(seatPending, seatBoardW(seatPending));   /* v3.2.0 r9 — 기본 틀도 칠판 가운데로 */
       seatSelClear(); seatCardPick = null;
       seatDirty();
       renderSeating();
@@ -21381,6 +21433,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     S.cur.mode = o.mode || "free";
     S.cur.desks = JSON.parse(JSON.stringify(o.desks));
     S.current = {mode:S.cur.mode, desks:JSON.parse(JSON.stringify(o.desks)), at:o.at || Date.now(), label:o.title || "저장한 자리"};
+    S.center = null;                                  /* v3.2.0 r9 — 불러온 자리도 칠판 가운데로 다시 */
     seatPending = null; seatSelClear(); seatCardPick = null;
     save();
     renderSeating();
@@ -21869,6 +21922,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
         }
       }
     }
+    seatCenterApply(desks, seatBoardW(desks));        /* v3.2.0 r9 — 깐 책상도 칠판 가운데로 */
     seatPending = desks;
     seatSelClear(); seatCardPick = null;
     seatDirty(); renderSeating();
@@ -21910,6 +21964,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       left -= inRow;
     }
     seatPushUndo();
+    seatCenterApply(desks, seatBoardW(desks));        /* v3.2.0 r9 — 2-3-2도 칠판 가운데로 */
     seatPending = desks;
     seatSelClear(); seatCardPick = null;
     seatDirty(); renderSeating();
