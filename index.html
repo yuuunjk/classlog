@@ -5106,6 +5106,23 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 .cn-pm-body img.zoom{max-width:none;max-height:none;width:auto;cursor:zoom-out}
 .cn-pm-foot{margin:0;padding:0 12px 12px;font-size:11.5px;font-weight:600;color:#B8AB8C;text-align:center}
 
+/* =====================================================================
+   v3.2.0 — 📅 다음 수업일 미리 보기 배지 (토·일·공휴일)
+   ===================================================================== */
+.nextsch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:7px 12px;
+  background:linear-gradient(180deg,#FFFAEA 0%,#FFF4D6 100%);border:1px solid #EFDCA8;border-radius:12px;
+  box-shadow:0 1px 2px rgba(186,146,58,.08);font-size:13px;font-weight:700;color:#6B5521}
+.nextsch[hidden]{display:none}
+.nextsch .ns-ic{font-size:15px;line-height:1;flex:0 0 auto}
+.nextsch .ns-tx{min-width:0}
+.nextsch .ns-tx b{color:#5C4406;font-weight:800;letter-spacing:-.02em}
+.nextsch .ns-why{margin-left:auto;font-size:11.5px;font-weight:700;color:#9A8656;background:#FFFDF6;
+  border:1px solid #F0E1BC;border-radius:999px;padding:2px 9px;white-space:nowrap}
+@media (max-width:560px){
+  .nextsch{font-size:12px;padding:6px 10px;gap:6px}
+  .nextsch .ns-why{margin-left:0;width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -5156,6 +5173,12 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   <!-- ================= 1. 오늘 일지 ================= -->
   <section class="view active" id="view-today">
     <!-- v2.8.1 — 오늘 급식 줄은 시간표 4·5교시 사이 ‘점심’ 줄로 옮겼습니다 -->
+    <!-- v3.2.0 — 쉬는 날(토·일·공휴일)에는 다음 수업일 일지를 미리 보여 줘요 -->
+    <div class="nextsch" id="nextSchoolBar" hidden>
+      <span class="ns-ic" aria-hidden="true">📅</span>
+      <span class="ns-tx">다음 수업일 · <b id="nextSchoolDay">—</b> 미리 보기</span>
+      <span class="ns-why" id="nextSchoolWhy">—</span>
+    </div>
     <div class="today-grid">
       <div class="col-left">
 
@@ -8328,7 +8351,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
      ① 오늘 일지
      ============================================================ */
   function renderToday(){
-    var c = attCounts(TODAY_ISO);
+    var c = attCounts(todayViewISO());
     if($("#att3Ratio")) $("#att3Ratio").innerHTML = presentOf(c) + '<small>/' + DB.students.length + '</small>';
     if($("#att3Sum")){
       $("#att3Sum").innerHTML =
@@ -8338,9 +8361,9 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         '<span aria-hidden="true">·</span>' +
         '<button class="att3-pill field" data-attf="field" type="button">체험학습 <b>' + c.field + '</b></button>';
     }
-    $("#attTodayMuted").textContent = mdLabel(TODAY_ISO) + " (" + DOW[parseISO(TODAY_ISO).getDay()] + ")";
+    $("#attTodayMuted").textContent = mdLabel(todayViewISO()) + " (" + DOW[parseISO(todayViewISO()).getDay()] + ")";
 
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var list = rec ? rec.attendance.slice() : [];
     list.sort(function(a,b){
       if(a.s === b.s) return a.no - b.no;
@@ -8357,6 +8380,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       }).join("");
     }
 
+    renderNextSchoolBar();
     renderPeriods();
     renderTodayEvents();
     renderMemo();
@@ -8459,7 +8483,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   /* 오늘 급식 한 벌 — 예시 / 불러오는 중 / 없음 / 오류 / 정상 */
   function mealData(){
     if(mealIsDemo()) return {ready:true, demo:true, state:"demo", dishes:DEMO_MEAL.dishes, kcal:DEMO_MEAL.kcal, school:null};
-    var st = mealCache[TODAY_ISO];
+    var st = mealCache[todayViewISO()];
     if(!st || st.loading) return {ready:false, state:"loading", school:mealSchool()};
     if(st.state === "ok") return {ready:true, demo:false, state:"ok", dishes:st.dishes || [], kcal:st.kcal || "", school:mealSchool()};
     return {ready:false, state:st.state || "error", msg:st.msg || "", school:mealSchool()};
@@ -8684,7 +8708,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 
   /* ---------- 점심 줄 (4·5교시 사이) — 다른 교시와 같은 한 줄 ---------- */
   function lunchTime(){
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var ps = rec ? normPeriods(rec.periods) : [];
     var a = "", b = "";
     ps.forEach(function(p){ if(p.p === 4 && p.t2) a = p.t2; if(p.p === 5 && p.t1) b = p.t1; });
@@ -8734,7 +8758,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
   /* 앱을 열 때 · 설정을 바꿨을 때 — 급식과 미세먼지를 한 번 불러옵니다 */
   function refreshLunch(){
-    if(!mealIsDemo() && !mealCache[TODAY_ISO]) loadMealDay(TODAY_ISO);
+    if(!mealIsDemo() && !mealCache[todayViewISO()]) loadMealDay(todayViewISO());
     loadAir();
     loadWx();
     paintLunchRow();
@@ -8774,9 +8798,9 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   function renderLunchModal(){
     var host = $("#lmBody");
     if(!host) return;
-    var data = mealData(), d = parseISO(TODAY_ISO);
+    var data = mealData(), d = parseISO(todayViewISO());
     if($("#lmSub")){
-      $("#lmSub").textContent = mdLabel(TODAY_ISO) + " (" + DOW[d.getDay()] + ")" +
+      $("#lmSub").textContent = mdLabel(todayViewISO()) + " (" + DOW[d.getDay()] + ")" +
         (data.school ? " · " + data.school.name : "") + " · 급식 · 알레르기 · 미세먼지";
     }
     var h = '<div class="lm-sec"><div class="lm-sec-h"><span>🍚 오늘 메뉴</span><span class="lm-right">' +
@@ -8881,7 +8905,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     if($("#stSchoolPanel")) $("#stSchoolPanel").hidden = true;
     paintLunchRow();
     paintWxBar();
-    loadMealDay(TODAY_ISO, true);
+    loadMealDay(todayViewISO(), true);
     loadAir(true);
     loadWx(true);
     toast("🍱 " + DB.settings.school.name + " 급식을 연결했어요");
@@ -8902,7 +8926,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
 
   function renderPeriods(){
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var ps = rec ? normPeriods(rec.periods) : [];
     var selNo = (typeof memo === "object" && memo) ? Number(memo.pno) : 0;
     var lunchHtml = '<button class="period lunch-row" id="lunchRow" type="button" aria-label="오늘 급식 보기">' + lunchRowHtml() + '</button>';
@@ -8916,7 +8940,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     var hhmm = pad(dNow.getHours()) + ":" + pad(dNow.getMinutes());
     var html = "", nowMarked = false, lunchPlaced = false;
     ps.forEach(function(p, i){
-      var now = (!nowMarked && p.t1 && p.t2 && hhmm >= p.t1 && hhmm <= p.t2);
+      var now = (!todayIsPreview() && !nowMarked && p.t1 && p.t2 && hhmm >= p.t1 && hhmm <= p.t2);
       if(now) nowMarked = true;
       var pgTxt = p.pages ? "(" + p.pages + ")" : "";
       html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기">' +
@@ -8942,7 +8966,8 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   function syncPeriodHighlight(ps){
     var host = $("#periods");
     if(!host) return;
-    if(!Array.isArray(ps)){ var rec = dayOf(TODAY_ISO); ps = rec ? normPeriods(rec.periods) : []; }
+    if(!Array.isArray(ps)){ var rec = dayOf(todayViewISO()); ps = rec ? normPeriods(rec.periods) : []; }
+    if(todayIsPreview()){ host.classList.remove("past-all"); $$("#periods .period").forEach(function(r){ r.classList.remove("now"); }); return; }
     var now = new Date(), m = now.getHours() * 60 + now.getMinutes();
     var nowP = null, lastEnd = null;
     ps.forEach(function(p){
@@ -8977,7 +9002,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
      Apps Script 는 앞뒤 30일 일정(EVENT_WINDOW_DAYS)을 이미 읽어 오므로
      서버 쪽을 고칠 필요 없이 여기서 내일 날짜로 걸러 내기만 합니다. */
   function tomorrowIso(){
-    var d = parseISO(TODAY_ISO);
+    var d = parseISO(todayViewISO());
     d.setDate(d.getDate() + 1);
     return iso(d);
   }
@@ -8998,21 +9023,36 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       '<b class="ev-tm' + (e.time ? "" : " ev-all") + '">' + esc(t) + '</b>' + esc(e.title) + '</a>';
   }
 
+  /* v3.2.0 — ‘다음 수업일 미리 보기’ 배지 */
+  function renderNextSchoolBar(){
+    var bar = $("#nextSchoolBar");
+    if(!bar) return;
+    var pv = todayViewISO();
+    if(pv === TODAY_ISO){ bar.hidden = true; return; }
+    bar.hidden = false;
+    if($("#nextSchoolDay")) $("#nextSchoolDay").textContent = koDate(pv);
+    if($("#nextSchoolWhy")) $("#nextSchoolWhy").textContent = "오늘은 " + noSchoolLabel(TODAY_ISO) + " · " + koDate(TODAY_ISO);
+    var muted = $("#attTodayMuted");
+    if(muted) muted.textContent = koDate(pv) + " · 미리";
+  }
+
   function renderTodayEvents(){
     var tom = tomorrowIso();
     var tomD = parseISO(tom);
-    if($("#calTodayLbl")) $("#calTodayLbl").textContent = "오늘 · " + mdLabel(TODAY_ISO) + " (" + DOW[NOW_D.getDay()] + ")";
-    if($("#calTomLbl")) $("#calTomLbl").textContent = "내일 · " + mdLabel(tom) + " (" + DOW[tomD.getDay()] + ")";
+    var _pvDay = parseISO(todayViewISO());
+    var _pvPrev = todayIsPreview();
+    if($("#calTodayLbl")) $("#calTodayLbl").textContent = (_pvPrev ? "다음 수업일 · " : "오늘 · ") + mdLabel(todayViewISO()) + " (" + DOW[_pvDay.getDay()] + ")";
+    if($("#calTomLbl")) $("#calTomLbl").textContent = (_pvPrev ? "다음날 · " : "내일 · ") + mdLabel(tom) + " (" + DOW[tomD.getDay()] + ")";
 
-    var evs = DB.events.filter(function(e){ return e.date === TODAY_ISO; }).sort(evSort);
+    var evs = DB.events.filter(function(e){ return e.date === todayViewISO(); }).sort(evSort);
     $("#todayEvents").innerHTML = evs.length
       ? evs.map(evChip).join("")
-      : '<span class="ev none">오늘은 업무 일정이 없어요</span>';
+      : '<span class="ev none">' + (_pvPrev ? "이 날은" : "오늘은") + ' 업무 일정이 없어요</span>';
 
     var toms = DB.events.filter(function(e){ return e.date === tom; }).sort(evSort);
     $("#tomorrowEvents").innerHTML = toms.length
       ? toms.map(evChip).join("")
-      : '<span class="ev none">내일 일정 없음</span>';
+      : '<span class="ev none">' + (_pvPrev ? "다음날은" : "내일") + ' 일정 없음</span>';
   }
 
   /* v2.7.10 — 오늘 알림장·할 일이 보이는 높이를 넘으면
@@ -9048,7 +9088,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
 
   function renderNotices(){
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var list = rec ? rec.notices : [];
     $("#noticeCount").textContent = list.length + "건";
     $("#noticeList").innerHTML = list.length ? list.map(function(n, i){
@@ -9060,7 +9100,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
 
   function renderTasks(){
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var list = rec ? rec.tasks : [];
     var done = list.filter(function(t){ return t.done; }).length;
     $("#taskCount").textContent = done + " / " + list.length;
@@ -9136,7 +9176,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     enableTaskDrag($("#taskList"), {
       rowSel: ".todo", idAttr: "data-i",
       onOrder: function(order){
-        var rec = ensureDay(TODAY_ISO);
+        var rec = ensureDay(todayViewISO());
         var next = applyTaskOrder(rec.tasks, order);
         if(!next) return;
         rec.tasks = next;
@@ -9180,11 +9220,11 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   /* v2.8.3 — 색은 검 · 빨 · 파 순서, 기본은 진한 차콜 */
   var COLORS = ["#4a4a4a", "#C0392B", "#2F4D8A"];
 
-  function memoRecord(){ return dayOf(TODAY_ISO); }
+  function memoRecord(){ return dayOf(todayViewISO()); }
 
   /* 오늘 시간표 교시 목록 */
   function periodsToday(){
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     if(!rec || !rec.periods || !rec.periods.length) return [];
     return normPeriods(rec.periods);
   }
@@ -9201,6 +9241,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   function defaultPeriodNo(){
     var ps = periodsToday();
     if(!ps.length) return 0;
+    if(todayIsPreview()) return ps[0].p;   /* 쉬는 날 미리 보기는 1교시부터 */
     var now = periodAtNow();
     if(now) return now.p;
     var n = new Date(), m = n.getHours() * 60 + n.getMinutes(), pick = ps[0].p;
@@ -9209,7 +9250,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
   function memoPeriodObj(){
     /* 꼭 저장된 교시 객체를 그대로 돌려줍니다 (normPeriods 는 복사본이라 쓰기가 사라져요) */
-    var rec = dayOf(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
     var list = (rec && Array.isArray(rec.periods)) ? rec.periods : [];
     for(var i = 0; i < list.length; i++){ if(Number(list[i].p) === Number(memo.pno)) return list[i]; }
     return null;
@@ -9221,7 +9262,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   }
   /* 교시별 수업 필기 — days[날짜].pnotes["1"] = {memo, strokes} */
   function periodNote(pno){
-    var rec = ensureDay(TODAY_ISO);
+    var rec = ensureDay(todayViewISO());
     if(!rec.pnotes || typeof rec.pnotes !== "object" || Array.isArray(rec.pnotes)) rec.pnotes = {};
     var k = String(pno);
     var n = rec.pnotes[k];
@@ -9233,7 +9274,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   /* v2.10.0 — 💼 업무 메모 그릇 — days[날짜].work = {memo, strokes}
      오늘 탭에서 적은 업무 메모가 📒 교무수첩 › 🗣️ 회의 에 날짜별로 그대로 모입니다 */
   function workNote(iso){
-    var rec = ensureDay(iso || TODAY_ISO);
+    var rec = ensureDay(iso || todayViewISO());
     if(!rec.work || typeof rec.work !== "object" || Array.isArray(rec.work)) rec.work = {};
     if(rec.work.memo == null) rec.work.memo = "";
     if(!Array.isArray(rec.work.strokes)) rec.work.strokes = [];
@@ -9245,8 +9286,8 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       var p = ensureMemoPeriod();
       return periodNote(p ? p.p : (memo.pno || 1));
     }
-    if(memo.tab === "work") return workNote(TODAY_ISO);
-    return ensureDay(TODAY_ISO);
+    if(memo.tab === "work") return workNote(todayViewISO());
+    return ensureDay(todayViewISO());
   }
 
   function renderMemo(){
@@ -9291,7 +9332,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       $("#memoPeriodBadge").textContent = isClass ? (p ? p.p + "교시" : "—") : (isWork ? "업무" : memoPeriodLabel());
     }
     if($("#memoStamp")){
-      $("#memoStamp").textContent = mdLabel(TODAY_ISO) + " " + DOW[parseISO(TODAY_ISO).getDay()] + " · " +
+      $("#memoStamp").textContent = mdLabel(todayViewISO()) + " " + DOW[parseISO(todayViewISO()).getDay()] + " · " +
         (isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : (isWork ? "업무 메모" : memoPeriodLabel()));
     }
   }
@@ -9320,8 +9361,8 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 
   /* 지금이 몇 교시인지 — 오늘 시간표 기준 (v2.6.0) */
   function memoPeriodLabel(){
-    var rec = dayOf(TODAY_ISO);
-    var ps = (rec && rec.periods && rec.periods.length) ? rec.periods : periodsFor(TODAY_ISO);
+    var rec = dayOf(todayViewISO());
+    var ps = (rec && rec.periods && rec.periods.length) ? rec.periods : periodsFor(todayViewISO());
     var now = new Date(), m = now.getHours() * 60 + now.getMinutes();
     if(!ps.length) return (now.getDay() === 0 || now.getDay() === 6) ? "휴일" : "오늘 수업 없음";
     if(m < toMin(ps[0].t1)) return "등교 시간";
@@ -9687,7 +9728,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     list.unshift({
       id: Date.now(),
       savedAt: Date.now(),
-      date: TODAY_ISO,
+      date: todayViewISO(),
       period: isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : (memo.tab === "work" ? "업무 메모" : memoPeriodLabel()),
       kind: memo.tab,
       pno: (isClass && p) ? p.p : null,
@@ -9737,8 +9778,8 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         ps.forEach(function(p){ if(p.p === Number(m.pno)) exist = p; });
         if(exist){ memo.tab = "class"; memo.pno = exist.p; into = periodNote(exist.p); }
       }
-      if(!into && m.kind === "work"){ memo.tab = "work"; into = workNote(TODAY_ISO); }
-      if(!into){ memo.tab = "life"; into = ensureDay(TODAY_ISO); }
+      if(!into && m.kind === "work"){ memo.tab = "work"; into = workNote(todayViewISO()); }
+      if(!into){ memo.tab = "life"; into = ensureDay(todayViewISO()); }
       into.memo = m.memo || "";
       into.strokes = clone(m.strokes || []);
       redoStrokes = [];
@@ -9764,7 +9805,11 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
   /* ============================================================
      ② 주간·월간 일지
      ============================================================ */
-  var weekOffset = 0;
+  /* v3.2.0 — 토·일에는 주간일지가 다음 주(월~금)로 열립니다 (‹ 로 지난주도 볼 수 있어요) */
+  var weekOffset = (function(){
+    var wd = parseISO(TODAY_ISO).getDay();
+    return (wd === 0 || wd === 6) ? 1 : 0;
+  })();
   var monthY = NOW_D.getFullYear(), monthM = NOW_D.getMonth();
   /* v2.7.3 — 주간·월간 달력도 새로고침 뒤에 보던 달 그대로 */
   (function restoreMonthCursor(){
@@ -13850,6 +13895,56 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     if(isCalendarClosedDay(key)) return false;       /* 업무 캘린더의 재량·휴업·방학·개교기념·공휴일 */
     return true;
   }
+  /* ============================================================
+     v3.2.0 — 📅 쉬는 날에는 ‘다음 수업일’ 일지를 미리 보여 줍니다
+     · 토 · 일 · 법정공휴일(대체공휴일 포함) · 재량휴업일이면 easy 빈 화면 대신
+       그다음 수업일의 시간표·진도·알림장·할 일·메모·업무 캘린더를 오늘 탭에 띄웁니다.
+     · 수업일수(설정 › 학사일정)는 예전 그대로 isSchoolDayISO 를 씁니다 —
+       여기서는 ‘오늘 탭이 어느 날을 보여 줄지’만 정해요.
+     ============================================================ */
+  function isNoSchoolISO(key){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(key || ""))) return false;
+    var wd = parseISO(key).getDay();
+    if(wd === 0 || wd === 6) return true;
+    if(KR_HOLIDAYS[key] || KR_HOLIDAY_DATE[key] || KR_HOLIDAY_TEMP[key]) return true;
+    var fixed = KR_HOLIDAY_FIXED[String(key).slice(5)];
+    /* 노동절(5/1) · 제헌절(7/17)은 학교 수업일인 때가 많아 ‘쉬는 날’로 보지 않아요 */
+    if(fixed && fixed !== "노동절" && fixed !== "제헌절") return true;
+    if(acadDays().indexOf(key) >= 0) return true;
+    if(isCalendarClosedDay(key)) return true;
+    return false;
+  }
+  function noSchoolLabel(key){
+    if(acadDays().indexOf(key) >= 0) return "재량휴업일";
+    if(KR_HOLIDAY_DATE[key] || KR_HOLIDAY_TEMP[key] || KR_HOLIDAYS[key]){
+      return KR_HOLIDAY_DATE[key] || KR_HOLIDAY_TEMP[key] || KR_HOLIDAY_FIXED[String(key).slice(5)] || "공휴일";
+    }
+    var wd = parseISO(key).getDay();
+    if(wd === 0) return "일요일";
+    if(wd === 6) return "토요일";
+    if(isCalendarClosedDay(key)) return "휴업일";
+    return "쉬는 날";
+  }
+  function nextNoSchoolISO(from){
+    return isNoSchoolISO(from);
+  }
+  function nextSchoolDayISO(from){
+    var d = parseISO(from || TODAY_ISO);
+    for(var i = 0; i < 400; i++){
+      d.setDate(d.getDate() + 1);
+      var k = iso(d);
+      if(!isNoSchoolISO(k)) return k;
+    }
+    return from || TODAY_ISO;
+  }
+  var _todayViewIso = "";
+  function todayViewISO(){
+    if(_todayViewIso) return _todayViewIso;
+    _todayViewIso = isNoSchoolISO(TODAY_ISO) ? nextSchoolDayISO(TODAY_ISO) : TODAY_ISO;
+    return _todayViewIso;
+  }
+  function todayIsPreview(){ return todayViewISO() !== TODAY_ISO; }
+
   function countSchoolDays(from, to){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(from || "")) || !/^\d{4}-\d{2}-\d{2}$/.test(String(to || ""))) return 0;
     var a = parseISO(from), b = parseISO(to);
@@ -16308,7 +16403,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     });
 
     /* 오늘: 출결 */
-    $("#openCheckin").addEventListener("click", function(){ openWizard({}); });
+    $("#openCheckin").addEventListener("click", function(){ openWizard({date: todayViewISO()}); });
     if($("#att3Sum")) $("#att3Sum").addEventListener("click", function(e){
       var b = e.target.closest("[data-attf]"); if(!b) return;
       attFilter = b.dataset.attf;
@@ -16321,13 +16416,13 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       if(del){
         e.stopPropagation();
         var no = Number(del.dataset.del);
-        setAttendance(TODAY_ISO, no, "att", "", "");
+        setAttendance(todayViewISO(), no, "att", "", "");
         renderAll();
         toast(nameOf(no) + " 기록을 지웠어요.");
         return;
       }
       var chip = e.target.closest(".st-chip");
-      if(chip) openWizard({date:TODAY_ISO, no:Number(chip.dataset.no), editing:true});
+      if(chip) openWizard({date:todayViewISO(), no:Number(chip.dataset.no), editing:true});
     });
 
     /* 오늘: 시간표 */
@@ -16338,10 +16433,10 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       if(del){
         e.stopPropagation();
         var pno = Number(del.dataset.delp);
-        var rec = ensureDay(TODAY_ISO);
+        var rec = ensureDay(todayViewISO());
         rec.periods = rec.periods.filter(function(p){ return p.p !== pno; });
         rec.periods.forEach(function(p, i){ p.p = i+1; });
-        DB.meta.manualTimetable = TODAY_ISO;
+        DB.meta.manualTimetable = todayViewISO();
         save(); renderPeriods(); renderWeek(); renderMemo();
         toast(pno + "교시를 지웠어요.");
         return;
@@ -16349,7 +16444,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       var row = e.target.closest(".period");
       if(!row || row.querySelector("input")) return;
       var i = Number(row.dataset.i);
-      var rec2 = ensureDay(TODAY_ISO);
+      var rec2 = ensureDay(todayViewISO());
       var p = rec2.periods[i];
       if(!p) return;
       var field = e.target.closest("[data-k]");
@@ -16370,7 +16465,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         if(done) return; done = true;
         var v = inp.value.trim();
         if(key === "pages") v = cleanPages(v);
-        if(ok && v !== p[key]){ p[key] = v; markManualDay(TODAY_ISO); save(); renderPeriods(); renderWeek(); renderMemo(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
+        if(ok && v !== p[key]){ p[key] = v; markManualDay(todayViewISO()); save(); renderPeriods(); renderWeek(); renderMemo(); toast(p.p + "교시 " + (key === "sub" ? "과목" : key === "pages" ? "쪽수" : "내용") + "을 저장했어요."); }
         else renderPeriods();
       }
       inp.addEventListener("keydown", function(ev){
@@ -16380,15 +16475,15 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       inp.addEventListener("blur", function(){ commit(true); });
     });
     $("#addPeriodBtn").addEventListener("click", function(){
-      var rec = ensureDay(TODAY_ISO);
+      var rec = ensureDay(todayViewISO());
       var p = rec.periods.length + 1;
       if(p > TIME.length){ toast("교시는 6교시까지 넣을 수 있어요."); return; }
       rec.periods.push({p:p, sub:"", pages:"", prog:"", t1:TIME[p-1][0], t2:TIME[p-1][1]});
-      DB.meta.manualTimetable = TODAY_ISO;
+      DB.meta.manualTimetable = todayViewISO();
       save(); renderPeriods(); renderMemo();
       toast(p + "교시 줄을 추가했어요. 눌러서 적어 주세요.");
     });
-    $("#subPeriodBtn").addEventListener("click", function(){ dropLastPeriod(TODAY_ISO, true); });
+    $("#subPeriodBtn").addEventListener("click", function(){ dropLastPeriod(todayViewISO(), true); });
     $("#autoTimetableBtn").addEventListener("click", function(){ renderAutoModal(); openModal("#autoModal"); });
     /* v3.2.0 — 주간일지 제목 줄의 ‘주간학습안내 시간표 자동 채우기’ */
     if($("#weekAutoBtn")) $("#weekAutoBtn").addEventListener("click", function(){ renderAutoModal(); openModal("#autoModal"); });
@@ -16406,7 +16501,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       var v = inp.value.trim();
       if(!v){ inp.focus(); return false; }
       var sp = splitSlashTag(v);
-      ensureDay(TODAY_ISO).notices.push({t:sp.t, due:sp.tag});
+      ensureDay(todayViewISO()).notices.push({t:sp.t, due:sp.tag});
       inp.value = "";
       save(); renderNotices(); renderWeek();
       toast("알림장에 ‘" + sp.t + "’을 추가했어요.");
@@ -16461,14 +16556,14 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     $("#noticeList").addEventListener("click", function(e){
       var del = e.target.closest("[data-deln]");
       if(del){
-        ensureDay(TODAY_ISO).notices.splice(Number(del.dataset.deln), 1);
+        ensureDay(todayViewISO()).notices.splice(Number(del.dataset.deln), 1);
         save(); renderNotices(); renderWeek(); toast("알림장을 지웠어요.");
         return;
       }
       var tx = e.target.closest(".tx");
       if(!tx || tx.querySelector("input")) return;
       var row = tx.closest(".notice"), i = Number(row.dataset.i);
-      var item = ensureDay(TODAY_ISO).notices[i];
+      var item = ensureDay(todayViewISO()).notices[i];
       if(!item) return;
       var inp = document.createElement("input");
       inp.value = item.due ? (item.t + " / " + item.due) : item.t; inp.className = "r-memo";
@@ -16489,7 +16584,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       var v = inp.value.trim();
       if(!v){ inp.focus(); return false; }
       var sp = splitSlashTag(v);
-      ensureDay(TODAY_ISO).tasks.push({t:sp.t, tm:sp.tag, done:false});
+      ensureDay(todayViewISO()).tasks.push({t:sp.t, tm:sp.tag, done:false});
       inp.value = "";
       save(); renderTasks(); renderWeek();
       toast("할 일에 ‘" + sp.t + "’을 추가했어요.");
@@ -16500,16 +16595,16 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     $("#taskList").addEventListener("click", function(e){
       var del = e.target.closest("[data-delt]");
       if(del){
-        ensureDay(TODAY_ISO).tasks.splice(Number(del.dataset.delt), 1);
+        ensureDay(todayViewISO()).tasks.splice(Number(del.dataset.delt), 1);
         save(); renderTasks(); renderWeek(); toast("할 일을 지웠어요.");
         return;
       }
       var cb = e.target.closest(".cb");
-      if(cb){ ensureDay(TODAY_ISO).tasks[Number(cb.closest(".todo").dataset.i)].done ^= true; save(); renderTasks(); return; }
+      if(cb){ ensureDay(todayViewISO()).tasks[Number(cb.closest(".todo").dataset.i)].done ^= true; save(); renderTasks(); return; }
       var tx = e.target.closest(".tx");
       if(!tx || tx.querySelector("input")) return;
       var row = tx.closest(".todo"), i = Number(row.dataset.i);
-      var item = ensureDay(TODAY_ISO).tasks[i];
+      var item = ensureDay(todayViewISO()).tasks[i];
       if(!item) return;
       var inp = document.createElement("input");
       inp.value = item.t; inp.className = "r-memo";
@@ -16526,9 +16621,9 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       inp.addEventListener("blur", function(){ commit(true); });
     });
     $("#noticeCopy").addEventListener("click", function(){
-      var rec = dayOf(TODAY_ISO);
+      var rec = dayOf(todayViewISO());
       var list = rec ? rec.notices : [];
-      var text = "📢 " + koDate(TODAY_ISO) + " 알림장\n" + list.map(function(n, i){ return (i+1) + ". " + n.t + (n.due ? " — " + n.due : ""); }).join("\n");
+      var text = "📢 " + koDate(todayViewISO()) + " 알림장\n" + list.map(function(n, i){ return (i+1) + ". " + n.t + (n.due ? " — " + n.due : ""); }).join("\n");
       function done(ok){ toast(ok ? "알림장 " + list.length + "건을 복사했어요." : "복사 권한이 없어 미리보기만 했어요."); }
       try{
         if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); }
@@ -16595,7 +16690,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         var p = memoPeriodObj();
         if(!p) return;
         p.pages = cleanPages(this.value);
-        DB.meta.manualTimetable = TODAY_ISO;
+        DB.meta.manualTimetable = todayViewISO();
         save();
         updatePeriodRow(p);
         $("#memoSaved").textContent = "저장 전";
@@ -16614,7 +16709,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
         var p = memoPeriodObj();
         if(!p) return;
         p.prog = this.value;
-        DB.meta.manualTimetable = TODAY_ISO;
+        DB.meta.manualTimetable = todayViewISO();
         save();
         updatePeriodRow(p);
         $("#memoSaved").textContent = "저장 전";
@@ -16773,7 +16868,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
             if(dm.rec) dm.rec.strokes = [];
             if($("#dayModal").classList.contains("open")) renderDayModal();
             renderWeek();
-            if(inkKey === TODAY_ISO){ renderMemo(); renderToday(); }
+            if(inkKey === todayViewISO()){ renderMemo(); renderToday(); }
             toast(koDate(inkKey) + " 손글씨 메모를 지웠어요.");
           }, "지우기");
           return;
@@ -17059,7 +17154,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
     if($("#lmClose")) $("#lmClose").addEventListener("click", function(){ closeModal("#lunchModal"); });
     if($("#lmDone")) $("#lmDone").addEventListener("click", function(){ closeModal("#lunchModal"); });
     if($("#lunchModal")) $("#lunchModal").addEventListener("click", function(e){
-      if(e.target.closest("[data-meal-retry]")){ loadMealDay(TODAY_ISO, true); renderLunchModal(); return; }
+      if(e.target.closest("[data-meal-retry]")){ loadMealDay(todayViewISO(), true); renderLunchModal(); return; }
       if(e.target.closest("[data-air-retry]")){ loadAir(true); renderLunchModal(); return; }
       if(e.target.closest("[data-meal-settings]")){
         closeModal("#lunchModal");
@@ -17101,7 +17196,7 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
       save();
       mealCache = {};
       paintLunchRow();
-      if(DB.settings.neisKey && mealSchool()) loadMealDay(TODAY_ISO, true);
+      if(DB.settings.neisKey && mealSchool()) loadMealDay(todayViewISO(), true);
       toast(DB.settings.neisKey ? "NEIS 인증키를 저장했어요" : "NEIS 인증키를 지웠어요 · 예시 급식으로 보여요");
     });
     $("#stuRelock").addEventListener("click", function(){ lockStudents(false); });
