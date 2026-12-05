@@ -1,5 +1,5 @@
 /* 우리 반 학급일지 service worker */
-var CACHE = "classlog-v3.2.0-r5";
+var CACHE = "classlog-v3.2.0-r6";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];

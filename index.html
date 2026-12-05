@@ -4417,7 +4417,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:10px;font-weight:800}
 .seat-rows{display:flex;flex-direction:column;gap:5px;align-items:center}
 .seat-row{display:flex;justify-content:center;gap:7px}
-/* v3.2.0 r5 — '새 짝 가능 N판' 배지: 누르면 설명 카드가 열려요 */
+/* v3.2.0 r5 — '한 번씩 짝 N회 가능' 배지: 누르면 설명 카드가 열려요 */
 .seat-fresh-chip{cursor:pointer;user-select:none;-webkit-user-select:none}
 .seat-fresh-chip:focus-visible{outline:2px solid #E9C257;outline-offset:2px}
 .seat-fresh-chip.zero{background:#FDECEC;border-color:#F3C9C4;color:#A33B32}
@@ -5997,7 +5997,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
           </div>
           <div class="seat-side">
             <span class="badge-soft seat-fresh-chip" id="seatCycleChip" role="button" tabindex="0"
-                  aria-label="새 짝 가능 판 수" title="지금 책상 배치와 이전 짝 기록으로 100% 새 짝인 판을 몇 번 더 짤 수 있는지 계산해요">새 짝 가능 …</span>
+                  aria-label="한 번씩 짝 가능 횟수" title="지금 책상 배치와 이전 짝 기록으로 모두가 한 번씩 앉는 자리를 몇 번 더 겹치지 않고 짤 수 있는지 계산해요">한 번씩 짝 …</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
             <button class="seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
@@ -18906,7 +18906,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     ".class-badge{background:#25231E;border-color:#322F27;color:#B4A98E}" +
     ".live{color:#8FAF9A}.live i{background:#6F9079}" +
     ".badge-soft{background:#25231E;border-color:#322F27;color:#B4A98E}" +
-    /* v3.2.0 r5 — 새 짝 0판 배지는 밤에도 눈부시지 않은 자주로 */
+    /* v3.2.0 r5 — 모두 짝 완료 배지는 밤에도 눈부시지 않은 자주로 */
     "#seatCycleChip.zero{background:#3A2427;border-color:#553034;color:#E8A79E}" +
     ".seat-fresh-pop{background:#1F2229;border-color:#2E323B;box-shadow:0 16px 38px rgba(0,0,0,.5)}" +
     ".seat-fresh-pop h4,.seat-fresh-pop b{color:#DBC38D}" +
@@ -19755,7 +19755,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       $("#seatWhoBtn").setAttribute("aria-pressed", seatStudentView ? "false" : "true");
     }
     renderSeatView();
-    if($("#seatCycleChip")) seatFreshChip(S);          /* v3.2.0 r5 — 이전 짝 n쌍 → 새 짝 가능 n판 */
+    if($("#seatCycleChip")) seatFreshChip(S);          /* v3.2.0 r5 — 이전 짝 n쌍 → 한 번씩 짝 n회 가능 */
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
     /* v3.0.0 — 예시 자리는 명단이 늦게 들어온 기기에서 ‘첫 한 번’만 깔아 둡니다.
@@ -20437,7 +20437,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   }
 
   /* ────────────────────────────────────────────────────────────
-     v3.2.0 r5 — ‘새 짝 가능 N판’
+     v3.2.0 r5 — ‘한 번씩 짝 N회 가능’
      지금 책상 배치에서 100% 새 짝(겹친 짝 0쌍)으로 앞으로 몇 판까지 더 자리를 바꿀 수 있는지
      past 복사본에 판마다 짝을 쌓아 가며 시뮬레이션합니다.
        · 한 판 = 🎲 새 자리 추천처럼 빈 책상을 위→아래 · 왼→오른쪽 순서로 채웠을 때의 맞닿은 짝 전부
@@ -20660,8 +20660,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     if(seatFreshTimer) clearTimeout(seatFreshTimer);
     if(!seatFreshLast){                      /* 아직 한 번도 못 보여 줬을 때만 ‘계산 중’ */
       el.classList.remove("zero");
-      el.textContent = "새 짝 가능 …";
-      el.title = "지금 책상 배치와 이전 짝 기록으로 100% 새 짝인 판을 몇 번 더 짤 수 있는지 계산하고 있어요";
+      el.textContent = "한 번씩 짝 …";
+      el.title = "지금 책상 배치와 이전 짝 기록으로 모두가 한 번씩 앉는 자리를 몇 번 더 겹치지 않고 짤 수 있는지 계산하고 있어요";
     }
     seatFreshBusy = now.sig;
     /* 그리기를 막지 않게 계산은 잠깐 뒤로 미뤄요 — 책상을 끌어 옮기는 동안에는 조금 더 기다려요 */
@@ -20678,19 +20678,19 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   function seatFreshChipPaint(el, res){
     var n = res.n, cap = !!res.cap;
     if(res.empty){                                  /* 학생·책상이 아직 없을 때 */
-      el.textContent = "새 짝 가능 —";
+      el.textContent = "한 번씩 짝 —";
       el.classList.remove("zero");
       el.title = "학생 명단과 책상을 먼저 준비해 주세요";
       el.setAttribute("data-fresh", "0");
       seatFreshLast = res;
       return;
     }
-    el.textContent = n > 0 ? ("새 짝 가능 " + n + "판" + (cap ? " 이상" : "")) : "새 짝 0판 · 리셋 필요";
+    el.textContent = n > 0 ? ("한 번씩 짝 " + n + "회" + (cap ? "+" : "") + " 가능") : "모두 짝 완료 · 리셋 필요";
     el.classList.toggle("zero", !n);
     el.title = n > 0
-      ? ("이전 짝 " + res.past + "쌍 · 지금 책상에서 한 판에 맞닿은 짝 " + res.pairs + "쌍 · 앞으로 " + n + "판" +
-         (cap ? " 넘게" : "까지") + " 100% 새 짝으로 바꿀 수 있어요 (눌러서 설명)")
-      : ("이전 짝 " + res.past + "쌍으로는 100% 새 짝인 판을 더 못 짜요 · 1 조건 › 📜 이전 짝 기록에서 짝 기록을 리셋해 주세요");
+      ? ("이전 짝 " + res.past + "쌍 · 지금 책상에서 맞닿은 짝 " + res.pairs + "쌍 · 모두가 한 번씩 앉는 자리로 앞으로 " + n + "회" +
+         (cap ? " 넘게" : " 더") + " 겹치지 않고 짝을 지을 수 있어요 (눌러서 설명)")
+      : ("이전 짝 " + res.past + "쌍으로는 모두가 한 번씩 앉는 자리를 더 짤 수 없어요 · 1 조건 › 📜 이전 짝 기록에서 짝 기록을 리셋해 주세요");
     el.setAttribute("data-fresh", String(n));
     seatFreshLast = res;
   }
@@ -20711,12 +20711,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
     }
     var n = res.n, cap = !!res.cap;
     pop.innerHTML = n > 0
-      ? "<h4>🪑 새 짝 가능 " + n + "판" + (cap ? " 이상" : "") + "</h4>" +
-        "<p>지금 책상 배치에서 한 판에 맞닿은 짝이 <b>" + res.pairs + "쌍</b>이에요.</p>" +
-        "<p>이전 짝 <b>" + res.past + "쌍</b>을 피해, 한 명도 겹치지 않고 앞으로 <b>" + n + "번</b> 더 자리를 바꿀 수 있어요.</p>" +
-        "<p class=\"sf-tip\">🎲 새 자리 추천 → 💾 저장을 하면 그 짝이 기록에 쌓여 이 숫자가 줄어요.</p>"
-      : "<h4>🪑 새 짝 0판 · 리셋 필요</h4>" +
-        "<p>이전 짝 <b>" + res.past + "쌍</b>이 쌓여서, 지금은 100% 새 짝인 판을 더 짤 수 없어요.</p>" +
+      ? "<h4>🪑 한 번씩 짝 " + n + "회" + (cap ? "+" : "") + " 가능</h4>" +
+        "<p>지금 책상 배치에서 맞닿은 짝이 <b>" + res.pairs + "쌍</b>이에요.</p>" +
+        "<p>모두가 한 번씩 앉는 자리 · 이전 짝 <b>" + res.past + "쌍</b>을 피해 앞으로 <b>" + n + "회</b> 더 겹치지 않고 짝을 지을 수 있어요.</p>" +
+        "<p class=\"sf-tip\">🎲 새 자리 추천 → 💾 저장을 하면 그 짝이 기록에 쌓여 이 횟수가 줄어요.</p>"
+      : "<h4>🪑 모두 짝 완료 · 리셋 필요</h4>" +
+        "<p>이전 짝 <b>" + res.past + "쌍</b>이 쌓여서, 지금은 모두가 한 번씩 앉는 자리를 더 짤 수 없어요.</p>" +
         "<p class=\"sf-tip\">1 조건 › 📜 이전 짝 기록의 <b>짝 기록 리셋</b>을 누르면 다시 새 짝으로 시작해요.</p>";
     pop.hidden = false;
     var r = anchor.getBoundingClientRect(), w = pop.offsetWidth || 266;
@@ -23169,7 +23169,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
       seatSetView(b.getAttribute("data-view") === "teacher");
     });
     if($("#seatAvoidGBtn")) $("#seatAvoidGBtn").addEventListener("click", openSeatRules);
-    /* v3.2.0 r5 — 새 짝 가능 n판 배지: 누르면(또는 Enter·Space) 설명 카드가 열려요 */
+    /* v3.2.0 r5 — 한 번씩 짝 n회 배지: 누르면(또는 Enter·Space) 설명 카드가 열려요 */
     if($("#seatCycleChip")){
       $("#seatCycleChip").addEventListener("click", function(e){
         e.stopPropagation();
