@@ -5028,6 +5028,8 @@ body.app-locked{overflow:hidden}
 .sb-off{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:6px 11px;border-radius:9px;
   background:#FFF6F1;border:1px dashed #E7C9B8;font-size:11px;font-weight:700;color:#A2605A;letter-spacing:-.02em}
 .sb-off[hidden]{display:none}
+.sb-off.grp{background:#FFFBEE;border-color:#EBDCB4;color:#8A7650}
+.sb-off.grp b{color:#7A5A08}
 .sb-sum{display:flex;align-items:center;gap:7px;margin:0 0 9px;flex-wrap:wrap}
 .sb-chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 11px;border-radius:999px;
   background:#FFFDF6;border:1px solid #EFE2C2;font-size:11.5px;font-weight:700;color:#6B6049;letter-spacing:-.03em}
@@ -6643,6 +6645,7 @@ setTimeout(function(){
         <div class="sb-switches" id="sbSwitches"></div>
       </div>
       <div class="sb-off" id="sbOffNote" hidden>2순위가 꺼져 있어요 — <b>1. 조건</b>의 <b>2순위</b> 스위치를 켜면 다음 추천부터 반영돼요.</div>
+      <div class="sb-off grp" id="sbGroupNote" hidden>지금 책상에 <b>모둠(①~⑥)</b>이 없어요 — <b>2 자리 위치</b>에서 모둠으로 묶으면 모둠 균형까지 반영돼요. (앞자리 배려는 그대로 돼요)</div>
       <div class="sb-sum" id="sbSum"></div>
       <div class="sb-list" id="sbList">
         <div class="sb-lhead" id="sbHead"></div>
@@ -22764,6 +22767,8 @@ setTimeout(function(){
     renderSbSum();
     renderSbList();
     if($("#sbOffNote")) $("#sbOffNote").hidden = !!P.on;
+    var hasG = (seatCurrentDesks() || []).some(function(d){ return d && d.g != null; });
+    if($("#sbGroupNote")) $("#sbGroupNote").hidden = hasG;
     openModal("#seatBalanceModal");
   }
 
