@@ -8439,6 +8439,11 @@ setTimeout(function(){
     if(name === "att") renderAtt();
     if(name === "check") renderCheck();
     if(name === "info") renderInfo();
+    /* v3.3.0 r3 — 교무수첩 › 자리배치로 다시 들어오면 늘 📐 기본 틀로 열어요 */
+    if(name === "info" && wtTab === "seat" && typeof renderSeating === "function"){
+      try{ if(typeof seatEnterBase === "function") seatEnterBase(); }catch(e){}
+      renderSeating();
+    }
     if(name === "counsel") renderCounsel();
     if(name === "record") renderRecord();
     if(name === "eval") renderEval();
@@ -13145,6 +13150,7 @@ setTimeout(function(){
      ============================================================ */
   var wtTab = "docs";
   function setWtTab(t){
+    var prevTab = wtTab;
     wtTab = (t === "meet" || t === "bud" || t === "seat") ? t : "docs";
     $$("#wtTabs button").forEach(function(b){
       var on = b.dataset.wt === wtTab;
@@ -13154,7 +13160,11 @@ setTimeout(function(){
     $$(".wt-pane").forEach(function(p){ p.classList.toggle("on", p.dataset.wtpane === wtTab); });
     if(wtTab === "meet") renderMeetings();
     if(wtTab === "bud") renderBudget();
-    if(wtTab === "seat" && typeof renderSeating === "function") renderSeating();
+    if(wtTab === "seat" && typeof renderSeating === "function"){
+      /* v3.3.0 r3 — 자리배치를 열 때마다 저장해 둔 📐 기본 틀(빈 책상·모둠)로 깔아 둡니다 */
+      if(prevTab !== "seat" && typeof seatEnterBase === "function"){ try{ seatEnterBase(); }catch(e){} }
+      renderSeating();
+    }
   }
 
   /* ---------- 🗣️ 회의 — 오늘 탭 💼 업무 메모 + 직접 적은 회의 기록 ---------- */
@@ -21468,6 +21478,31 @@ setTimeout(function(){
     if(seated){
       askConfirm("기본 틀을 깔까요?", "지금 앉힌 " + seated + "명 이름이 모두 빠지고 빈 책상만 깔려요 (↩️ 되돌리기 가능)", apply, "깔기", "📐");
     } else apply();
+  }
+  /* v3.3.0 r3 — 📐 기본 틀은 ‘열 때마다’ 깔립니다.
+     자리배치 탭으로 들어올 때 저장해 둔 기본 틀(빈 책상·모둠)이 있으면 이름을 모두 빼고
+     칠판 가운데로 맞춰 열어, 지난번 자리가 아니라 늘 같은 빈 교실에서 시작합니다.
+     🪑 현재 자리(S.current) · 📂 저장함(S.saves)은 건드리지 않고, 화면 안에서 고르는
+     🎲 새 자리 추천 · 🪑 현재 자리 · 📂 저장함 불러오기는 그대로 이어집니다.
+     기본 틀이 아직 없는 기기는 예전처럼 지금 자리 그대로 열려요. */
+  function seatEnterBase(){
+    var S = seating(), t = seatTemplate();
+    if(!t || !Array.isArray(t.desks) || !t.desks.length) return false;
+    var desks = t.desks.map(function(d){
+      var o = {no:null, x:seatX(d), y:seatY(d), rot:seatRotOf(d)};
+      if(d && d.g != null) o.g = d.g;
+      if(d && d.n != null) o.n = d.n;
+      return o;
+    });
+    S.cur.mode = "free";
+    S.cur.desks = desks;
+    seatCenterApply(desks, seatBoardW(desks));   /* 칠판 가운데로 */
+    seatPending = null;                          /* ‘저장 전’ 표시 없이 깔끔하게 */
+    seatUndoStack = [];                          /* 열 때마다 빈 교실 — 지난 자리로 되돌아가지 않게 */
+    seatSelClear();
+    seatCardPick = null;
+    save({ noSync:true });
+    return true;
   }
   function seatDeleteTemplate(){
     var S = seating();
