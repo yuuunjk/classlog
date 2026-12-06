@@ -20198,10 +20198,6 @@ setTimeout(function(){
     if(!e.a && !e.t && !e.p) delete P.stu[k]; else P.stu[k] = e;
     return e;
   }
-  function seatPrefClear(no){
-    var P = seatPrefs(), k = String(Number(no));
-    if(P.stu[k]) delete P.stu[k];
-  }
   /* 학생별 값 세기 — 도구 줄(앞자리 N)과 팝업 요약 */
   function seatLv2Counts(){
     var c = {front:0, back:0, a:{상:0,중:0,하:0}, t:{외향:0,중간:0,내향:0}};
@@ -20247,7 +20243,8 @@ setTimeout(function(){
   }
   /* 그 책상에 그 학생이 앉을 때의 ‘앞자리’ 비용 — 0 이면 가장 좋은 줄 */
   function seatLv2Desk(lv2, pf, j){
-    if(!lv2 || !lv2.useP || !pf || !pf.p) return 0;
+    if(!lv2 || !lv2.useP || !pf) return 0;
+    if(pf.p !== "앞" && pf.p !== "뒤") return 0;         /* ‘무관’은 비용 0 */
     var r = lv2.rowIdx[j];
     if(r == null) return 0;
     var d = pf.p === "앞" ? r : (lv2.lastRow - r);      /* 무관은 값이 없으니 여기까지 오지 않아요 */
