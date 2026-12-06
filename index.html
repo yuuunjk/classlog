@@ -1071,6 +1071,35 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .stu-table tbody tr.sel td:last-child{box-shadow:inset -3px 0 0 #E8B93B}
 .stu-table tbody tr.sel td:nth-child(2){box-shadow:7px 0 7px -7px rgba(120,96,40,.45)}
 .stu-table tbody tr.sel input{color:#4A3A05}
+/* v3.4.0 — 자리배치 열 (학업 상·중·하 · 성향 · 앞자리 배려) */
+.stu-table th:nth-child(14){width:118px}
+.stu-table th.th-seat{white-space:nowrap}
+.stu-table th.th-seat .eye{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:3px;
+  border-radius:7px;border:1px solid #E7D9B6;background:#FFFDF6;font-size:11px;cursor:pointer;vertical-align:-4px;
+  line-height:1;padding:0;box-shadow:0 1px 1px rgba(170,130,30,.08)}
+.stu-table th.th-seat .eye:hover{background:#FFF3D2;border-color:#DDBF6C}
+.stu-table th.th-seat.hid{color:#B9A987}
+.stu-table td.td-seat{cursor:pointer;padding:0 4px;white-space:nowrap}
+.stu-table td.td-seat:hover{background:#FFF6DC}
+.stu-table td.td-seat.editing{background:#FFF3CF;box-shadow:inset 0 0 0 1.5px #E2C377;border-radius:6px}
+.tk{display:inline-block;padding:0 3px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:-.03em;line-height:18px}
+.tk.a{color:#3F3218}
+.tk.t{color:#8A7E66;font-weight:700}
+.tk.p{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border:1px solid #E0BC5F;color:#5C4206;padding:0 6px}
+.tk.p.back{background:#F1EBDD;border-color:#DED2B6;color:#6E6349}
+.tk.sep{color:#C9B78F;font-weight:700;padding:0 1px}
+.tk.empty{color:#C6BAA2;font-weight:700}
+.tk.hid{color:#C9B78F;font-weight:700;letter-spacing:.08em}
+.stu-seat-note{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:6px 12px;
+  background:linear-gradient(180deg,#FFFAEA 0%,#FFF4D6 100%);border:1px solid #EFDCA8;border-radius:11px;
+  font-size:11.8px;font-weight:700;color:#6B5521;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+.stu-seat-note .ic{font-size:13px;flex:0 0 auto}
+.stu-seat-note b{font-weight:800;color:#5C4406}
+.stu-seat-note .hide{display:inline-block;min-width:24px;text-align:center;color:#8A6004;letter-spacing:.09em;
+  background:#FFF3CE;border:1px solid #EFDCA8;border-radius:5px;padding:0 3px;font-weight:800}
+.stu-seat-note .r{margin-left:auto;color:#9A8656;font-weight:700;flex:0 0 auto;padding-left:10px}
+.stu-seat-note .r b{color:#7A5A08}
+.stu-seat-note.hid{background:#FFF8E8;border-style:dashed;color:#9A8656}
 @media (max-width:520px){ table.stu-table{min-width:1080px} }
 
 /* ---------------- info: credential cards ---------------- */
@@ -4956,6 +4985,124 @@ body.app-locked{overflow:hidden}
 .seat-tools .gchip{height:30px;padding:0 8px}
 .seat-tools .btn-shuffle{height:30px;padding:0 14px;font-size:12.5px}
 
+/* ── v3.4.0 2순위 — 앞자리 배려 · 모둠 균형 ────────────────── */
+.seat-tools .tb-sw{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px 0 10px;border-radius:9px;
+  border:1px solid #EFE1BE;background:#FFFDF6;font-family:inherit;font-size:12px;font-weight:800;color:#6B6049;
+  letter-spacing:-.03em;cursor:pointer;white-space:nowrap;transition:.13s;flex:0 0 auto}
+.seat-tools .tb-sw:hover{background:#FFF6DC;border-color:#E7D09A}
+.seat-tools .tb-sw .sw{position:relative;width:28px;height:16px;border-radius:999px;background:#E9DFC7;
+  border:1px solid #E2D6BC;flex:0 0 auto;transition:.15s}
+.seat-tools .tb-sw .sw i{position:absolute;top:1.5px;left:1.5px;width:11px;height:11px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.15s}
+.seat-tools .tb-sw[aria-checked="true"]{background:#FFF7E0;border-color:#E6C879;color:#7A5309}
+.seat-tools .tb-sw[aria-checked="true"] .sw{background:#F2B93F;border-color:#E0A72B}
+.seat-tools .tb-sw[aria-checked="true"] .sw i{left:13px}
+.seat-tools .tb-sw .st{font-size:10px;font-weight:800;color:#A0917A;min-width:17px;text-align:left}
+.seat-tools .tb-sw[aria-checked="true"] .st{color:#8A6004}
+.seat-tools .tb-btn.pref{background:#fff;border-color:#EFE1BE;box-shadow:0 1px 2px rgba(160,120,40,.06)}
+.seat-tools .tb-btn.pref:hover{background:#FFF6DC;border-color:#EBD070}
+.seat-tools .tb-btn.pref .sub{font-size:10.5px;font-weight:800;color:#A2833F;background:#FFF8E4;
+  border:1px solid #F0DFB4;border-radius:999px;padding:1px 6px;letter-spacing:-.02em}
+.seat-tools .tb-btn.pref.off{opacity:.55;background:transparent;border-color:transparent;box-shadow:none}
+.seat-tools .tb-btn.pref.off:hover{opacity:.8;background:#FFF6DC}
+
+/* ⚖️ 모둠 균형 · 👀 앞자리 설정 팝업 */
+.mcard.seat-bal{width:min(1010px,100%);max-height:min(760px,92vh);display:flex;flex-direction:column;overflow:hidden}
+.mcard.seat-bal .mbody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 18px 6px}
+.mcard.seat-bal .mhead{position:static}
+.mcard.seat-bal .mhead p b{color:#7A5A08}
+.sb-band{margin:0 0 9px;padding:8px 12px 10px;background:#FFF9E7;border:1px solid #F1E2B6;border-radius:12px}
+.sb-band-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.sb-band-t{font-size:12px;font-weight:800;color:#6B5521;letter-spacing:-.03em}
+.sb-band-n{font-size:10.8px;font-weight:600;color:#A48E5B;letter-spacing:-.02em}
+.sb-switches{display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:wrap}
+.sb-sw{display:inline-flex;align-items:center;gap:9px;height:32px;padding:0 10px 0 12px;border-radius:9px;
+  background:#fff;border:1px solid #EAD9A9;box-shadow:0 1px 2px rgba(170,130,30,.06);font-family:inherit;
+  font-size:11.8px;font-weight:800;color:#6B6049;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.sb-sw .sw{position:relative;width:34px;height:19px;border-radius:999px;background:#E9DFC7;border:1px solid #E2D6BC;flex:0 0 auto;transition:.16s}
+.sb-sw .sw i{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);transition:.16s}
+.sb-sw[aria-pressed="true"] .sw{background:#F2B93F;border-color:#E0A72B}
+.sb-sw[aria-pressed="true"] .sw i{left:17px}
+.sb-sw[aria-pressed="false"]{color:#A0917A;background:#FFFDF6}
+.sb-off{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:6px 11px;border-radius:9px;
+  background:#FFF6F1;border:1px dashed #E7C9B8;font-size:11px;font-weight:700;color:#A2605A;letter-spacing:-.02em}
+.sb-off[hidden]{display:none}
+.sb-sum{display:flex;align-items:center;gap:7px;margin:0 0 9px;flex-wrap:wrap}
+.sb-chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 11px;border-radius:999px;
+  background:#FFFDF6;border:1px solid #EFE2C2;font-size:11.5px;font-weight:700;color:#6B6049;letter-spacing:-.03em}
+.sb-chip .ic{font-size:12px;line-height:1}
+.sb-chip b{font-weight:800;color:#8A6004;font-variant-numeric:tabular-nums}
+.sb-chip .d{color:#D6C7A4;margin:0 1px}
+.sb-sum-note{margin-left:auto;font-size:10.8px;font-weight:600;color:#B9A987;letter-spacing:-.02em}
+.sb-list{border:1px solid #F0E5C8;border-radius:12px;overflow:hidden;background:#FFFEFA}
+.sb-lhead{display:grid;grid-template-columns:1fr 1fr;background:#FFF9E9;border-bottom:1px solid #F2E7C9}
+.sb-lhead .lh{display:grid;grid-template-columns:18px 62px 64px 88px 1fr;gap:8px;align-items:center;
+  padding:5px 10px;font-size:10.5px;font-weight:800;color:#B0985F;letter-spacing:-.02em}
+.sb-lhead .lh .who{grid-column:1 / span 2;white-space:nowrap}
+.sb-lhead .lh:first-child{border-right:1px dashed #F1E5C6}
+.sb-grid{display:grid;grid-template-columns:1fr 1fr}
+.sb-col{min-width:0}
+.sb-col:first-child{border-right:1px dashed #F1E5C6}
+.sb-row{display:grid;grid-template-columns:18px 62px 64px 88px 1fr;gap:8px;align-items:center;
+  height:29px;padding:0 10px;border-bottom:1px solid #FBF3DF}
+.sb-row:last-child{border-bottom:0}
+.sb-no{font-size:10.5px;font-weight:700;color:#BCAE92;text-align:right;font-variant-numeric:tabular-nums}
+.sb-nm{font-size:12.2px;font-weight:700;color:#4E4230;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-grp{display:flex;align-items:center;gap:3px}
+.sb-grp .c{height:23px;min-width:25px;padding:0 7px;border-radius:7px;border:1px solid #F5EBD6;background:#FFFDF9;
+  color:#A89C84;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.sb-grp .c:hover{border-color:#E7D3A2;color:#8A7650}
+.sb-grp .c.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#4A3818;
+  box-shadow:0 1px 2px rgba(160,120,30,.10),inset 0 1px 0 #FFF6D6}
+.sb-foot-note{margin-right:auto;font-size:11px;font-weight:600;color:#A0917A;letter-spacing:-.02em}
+.sb-foot-note b{color:#7A5A08;font-weight:800}
+
+/* 학생 칸을 누르면 뜨는 칩 선택 팝오버 */
+.seat-pop{position:fixed;z-index:80;width:310px;background:#FFFDF6;border:1px solid #E7D6AE;border-radius:14px;
+  box-shadow:0 18px 40px rgba(90,68,20,.26),inset 0 1px 0 #fff;padding:10px 12px 11px}
+.seat-pop::before{content:"";position:absolute;top:26px;right:-6px;width:10px;height:10px;background:#FFFDF6;
+  border-right:1px solid #E7D6AE;border-top:1px solid #E7D6AE;transform:rotate(45deg)}
+.seat-pop.left::before{right:auto;left:-6px;border-right:0;border-top:0;border-left:1px solid #E7D6AE;border-bottom:1px solid #E7D6AE}
+.sp-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.sp-head b{font-size:13px;font-weight:800;color:#3F3218;letter-spacing:-.03em}
+.sp-head .no{font-size:10.5px;font-weight:800;color:#A2833F;background:#FFF3D2;border:1px solid #F0DFAE;
+  border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.sp-head .x{margin-left:auto;width:22px;height:22px;border:0;background:transparent;color:#B0A183;font-size:12px;border-radius:6px;cursor:pointer}
+.sp-head .x:hover{background:#F6EACB;color:#5C4E32}
+.sp-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+.sp-lb{flex:0 0 auto;width:50px;font-size:10.8px;font-weight:800;color:#8A7650;letter-spacing:-.02em}
+.sp-chips{display:flex;gap:3px;flex:1 1 auto;min-width:0}
+.sp-chips .c{height:25px;min-width:27px;padding:0 8px;border-radius:7px;border:1px solid #EFE1BE;background:#fff;
+  color:#8C8168;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.sp-chips .c:hover{border-color:#E7D3A2;color:#7A6A4E}
+.sp-chips .c.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#4A3818;
+  box-shadow:0 1px 2px rgba(160,120,30,.12)}
+.sp-chips .c.mute{color:#A89C84}
+.sp-chips .c.mute.on{border-style:dashed;border-color:#CFC0A0;background:#F6F0E2;color:#6E6349;box-shadow:none}
+.sp-type{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed #EEE0C0}
+.sp-type input{flex:1 1 auto;min-width:0;height:27px;border:1px solid #EFE1BE;border-radius:8px;background:#fff;
+  font-family:inherit;font-size:11.5px;font-weight:700;color:#4E4230;padding:0 8px;letter-spacing:-.02em}
+.sp-type input::placeholder{color:#BBAE93;font-weight:600}
+.sp-type .ok{height:27px;padding:0 10px;border-radius:8px;border:1px solid #DFB852;background:#FFF6DC;
+  color:#7A5309;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.sp-foot{margin:7px 0 0;font-size:10.3px;font-weight:600;color:#A8997C;letter-spacing:-.02em;line-height:1.35}
+.sp-foot b{color:#8A7650}
+@media (max-width:560px){ .seat-pop{width:min(310px,calc(100vw - 16px))} }
+@media (max-width:880px){
+  .mcard.seat-bal .mbody{padding:10px 12px 4px}
+  .sb-band{padding:7px 10px 9px}
+  .sb-band-n{display:none}
+  .sb-lhead .lh:nth-child(2){display:none}
+  .sb-lhead .lh:first-child{border-right:0}
+  .sb-lhead .lh{font-size:10px;white-space:nowrap}
+  .sb-grid{grid-template-columns:1fr}
+  .sb-col:first-child{border-right:0}
+  .sb-lhead .lh,.sb-row{grid-template-columns:16px 46px 50px 78px 1fr;gap:6px;padding:0 8px}
+  .sb-row{height:28px}
+  .sb-grp .c{padding:0 5px;min-width:23px;font-size:10.5px}
+}
+
 /* 책상을 고르면 — 도구 줄 자리에 선택 도구가 열려요 (교실 판은 안 밀림) */
 .seat-selbar{display:none;align-items:center;gap:5px;flex:1 1 auto;min-width:0;height:30px;min-height:30px;
   margin:0;padding:0;border:0;background:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -5634,10 +5781,14 @@ setTimeout(function(){
             <button class="btn-mini danger" id="stuRelock" type="button">🔒 잠금</button>
           </div>
         </div>
+        <div class="stu-seat-note" id="stuSeatNote">
+          <span class="ic">👁️</span><span><b>자리배치</b> 칸은 여기서도 채워요 — 열 제목의 <b>👁️</b>를 누르면 전체 칸이 <span class="hide">•••</span>로 가려져요</span>
+          <span class="r">값은 그대로 남아요 · <b>자리배치 › 1. 조건</b>과 자동 연동</span>
+        </div>
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th><th class="th-seat">자리배치 <button class="eye" id="stuSeatEye" type="button" aria-label="자리배치 칸 숨기기" aria-pressed="false" title="누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)">👁️</button></th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
@@ -6006,7 +6157,7 @@ setTimeout(function(){
           <div class="card-title"><span class="ic">🪑</span>자리배치</div>
           <div class="seat-tabs" id="seatTabs" role="tablist" aria-label="자리배치 단계">
             <button class="stab on" data-stab="1" type="button" role="tab" aria-selected="true"
-                    title="1 조건 — 고정 · 짝 피하기 · 모둠 피하기 · 이전 짝 기록 · 이름 비우기"><span class="tn">1</span><span class="tt">조건</span></button>
+                    title="1 조건 — 고정 · 짝 피하기 · 모둠 피하기 · 2순위(앞자리·모둠 균형) · 이전 짝 기록 · 이름 비우기"><span class="tn">1</span><span class="tt">조건</span></button>
             <button class="stab" data-stab="2" type="button" role="tab" aria-selected="false"
                     title="2 자리 위치 — 기본틀 · 기본 배치(짝꿍·분단·줄) · 책상 · 격자 · 모둠 묶기 · 풀기 · 번호"><span class="tn">2</span><span class="tt">자리 위치</span></button>
             <button class="stab" data-stab="3" type="button" role="tab" aria-selected="false"
@@ -6031,9 +6182,14 @@ setTimeout(function(){
             <button class="tb-btn" id="seatAvoidBtn" type="button" title="같은 짝이 되지 않을 조합">🚫 짝 피하기 <b id="seatAvoidN">0세트</b></button>
             <button class="tb-btn" id="seatAvoidGBtn" type="button" title="같은 모둠이 되지 않을 조합">🚫 모둠 피하기 <b id="seatAvoidGN">0세트</b></button>
             <span class="tb-rule" aria-hidden="true"></span>
+            <button class="tb-sw" id="seatLv2Sw" type="button" role="switch" aria-checked="true"
+                    title="2순위 — 1순위(새 짝 100% · 피할 조합 · 고정석)를 먼저 지킨 뒤, 그 안에서 앞자리와 모둠 균형을 맞춰요"><span class="lb">2순위</span><span class="sw"><i></i></span><span class="st">ON</span></button>
+            <button class="tb-btn pref" id="seatFrontBtn" type="button" title="앞자리 배려 — 표시한 학생을 앞줄에 먼저 앉혀요 (누르면 설정)">👀 앞자리 <b id="seatFrontN">0</b></button>
+            <button class="tb-btn pref" id="seatBalBtn" type="button" title="모둠 균형 — 모둠마다 학업(상·중·하)과 성향(외향·중간·내향)이 골고루 섞이게 해요 (누르면 설정)">⚖️ 모둠 균형 <span class="sub" id="seatBalSub">학업·성향</span></button>
+            <span class="tb-rule" aria-hidden="true"></span>
             <button class="tb-btn" id="seatImportBtn" type="button" title="지난 짝 기록을 JSON 으로 불러와요">📜 이전 짝 기록</button>
             <button class="tb-btn nameclear" data-sact="clearnames" type="button" title="앉힌 이름만 모두 빼고 빈 책상으로 되돌립니다">🧹 이름 비우기</button>
-            <span class="tb-hint">고정석·피하기는 <b>새 자리 추천</b>에 반영돼요</span>
+            <span class="tb-hint">1순위를 지킨 뒤, 그 안에서 맞춰요</span>
           </div>
 
           <div class="stab-pane" data-pane="2" hidden>
@@ -6467,6 +6623,50 @@ setTimeout(function(){
     </div>
     <div class="mfoot"><button class="btn-primary" id="srDone" type="button">확인</button></div>
   </div>
+</div>
+
+<!-- ================= v3.4.0 2순위 — 앞자리 배려 · 모둠 균형 ================= -->
+<div class="modal" id="seatBalanceModal" aria-hidden="true">
+  <div class="mcard seat-bal" role="dialog" aria-modal="true" aria-labelledby="sbTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FFF3C4,#FBDD8C)">⚖️</div>
+      <div><h2 id="sbTitle">모둠 균형 · 👀 앞자리</h2>
+        <p><b>1순위</b>(새 짝 100% · 피할 조합 · 고정석)를 먼저 지킨 뒤, 그 안에서 앞자리와 모둠 균형을 맞춰요. (학생 배치도에는 표시되지 않아요)</p></div>
+      <button class="mx" id="sbClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="sb-band">
+        <div class="sb-band-top">
+          <span class="sb-band-t">이번 배치에 반영</span>
+          <span class="sb-band-n">스위치를 꺼도 학생별 입력값은 지워지지 않아요 · 이번 계산에서만 빼요</span>
+        </div>
+        <div class="sb-switches" id="sbSwitches"></div>
+      </div>
+      <div class="sb-off" id="sbOffNote" hidden>2순위가 꺼져 있어요 — <b>1. 조건</b>의 <b>2순위</b> 스위치를 켜면 다음 추천부터 반영돼요.</div>
+      <div class="sb-sum" id="sbSum"></div>
+      <div class="sb-list" id="sbList">
+        <div class="sb-lhead" id="sbHead"></div>
+        <div class="sb-grid">
+          <div class="sb-col" id="sbColL"></div>
+          <div class="sb-col" id="sbColR"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <span class="sb-foot-note">바꾸면 다음 <b>🎲 새 자리 추천</b>에 바로 반영돼요</span>
+      <button class="btn-primary" id="sbDone" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 학생기초자료 › 자리배치 칸을 누르면 뜨는 칩 선택 팝오버 -->
+<div class="seat-pop" id="seatPop" hidden role="dialog" aria-label="자리배치 설정">
+  <div class="sp-head"><b id="spName">—</b><span class="no" id="spNo"></span><button class="x" id="spClose" type="button" aria-label="닫기">✕</button></div>
+  <div class="sp-row"><span class="sp-lb">📊 학업</span><span class="sp-chips" id="spAcad"></span></div>
+  <div class="sp-row"><span class="sp-lb">💬 성향</span><span class="sp-chips" id="spTend"></span></div>
+  <div class="sp-row"><span class="sp-lb">👀 위치</span><span class="sp-chips" id="spPos"></span></div>
+  <div class="sp-type"><span class="sp-lb">✍️ 직접</span><input id="spText" type="text" placeholder="예: 상 · 외향 · 앞" aria-label="직접 입력"><button class="ok" id="spOk" type="button">확인</button></div>
+  <p class="sp-foot">다시 누르면 해제 · <b>자리배치 › 1. 조건</b>과 바로 이어져요</p>
 </div>
 
 <!-- ================= 이전 짝 기록 불러오기 ================= -->
@@ -6918,7 +7118,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.3.0</span>
+          <span class="hd-chip blue">v3.4.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -10988,6 +11188,40 @@ setTimeout(function(){
     fatherName:"부이름", fatherPhone:"부연락처", motherName:"모이름", motherPhone:"모연락처",
     sibling:"본교형제자매", memo:"비고", health:"건강"};
 
+  /* v3.4.0 — 학생기초자료 › 자리배치 열 (학업 · 성향 · 앞자리 배려)
+     · 값은 DB.seating.prefs 에 쌓여 자리배치 › 1. 조건과 바로 이어집니다.
+     · 열 제목의 👁️는 이 기기에서만 숨김 상태를 기억하고, 값은 지우지 않아요. */
+  var SEAT_COL_HIDE_KEY = "classlog.stuSeatHide.v1";
+  function seatColHidden(){ try{ return localStorage.getItem(SEAT_COL_HIDE_KEY) === "1"; }catch(e){ return false; } }
+  function seatCellHtml(no){
+    if(seatColHidden()) return '<span class="tk hid">•••</span>';
+    var e = seatPrefOf(no), bits = [];
+    if(e.a) bits.push('<span class="tk a">' + esc(e.a) + '</span>');
+    if(e.t) bits.push('<span class="tk t">' + esc(e.t) + '</span>');
+    if(e.p) bits.push('<span class="tk p' + (e.p === "뒤" ? " back" : "") + '">' + esc(e.p) + '</span>');
+    return bits.length ? bits.join('<span class="tk sep">·</span>') : '<span class="tk empty">—</span>';
+  }
+  function paintSeatHead(){
+    var hidden = seatColHidden(), eye = $("#stuSeatEye"), th = eye ? eye.closest("th") : null;
+    if(eye){
+      eye.textContent = hidden ? "🙈" : "👁️";
+      eye.setAttribute("aria-pressed", hidden ? "true" : "false");
+      eye.setAttribute("aria-label", hidden ? "자리배치 칸 보이기" : "자리배치 칸 숨기기");
+      eye.title = hidden ? "누르면 자리배치 칸을 다시 보여 줘요" : "누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)";
+    }
+    if(th) th.classList.toggle("hid", hidden);
+    if($("#stuSeatNote")) $("#stuSeatNote").classList.toggle("hid", hidden);
+  }
+  function paintSeatCol(){
+    paintSeatHead();
+    var hidden = seatColHidden();
+    $$("#stuBody td.td-seat").forEach(function(td){
+      var no = Number(td.dataset.seatno);
+      td.innerHTML = seatCellHtml(no);
+      td.title = hidden ? "자리배치 칸이 가려져 있어요 · 열 제목의 👁️로 다시 볼 수 있어요" : "눌러서 학업 · 성향 · 앞자리를 골라요";
+    });
+  }
+
 
   function renderStudents(){
     if(!stuUnlocked){ showLockScreen(); return; }
@@ -11016,8 +11250,10 @@ setTimeout(function(){
           }
           return '<td class="ro-cell' + (c.cls === "wide" ? ' tl' : '') + '">' + (v ? esc(v) : '<span class="ro-empty">—</span>') + '</td>';
         }).join("") +
+        '<td class="ro-cell td-seat" data-seatno="' + st.no + '" title="' + (seatColHidden() ? "자리배치 칸이 가려져 있어요 · 열 제목의 👁️로 다시 볼 수 있어요" : "눌러서 학업 · 성향 · 앞자리를 골라요") + '">' + seatCellHtml(st.no) + '</td>' +
       '</tr>';
     }).join("");
+    paintSeatHead();
     $("#stuSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
   }
   function csvCell(v){
@@ -17496,6 +17732,8 @@ setTimeout(function(){
       toast(st.name + " 기초자료를 저장했어요.");
     });
     $("#stuBody").addEventListener("click", function(e){
+      var seatTd = e.target.closest("td.td-seat");
+      if(seatTd){ e.stopPropagation(); openSeatPop(Number(seatTd.dataset.seatno), seatTd); return; }
       var b = e.target.closest("[data-sdel]");
       if(b){ removeStudent(Number(b.dataset.sdel)); return; }
       var tr = e.target.closest("tr[data-no]");
@@ -19918,6 +20156,153 @@ setTimeout(function(){
   function seatAvoided(S, a, b){
     return S.avoid.some(function(p){ return (Number(p[0]) === Number(a) && Number(p[1]) === Number(b)) || (Number(p[1]) === Number(a) && Number(p[0]) === Number(b)); });
   }
+  /* ────────────────────────────────────────────────────────────
+     v3.4.0 — 2순위: 👀 앞자리 배려 · ⚖️ 모둠 균형
+     · 1순위(새 짝 100% · 피할 조합 · 📌 고정석)는 그대로 ‘절대 조건’이고, 이 값들은
+       중복 0쌍인 해들 사이에서만 순서를 정하는 ‘소프트 점수’예요.
+       (짝 중복 페널티 100,000 보다 훨씬 작아 1순위를 절대 깨지 않습니다)
+     · 학생별 값은 DB.seating.prefs 에 쌓여 .json · 드라이브 백업에 함께 실려요.
+       이름(n)을 같이 적어 두어, 내년도에 같은 번호로 다른 명단을 불러오면 빈칸으로 보여요.
+     ──────────────────────────────────────────────────────────── */
+  var SEAT_ACAD = ["상","중","하"], SEAT_TEND = ["외향","중간","내향"], SEAT_POS = ["앞","무관","뒤"];
+  function seatPrefs(){
+    var S = seating(), P = S.prefs;
+    if(!P || typeof P !== "object" || Array.isArray(P)) P = S.prefs = {};
+    if(typeof P.on !== "boolean") P.on = true;                       /* 2순위 전체 ON/OFF */
+    if(!P.use || typeof P.use !== "object" || Array.isArray(P.use)) P.use = {};
+    ["pos","acad","tend"].forEach(function(k){ if(typeof P.use[k] !== "boolean") P.use[k] = true; });
+    if(!P.stu || typeof P.stu !== "object" || Array.isArray(P.stu)) P.stu = {};
+    return P;
+  }
+  /* 그 학생의 값 — 번호가 같아도 이름이 다르면(새 명단) 빈칸으로 */
+  function seatPrefOf(no){
+    no = Number(no);
+    if(!no) return {};
+    var P = seatPrefs(), e = P.stu[no];
+    if(!e || typeof e !== "object") return {};
+    var st = byNo(no);
+    if(e.n && st && String(e.n) !== String(st.name)) return {};
+    return e;
+  }
+  function seatPrefSet(no, key, val){
+    no = Number(no);
+    if(!no) return {};
+    var P = seatPrefs(), st = byNo(no), k = String(no);
+    var e = P.stu[k];
+    if(!e || typeof e !== "object" || (e.n && st && String(e.n) !== String(st.name))) e = {};
+    if(val) e[key] = val; else delete e[key];
+    if(st) e.n = String(st.name);
+    if(!e.a && !e.t && !e.p) delete P.stu[k]; else P.stu[k] = e;
+    return e;
+  }
+  function seatPrefClear(no){
+    var P = seatPrefs(), k = String(Number(no));
+    if(P.stu[k]) delete P.stu[k];
+  }
+  /* 학생별 값 세기 — 도구 줄(앞자리 N)과 팝업 요약 */
+  function seatLv2Counts(){
+    var c = {front:0, back:0, a:{상:0,중:0,하:0}, t:{외향:0,중간:0,내향:0}};
+    DB.students.forEach(function(s){
+      var e = seatPrefOf(s.no);
+      if(e.p === "앞") c.front++; else if(e.p === "뒤") c.back++;
+      if(e.a && c.a[e.a] != null) c.a[e.a]++;
+      if(e.t && c.t[e.t] != null) c.t[e.t]++;
+    });
+    return c;
+  }
+  /* 계산에 쓰는 준비물 — 줄(칠판에서 몇 번째), 모둠별 책상, 학생별 값 */
+  function seatLv2Setup(S, desks){
+    var P = seatPrefs();
+    var on = !!P.on && (P.use.pos || P.use.acad || P.use.tend);
+    var out = { on:on, useP:!!(P.on && P.use.pos), useA:!!(P.on && P.use.acad), useT:!!(P.on && P.use.tend),
+                pref:{}, rowIdx:[], lastRow:0, groups:[], members:{}, groupSeat:0,
+                anyA:false, anyT:false, balA:false, balT:false };
+    if(!on) return out;
+    var ys = [];
+    (desks || []).forEach(function(d){ if(!d) return; var y = Number(d.y) || 0; if(ys.indexOf(y) < 0) ys.push(y); });
+    ys.sort(function(a, b){ return a - b; });
+    out.lastRow = Math.max(0, ys.length - 1);
+    (desks || []).forEach(function(d, j){
+      if(!d) return;
+      var y = Number(d.y) || 0, best = 0, bd = 1e9;
+      ys.forEach(function(v, i){ var dd = Math.abs(v - y); if(dd < bd){ bd = dd; best = i; } });
+      out.rowIdx[j] = best;                              /* 0 = 배열 위쪽 = 칠판에 가장 가까운 줄 */
+      if(d.g != null){ (out.members[d.g] = out.members[d.g] || []).push(j); }
+    });
+    out.groups = Object.keys(out.members);
+    out.groups.forEach(function(g){ out.groupSeat += out.members[g].length; });
+    DB.students.forEach(function(st){
+      var e = seatPrefOf(st.no);
+      if(!e || (!e.a && !e.t && !e.p)) return;
+      out.pref[Number(st.no)] = e;
+      if(e.a) out.anyA = true;
+      if(e.t) out.anyT = true;
+    });
+    out.balA = !!(out.useA && out.anyA);
+    out.balT = !!(out.useT && out.anyT);
+    return out;
+  }
+  /* 그 책상에 그 학생이 앉을 때의 ‘앞자리’ 비용 — 0 이면 가장 좋은 줄 */
+  function seatLv2Desk(lv2, pf, j){
+    if(!lv2 || !lv2.useP || !pf || !pf.p) return 0;
+    var r = lv2.rowIdx[j];
+    if(r == null) return 0;
+    var d = pf.p === "앞" ? r : (lv2.lastRow - r);      /* 무관은 값이 없으니 여기까지 오지 않아요 */
+    if(d <= 0) return 0;
+    return d === 1 ? 26 : 46 + (d - 2) * 18;
+  }
+  /* 모둠 균형 비용 — 모둠마다 학업·성향 분포가 고른수록 작아요 (groups 를 주면 그 모둠만) */
+  function seatLv2Balance(lv2, nos, groups){
+    if(!lv2 || !lv2.on || (!lv2.balA && !lv2.balT) || !lv2.groupSeat) return 0;
+    var totA = [0,0,0], totT = [0,0,0], i, q, mem, no, pf, ai, ti;
+    for(q = 0; q < lv2.groups.length; q++){
+      mem = lv2.members[lv2.groups[q]];
+      for(i = 0; i < mem.length; i++){
+        no = nos[mem[i]]; if(no == null) continue;
+        pf = lv2.pref[no]; if(!pf) continue;
+        ai = pf.a ? SEAT_ACAD.indexOf(pf.a) : -1; if(ai >= 0) totA[ai]++;
+        ti = pf.t ? SEAT_TEND.indexOf(pf.t) : -1; if(ti >= 0) totT[ti]++;
+      }
+    }
+    var gs = groups || lv2.groups, cost = 0;
+    for(q = 0; q < gs.length; q++){
+      mem = lv2.members[gs[q]];
+      if(!mem || !mem.length) continue;
+      var cA = [0,0,0], cT = [0,0,0], tot = [0,0,0];
+      var share = mem.length / lv2.groupSeat;            /* 이 모둠이 차지하는 몫 */
+      for(i = 0; i < mem.length; i++){
+        no = nos[mem[i]]; if(no == null) continue;
+        pf = lv2.pref[no]; if(!pf) continue;
+        ai = pf.a ? SEAT_ACAD.indexOf(pf.a) : -1; if(ai >= 0) cA[ai]++;
+        ti = pf.t ? SEAT_TEND.indexOf(pf.t) : -1; if(ti >= 0) cT[ti]++;
+      }
+      for(i = 0; i < 3; i++){
+        if(lv2.balA){ tot[i] = cA[i] - totA[i] * share; cost += 6 * tot[i] * tot[i]; }
+        if(lv2.balT){ tot[i] = cT[i] - totT[i] * share; cost += 4 * tot[i] * tot[i]; }
+      }
+    }
+    return cost;
+  }
+  /* 🎲 추천 뒤 안내 — 앞자리 몇 명이 앞줄에 앉았는지 */
+  function seatLv2Toast(S, desks){
+    var lv2 = seatLv2Setup(S, desks);
+    if(!lv2.on || !(lv2.useP || lv2.balA || lv2.balT)) return "";
+    var parts = [];
+    if(lv2.useP){
+      var front = 0, ok = 0;
+      (desks || []).forEach(function(d, j){
+        if(!d || d.no == null) return;
+        var pf = lv2.pref[Number(d.no)];
+        if(!pf || pf.p !== "앞") return;
+        front++;
+        if((lv2.rowIdx[j] || 0) <= 1) ok++;
+      });
+      if(front) parts.push("👀 앞자리 " + ok + "/" + front + " 앞줄");
+    }
+    if(lv2.balA || lv2.balT) parts.push("⚖️ 모둠 균형");
+    return parts.join(" · ");
+  }
+
   /* v3.1.0 ② — 1순위: 한 번도 짝 안 해 본 친구 / 3순위: 모둠 중복(pastG)은 낮은 비중으로만 */
   function seatScore(S, a, b){
     if(a == null || b == null || a === b) return -1e9;
@@ -20027,6 +20412,7 @@ setTimeout(function(){
     if($("#seatNote")) $("#seatNote").textContent = "격자에 맞춰 끌고, 여러 책상을 한 번에";
     if($("#seatFixedN")) $("#seatFixedN").textContent = String(S.fixed.length);
     if($("#seatAvoidN")) $("#seatAvoidN").textContent = S.avoid.length + "세트";
+    try{ paintLv2Bar(); }catch(e){}          /* v3.4.0 — 2순위 스위치·앞자리 인원 */
     if($("#seatWhoBtn")){
       $("#seatWhoBtn").textContent = seatStudentView ? "🧑‍🎓 학생용 시점" : "👩‍🏫 교사용 시점";
       $("#seatWhoBtn").title = seatStudentView ? "지금은 칠판이 위 — 학생이 자기 자리를 찾기 쉬운 시점이에요 (누르면 교사용으로)" : "지금은 칠판이 아래 — 선생님 자리에서 본 시점이에요 (누르면 학생용으로)";
@@ -20625,6 +21011,7 @@ setTimeout(function(){
       return (Number(desks[a].y) || 0) - (Number(desks[b].y) || 0) || (Number(desks[a].x) || 0) - (Number(desks[b].x) || 0);
     });
     /* 1단계 — 그리디로 한 번 깔아 두고 */
+    var lv2G = seatLv2Setup(S, desks);      /* v3.4.0 — 앞자리 배려를 첫 배치부터 살짝 반영 */
     function greedyFill(){
       var left = pool.slice();
       emptyIdx.forEach(function(idx){
@@ -20643,6 +21030,10 @@ setTimeout(function(){
             sc += seatScore(S, st, other) + (sameG ? 30 : 0);
           });
           sc += seatPosBonus(S, st, desk, desks);
+          if(lv2G.useP){
+            var pf = lv2G.pref[Number(st.no)];
+            if(pf) sc -= seatLv2Desk(lv2G, pf, idx) * 0.6;     /* 앞자리 학생을 앞줄부터 */
+          }
           sc += Math.random() * 2;
           if(sc > bestScore){ bestScore = sc; best = st; }
         });
@@ -20682,12 +21073,13 @@ setTimeout(function(){
     var dup = seatPairDupCount(S, desks);
     var pct = pairN ? Math.round((pairN - dup) / pairN * 100) : 100;
     var tiredMsg = seatTiredToast(S);
+    var lv2Msg = seatLv2Toast(S, desks);       /* v3.4.0 — 2순위 결과 한 줄 */
     if(tiredMsg){
       toast(tiredMsg);                        /* 새 짝 100%가 안 되는 이유부터 알려 줘요 */
     } else {
       toast("🎲 빈 책상 " + emptyIdx.length + "곳을 채웠어요" +
         (restN ? " · " + restN + "명은 앉을 책상이 모자라요" : (dup ? " · 이전 짝 " + dup + "쌍은 피할 수 없었어요" : " · 이전 짝 0쌍!")) +
-        " · 새 짝 " + pct + "% · 💾 저장을 눌러 두세요");
+        " · 새 짝 " + pct + "%" + (lv2Msg ? " · " + lv2Msg : "") + " · 💾 저장을 눌러 두세요");
     }
     seatDirty();
   }
@@ -21034,6 +21426,17 @@ setTimeout(function(){
       var st = byNo(Number(d.no)); if(!st) return;
       cost -= seatPosBonus(S, st, d, desks) * 0.6;               /* 앞↔뒤 · 좌↔우 교대 (10~30) */
     });
+    /* v3.4.0 — 2순위 소프트 비용 */
+    var lv2 = seatLv2Setup(S, desks);
+    if(lv2.on){
+      var nos2 = desks.map(function(d){ return d && d.no != null ? Number(d.no) : null; });
+      desks.forEach(function(d, j){
+        if(!d || d.no == null) return;
+        var pf = lv2.pref[Number(d.no)];
+        if(pf) cost += seatLv2Desk(lv2, pf, j);
+      });
+      cost += seatLv2Balance(lv2, nos2, null);
+    }
     return cost;
   }
   /* v3.2.0 r3 — 🎲 새 자리 추천 탐색 강화
@@ -21122,6 +21525,19 @@ setTimeout(function(){
         posTab[no + "@" + j] = -seatPosBonus(S, st, desks[j], desks) * 0.6;
       });
     });
+    /* v3.4.0 — 2순위(👀 앞자리 · ⚖️ 모둠 균형) 소프트 비용.
+       학생 × 책상마다 한 번만 계산해 두고, 모둠 균형은 바뀐 책상이 든 모둠만 다시 셉니다. */
+    var lv2 = seatLv2Setup(S, desks);
+    var lv2Tab = {};
+    if(lv2.on){
+      var poolNos = [];
+      movable.forEach(function(i){ if(desks[i] && desks[i].no != null) poolNos.push(Number(desks[i].no)); });
+      poolNos.forEach(function(no){
+        var pf = lv2.pref[no];
+        if(!pf || !lv2.useP || !pf.p) return;
+        movable.forEach(function(j){ if(desks[j]) lv2Tab[no + "@" + j] = seatLv2Desk(lv2, pf, j); });
+      });
+    }
 
     var start = desks.map(function(d){ return d && d.no != null ? Number(d.no) : null; });
     var bestCost = Infinity, bestNos = start.slice(), hitAt = -1;
@@ -21135,7 +21551,10 @@ setTimeout(function(){
         if(v == null) continue;
         pv = posTab[v + "@" + j];
         if(pv) c += pv;
+        pv = lv2Tab[v + "@" + j];
+        if(pv) c += pv;
       }
+      if(lv2.on) c += seatLv2Balance(lv2, nos, null);
       return c;
     }
     function movedCost(nos, ms){
@@ -21154,6 +21573,17 @@ setTimeout(function(){
         if(v == null) continue;
         var pv = posTab[v + "@" + ms[i]];
         if(pv) c += pv;
+        pv = lv2Tab[v + "@" + ms[i]];
+        if(pv) c += pv;
+      }
+      /* 모둠 균형은 바뀐 책상이 속한 모둠만 (다른 모둠은 그대로라 차이 0) */
+      if(lv2.on && (lv2.balA || lv2.balT)){
+        var tg = [], seenG = {};
+        for(i = 0; i < ms.length; i++){
+          var gg = desks[ms[i]] && desks[ms[i]].g;
+          if(gg != null && !seenG[gg]){ seenG[gg] = 1; tg.push(gg); }
+        }
+        if(tg.length) c += seatLv2Balance(lv2, nos, tg);
       }
       return c;
     }
@@ -21251,7 +21681,7 @@ setTimeout(function(){
       order.forEach(function(no){
         var pick = -1, bestS = Infinity;
         open.forEach(function(i){
-          var sc = posTab[no + "@" + i] || 0;
+          var sc = (posTab[no + "@" + i] || 0) + (lv2Tab[no + "@" + i] || 0);
           var nb = adjOf[i] || [];
           for(var q = 0; q < nb.length; q++){
             var v = nos[nb[q]];
@@ -22254,6 +22684,186 @@ setTimeout(function(){
     if($("#srB")) $("#srB").innerHTML = opts;
     openModal("#seatRuleModal");
   }
+  /* ────────────────────────────────────────────────────────────
+     v3.4.0 — 2순위 UI: ① 1. 조건 도구 줄 스위치 ② ⚖️ 모둠 균형 · 👀 앞자리 팝업
+              ③ 학생기초자료 › 자리배치 칸을 누르면 뜨는 칩 팝오버
+     ──────────────────────────────────────────────────────────── */
+  function paintLv2Bar(){
+    var P = seatPrefs(), c = seatLv2Counts();
+    var sw = $("#seatLv2Sw");
+    if(sw){
+      sw.setAttribute("aria-checked", P.on ? "true" : "false");
+      var tx = sw.querySelector(".st");
+      if(tx) tx.textContent = P.on ? "ON" : "OFF";
+    }
+    if($("#seatFrontN")) $("#seatFrontN").textContent = String(c.front);
+    var on = [];
+    if(P.use.acad) on.push("학업");
+    if(P.use.tend) on.push("성향");
+    if($("#seatBalSub")) $("#seatBalSub").textContent = on.length ? on.join("·") : "꺼짐";
+    ["#seatFrontBtn", "#seatBalBtn"].forEach(function(sel){
+      var b = $(sel); if(!b) return;
+      b.classList.toggle("off", !P.on);
+      b.setAttribute("aria-pressed", P.on ? "true" : "false");
+    });
+  }
+
+  /* ⚖️ 모둠 균형 · 👀 앞자리 설정 팝업 */
+  var SB_SWITCHES = [["pos","👀 앞/뒤 위치 반영"], ["acad","📊 학업(상·중·하) 균형 반영"], ["tend","💬 성향(외향·중간·내향) 균형 반영"]];
+  function renderSbSwitches(){
+    var P = seatPrefs(), host = $("#sbSwitches");
+    if(!host) return;
+    host.innerHTML = SB_SWITCHES.map(function(d){
+      return '<button class="sb-sw" type="button" data-sbuse="' + d[0] + '" aria-pressed="' + (P.use[d[0]] ? "true" : "false") + '">' +
+        '<span class="lb">' + d[1] + '</span><span class="sw"><i></i></span></button>';
+    }).join("");
+  }
+  function renderSbSum(){
+    var host = $("#sbSum"); if(!host) return;
+    var c = seatLv2Counts();
+    host.innerHTML =
+      '<span class="sb-chip"><span class="ic">👀</span>앞 <b>' + c.front + '</b><span class="d">·</span>뒤 <b>' + c.back + '</b></span>' +
+      '<span class="sb-chip"><span class="ic">📊</span>상 <b>' + c.a.상 + '</b><span class="d">·</span>중 <b>' + c.a.중 + '</b><span class="d">·</span>하 <b>' + c.a.하 + '</b></span>' +
+      '<span class="sb-chip"><span class="ic">💬</span>외향 <b>' + c.t.외향 + '</b><span class="d">·</span>중간 <b>' + c.t.중간 + '</b><span class="d">·</span>내향 <b>' + c.t.내향 + '</b></span>' +
+      '<span class="sb-sum-note">' + DB.students.length + '명 · 고른 학생만 노랗게 켜져요</span>';
+  }
+  function renderSbList(){
+    var list = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+    var half = Math.ceil(list.length / 2);
+    function head(){
+      return '<div class="lh"><span class="who">학생</span><span>👀 위치</span><span>📊 학업</span><span>💬 성향</span></div>';
+    }
+    if($("#sbHead")) $("#sbHead").innerHTML = head() + head();
+    function chip(no, k, v, cur){
+      return '<button class="c' + (cur === v ? " on" : "") + '" type="button" data-sbno="' + no +
+        '" data-sbk="' + k + '" data-sbv="' + v + '">' + v + '</button>';
+    }
+    function rows(arr){
+      return arr.map(function(s){
+        var e = seatPrefOf(s.no);
+        return '<div class="sb-row"><span class="sb-no">' + s.no + '</span>' +
+          '<span class="sb-nm" title="' + esc(s.name) + '">' + esc(s.name) + '</span>' +
+          '<span class="sb-grp">' + ["앞","뒤"].map(function(v){ return chip(s.no, "p", v, e.p); }).join("") + '</span>' +
+          '<span class="sb-grp">' + SEAT_ACAD.map(function(v){ return chip(s.no, "a", v, e.a); }).join("") + '</span>' +
+          '<span class="sb-grp">' + SEAT_TEND.map(function(v){ return chip(s.no, "t", v, e.t); }).join("") + '</span></div>';
+      }).join("");
+    }
+    if($("#sbColL")) $("#sbColL").innerHTML = rows(list.slice(0, half));
+    if($("#sbColR")) $("#sbColR").innerHTML = rows(list.slice(half));
+  }
+  function paintSbChips(){
+    $$("#sbList .c, #sbColL .c, #sbColR .c").forEach(function(b){
+      var e = seatPrefOf(Number(b.dataset.sbno));
+      var cur = b.dataset.sbk === "p" ? e.p : (b.dataset.sbk === "a" ? e.a : e.t);
+      b.classList.toggle("on", cur === b.dataset.sbv);
+    });
+  }
+  function openSeatBalance(){
+    var P = seatPrefs();
+    renderSbSwitches();
+    renderSbSum();
+    renderSbList();
+    if($("#sbOffNote")) $("#sbOffNote").hidden = !!P.on;
+    openModal("#seatBalanceModal");
+  }
+
+  /* 학생기초자료 › 자리배치 칸 칩 팝오버 */
+  var seatPopNo = null;
+  function seatPopPaint(){
+    if(!seatPopNo) return;
+    var e = seatPrefOf(seatPopNo), host;
+    host = $("#spAcad");
+    if(host) host.innerHTML = SEAT_ACAD.map(function(v){
+      return '<button class="c' + (e.a === v ? " on" : "") + '" type="button" data-spk="a" data-spv="' + v + '">' + v + '</button>';
+    }).join("");
+    host = $("#spTend");
+    if(host) host.innerHTML = SEAT_TEND.map(function(v){
+      return '<button class="c' + (e.t === v ? " on" : "") + '" type="button" data-spk="t" data-spv="' + v + '">' + v + '</button>';
+    }).join("");
+    host = $("#spPos");
+    if(host) host.innerHTML = SEAT_POS.map(function(v){
+      return '<button class="c' + (v === "무관" ? " mute" : "") + (e.p === v ? " on" : "") + '" type="button" data-spk="p" data-spv="' + v + '">' + v + '</button>';
+    }).join("");
+  }
+  function seatPopSync(){
+    if(!seatPopNo) return;
+    var td = document.querySelector('#stuBody td.td-seat[data-seatno="' + seatPopNo + '"]');
+    if(td) td.innerHTML = seatCellHtml(seatPopNo);
+  }
+  function closeSeatPop(){
+    var pop = $("#seatPop");
+    if(pop) pop.hidden = true;
+    $$("#stuBody td.td-seat.editing").forEach(function(td){ td.classList.remove("editing"); });
+    seatPopNo = null;
+  }
+  function openSeatPop(no, cell){
+    no = Number(no);
+    var st = byNo(no), pop = $("#seatPop");
+    if(!st || !pop) return;
+    if(seatPopNo === no && !pop.hidden){ closeSeatPop(); return; }   /* 같은 칸을 다시 누르면 닫아요 */
+    closeSeatPop();
+    seatPopNo = no;
+    if($("#spName")) $("#spName").textContent = st.name;
+    if($("#spNo")) $("#spNo").textContent = no + "번";
+    if($("#spText")) $("#spText").value = "";
+    seatPopPaint();
+    pop.hidden = false;
+    pop.classList.remove("left");
+    var r = cell ? cell.getBoundingClientRect() : null;
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var left, top;
+    if(r){
+      left = r.left - w - 10;
+      if(left < 8){ left = Math.min(window.innerWidth - w - 8, r.right + 10); pop.classList.add("left"); }
+      top = r.top - 6;
+    } else {
+      left = (window.innerWidth - w) / 2;
+      top = (window.innerHeight - h) / 2;
+    }
+    top = Math.max(8, Math.min(window.innerHeight - h - 8, top));
+    left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    if(cell) cell.classList.add("editing");
+  }
+  function seatPopChip(btn){
+    if(!seatPopNo) return;
+    var k = btn.dataset.spk, v = btn.dataset.spv;
+    var e = seatPrefOf(seatPopNo);
+    var cur = k === "a" ? e.a : (k === "t" ? e.t : e.p);
+    var next = (v === "무관" || cur === v) ? "" : v;      /* 다시 누르면 해제 */
+    seatPrefSet(seatPopNo, k, next);
+    save();
+    seatPopPaint();
+    seatPopSync();
+    paintLv2Bar();
+  }
+  function seatPopApplyText(){
+    if(!seatPopNo) return;
+    var inp = $("#spText"), t = String(inp ? inp.value : "").trim();
+    if(!t){ if(inp) inp.focus(); return; }
+    var parts = t.split(/[\s,·\/|]+/).filter(Boolean), got = {a:"", t:"", p:""};
+    parts.forEach(function(w){
+      if(SEAT_ACAD.indexOf(w) >= 0) got.a = w;
+      else if(SEAT_TEND.indexOf(w) >= 0) got.t = w;
+      else if(w === "앞") got.p = "앞";
+      else if(w === "뒤") got.p = "뒤";
+      else if(w === "무관" || w === "상관없음" || w === "-") got.p = "none";
+    });
+    if(!got.a && !got.t && !got.p){ toast("‘상 · 외향 · 앞’처럼 적어 주세요"); return; }
+    if(got.a) seatPrefSet(seatPopNo, "a", got.a);
+    if(got.t) seatPrefSet(seatPopNo, "t", got.t);
+    if(got.p === "none") seatPrefSet(seatPopNo, "p", "");
+    else if(got.p) seatPrefSet(seatPopNo, "p", got.p);
+    var who = nameOf(seatPopNo);
+    save();
+    seatPopPaint();
+    seatPopSync();
+    paintLv2Bar();
+    closeSeatPop();
+    toast(who + " 자리배치 값을 넣었어요");
+  }
+
   function openSeatImport(){
     var S = seating();
     if($("#siText")) $("#siText").value = "";
@@ -23575,6 +24185,72 @@ setTimeout(function(){
       setTimeout(seatRelayout, 320);    /* 화면이 다 돌아간 뒤 한 번 더 */
     });
     if($("#srDone")) $("#srDone").addEventListener("click", function(){ closeModal("#seatRuleModal"); });
+    /* v3.4.0 — 2순위: 도구 줄 스위치 · ⚖️ 모둠 균형/👀 앞자리 팝업 · 학생기초자료 칩 팝오버 */
+    if($("#seatLv2Sw")) $("#seatLv2Sw").addEventListener("click", function(){
+      var P = seatPrefs();
+      P.on = !P.on;
+      save();
+      paintLv2Bar();
+      toast(P.on ? "⚖️ 2순위를 켰어요 · 앞자리·모둠 균형이 다음 추천에 반영돼요" : "2순위를 껐어요 · 저장한 값은 그대로 남아요");
+    });
+    if($("#seatFrontBtn")) $("#seatFrontBtn").addEventListener("click", openSeatBalance);
+    if($("#seatBalBtn")) $("#seatBalBtn").addEventListener("click", openSeatBalance);
+    if($("#sbClose")) $("#sbClose").addEventListener("click", function(){ closeModal("#seatBalanceModal"); });
+    if($("#sbDone")) $("#sbDone").addEventListener("click", function(){ closeModal("#seatBalanceModal"); });
+    if($("#sbSwitches")) $("#sbSwitches").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sbuse]"); if(!b) return;
+      var P = seatPrefs(), k = b.dataset.sbuse;
+      P.use[k] = !P.use[k];
+      save();
+      b.setAttribute("aria-pressed", P.use[k] ? "true" : "false");
+      paintLv2Bar();
+    });
+    if($("#sbList")) $("#sbList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-sbno]"); if(!b) return;
+      var no = Number(b.dataset.sbno), k = b.dataset.sbk, v = b.dataset.sbv;
+      var e2 = seatPrefOf(no);
+      var cur = k === "p" ? e2.p : (k === "a" ? e2.a : e2.t);
+      seatPrefSet(no, k, cur === v ? "" : v);
+      save();
+      paintSbChips();
+      renderSbSum();
+      paintLv2Bar();
+      var td = document.querySelector('#stuBody td.td-seat[data-seatno="' + no + '"]');
+      if(td) td.innerHTML = seatCellHtml(no);
+    });
+    if($("#stuSeatEye")) $("#stuSeatEye").addEventListener("click", function(e){
+      e.stopPropagation();
+      try{ localStorage.setItem(SEAT_COL_HIDE_KEY, seatColHidden() ? "0" : "1"); }catch(err){}
+      paintSeatCol();
+      toast(seatColHidden() ? "🙈 자리배치 칸을 가렸어요 · 값은 그대로 남아요" : "👁️ 자리배치 칸을 다시 보여 줘요");
+    });
+    if($("#seatPop")) $("#seatPop").addEventListener("click", function(e){
+      if(e.target.closest("#spClose")){ closeSeatPop(); return; }
+      if(e.target.closest("#spOk")){ seatPopApplyText(); return; }
+      var b = e.target.closest("[data-spk]");
+      if(b) seatPopChip(b);
+    });
+    if($("#spText")) $("#spText").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); seatPopApplyText(); }
+    });
+    /* 바깥을 누르면 닫어요 — 칩을 누를 때 칩을 다시 그려 target 이 잠시 떨어져도
+       놓치지 않게 capture 단계에서 먼저 판단합니다 */
+    document.addEventListener("click", function(e){
+      var pop = $("#seatPop");
+      if(!pop || pop.hidden) return;
+      if(pop.contains(e.target) || (e.target.closest && e.target.closest("#stuBody td.td-seat"))) return;
+      closeSeatPop();
+    }, true);
+    document.addEventListener("keydown", function(e){
+      if(e.key !== "Escape") return;
+      var pop = $("#seatPop");
+      if(pop && !pop.hidden) closeSeatPop();
+    });
+    /* 표를 옆으로 밀거나 창을 굼리면 팝오버는 제자리에 두지 않고 닫습니다 */
+    window.addEventListener("scroll", function(){
+      var pop = $("#seatPop");
+      if(pop && !pop.hidden) closeSeatPop();
+    }, true);
     if($("#srFixedList")) $("#srFixedList").addEventListener("click", function(e){
       var b = e.target.closest("[data-sfixed]");
       if(!b) return;
