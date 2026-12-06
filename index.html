@@ -7168,7 +7168,7 @@ setTimeout(function(){
 <div class="app-lock-overlay" id="appLock" hidden>
   <div class="cute-lock-card" id="appLockCard">
       
-      <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="appLockClassTitle">학급일지 실행 중</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div><br>
+      <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="appLockClassTitle">우리 반 학급일지</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div><br>
       <div class="cute-mode-tabs" id="appLockModeTabs">
         <button class="cute-mode-tab on" type="button" data-mode="pattern">〰️ 패턴</button>
         <button class="cute-mode-tab" type="button" data-mode="pin">🔢 비밀번호</button>
@@ -14542,7 +14542,7 @@ setTimeout(function(){
       $("#patStateChip").textContent = hasPat ? "등록됨 (" + DB.settings.pattern.length + "점)" : "미등록";
       $("#patStateChip").className = "hd-chip" + (hasPat ? " green" : "");
     }
-    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = "학급일지 실행 중";
+    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
   }
 
   function showSettingsPane(name){
@@ -15972,7 +15972,7 @@ setTimeout(function(){
     DB.className = v.slice(0, 20);
     save();
     if($("#classBadge")) $("#classBadge").textContent = DB.className;
-    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = "학급일지 실행 중";
+    if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = DB.className + " 학급일지";
     renderSettingsSummary();
     toast("🏫 학급 이름을 ‘" + DB.className + "’(으)로 바꿨어요");
   }
@@ -19013,7 +19013,7 @@ setTimeout(function(){
     try{
       var ae = document.activeElement;
       if(ae && ae.blur && ae !== document.body) ae.blur();
-      if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = "학급일지 실행 중";
+      if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = (DB.className || "우리 반") + " 학급일지";
       if($("#appLockPw")) $("#appLockPw").value = "";
       updatePinDots("appLock", 0);
       if($("#appLockErr")) $("#appLockErr").textContent = "";
