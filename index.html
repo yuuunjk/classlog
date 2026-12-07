@@ -7175,7 +7175,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.5.0</span>
+          <span class="hd-chip blue">v3.6.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -7410,6 +7410,642 @@ setTimeout(function(){
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- v3.6.0 — 상담 통계 .xlsx 빌더 (외부 라이브러리 0 · STORE ZIP + OOXML) -->
+<script>
+/* =====================================================================
+   학급일지 · 상담 통계 .xlsx 빌더 (v3.6.0 — CSV 내보내기를 대신합니다)
+   - 외부 라이브러리 0 : STORE 방식 ZIP + OOXML(XML) 직접 작성
+   - index.html 안에 통째로 들어 있는 전역 1개 (외부 파일·CDN 없음 → 오프라인에서도 동작)
+   - 개인정보 규칙(v2.7.2) 그대로 : 이름 가운데 가림, 상담 내용·제목·후속 메모 없음
+     → 날짜 · 번호 · 이름(가림) · 대상 · 종류 · 주제 · 완료여부 + 통계만
+   - 인쇄 : A4 세로 · 너비 1쪽 맞춤 · 높이는 자동 · 눈금선 끔 · 머리글 반복
+   사용:
+     var bytes = CounselXlsx.build({ className, baseISO, baseDow, filterLabel, records });
+     var b64   = CounselXlsx.toBase64(bytes);
+   records 한 건 = { dateISO:'2026-12-05', no:7, name:'문준서',
+                     target:'student'|'parent', method:'면담', topic:'교우관계', followup:false }
+   ===================================================================== */
+var CounselXlsx = (function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     팔레트 — 학급일지 파스텔 옐로우 톤
+     ------------------------------------------------------------------ */
+  var C = {
+    gold:     'C8A84B',  // 굵은 테두리
+    goldLine: 'BFA660',  // 표 머리 아래 실선
+    goldSoft: 'D9C68A',  // 소제목 아래 실선
+    line:     'D9D2C5',  // 데이터 격자
+    ink:      '3A3327',  // 본문 글자
+    goldDark: '7A5E14',  // 소제목 글자
+    goldDeep: '4A3A12',  // 큰 제목 글자
+    butter:   'FFF3CE',  // 제목 음영
+    cream:    'FAF3DE',  // 소제목 음영
+    sand:     'F7E8BA',  // 표 머리 음영
+    kpi:      'FFF9E8',  // 요약 카드
+    kpiLine:  'E7D6A6',
+    zebra:    'FDF9EE',  // 짝수 행 미세 음영
+    warn:     '9A5B00'   // 미완료(후속) 글자
+  };
+  var FONT   = '맑은 고딕';
+  var NB     = 30;        // 격자 열 수 (A~AD)
+  var COLW   = 2.69;      // 기본 열 너비(글자 단위, Arial 10 기준) — 30열 ≈ A4 가로 536pt
+  var PAGE_H = 755.3;     // A4 세로에서 위·아래 여백 0.6in 를 뺀 인쇄 높이(pt)
+  var SECT_H = 22, HEAD_H = 18, ROW_H = 16.5, GAP = 12, CAP_H = 14;
+
+  /* 글꼴 이름표 — 스타일에서 'title' 처럼 이름으로 씁니다 */
+  var FDEF = {
+    title: { sz: 20, b: 1, color: C.goldDeep },
+    sub:   { sz: 9.5, b: 0, color: C.goldDark },
+    sect:  { sz: 11, b: 1, color: C.goldDark },
+    cont:  { sz: 9, b: 1, color: '8A7642' },
+    hdr:   { sz: 9, b: 1, color: '6B5410' },
+    body:  { sz: 10, b: 0, color: C.ink },
+    warn:  { sz: 10, b: 1, color: C.warn },
+    kpiL:  { sz: 8, b: 1, color: '8A7642' },
+    kpiV:  { sz: 16, b: 1, color: C.goldDeep },
+    note:  { sz: 8, b: 0, color: '8A8272' }
+  };
+
+  /* ------------------------------------------------------------------
+     ZIP (STORE) — 압축 없이 담는 최소 구현
+     ------------------------------------------------------------------ */
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256), n, k, c;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF, i;
+    for (i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function dosDateTime(d) {
+    var t = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    return { time: t & 0xFFFF, date: dt & 0xFFFF };
+  }
+  function zip(files) {
+    var chunks = [], central = [], offset = 0, total = 0;
+    var stamp = dosDateTime(new Date());
+    files.forEach(function (f) {
+      var nameB = utf8(f.name), data = f.data, crc = crc32(data);
+      var lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);           // 파일 이름 UTF-8
+      dv.setUint16(8, 0, true);                // 0 = STORE
+      dv.setUint16(10, stamp.time, true);
+      dv.setUint16(12, stamp.date, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameB.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(nameB, 30);
+
+      var cd = new Uint8Array(46 + nameB.length), cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, stamp.time, true);
+      cv.setUint16(14, stamp.date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameB.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameB, 46);
+
+      chunks.push(lh, data);
+      central.push(cd);
+      offset += lh.length + data.length;
+      total += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, total, true);
+    var out = new Uint8Array(total + cdSize + 22), p = 0, i;
+    for (i = 0; i < chunks.length; i++) { out.set(chunks[i], p); p += chunks[i].length; }
+    for (i = 0; i < central.length; i++) { out.set(central[i], p); p += central[i].length; }
+    out.set(eocd, p);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------
+     XML 도우미
+     ------------------------------------------------------------------ */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/\r/g, '');
+  }
+  function colName(n) {                       // 1 → A, 27 → AA
+    var s = '';
+    while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function ref(r, c) { return colName(c) + r; }
+
+  /* ------------------------------------------------------------------
+     스타일 등록기 — font / fill / border / xf 를 중복 없이 모읍니다
+     ------------------------------------------------------------------ */
+  function Styles() {
+    this.fonts = []; this.fills = []; this.borders = []; this.xfs = [];
+    this._fk = {}; this._lk = {}; this._bk = {}; this._xk = {};
+    /* fontId 0 = 통합문서 기본 글꼴. 엑셀은 열 너비(글자 단위)를 이 글꼴의 숫자 폭으로
+       환산하므로, 어디에나 있는 Arial 10 을 둡니다(셀 글꼴은 모두 맑은 고딕으로 지정). */
+    this.font({ name: 'Arial', sz: 10, b: 0, color: C.ink });
+    this.fills.push(null);          // 0 = none
+    this.fills.push({ gray: 1 });   // 1 = gray125 (필수)
+    this.borders.push(null);        // 0 = none
+  }
+  Styles.prototype.font = function (f) {
+    if (typeof f === 'string') f = FDEF[f] || FDEF.body;
+    var k = [f.name || FONT, f.sz, f.b ? 1 : 0, f.i ? 1 : 0, f.color || C.ink].join('|');
+    if (this._fk[k] == null) { this._fk[k] = this.fonts.length; this.fonts.push(f); }
+    return this._fk[k];
+  };
+  Styles.prototype.fill = function (hex) {
+    if (!hex) return 0;
+    if (this._fk['fill:' + hex] == null) {
+      this._fk['fill:' + hex] = this.fills.length;
+      this.fills.push({ hex: hex });
+    }
+    return this._fk['fill:' + hex];
+  };
+  Styles.prototype.border = function (b) {
+    if (!b) return 0;
+    var k = JSON.stringify(b);
+    if (this._bk[k] == null) { this._bk[k] = this.borders.length; this.borders.push(b); }
+    return this._bk[k];
+  };
+  Styles.prototype.id = function (s) {
+    s = s || {};
+    var fi = this.font(s.font || 'body'), li = this.fill(s.fill), bi = this.border(s.border);
+    var al = s.align || 'center', wrap = s.wrap ? 1 : 0, indent = s.indent || 0;
+    var k = [fi, li, bi, al, wrap, indent, s.fmt || ''].join('|');
+    if (this._xk[k] == null) {
+      this._xk[k] = this.xfs.length;
+      this.xfs.push({ fi: fi, li: li, bi: bi, al: al, wrap: wrap, indent: indent, fmt: s.fmt || 0 });
+    }
+    return this._xk[k];
+  };
+  Styles.prototype.xml = function () {
+    var out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+    out.push('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
+    out.push('<numFmts count="2"><numFmt numFmtId="164" formatCode="0%"/><numFmt numFmtId="165" formatCode="0&quot; 건&quot;"/></numFmts>');
+    out.push('<fonts count="' + this.fonts.length + '">');
+    this.fonts.forEach(function (f) {
+      out.push('<font>' + (f.b ? '<b/>' : '') + (f.i ? '<i/>' : '') +
+        '<sz val="' + f.sz + '"/><color rgb="FF' + f.color + '"/>' +
+        '<name val="' + esc(f.name || FONT) + '"/><family val="2"/></font>');
+    });
+    out.push('</fonts><fills count="' + this.fills.length + '">');
+    this.fills.forEach(function (f) {
+      if (!f) out.push('<fill><patternFill patternType="none"/></fill>');
+      else if (f.gray) out.push('<fill><patternFill patternType="gray125"/></fill>');
+      else out.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + f.hex + '"/><bgColor indexed="64"/></patternFill></fill>');
+    });
+    out.push('</fills><borders count="' + this.borders.length + '">');
+    this.borders.forEach(function (b) {
+      if (!b) { out.push('<border><left/><right/><top/><bottom/><diagonal/></border>'); return; }
+      function e(tag, edge) {
+        if (!edge) return '<' + tag + '/>';
+        return '<' + tag + ' style="' + edge.s + '"><color rgb="FF' + (edge.c || C.line) + '"/></' + tag + '>';
+      }
+      out.push('<border>' + e('left', b.l) + e('right', b.r) + e('top', b.t) + e('bottom', b.b) + '<diagonal/></border>');
+    });
+    out.push('</borders>');
+    out.push('<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>');
+    out.push('<cellXfs count="' + this.xfs.length + '">');
+    this.xfs.forEach(function (x) {
+      out.push('<xf numFmtId="' + x.fmt + '" fontId="' + x.fi + '" fillId="' + x.li + '" borderId="' + x.bi +
+        '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyNumberFormat="' + (x.fmt ? 1 : 0) + '">' +
+        '<alignment horizontal="' + x.al + '" vertical="center"' +
+        (x.wrap ? ' wrapText="1"' : '') + (x.indent ? ' indent="' + x.indent + '"' : '') + '/></xf>');
+    });
+    out.push('</cellXfs>');
+    out.push('<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>');
+    out.push('<dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>');
+    out.push('</styleSheet>');
+    return out.join('');
+  };
+
+  /* ------------------------------------------------------------------
+     이름 가리기 — 앱과 같은 규칙(강○준)
+     ------------------------------------------------------------------ */
+  function maskName(name) {
+    var s = String(name == null ? '' : name).trim();
+    if (s.length <= 1) return s;
+    if (s.length === 2) return s.charAt(0) + '○';
+    return s.charAt(0) + new Array(s.length - 1).join('○') + s.charAt(s.length - 1);
+  }
+
+  /* ------------------------------------------------------------------
+     통계 계산 — 화면의 상담 통계와 같은 집계
+     ------------------------------------------------------------------ */
+  function stats(data) {
+    var list = (data.records || []).slice().sort(function (a, b) {
+      if (a.dateISO !== b.dateISO) return a.dateISO < b.dateISO ? 1 : -1;   // 최근 먼저
+      return (a.no || 0) - (b.no || 0);
+    });
+    var byType = {}, byTopic = {}, byStu = {};
+    var stu = 0, par = 0, follow = 0;
+    list.forEach(function (r) {
+      if (r.target === 'parent') par++; else stu++;
+      if (r.followup) follow++;
+      var m = r.method || '기타';
+      byType[m] = (byType[m] || 0) + 1;
+      if (r.topic) byTopic[r.topic] = (byTopic[r.topic] || 0) + 1;
+      if (r.no) {
+        if (!byStu[r.no]) byStu[r.no] = { no: r.no, name: r.name, n: 0, last: r.dateISO };
+        byStu[r.no].n++;
+        if (r.dateISO > byStu[r.no].last) byStu[r.no].last = r.dateISO;
+      }
+    });
+    function pairs(obj) {
+      return Object.keys(obj).map(function (k) { return { k: k, v: obj[k] }; })
+        .sort(function (a, b) { return b.v - a.v || (a.k < b.k ? -1 : 1); });
+    }
+    var students = Object.keys(byStu).map(function (k) { return byStu[k]; })
+      .sort(function (a, b) { return b.n - a.n || a.no - b.no; });
+    return {
+      list: list,
+      total: list.length, stu: stu, par: par, follow: follow,
+      done: list.length - follow,
+      rate: list.length ? (list.length - follow) / list.length : 0,
+      byType: pairs(byType), byTopic: pairs(byTopic), students: students
+    };
+  }
+
+  /* ------------------------------------------------------------------
+     시트 그리기
+     ------------------------------------------------------------------ */
+  function build(data, opts) {
+    data = data || {};
+    opts = opts || {};
+    var CW = opts.colw || COLW;   // 열 너비(글자 단위)를 미세 조정할 때만
+    var S = stats(data);
+    var st = new Styles();
+    var rows = {};            // r → { h, cells: { c → {v, s, num} } }
+    var merges = [];
+    var pageBreaks = [];
+
+    function rowH(rr, h) { rows[rr] = rows[rr] || { cells: {} }; rows[rr].h = h; }
+    function put(rr, c, v, style, numeric) {
+      rows[rr] = rows[rr] || { cells: {} };
+      rows[rr].cells[c] = { v: v, s: st.id(style), num: !!numeric };
+    }
+    /* 사각형 블록 — 병합하고 테두리는 가장자리에만 */
+    function block(r1, c1, r2, c2, v, style, edges) {
+      var rr, cc, e;
+      for (rr = r1; rr <= r2; rr++) {
+        for (cc = c1; cc <= c2; cc++) {
+          e = {};
+          if (rr === r1 && edges && edges.t) e.t = edges.t;
+          if (rr === r2 && edges && edges.b) e.b = edges.b;
+          if (cc === c1 && edges && edges.l) e.l = edges.l;
+          if (cc === c2 && edges && edges.r) e.r = edges.r;
+          var sty = {
+            font: style.font, fill: style.fill, align: style.align, wrap: style.wrap,
+            indent: style.indent, fmt: style.fmt,
+            border: Object.keys(e).length ? e : null
+          };
+          put(rr, cc, (rr === r1 && cc === c1) ? v : null, sty, style.num);
+        }
+      }
+      if (r1 !== r2 || c1 !== c2) merges.push(ref(r1, c1) + ':' + ref(r2, c2));
+    }
+
+    var LINE = { s: 'thin', c: C.line };
+    var GOLD = { s: 'medium', c: C.gold };
+    var HLINE = { s: 'thin', c: C.goldLine };
+    var SOFT = { s: 'thin', c: C.goldSoft };
+
+    /* ── 쪽 넘김을 세는 커서 ─────────────────────────────────── */
+    var R = 0, Y = 0;
+    function nrow(h) { R++; rowH(R, h); Y += h; return R; }
+    function pageBreak() { pageBreaks.push(R); Y = 0; }
+    function needPage(h) { if (Y + h > PAGE_H - 0.5) pageBreak(); }
+
+    /* 소제목 띠 — 제목+머리행+두 줄은 붙어 있도록 */
+    function section(title) {
+      nrow(GAP);
+      needPage(SECT_H + HEAD_H + 2 * ROW_H);
+      var rr = nrow(SECT_H);
+      block(rr, 1, rr, NB, title,
+        { font: 'sect', fill: C.cream, align: 'left', indent: 1 },
+        { b: SOFT, t: null, l: SOFT, r: SOFT });
+      return rr;
+    }
+
+    /* 표 하나 — spans: 열별 격자 칸 수, rowList[0] = 머리행 */
+    function table(r0, c0, spans, rowList, o) {
+      o = o || {};
+      var lastIdx = rowList.length - 1;
+      rowList.forEach(function (cells, ri) {
+        var c = c0;
+        cells.forEach(function (val, ci) {
+          var c1 = c, c2 = c + spans[ci] - 1;
+          var head = ri === 0;
+          var e = {
+            t: head ? GOLD : LINE,
+            b: ri === lastIdx ? GOLD : (head ? HLINE : LINE),
+            l: ci === 0 ? (o.frameL || GOLD) : LINE,
+            r: ci === spans.length - 1 ? GOLD : LINE
+          };
+          var al = (o.align && o.align[ci]) || 'center';
+          var style = {
+            font: head ? 'hdr' : ((o.fonts && o.fonts[ci]) || 'body'),
+            fill: head ? C.sand : (o.zebra && ri % 2 === 0 ? C.zebra : null),
+            align: head ? al : al,
+            indent: (al === 'left' || al === 'right') ? 1 : 0,
+            fmt: (!head && o.fmt && o.fmt[ci]) || null,
+            num: typeof val === 'number'
+          };
+          block(r0 + ri, c1, r0 + ri, c2, val, style, e);
+          c = c2 + 1;
+        });
+      });
+    }
+
+    /* ── 1. 제목 ─────────────────────────────────────────────── */
+    nrow(7);
+    var rTitle = nrow(36);
+    block(rTitle, 1, rTitle, NB, '학급일지 상담 통계',
+      { font: 'title', fill: C.butter, align: 'left', indent: 2 },
+      { b: { s: 'medium', c: C.gold }, t: { s: 'thin', c: C.butter }, l: { s: 'thin', c: C.butter }, r: { s: 'thin', c: C.butter } });
+    var rSub = nrow(18);
+    block(rSub, 1, rSub, NB,
+      '기준일 ' + (data.baseISO || '') + ' (' + (data.baseDow || '') + ')   ·   ' + (data.className || '') +
+      '   ·   적용 필터 ' + (data.filterLabel || '전체'),
+      { font: 'sub', fill: C.kpi, align: 'left', indent: 2 },
+      { b: SOFT, t: null, l: SOFT, r: SOFT });
+
+    /* ── 2. 핵심 요약 카드 5장 ───────────────────────────────── */
+    nrow(GAP);
+    var KPI = [
+      { label: '총 상담 건수', v: S.total, fmt: 165 },
+      { label: '학생 상담', v: S.stu, fmt: 165 },
+      { label: '학부모 상담', v: S.par, fmt: 165 },
+      { label: '후속 확인 필요', v: S.follow, fmt: 165 },
+      { label: '완료율', v: S.rate, fmt: 164 }
+    ];
+    var kLabelRow = R + 1, kValueRow = R + 2;
+    nrow(15); nrow(27);
+    KPI.forEach(function (k, i) {
+      var c1 = i * 6 + 1, c2 = c1 + 5;
+      var accent = (i === 3 && k.v > 0);
+      block(kLabelRow, c1, kLabelRow, c2, k.label,
+        { font: 'kpiL', fill: C.kpi, align: 'center' },
+        { t: { s: 'thin', c: C.kpiLine }, l: { s: 'thin', c: C.kpiLine }, r: { s: 'thin', c: C.kpiLine }, b: null });
+      block(kValueRow, c1, kValueRow, c2, k.v,
+        { font: accent ? { sz: 16, b: 1, color: C.warn } : 'kpiV', fill: C.kpi, align: 'center', fmt: k.fmt, num: true },
+        { b: { s: 'thin', c: C.kpiLine }, l: { s: 'thin', c: C.kpiLine }, r: { s: 'thin', c: C.kpiLine }, t: null });
+    });
+
+    /* ── 3. 대상별 · 종류별 · 주제별 ───────────────────────────
+       왼쪽 단에 대상별 위·종류별 아래로 쌓아 주제별(아홉 줄)과 높이를 맞춥니다 */
+    section('대상별 · 종류별 · 주제별 통계');
+    var t1 = [['대상', '건수'], ['학생', S.stu], ['학부모', S.par]];
+    var t2 = [['종류', '건수']].concat(S.byType.map(function (x) { return [x.k, x.v]; }));
+    var t3 = [['주제', '건수']].concat(S.byTopic.map(function (x) { return [x.k, x.v]; }));
+    /* 0건일 때도 표가 홀로 뜨지 않게 '— 0' 한 줄 (빈 통계표) */
+    if (t2.length === 1) t2.push(['—', 0]);
+    if (t3.length === 1) t3.push(['—', 0]);
+    var blockRows = Math.max(t1.length + 1 + t2.length, t3.length);
+    var r0 = R + 1;
+    table(r0, 1, [7, 6], t1, { align: ['left', 'right'] });
+    table(r0 + t1.length + 1, 1, [7, 6], t2, { align: ['left', 'right'] });
+    table(r0, 15, [10, 6], t3, { align: ['left', 'right'] });
+    for (var i2 = 0; i2 < blockRows; i2++) nrow(i2 === 0 ? HEAD_H : ROW_H);
+
+    /* ── 4. 학생별 상담 횟수 (두 단) ─────────────────────────── */
+    section('학생별 상담 횟수');
+    var half = Math.ceil(S.students.length / 2);
+    var g1 = S.students.slice(0, half), g2 = S.students.slice(half);
+    var maxRows = Math.max(g1.length, g2.length);
+    var s0 = nrow(HEAD_H);
+    table(s0, 1, [2, 7, 6], [['번호', '이름', '상담 횟수']].concat(g1.map(function (x) {
+      return [x.no, maskName(x.name), x.n];
+    })), { align: ['center', 'left', 'right'], zebra: true });
+    if (g2.length) {
+      table(s0, 16, [2, 7, 6], [['번호', '이름', '상담 횟수']].concat(g2.map(function (x) {
+        return [x.no, maskName(x.name), x.n];
+      })), { align: ['center', 'left', 'right'], zebra: true, frameL: LINE });
+    }
+    for (var i3 = 1; i3 <= maxRows; i3++) nrow(ROW_H);
+
+    /* ── 5. 상담 상세 내역 — 쪽을 넘기면 머리행을 다시 ─────────── */
+    section('상담 상세 내역');
+    var DSPAN = [4, 2, 4, 3, 3, 9, 5];
+    var DLBL = ['날짜', '번호', '이름', '대상', '종류', '주제', '완료여부'];
+    function detailHead(rr) {
+      var c = 1;
+      DLBL.forEach(function (t, i) {
+        var c1 = c, c2 = c + DSPAN[i] - 1;
+        block(rr, c1, rr, c2, t, { font: 'hdr', fill: C.sand, align: 'center' },
+          { t: GOLD, b: HLINE, l: i === 0 ? GOLD : LINE, r: i === DSPAN.length - 1 ? GOLD : LINE });
+        c = c2 + 1;
+      });
+    }
+    function detailRow(rr, x, idx, last) {
+      var vals = [
+        x.dateISO, x.no, maskName(x.name),
+        x.target === 'parent' ? '학부모' : '학생',
+        x.method || '기타', x.topic || '—',
+        x.followup ? '미완료(후속)' : '완료'
+      ];
+      var c = 1, zebra = idx % 2 === 1 ? C.zebra : null;
+      vals.forEach(function (v, i) {
+        var c1 = c, c2 = c + DSPAN[i] - 1;
+        var align = i === 5 ? 'left' : 'center';
+        block(rr, c1, rr, c2, v, {
+          font: (i === 6 && x.followup) ? 'warn' : 'body',
+          fill: zebra, align: align, indent: align === 'left' ? 1 : 0, num: typeof v === 'number'
+        }, {
+          t: LINE, b: last ? GOLD : LINE,
+          l: i === 0 ? GOLD : LINE, r: i === DSPAN.length - 1 ? GOLD : LINE
+        });
+        c = c2 + 1;
+      });
+    }
+    detailHead(nrow(HEAD_H));
+    var n = S.list.length, iRow = 0, iPart = 0;   // iPart: 쪽마다 줄무늬를 처음부터 다시
+    while (iRow < n) {
+      if (Y + ROW_H > PAGE_H - 0.5) {           // 이 쪽이 꽉 찼으면 다음 쪽에 "(이어서)" 머리
+        pageBreak();
+        var rCap = nrow(CAP_H);
+        block(rCap, 1, rCap, NB, '상담 상세 내역 (이어서)',
+          { font: 'cont', align: 'left', indent: 1 }, null);
+        detailHead(nrow(HEAD_H));
+        iPart = 0;
+      }
+      var lastOfPart = (iRow === n - 1) || (Y + 2 * ROW_H > PAGE_H - 0.5);
+      detailRow(nrow(ROW_H), S.list[iRow], iPart, lastOfPart);
+      iRow++; iPart++;
+    }
+
+    /* ── 6. 각주 ─────────────────────────────────────────────── */
+    nrow(GAP);
+    needPage(30);
+    var rNote = nrow(30);
+    block(rNote, 1, rNote, NB,
+      '※ 학생 이름은 가운데를 가렸고(예: 강○준), 상담 내용·제목·후속 메모는 개인정보 보호를 위해 넣지 않았습니다. ' +
+      '상세 내역은 최근 날짜부터입니다.',
+      { font: 'note', align: 'left', indent: 1, wrap: true }, null);
+
+    /* ------------------------------------------------------------------
+       worksheet.xml 조립
+       ------------------------------------------------------------------ */
+    var maxRow = R;
+    var ws = [];
+    ws.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+    ws.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
+    ws.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    ws.push('<dimension ref="A1:' + ref(maxRow, NB) + '"/>');
+    ws.push('<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews>');
+    ws.push('<sheetFormatPr defaultRowHeight="16" baseColWidth="8"/>');
+    ws.push('<cols>');
+    for (var c9 = 1; c9 <= NB; c9++) {
+      ws.push('<col min="' + c9 + '" max="' + c9 + '" width="' + CW + '" customWidth="1"/>');
+    }
+    ws.push('</cols><sheetData>');
+    Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (rn) {
+      var row = rows[rn];
+      var cells = (row && row.cells) || {};
+      var keys = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+      if (!keys.length) {
+        ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1"/>');
+        return;
+      }
+      ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1" spans="1:' + NB + '">');
+      keys.forEach(function (cn) {
+        var cell = cells[cn];
+        if (cell.v == null || cell.v === '') return;
+        if (cell.num && typeof cell.v === 'number') {
+          ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"><v>' + cell.v + '</v></c>');
+        } else {
+          ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' +
+            esc(cell.v) + '</t></is></c>');
+        }
+      });
+      ws.push('</row>');
+    });
+    ws.push('</sheetData>');
+    if (merges.length) {
+      ws.push('<mergeCells count="' + merges.length + '">');
+      merges.forEach(function (m) { ws.push('<mergeCell ref="' + m + '"/>'); });
+      ws.push('</mergeCells>');
+    }
+    ws.push('<printOptions gridLines="0" horizontalCentered="0"/>');
+    ws.push('<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>');
+    ws.push('<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"' +
+      ' horizontalDpi="600" verticalDpi="600"/>');
+    ws.push('<headerFooter><oddFooter>&amp;L&amp;8 ' + esc((data.className || '') + ' · 학급일지 상담 통계') +
+      '&amp;R&amp;8&amp;P / &amp;N</oddFooter></headerFooter>');
+    if (pageBreaks.length) {
+      ws.push('<rowBreaks count="' + pageBreaks.length + '" manualBreakCount="' + pageBreaks.length + '">');
+      pageBreaks.forEach(function (b) { ws.push('<brk id="' + b + '" max="16383" man="1"/>'); });
+      ws.push('</rowBreaks>');
+    }
+    ws.push('</worksheet>');
+
+    var sheetName = '상담통계';
+    var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<fileVersion appName="xl"/><workbookPr/>' +
+      '<bookViews><workbookView activeTab="0"/></bookViews>' +
+      '<sheets><sheet name="' + esc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>' +
+      '<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">' +
+      esc(sheetName) + '!$A$1:$' + colName(NB) + '$' + maxRow + '</definedName></definedNames>' +
+      '<calcPr calcId="0"/></workbook>';
+
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+      '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+      '</Types>';
+
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+      '</Relationships>';
+
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    var nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>학급일지 상담 통계</dc:title><dc:creator>학급일지</dc:creator>' +
+      '<cp:lastModifiedBy>학급일지</cp:lastModifiedBy>' +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:created>' +
+      '<dcterms:modified xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:modified>' +
+      '</cp:coreProperties>';
+
+    var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+      'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+      '<Application>학급일지</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>' +
+      '<HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>워크시트</vt:lpstr></vt:variant>' +
+      '<vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs>' +
+      '<TitlesOfParts><vt:vector size="1" baseType="lpstr"><vt:lpstr>' + esc(sheetName) + '</vt:lpstr></vt:vector></TitlesOfParts>' +
+      '</Properties>';
+
+    return zip([
+      { name: '[Content_Types].xml', data: utf8(contentTypes) },
+      { name: '_rels/.rels', data: utf8(rels) },
+      { name: 'docProps/core.xml', data: utf8(core) },
+      { name: 'docProps/app.xml', data: utf8(app) },
+      { name: 'xl/workbook.xml', data: utf8(workbook) },
+      { name: 'xl/_rels/workbook.xml.rels', data: utf8(wbRels) },
+      { name: 'xl/styles.xml', data: utf8(st.xml()) },
+      { name: 'xl/worksheets/sheet1.xml', data: utf8(ws.join('')) }
+    ]);
+  }
+
+  function toBase64(bytes) {
+    var s = '', CH = 0x8000, i;
+    for (i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+
+  return { build: build, stats: stats, maskName: maskName, toBase64: toBase64 };
+})();
+</script>
 
 <script>
 (function(){
@@ -11680,17 +12316,12 @@ setTimeout(function(){
     }).join("") || '<span class="tag-empty">오늘 메모에 태그가 없어요</span>';
   }
 
-  /* 상담 내역 엑셀(CSV) 통계 — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v2.7.2)
+  /* 상담 통계 엑셀(.xlsx) — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v3.6.0)
      · 지금 보고 있는 목록(학생 선택·대상·검색)을 그대로 내보냅니다
-     · 이름은 강○준처럼 가운데를 가리고, 맨 위에 통계 요약을 붙여요
-     · v2.7.2 — 상담 내용(본문)과 본문에서 자동으로 만든 제목·후속 메모는 빼고
-       날짜·번호·이름·대상·종류·주제·완료여부만 내보냅니다 (내용이 파일에 남지 않게) */
-  function maskName(name){
-    var s = String(name == null ? "" : name).trim();
-    if(s.length <= 1) return s;
-    if(s.length === 2) return s.charAt(0) + "○";
-    return s.charAt(0) + new Array(s.length - 1).join("○") + s.charAt(s.length - 1);
-  }
+     · v3.6.0 — CSV 대신 서식 있는 .xlsx : A4 세로 · 너비 1쪽 맞춤 · 쪽이 넘어가면
+       '상담 상세 내역 (이어서)' 와 표 머리행이 다시 나옵니다 (인쇄해서 내도 잘리지 않게)
+     · 이름은 강○준처럼 가운데를 가리고, 상담 내용(4칸 문장)·제목·후속 메모는 넣지 않습니다 */
+  /* 지금 화면의 필터(학생 선택·대상·검색)를 그대로 적용한 목록 */
   function counselVisibleSet(){
     var hit = counselSorted().filter(counselHit);
     return hit.filter(function(r){
@@ -11709,85 +12340,33 @@ setTimeout(function(){
     if(cSearchQ) parts.push("검색 ‘" + cSearchQ + "’");
     return parts.length ? parts.join(" · ") : "전체";
   }
-  function exportCounselCsv(){
+  function exportCounselXlsx(){
     var list = counselVisibleSet();
-    if(!list.length){ toast("내보낼 상담 기록이 없어요."); return; }
-    var rows = [];
-    rows.push(["학급일지 상담 통계"]);
-    rows.push(["내보낸 기준일", TODAY_ISO + " (" + DOW[parseISO(TODAY_ISO).getDay()] + ")"]);
-    rows.push(["반 이름", DB.className || ""]);
-    rows.push(["적용한 필터", counselFilterLabel()]);
-    rows.push(["총 상담 건수", list.length]);
-    rows.push(["후속 확인 필요", list.filter(isFollow).length]);
-    rows.push([""]);
-
-    /* 대상별 */
-    var stuN = list.filter(function(r){ return targetOfCounsel(r) === "student"; }).length;
-    var parN = list.filter(function(r){ return targetOfCounsel(r) === "parent"; }).length;
-    rows.push(["[대상별 건수]"]);
-    rows.push(["대상", "건수"]);
-    rows.push(["학생", stuN]);
-    rows.push(["학부모", parN]);
-    rows.push([""]);
-
-    /* 종류(방법)별 · 주제별 — 예전 기록은 type 값을 종류로 셉니다 */
-    var byType = {}, byTopic = {};
-    list.forEach(function(r){
-      var m = String(counselMethodOf(r) || "기타");
-      byType[m] = (byType[m] || 0) + 1;
-      var tp = counselTopicOf(r);
-      if(tp) byTopic[tp] = (byTopic[tp] || 0) + 1;
+    var records = list.map(function(r){
+      return {
+        dateISO: counselISO(r), no: r.no, name: nameOf(r.no),
+        target: targetOfCounsel(r), method: counselMethodOf(r),
+        topic: counselTopicOf(r), followup: isFollow(r)
+      };
     });
-    rows.push(["[상담 종류(방법)별 건수]"]);
-    rows.push(["종류", "건수"]);
-    Object.keys(byType).sort(function(a, b){ return byType[b] - byType[a] || (a < b ? -1 : 1); })
-      .forEach(function(t){ rows.push([t, byType[t]]); });
-    rows.push([""]);
-
-    rows.push(["[상담 주제별 건수]"]);
-    rows.push(["주제", "건수"]);
-    Object.keys(byTopic).sort(function(a, b){ return byTopic[b] - byTopic[a] || (a < b ? -1 : 1); })
-      .forEach(function(t){ rows.push([t, byTopic[t]]); });
-    if(!Object.keys(byTopic).length) rows.push(["—", 0]);
-    rows.push([""]);
-
-    /* 학생별 횟수 — 이름 가리기 */
-    var byStu = {};
-    list.forEach(function(r){ if(r.no) byStu[r.no] = (byStu[r.no] || 0) + 1; });
-    rows.push(["[학생별 상담 횟수]"]);
-    rows.push(["번호", "이름", "상담 횟수"]);
-    Object.keys(byStu).map(Number).sort(function(a, b){ return byStu[b] - byStu[a] || a - b; })
-      .forEach(function(no){ rows.push([no, maskName(nameOf(no)), byStu[no]]); });
-    rows.push([""]);
-
-    /* 상세 내역 — 최근 날짜부터 · v2.7.2: 상담 내용·제목·후속 메모 문장은 넣지 않습니다 */
-    rows.push(["[상담 상세 내역]"]);
-    rows.push(["날짜", "번호", "이름", "대상", "종류", "주제", "완료여부"]);
-    list.forEach(function(r){
-      rows.push([
-        counselISO(r) || String(r.date || ""),
-        r.no,
-        maskName(nameOf(r.no)),
-        targetOfCounsel(r) === "parent" ? "학부모" : "학생",
-        counselMethodOf(r),
-        counselTopicOf(r) || "—",
-        isFollow(r) ? "미완료(후속 필요)" : "완료"
-      ]);
-    });
-
-    var csv = rows.map(function(r){
-      return r.map(function(v){
-        return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-      }).join(",");
-    }).join("\r\n");
+    var today = parseISO(TODAY_ISO);
     try{
-      var blob = new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"});
+      var bytes = CounselXlsx.build({
+        className: DB.className || "",
+        baseISO: TODAY_ISO,
+        baseDow: DOW[today.getDay()],
+        filterLabel: counselFilterLabel(),
+        records: records
+      });
+      var blob = new Blob([bytes], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "상담통계_" + TODAY_ISO + ".csv";
+      a.download = "학급일지_상담통계_" + TODAY_ISO + ".xlsx";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
-      toast("상담 통계 " + list.length + "건을 엑셀(CSV)로 내보냈어요. (상담 내용은 빼고)");
+      toast(list.length
+        ? "상담 통계 " + list.length + "건을 엑셀로 내보냈어요. (A4 세로 · 상담 내용은 빼고)"
+        : "상담 기록이 0건이라 빈 통계표를 엑셀로 내보냈어요.");
     }catch(e){
       toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
     }
@@ -18127,7 +18706,7 @@ setTimeout(function(){
     });
 
     /* 상담 (v2.6.0) */
-    if($("#counselCsv")) $("#counselCsv").addEventListener("click", exportCounselCsv);
+    if($("#counselCsv")) $("#counselCsv").addEventListener("click", exportCounselXlsx);
     if($("#cSearch")) $("#cSearch").addEventListener("input", function(){
       cSearchQ = String(this.value || "").trim().toLowerCase();
       cPage = 1;
@@ -23338,7 +23917,7 @@ setTimeout(function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -23476,7 +24055,7 @@ setTimeout(function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
