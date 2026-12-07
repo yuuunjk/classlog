@@ -14100,13 +14100,12 @@ var CounselXlsx = (function(){
 
   function credCard(c, cat){
     var open = !!revealed[c.id];
-    var hasPw = String(c.pw || "").length > 0;
-    /* v3.3.0 — 학교 계정 비번은 서버가 보내지 않아요. 시트에서 직접 보라고 안내합니다 */
-    var pwLine = (cat === "school" && !hasPw)
-      ? '<div class="cred-line"><span class="k">비번</span><span class="v">구글 시트에서 직접 확인</span></div>'
-      : '<div class="cred-line' + (open && String(c.pw || "").length > 24 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
-        '<span class="acts"><button class="cred-btn' + (open ? " on" : "") + '" data-eye="' + c.id + '" type="button" aria-pressed="' + open + '" title="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '" aria-label="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '">' + (open ? "🕶 숨김" : "👀 보기") + '</button>' +
-        '<button class="cred-btn" data-copy="' + cat + '|' + c.id + '|pw" type="button" title="비밀번호 복사" aria-label="비밀번호 복사">⧉ 복사</button></span></div>';
+    /* v3.6.0 r6 — 학교 계정도 특별실과 똑같이 •••••••• + 👀 보기/🕶 숨김 + ⧉ 복사
+       (v3.3.0에서 서버가 비번을 보내지 않게 하며 '구글 시트에서 직접 확인' 안내로 바꿨던 것을 되돌렸어요.
+        동기화는 교사 로그인 토큰을 통과해야만 응답하므로 학교 계정 비번도 함께 내려받습니다) */
+    var pwLine = '<div class="cred-line' + (open && String(c.pw || "").length > 24 ? " long" : "") + '"><span class="k">비번</span><span class="v pw">' + (open ? esc(c.pw) : "••••••••") + '</span>' +
+      '<span class="acts"><button class="cred-btn' + (open ? " on" : "") + '" data-eye="' + c.id + '" type="button" aria-pressed="' + open + '" title="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '" aria-label="' + (open ? "비밀번호 숨기기" : "비밀번호 보기") + '">' + (open ? "🕶 숨김" : "👀 보기") + '</button>' +
+      '<button class="cred-btn" data-copy="' + cat + '|' + c.id + '|pw" type="button" title="비밀번호 복사" aria-label="비밀번호 복사">⧉ 복사</button></span></div>';
     var urlLine = (c.url && /^https?:\/\//i.test(String(c.url)))
       ? '<div class="cred-line"><span class="k">링크</span><span class="v"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">열기 ↗</a></span></div>'
       : '';
@@ -14733,7 +14732,7 @@ var CounselXlsx = (function(){
           id: r.id || ("k" + Date.now() + "_" + i),
           label: String(r.label || r.title || "").trim(),
           idv: String(r.idv || r.account || "").trim(),
-          /* v3.3.0 — 학교 계정 비번은 서버가 보내지 않아요(''), 특별실 비번만 옵니다 */
+          /* v3.6.0 r6 — 학교 계정 비번도 서버에서 받습니다(특별실과 같은 모양) */
           pw: String(r.pw || "").trim(),
           url: String(r.url || "").trim(),
           memo: String(r.memo || "").trim()
@@ -20383,6 +20382,40 @@ var CounselXlsx = (function(){
     ".seat-free .seat-desk.sel .sno{background:#2C5C8F;border-color:#2C5C8F;color:#fff}" +
     ".seat-desk.dragging{box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18)}";
 
+  /* ─────────────────────────────────────────────────────────────
+     v3.6.0 r6 —  밤 모드에서도 자리배치도는 낮의 본연 색 그대로
+     밤 변환기는 BASE_CSS 전체 색을 슬레이트로 바꾸므로 칠판·교탁·바닥·
+     모둠 영역까지 어두워집니다. 자리배치도(교실 장면)에 해당하는 규칙만
+     변환 전 원본 그대로 뽑아 밤 CSS 끝에 다시 입힙니다.
+     ───────────────────────────────────────────────────────────── */
+  var SEAT_SCENE_CSS = null;
+  function seatSceneCss(){
+    if(SEAT_SCENE_CSS != null) return SEAT_SCENE_CSS;
+    SEAT_SCENE_CSS = "";
+    try{
+      var st = document.getElementById("baseCss");
+      var sheet = st && st.sheet;
+      if(!sheet || !sheet.cssRules) return SEAT_SCENE_CSS;
+      /* 자리배치도 본체만 — 둘러싼 카드·도구줄·이름 카드 트레이는 빼요 */
+      var re = /\.(seat-scene|wall|floor|seat-board|seat-board-in|seat-teacher|seat-clock|seat-plan|seat-free|seat-grid|seat-grid-wrap|seat-rows|seat-row|seat-group|seat-gbox|seat-gtag|seat-gsvg|seat-desk|seat-ghost|seat-marquee|snap-guide|snap-pill|chair)\b/;
+      function pick(rules){
+        var out = [];
+        for(var i = 0; i < rules.length; i++){
+          var r = rules[i];
+          if(r.media && r.cssRules){
+            var inner = pick(r.cssRules);
+            if(inner.length) out.push("@media " + r.media.mediaText + "{" + inner.join("") + "}");
+          } else if(r.selectorText && re.test(r.selectorText)){
+            out.push(r.cssText);
+          }
+        }
+        return out;
+      }
+      SEAT_SCENE_CSS = pick(sheet.cssRules).join("");
+    }catch(e){ SEAT_SCENE_CSS = ""; }
+    return SEAT_SCENE_CSS;
+  }
+
   function themeOverrides(def){
     if(def.k === "yellow") return "";
     /* v3.1.0 ⑭ — 단추 테두리가 지각 상태색(#EFD67A)을 그대로 써서 노랗게 남던 것 → 테마 테두리색 */
@@ -20417,9 +20450,9 @@ var CounselXlsx = (function(){
       try{ sessionStorage.removeItem("classlog.nightCss.v1"); }catch(e){}
     } else if(BASE_CSS){
       /* v3.1.0 r11 — 밤 모드: 어느 낮 톤을 골라 두었든 같은 차분한 나이트 CSS 한 벌을 씁니다 */
-      /* v3.6.0 r6 — 맨 뒤 SEAT_WOOD_CSS 로 책상 색만 톤·밤과 무관하게 고정 */
+      /* v3.6.0 r6 — 맨 뒤 SEAT_WOOD_CSS(책상 색 고정) · 밤에는 SEAT_SCENE_CSS(자리배치도 본연 색) */
       var css = night
-        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA + "\n" + NIGHT_EXTRA_350 + "\n" + SEAT_WOOD_CSS
+        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA + "\n" + NIGHT_EXTRA_350 + "\n" + SEAT_WOOD_CSS + "\n" + seatSceneCss()
         : themeShiftCss(BASE_CSS, def) + "\n" + themeOverrides(def) + "\n" + SEAT_WOOD_CSS;
       var el = old;
       if(!el){ el = document.createElement("style"); el.id = "themeCss"; document.head.appendChild(el); }
