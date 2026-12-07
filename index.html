@@ -12331,13 +12331,22 @@ var CounselXlsx = (function(){
       return true;
     });
   }
+  /* 파일에 적히는 필터 이름표 — 학생 이름은 여기서도 가운데를 가립니다
+     (한 학생만 골랐을 때 · 검색어에 이름을 넣었을 때 실명이 파일에 남지 않게) */
+  function counselMaskNames(t){
+    var s = String(t == null ? "" : t);
+    (DB.students || []).forEach(function(st){
+      if(st && st.name && s.indexOf(st.name) >= 0) s = s.split(st.name).join(CounselXlsx.maskName(st.name));
+    });
+    return s;
+  }
   function counselFilterLabel(){
     var parts = [];
-    if(cFilter !== null) parts.push(cFilter + "번 " + nameOf(cFilter));
+    if(cFilter !== null) parts.push(cFilter + "번 " + counselMaskNames(nameOf(cFilter)));
     if(cTargetFilter === "student") parts.push("학생 상담만");
     else if(cTargetFilter === "parent") parts.push("학부모 상담만");
     else if(cTargetFilter === "follow") parts.push("후속 확인 필요만");
-    if(cSearchQ) parts.push("검색 ‘" + cSearchQ + "’");
+    if(cSearchQ) parts.push("검색 ‘" + counselMaskNames(cSearchQ) + "’");
     return parts.length ? parts.join(" · ") : "전체";
   }
   function exportCounselXlsx(){
