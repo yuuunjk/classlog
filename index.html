@@ -1422,12 +1422,24 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 .keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px auto 2px;max-width:260px}
 .keypad button{border:1px solid var(--line);background:#FFFDF6;border-radius:12px;padding:11px 0;
   font-size:20.5px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;
-  box-shadow:0 2px 0 rgba(190,160,90,.12);transition:background .12s,transform .08s}
-.keypad button:active{transform:translateY(1px);box-shadow:none}
-.keypad button:hover{background:#FFF4D6;border-color:#EBD070}
+  box-shadow:0 2px 0 rgba(190,160,90,.12);transition:none;
+  -webkit-tap-highlight-color:transparent;tap-highlight-color:transparent;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+  -webkit-appearance:none;appearance:none}
 .keypad .kp-fn{color:var(--ink-3);font-size:18px}
 .keypad .kp-ok{background:#EAF4EC;border-color:#AFD9BC;color:#2F6B41;font-size:15.5px;font-weight:700}
-.keypad .kp-ok:hover{background:#DDEEE2}
+/* v3.6.0 r4 — 🛡️ 잠금 키패드 스텔스: 누른 번호가 화면(미러링·화면 공유)에 티 나지 않게
+   호버·누름·포커스에서 배경·테두리·그림자·위치·글자색이 기본 상태와 똑같이 유지됩니다.
+   (12-07 "학급일지 비번 칠 때 어떤 번호 누르는지 티 안 나게해줘. 미러링 되어있을 때 열어야 할 수도 있어서") */
+.keypad button:hover,.keypad button:active,.keypad button:focus,.keypad button:focus-visible,
+.keypad button.kp-fn:hover,.keypad button.kp-fn:active,.keypad button.kp-fn:focus,.keypad button.kp-fn:focus-visible,
+.keypad button.kp-ok:hover,.keypad button.kp-ok:active,.keypad button.kp-ok:focus,.keypad button.kp-ok:focus-visible{
+  outline:none !important;outline-offset:0 !important;
+  box-shadow:0 2px 0 rgba(190,160,90,.12) !important;
+  transform:none !important;transition:none !important;
+  filter:none !important;opacity:1 !important;
+  -webkit-tap-highlight-color:transparent !important;tap-highlight-color:transparent !important;
+  -webkit-touch-callout:none !important;user-select:none !important;-webkit-user-select:none !important}
 @media (max-width:560px){ .keypad{max-width:220px;gap:5px} .keypad button{padding:9px 0;font-size:18px} }
 
 /* ---------------- v2.0.4 여백 · 과목(쪽수) · 주간 세로배열 · 카드 클릭 · 읽기전용 ---------------- */
