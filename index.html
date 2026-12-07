@@ -2050,6 +2050,41 @@ td,td.tl{font-size:15.5px}
 .c-pin-btn:hover{background:var(--cream);border-color:#EFD67A;color:#7A5309}
 .c-pin-btn.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A5309}
 
+/* =====================================================================
+   v3.5.0 — 💬 상담: 학생·학부모 4칸 (경위 · 의견 · 지도 · 추후)
+   · 대상은 두 칸 세그먼트 — 누르면 아래 4칸 라벨·안내 문구가 바로 바뀝니다
+   · 4칸은 글을 적는 대로 높이가 늘어납니다(스크롤 없이)
+   · 카드에서는 라벨 뱃지 + 내용 한 줄, 빈 칸은 행 자체를 그리지 않습니다
+   ===================================================================== */
+.cn-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:end}
+.cn-meta .cn-fld{flex:none;min-width:0}
+.cn-form select,.cn-form input[type="date"]{height:34px;padding-top:0;padding-bottom:0}
+.cn-seg{display:flex;gap:2px;height:34px;padding:2px;background:#F7EDD3;border:1px solid #F0E2BE;border-radius:10px}
+.cn-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:8px;padding:0 4px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:#6B5B39;cursor:pointer;white-space:nowrap;letter-spacing:-.04em}
+.cn-seg button:hover{background:#FFF6DC}
+.cn-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
+.cn-seg button.on:hover{background:#3B3324}
+
+.cn-quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.cn-quad .cn-fld{flex:none;min-width:0}
+.cn-quad .cn-fld>span{font-size:12px;font-weight:800;color:#8A6A15;letter-spacing:-.02em}
+.cn-quad textarea{min-height:58px;height:58px;line-height:1.45;padding:7px 9px;resize:none;overflow-y:hidden}
+
+.c-parts{display:flex;flex-direction:column;margin-top:5px}
+.c-part{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:4px 0}
+.c-part+.c-part{border-top:1px dashed #F3E7C8}
+.c-part .k{display:flex;align-items:center;justify-content:center;height:21px;padding:0 6px;border-radius:7px;
+  font-size:11.5px;font-weight:800;color:#8A6004;background:#FFF6DC;border:1px solid #F2E1B0;letter-spacing:-.02em;white-space:nowrap}
+.c-part.par .k{color:#37744B;background:#E9F6EE;border-color:#C9E6D3}
+.c-part .v{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2);word-break:keep-all;white-space:pre-wrap}
+@media (max-width:1180px){ .cn-meta{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:520px){
+  .c-part{display:flex;flex-direction:column;gap:3px;padding:5px 0}
+  .c-part .k{align-self:flex-start;padding:0 9px}
+  .c-part .v{font-size:14.5px;line-height:1.55}
+}
+
 @media (max-width:760px){
   .cn-grid{grid-template-columns:minmax(0,1fr)}
   .cn-students{display:none}
@@ -2064,6 +2099,8 @@ td,td.tl{font-size:15.5px}
   .fu-done{width:100%;text-align:center}
   .c-rec{padding:10px 11px}
   .c-rec .c-body{font-size:14.5px}
+  .cn-quad{grid-template-columns:minmax(0,1fr);gap:7px}
+  .c-part .v{font-size:14.5px}
 }
 
 /* =================================================================
@@ -4156,7 +4193,9 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   .seat-plan{top:86px}
   .seat-grid-wrap > .seat-rows > .seat-row{flex-wrap:wrap;justify-content:center;gap:14px}
   .seat-desk{width:80px;height:34px}
-  .seat-desk .nm{font-size:11.5px}
+  .seat-desk .nm{font-size:12.5px}
+  .seat-desk.has-sno .nm{padding:0 2px 0 18px}
+  .seat-desk .sno{min-width:16px;height:16px;font-size:10.5px;line-height:14px}
   .seat-group{padding:15px 6px 7px}
   .seat-row{gap:5px}
 }
@@ -4423,9 +4462,11 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   background:repeating-linear-gradient(90deg, rgba(186,137,80,.07) 0 1px, transparent 1px 13px),linear-gradient(180deg,#FCE7C6 0%,#F6D3A1 58%,#EDC089 100%);
   border:1px solid #E0B279;box-shadow:0 2px 0 #D6A268, 0 4px 7px rgba(140,95,40,.13), inset 0 1px 0 #FFF8EA;
   cursor:grab;user-select:none;touch-action:none}
-.seat-desk .nm{font-size:12.5px;font-weight:800;color:#4E3417;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-.seat-desk .sno{position:absolute;left:3px;top:2px;min-width:12px;height:12px;padding:0 3px;border-radius:4px;background:rgba(255,255,255,.85);
-  border:1px solid #C7DAF0;color:#2F6499;font-size:9px;font-weight:800;line-height:10px;text-align:center;font-variant-numeric:tabular-nums}
+.seat-desk .nm{font-size:13.5px;font-weight:800;color:#3F2A11;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+/* v3.5.0 — 이름·번호를 더 크고 선명하게. 번호가 있는 책상은 이름 자리를 번호 옆으로 비켜 둡니다 */
+.seat-desk.has-sno .nm{padding:0 2px 0 20px}
+.seat-desk .sno{position:absolute;left:3px;top:2px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.92);
+  border:1px solid #BFD4EE;color:#245A8E;font-size:11px;font-weight:800;line-height:15px;text-align:center;font-variant-numeric:tabular-nums}
 .seat-desk .pin{position:absolute;right:3px;top:-1px;font-size:9.5px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
 .seat-desk.sel{border:2px solid #5E93D2;box-shadow:0 0 0 4px rgba(127,169,218,.18),0 3px 8px rgba(60,100,160,.22)}
 .seat-desk.dragging{transform:rotate(-2deg);box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18);z-index:5;cursor:grabbing}
@@ -4844,10 +4885,11 @@ body.app-locked{overflow:hidden}
 .seat-free .seat-desk.rot-270 .chair{left:-8px;top:50%;transform:translateY(-50%) rotate(270deg);opacity:.92}
 .seat-free .seat-desk.flip.rot-0 .chair{bottom:auto;top:-6px}
 .seat-free .seat-desk.flip.rot-180 .chair{top:auto;bottom:-6px}
-.seat-free .seat-desk.standing .nm{font-size:9.5px;line-height:1.18;letter-spacing:-.04em;padding:0 2px;
+.seat-free .seat-desk.standing .nm{font-size:10.5px;line-height:1.18;letter-spacing:-.04em;padding:0 2px;
   max-width:34px;max-height:24px;white-space:normal;word-break:break-all;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.seat-free .seat-desk.standing .sno{left:50%;top:3px;transform:translateX(-50%);min-width:11px;line-height:9px;font-size:8px}
+.seat-free .seat-desk.standing.has-sno .nm{padding:0 2px}
+.seat-free .seat-desk.standing .sno{left:50%;top:3px;transform:translateX(-50%);min-width:15px;height:16px;font-size:10px;line-height:14px}
 .seat-free .seat-desk.standing .pin{right:50%;top:auto;bottom:1px;transform:translateX(50%);font-size:8px}
 .seat-free .seat-desk.sel{border:2px solid #2C5C8F;background:linear-gradient(180deg,#FDF3D6 0%,#F8DFA8 58%,#F1CE93 100%);
   box-shadow:0 0 0 3px rgba(127,169,218,.32),0 3px 8px rgba(60,100,160,.22);z-index:6}
@@ -5849,12 +5891,19 @@ setTimeout(function(){
               <div class="cn-who-box" id="cWhoBox" role="group" aria-label="상담한 학생 고르기"></div>
               <select id="cNo" aria-label="학생" hidden tabindex="-1"></select>
             </div>
-            <label class="cn-fld"><span>대상</span><select id="cTarget" aria-label="상담 대상">
-              <option value="student">🧒 학생</option>
-              <option value="parent">👨‍👩‍👧 학부모</option>
-            </select></label>
           </div>
-          <div class="row">
+          <div class="cn-meta">
+            <div class="cn-fld">
+              <span>대상</span>
+              <div class="cn-seg" id="cTargetSeg" role="group" aria-label="상담 대상">
+                <button type="button" data-t="student" class="on" aria-pressed="true">🧒 학생</button>
+                <button type="button" data-t="parent" aria-pressed="false">👨‍👩‍👧 학부모</button>
+              </div>
+              <select id="cTarget" aria-label="상담 대상" hidden tabindex="-1">
+                <option value="student">🧒 학생</option>
+                <option value="parent">👨‍👩‍👧 학부모</option>
+              </select>
+            </div>
             <label class="cn-fld"><span>종류</span><select id="cMethod" aria-label="상담 종류(방법)">
               <option>면담</option><option>전화</option><option>메시지</option><option>기타</option>
             </select></label>
@@ -5863,11 +5912,14 @@ setTimeout(function(){
               <option>교우관계</option><option>학습</option><option>생활습관</option><option>정서·마음</option>
               <option>진로·진학</option><option>건강·출결</option><option>가정·돌봄</option><option>학교폭력·사안</option><option>기타</option>
             </select></label>
-          </div>
-          <div class="row">
             <label class="cn-fld"><span>날짜</span><input id="cDate" type="date" aria-label="날짜"></label>
           </div>
-          <textarea id="cBody" placeholder="나눈 이야기와 다음에 할 일을 적어 주세요" aria-label="상담 내용"></textarea>
+          <div class="cn-quad" id="cQuad">
+            <label class="cn-fld"><span data-k="0">경위</span><textarea data-k="0" rows="2" aria-label="경위"></textarea></label>
+            <label class="cn-fld"><span data-k="1">학생 의견</span><textarea data-k="1" rows="2" aria-label="학생 의견"></textarea></label>
+            <label class="cn-fld"><span data-k="2">지도 내용</span><textarea data-k="2" rows="2" aria-label="지도 내용"></textarea></label>
+            <label class="cn-fld"><span data-k="3">추후 계획</span><textarea data-k="3" rows="2" aria-label="추후 계획"></textarea></label>
+          </div>
           <div class="cn-photo">
             <div class="cn-photo-head">
               <span class="cn-photo-t">📷 진술서 · 사진</span>
@@ -7123,7 +7175,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.4.0</span>
+          <span class="hd-chip blue">v3.5.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -11370,6 +11422,45 @@ setTimeout(function(){
   function targetOfCounsel(r){ if(r && (r.target === "student" || r.target === "parent")) return r.target; return /학부모|보호자|어머니|아버지|출결 연락/.test((r && r.type) || "") ? "parent" : "student"; }
   function isFollow(r){ return !!(r && r.followup); }
 
+  /* ============================================================
+     v3.5.0 — 💬 상담: 학생·학부모 4칸 (경위 · 의견 · 지도 · 추후)
+     · 칸 이름과 안내 문구는 대상(학생/학부모)에 따라 바뀝니다
+     · 저장은 구조화 필드(parts)에 하고, 예전 기록·검색·통합 보기를 위해
+       body(네 칸을 모은 글)와 next(추후 계획)도 함께 남깁니다
+     · 구버전 한 칸 기록은 body→경위 · next→추후 계획 으로 읽습니다
+     ============================================================ */
+  var CN_KEYS = ["fact", "voice", "guide", "plan"];
+  var CN_LABELS = {
+    student: {names:["경위", "학생 의견", "지도 내용", "추후 계획"],
+              ph:["언제 · 무슨 일이 있었는지", "학생이 한 말 · 생각", "어떻게 지도했는지", "다음에 확인할 일"]},
+    parent:  {names:["경위", "학부모 의견", "합의 및 지도 사항", "추후 계획"],
+              ph:["언제 · 무슨 일이 있었는지", "학부모님이 하신 말씀", "함께 정한 것 · 지도 방향", "다음에 확인할 일"]}
+  };
+  function cnLabelSet(r){ return CN_LABELS[targetOfCounsel(r)] || CN_LABELS.student; }
+  function counselPartsVal(r){
+    var o = {fact:"", voice:"", guide:"", plan:""};
+    if(r && r.parts && typeof r.parts === "object"){
+      CN_KEYS.forEach(function(k){ if(r.parts[k] != null) o[k] = String(r.parts[k]); });
+      if(!o.plan && r.next) o.plan = String(r.next);
+      if(!o.fact && !o.voice && !o.guide && !o.plan && r.body) o.fact = String(r.body);
+      return o;
+    }
+    if(r){ o.fact = String(r.body || ""); o.plan = String(r.next || ""); }
+    return o;
+  }
+  /* 카드에 그릴 행 — 값이 비어 있는 칸은 빼고 돌려줍니다 */
+  function counselPartRows(r){
+    var v = counselPartsVal(r), names = cnLabelSet(r).names, par = targetOfCounsel(r) === "parent";
+    return CN_KEYS.map(function(k, i){
+      return {k:names[i], v:v[k], par:par};
+    }).filter(function(x){ return !!String(x.v).trim(); });
+  }
+  /* 검색·복사·보관본에서 찾을 글 — 네 칸에 적힌 문장 전부 */
+  function counselTextOf(r){
+    var v = counselPartsVal(r);
+    return CN_KEYS.map(function(k){ return v[k]; }).join(" ").replace(/\s+/g, " ").trim();
+  }
+
   /* 날짜 — 저장은 dateISO(YYYY-MM-DD)를 쓰고, 예전 기록은 date("M/D")에서 되살립니다 */
   function counselISO(r){
     var raw = String((r && (r.dateISO || r.ymd)) || "").slice(0, 10);
@@ -11400,6 +11491,7 @@ setTimeout(function(){
     if(!cSearchQ) return true;
     return String(nameOf(r.no) || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.body || "").toLowerCase().indexOf(cSearchQ) >= 0
+        || counselTextOf(r).toLowerCase().indexOf(cSearchQ) >= 0
         || String(r.title || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(counselMethodOf(r) || "").toLowerCase().indexOf(cSearchQ) >= 0
         || String(counselTopicOf(r) || "").toLowerCase().indexOf(cSearchQ) >= 0
@@ -11409,8 +11501,10 @@ setTimeout(function(){
   function counselCard(r){
     var isPar = targetOfCounsel(r) === "parent";
     var fu = isFollow(r);
-    /* 제목은 내용 첫 문장에서 만들기 때문에, 내용이 이미 그 문장으로 시작하면 제목 줄은 접어 둡니다 */
-    var showTitle = !!r.title && String(r.body || "").indexOf(String(r.title)) !== 0;
+    /* v3.5.0 — 작성할 때 제목 칸이 없으니 카드에서도 제목 줄 없이, 메타 줄 아래 바로 4칸으로 */
+    var rows = counselPartRows(r).map(function(x){
+      return '<div class="c-part' + (x.par ? " par" : "") + '"><span class="k">' + esc(x.k) + '</span><p class="v">' + esc(x.v) + '</p></div>';
+    }).join("");
     return '<article class="c-rec' + (fu ? " pinned" : "") + '" data-cid="' + r.id + '">' +
       '<div class="c-rec-meta">' +
         '<span class="c-tag ' + (isPar ? "t-parent" : "t-student") + '">' + (isPar ? "👨‍👩‍👧 학부모" : "🧒 학생") + '</span>' +
@@ -11423,10 +11517,8 @@ setTimeout(function(){
           '<button class="icon-btn" data-cdel="' + r.id + '" type="button" title="삭제" aria-label="상담 기록 삭제">🗑️</button>' +
         '</span>' +
       '</div>' +
-      (showTitle ? '<b class="c-rec-title">' + esc(r.title) + '</b>' : '') +
-      '<p class="c-body">' + esc(r.body) + '</p>' +
+      (rows ? '<div class="c-parts">' + rows + '</div>' : '') +
       cnPhotoStrip(r) +
-      (r.next ? '<div class="c-next"><span>다음</span>' + esc(r.next) + '</div>' : '') +
       '<div class="c-rec-foot">' +
         '<button class="c-name" data-cno="' + r.no + '" type="button">#' + esc(nameOf(r.no)) + '</button>' +
         '<button class="c-pin-btn' + (fu ? " on" : "") + '" data-cpin="' + r.id + '" type="button">' + (fu ? "✓ 완료" : "📌 고정") + '</button>' +
@@ -11916,6 +12008,54 @@ setTimeout(function(){
     cnPmList = []; cnPmIdx = 0; cnPmZoom = false;
   }
 
+  /* v3.5.0 — 4칸 입력: 라벨·안내 문구 전환 · 내용대로 높이 늘리기 */
+  var CN_TA_MIN = 58;
+  function cnTargetSet(t){
+    t = (t === "parent") ? "parent" : "student";
+    if($("#cTarget")) $("#cTarget").value = t;
+    var seg = $("#cTargetSeg");
+    if(seg) Array.prototype.forEach.call(seg.querySelectorAll("button[data-t]"), function(b){
+      var on = b.getAttribute("data-t") === t;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var quad = $("#cQuad"), L = CN_LABELS[t];
+    if(!quad || !L) return;
+    Array.prototype.forEach.call(quad.querySelectorAll("[data-k]"), function(n){
+      var k = Number(n.getAttribute("data-k"));
+      if(isNaN(k) || !L.names[k]) return;
+      if(n.tagName === "SPAN") n.textContent = L.names[k];
+      else if(n.tagName === "TEXTAREA"){ n.placeholder = L.ph[k]; n.setAttribute("aria-label", L.names[k]); }
+    });
+  }
+  function cnQuadGet(){
+    var o = {fact:"", voice:"", guide:"", plan:""}, quad = $("#cQuad");
+    if(quad) Array.prototype.forEach.call(quad.querySelectorAll("textarea[data-k]"), function(ta){
+      var k = CN_KEYS[Number(ta.getAttribute("data-k"))];
+      if(k) o[k] = String(ta.value || "");
+    });
+    return o;
+  }
+  function cnQuadSet(v){
+    var quad = $("#cQuad");
+    if(!quad) return;
+    Array.prototype.forEach.call(quad.querySelectorAll("textarea[data-k]"), function(ta){
+      var k = CN_KEYS[Number(ta.getAttribute("data-k"))];
+      ta.value = (v && k && v[k] != null) ? String(v[k]) : "";
+    });
+  }
+  function cnGrow(ta){
+    if(!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = Math.max(CN_TA_MIN, ta.scrollHeight + 2) + "px";
+  }
+  function cnGrowAll(){
+    var form = $("#counselForm");
+    if(form && form.hidden) return;
+    var quad = $("#cQuad");
+    if(quad) Array.prototype.forEach.call(quad.querySelectorAll("textarea"), cnGrow);
+  }
+
   function openCounselForm(rec){
     var form = $("#counselForm");
     $("#cNo").innerHTML = DB.students.map(function(st){
@@ -11934,7 +12074,8 @@ setTimeout(function(){
       typeSel.value = counselMethodOf(rec);
       if($("#cTopic")) $("#cTopic").value = counselTopicOf(rec);
       $("#cDate").value = counselISO(rec) || TODAY_ISO;
-      $("#cBody").value = rec.body;
+      cnTargetSet(targetOfCounsel(rec));
+      cnQuadSet(counselPartsVal(rec));
       if($("#cFollow")) $("#cFollow").checked = isFollow(rec);
     } else {
       cEditId = null;
@@ -11945,12 +12086,15 @@ setTimeout(function(){
       typeSel.value = (cTargetFilter === "parent" ? "전화" : "면담");
       if($("#cTopic")) $("#cTopic").value = "";
       $("#cDate").value = TODAY_ISO;
-      $("#cBody").value = "";
+      cnTargetSet(cTargetFilter === "parent" ? "parent" : "student");
+      cnQuadSet(null);
       if($("#cFollow")) $("#cFollow").checked = false;
     }
     form.hidden = false;
     try{ form.scrollIntoView({ block: "nearest" }); }catch(e){}
-    $("#cBody").focus();
+    cnGrowAll();
+    var taFirst = $("#cQuad") ? $("#cQuad").querySelector("textarea") : null;
+    (taFirst || $("#counselForm")).focus();
   }
 
 
@@ -16357,9 +16501,14 @@ setTimeout(function(){
     var cn = "<div class=\"ph\">💬 상담 기록 <small>" + cs.length + "건</small></div>";
     cn += cs.length ? cs.map(function(r){
       var topic = counselTopicOf(r), meth = counselMethodOf(r);
-      return "<article class=\"card\"" + dS(counselDateLabel(r) + " " + nameOf(r.no) + " " + meth + " " + topic + " " + r.body) + ">" +
+      /* v3.5.0 — 4칸(경위·의견·지도·추후)을 라벨과 함께 / 구버전 기록은 본문 한 줄 그대로 */
+      var rows = counselPartRows(r);
+      var bodyHtml = rows.length
+        ? rows.map(function(x){ return "<p class=\"ln\"><b>" + E(x.k) + "</b> " + E(String(x.v).replace(/\s*\n\s*/g, " ")) + "</p>"; }).join("")
+        : "<p class=\"ln none\">기록 없음</p>";
+      return "<article class=\"card\"" + dS(counselDateLabel(r) + " " + nameOf(r.no) + " " + meth + " " + topic + " " + counselTextOf(r)) + ">" +
         "<h3>" + E(counselDateLabel(r)) + " · " + E(nameOf(r.no)) + " · " + E(meth) + (topic ? " · " + E(topic) : "") +
-        (isFollow(r) ? " <span class=\"pin2\">📌 후속 필요</span>" : "") + "</h3><p class=\"body\">" + E(r.body) + "</p></article>";
+        (isFollow(r) ? " <span class=\"pin2\">📌 후속 필요</span>" : "") + "</h3>" + bodyHtml + "</article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
     h += "<section class=\"panel" + (cs.length ? "" : " empty") + "\" id=\"p-coun\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"상담\">" + cn +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 상담이 없어요.</p></section>";
@@ -18079,13 +18228,33 @@ setTimeout(function(){
       if(cnPmList.length < 2) return;
       cnPmIdx = (cnPmIdx + 1) % cnPmList.length; cnPmZoom = false; cnPhotoViewerPaint();
     });
+    if($("#cTargetSeg")) $("#cTargetSeg").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button[data-t]") : null;
+      if(!b) return;
+      cnTargetSet(b.getAttribute("data-t"));
+    });
+    if($("#cQuad")) $("#cQuad").addEventListener("input", function(e){
+      if(e.target && e.target.tagName === "TEXTAREA") cnGrow(e.target);
+    });
+    window.addEventListener("resize", function(){ try{ cnGrowAll(); }catch(err){} });
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
     if($("#cSave")) $("#cSave").addEventListener("click", function(){
       var nos = cnWhoList();
       if(!nos.length){ toast("상담한 학생을 한 명 이상 골라 주세요."); return; }
       var no = Number(nos[0]);
-      var body = $("#cBody").value.trim();
-      if(!body){ toast("나눈 이야기를 한 줄이라도 적어 주세요."); $("#cBody").focus(); return; }
+      /* v3.5.0 — 4칸 중 한 칸이라도 적혔으면 저장 (모두 비어 있으면 안내) */
+      var pv = cnQuadGet();
+      var filled = CN_KEYS.map(function(k){ return String(pv[k] || "").trim(); }).filter(function(x){ return !!x; });
+      if(!filled.length){
+        toast("경위·의견·지도·추후 중 한 칸이라도 적어 주세요.");
+        var ta0 = $("#cQuad") ? $("#cQuad").querySelector("textarea") : null;
+        if(ta0) ta0.focus();
+        return;
+      }
+      var partsVal = {fact:String(pv.fact || "").trim(), voice:String(pv.voice || "").trim(),
+                      guide:String(pv.guide || "").trim(), plan:String(pv.plan || "").trim()};
+      var body = filled.join("\n");
+      var nextVal = partsVal.plan;
       var dISO = String($("#cDate").value || "").trim();
       if(!/^\d{4}-\d{2}-\d{2}$/.test(dISO)) dISO = TODAY_ISO;
       var dObj = parseISO(dISO);
@@ -18105,7 +18274,10 @@ setTimeout(function(){
           if(!rec.type) rec.type = typeVal;
           rec.date = mdLabel(dISO); rec.dow = DOW[dObj.getDay()];
           rec.dateISO = dISO; rec.ymd = dISO;
-          rec.title = titleVal; rec.body = body; rec.followup = followVal;
+          rec.title = titleVal; rec.body = body;
+          rec.parts = {fact:partsVal.fact, voice:partsVal.voice, guide:partsVal.guide, plan:partsVal.plan};
+          if(nextVal) rec.next = nextVal; else delete rec.next;
+          rec.followup = followVal;
           if(photoIds.length) rec.photos = photoIds.slice(); else delete rec.photos;
           saved = rec;
         }
@@ -18113,7 +18285,10 @@ setTimeout(function(){
         nos.forEach(function(nno, i){
           var nr = {id:Date.now() + i, date:mdLabel(dISO), dow:DOW[dObj.getDay()], dateISO:dISO, ymd:dISO,
                     no:nno, target:targetVal, method:typeVal, topic:topicVal, type:typeVal,
-                    title:titleVal, body:body, followup:followVal};
+                    title:titleVal, body:body,
+                    parts:{fact:partsVal.fact, voice:partsVal.voice, guide:partsVal.guide, plan:partsVal.plan},
+                    followup:followVal};
+          if(nextVal) nr.next = nextVal;
           if(photoIds.length) nr.photos = photoIds.slice();
           DB.counsel.unshift(nr);
           if(!i) saved = nr;
@@ -19556,6 +19731,18 @@ setTimeout(function(){
     ".seat-tray .tray-t{color:#E2DCCA}" +
     ".namecard{background:#262A31;border-color:#3A3F49;color:#E2DCCA}";
 
+  /* v3.5.0 — 💬 상담 4칸·대상 세그먼트는 밤에도 눈부시지 않게 직접 색을 잡습니다
+     (밝은 버터색 뱃지·세그먼트가 밤 변환에서 거꾸로 뒤짐는 것을 막아요) */
+  var NIGHT_EXTRA_350 =
+    ".cn-seg{background:#232220;border-color:#33302A}" +
+    ".cn-seg button{color:#C9BD9F}" +
+    ".cn-seg button:hover{background:#2E2B24}" +
+    ".cn-seg button.on{background:#3E4136;border-color:#4A4C41;color:#F6E3B4;box-shadow:none}" +
+    ".cn-quad .cn-fld>span{color:#B7AC92}" +
+    ".c-part+.c-part{border-top-color:#2A2E36}" +
+    ".c-part .k{background:#2A2823;border-color:#3A362C;color:#D9C48E}" +
+    ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}";
+
   function themeOverrides(def){
     if(def.k === "yellow") return "";
     /* v3.1.0 ⑭ — 단추 테두리가 지각 상태색(#EFD67A)을 그대로 써서 노랗게 남던 것 → 테마 테두리색 */
@@ -19591,7 +19778,7 @@ setTimeout(function(){
     } else if(BASE_CSS){
       /* v3.1.0 r11 — 밤 모드: 어느 낮 톤을 골라 두었든 같은 차분한 나이트 CSS 한 벌을 씁니다 */
       var css = night
-        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA
+        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA + "\n" + NIGHT_EXTRA_350
         : themeShiftCss(BASE_CSS, def) + "\n" + themeOverrides(def);
       var el = old;
       if(!el){ el = document.createElement("style"); el.id = "themeCss"; document.head.appendChild(el); }
@@ -20384,7 +20571,7 @@ setTimeout(function(){
   }
   function seatDeskHtml(d, idx, S){
     var L = seatDeskLabel(d, S);
-    var cls = "seat-desk" + (seatSelHas(idx) ? " sel" : "") + (d && d.no == null ? " blank" : "");
+    var cls = "seat-desk" + (seatSelHas(idx) ? " sel" : "") + (d && d.no == null ? " blank" : "") + (L.no !== "" ? " has-sno" : "");
     var g = d && d.g ? ' style="--gc:' + SEAT_GROUP_COLORS[d.g - 1] + '"' : "";
     return '<div class="' + cls + '" data-idx="' + idx + '" ' + (d && d.no == null ? 'data-blank="1"' : '') +
       (d && d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
@@ -20437,6 +20624,7 @@ setTimeout(function(){
     }
     host.innerHTML = seatFreeHtml(desks, S);
     seatFreeScale();
+    try{ seatFitGroupTags(); }catch(e){}     /* v3.5.0 — 이름표가 번호·이름을 가리지 않게 */
     var scene = document.querySelector(".seat-scene");
     if(scene){
       scene.classList.add("is-free");
@@ -20573,7 +20761,77 @@ setTimeout(function(){
       if(r.y <= top + .5 && r.x < left) left = r.x;
     }
     if(left > 1e8) return {x:0, y:0};
+    /* v3.5.0 — 판 맨 윗줄 모둠이라 위로 올라갈 자리가 없어도 여기서 밀지 않습니다.
+       그려 낸 뒤 seatFitGroupTags() 가 번호(.sno)를 피해 자리를 다시 잡아요. */
     return {x:left - padX + inset, y:top - padY - 8};   /* 윤곽 위쪽 선에 걸치게 */
+  }
+  /* v3.5.0 — 모둠 이름표 자리 다듬기
+     · 판 맨 윗줄 모둠은 이름표가 위로 올라갈 자리가 없어 책상 위에 얹힙니다.
+       그대로 두면 맨 윗줄 왼쪽 책상의 모둠 내 번호(.sno)를 가려요.
+     · 번호를 비켜 간 자리 중 이름(.nm)을 가장 적게 가리는 곳을 고르고,
+       그런 자리가 없으면 첫 줄과 둘째 줄 사이 빈 틈으로 내립니다.
+     · offsetLeft/Top 은 scale 변환과 무관해서 판 좌표 그대로 계산할 수 있어요. */
+  function seatFitGroupTags(){
+    var plan = $("#seatPlan");
+    var free = plan ? plan.querySelector(".seat-free") : null;
+    if(!free) return;
+    var tags = [].slice.call(free.querySelectorAll(".seat-gtag"));
+    if(!tags.length) return;
+    var BW = free.offsetWidth || SEAT_MIN_W;
+    tags.forEach(function(tag){
+      var g = tag.getAttribute("data-g");
+      if(g == null) return;
+      var desks = [].slice.call(free.querySelectorAll('.seat-desk[data-g="' + g + '"]'));
+      if(!desks.length) return;
+      var tw = tag.offsetWidth, th = tag.offsetHeight;
+      var x0 = tag.offsetLeft, y0 = Math.max(0, tag.offsetTop);
+      var wins = [];
+      desks.forEach(function(d){
+        var dx = d.offsetLeft, dy = d.offsetTop;
+        var sno = d.querySelector(".sno"), nm = d.querySelector(".nm");
+        if(sno) wins.push({kind:"sno", x:dx + sno.offsetLeft, y:dy + sno.offsetTop, w:sno.offsetWidth, h:sno.offsetHeight});
+        if(nm) wins.push({kind:"nm", x:dx + nm.offsetLeft, y:dy + nm.offsetTop, w:nm.offsetWidth, h:nm.offsetHeight});
+      });
+      function hits(x, y, kind){
+        var n = 0;
+        for(var i = 0; i < wins.length; i++){
+          var w = wins[i];
+          if(kind && w.kind !== kind) continue;
+          var ox = Math.min(x + tw, w.x + w.w) - Math.max(x, w.x);
+          var oy = Math.min(y + th, w.y + w.h) - Math.max(y, w.y);
+          if(ox > 1 && oy > 1) n += ox * oy;
+        }
+        return n;
+      }
+      if(!hits(x0, y0, "sno")) return;          /* 지금 자리에서 번호를 안 가리면 그대로 */
+      /* 맨 윗줄 정보 — 첫 줄 아래 틈 · 모둠 아래 · 번호 오른쪽 */
+      var topY = Math.min.apply(null, desks.map(function(d){ return d.offsetTop; }));
+      var firstRow = desks.filter(function(d){ return d.offsetTop <= topY + .5; });
+      var rowBot = topY + Math.max.apply(null, firstRow.map(function(d){ return d.offsetHeight; }));
+      var groupBot = Math.max.apply(null, desks.map(function(d){ return d.offsetTop + d.offsetHeight; }));
+      var nextY = 1e9;
+      desks.forEach(function(d){ if(d.offsetTop > topY + .5 && d.offsetTop < nextY) nextY = d.offsetTop; });
+      var firstLeft = Math.min.apply(null, firstRow.map(function(d){ return d.offsetLeft; }));
+      var topSno = null;
+      wins.forEach(function(w){
+        if(w.kind !== "sno") return;
+        if(!topSno || w.x < topSno.x) topSno = w;
+      });
+      var H = free.offsetHeight || SEAT_H;
+      var cands = [];
+      if(nextY < 1e9 && rowBot + 2 + th + 1 <= nextY) cands.push({x:firstLeft, y:rowBot + 2});
+      cands.push({x:firstLeft, y:groupBot + 2});
+      if(topSno) cands.push({x:topSno.x + topSno.w + 4, y:y0});
+      var pick = null;
+      for(var ci = 0; ci < cands.length; ci++){
+        var cx = Math.round(Math.max(0, Math.min(BW - tw, cands[ci].x)));
+        var cy = Math.round(Math.max(0, Math.min(H - th, cands[ci].y)));
+        if(!pick) pick = {x:cx, y:cy};
+        if(!hits(cx, cy, null)){ pick = {x:cx, y:cy}; break; }
+      }
+      tag.style.left = pick.x + "px";
+      tag.style.top = pick.y + "px";
+    });
   }
   /* v3.1.0 r10 — 사각형 합집합의 바깥 윤곽.
      r9까지는 10px 칸을 칠해서 계단(모서리가 10px씩 삐죽)이 생겼습니다.
@@ -20722,6 +20980,7 @@ setTimeout(function(){
       d.x = x; d.y = y;
       var L = seatDeskLabel(d, S);
       var cls = "seat-desk rot-" + box.rot + (box.rot % 180 ? " standing" : "") + (flip ? " flip" : "") +
+        (L.no !== "" ? " has-sno" : "") +
         (seatSelHas(i) ? " sel" : "") + (d.no == null ? " blank" : "") +
         (d.no == null && seatCardPick != null ? " drop" : "");
       html += '<div class="' + cls + '" data-idx="' + i + '"' + (d.no == null ? ' data-blank="1"' : '') +
@@ -23079,7 +23338,7 @@ setTimeout(function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.2.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -23121,7 +23380,9 @@ setTimeout(function(){
       var d = seatLoopsPath(seatUnionLoops(cover, 1e4, 1e4, 10 * sc));
       var nx = 1e9, ny = 1e9;
       cover.forEach(function(r){ nx = Math.min(nx, r.x); ny = Math.min(ny, r.y); });
-      var tp = seatGroupTagPos(o.rects, 9 * sc, 12 * sc, 4 * sc);
+      var tel = plan.querySelector('.seat-gtag[data-g="' + o.g + '"]');
+      var tp = tel ? rectOf(tel) : null;
+      if(!tp){ var tq = seatGroupTagPos(o.rects, 9 * sc, 12 * sc, 4 * sc); tp = {x:tq.x, y:tq.y}; }
       groups.push({d:d, gc:o.gc, n:o.rects.length, bx:nx, by:ny, tx:tp.x, ty:tp.y,
                    label:["①","②","③","④","⑤","⑥"][(o.g - 1) % 6] + "모둠 " + o.rects.length + "자리"});
     });
@@ -23165,7 +23426,7 @@ setTimeout(function(){
         '" style="position:absolute;left:0;top:0"><g transform="translate(' + Math.round(pad - minX) + ' ' + Math.round(pad - minY) + ')">' +
         gsvg + '</g></svg>' : '') + gtags +
     desks.map(function(d){
-      return '<div class="desk' + (d.h > d.w ? " standing" : "") + '" style="' + place(d) + ';' + (d.gc ? "--gc:" + esc(d.gc) + ";" : "") + '">' +
+      return '<div class="desk' + (d.h > d.w ? " standing" : "") + (d.no !== "" ? " has-sno" : "") + '" style="' + place(d) + ';' + (d.gc ? "--gc:" + esc(d.gc) + ";" : "") + '">' +
         (d.no !== "" ? '<span class="sno">' + esc(d.no) + '</span>' : '') +
         '<span class="nm">' + esc(d.name) + '</span>' +
         (d.pin ? '<span class="pin">📌</span>' : '') +
@@ -23197,12 +23458,14 @@ setTimeout(function(){
       'background:repeating-linear-gradient(90deg,rgba(186,137,80,.07) 0 1px,transparent 1px 13px),' +
       'linear-gradient(180deg,#FCE7C6,#F6D3A1 58%,#EDC089);border:1px solid var(--gc,#E0B279);' +
       'box-shadow:0 2px 0 #D6A268,0 4px 7px rgba(140,95,40,.13),inset 0 1px 0 #FFF8EA}' +
-      '.desk .nm{font-size:12.5px;font-weight:800;color:#4E3417;letter-spacing:-.02em;' +
+      '.desk .nm{font-size:13.5px;font-weight:800;color:#3F2A11;letter-spacing:-.02em;' +
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}' +
-      '.desk.standing .nm{font-size:10px;letter-spacing:-.06em;padding:0 1px}' +
-      '.desk .sno{position:absolute;left:3px;top:2px;min-width:12px;height:12px;padding:0 3px;border-radius:4px;' +
-      'background:rgba(255,255,255,.85);border:1px solid #C7DAF0;color:#2F6499;font-size:9px;font-weight:800;' +
-      'line-height:10px;text-align:center}' +
+      '.desk.has-sno .nm{padding:0 2px 0 20px}' +
+      '.desk.standing .nm{font-size:10.5px;letter-spacing:-.06em;padding:0 1px}' +
+      '.desk.standing.has-sno .nm{padding:0 1px}' +
+      '.desk .sno{position:absolute;left:3px;top:2px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;' +
+      'background:rgba(255,255,255,.92);border:1px solid #BFD4EE;color:#245A8E;font-size:11px;font-weight:800;' +
+      'line-height:15px;text-align:center}' +
       '.desk .pin{position:absolute;right:3px;top:-1px;font-size:9.5px}' +
       '.foot{margin:12px auto 0;max-width:640px;text-align:center;font-size:11.5px;font-weight:600;color:#9A8A6A}' +
       '@media print{body{padding:10mm;background:#fff}.stage{border-color:#D9C9A6}h1{font-size:17pt}}' +
@@ -23213,7 +23476,7 @@ setTimeout(function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.2.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
