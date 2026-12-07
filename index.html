@@ -20357,6 +20357,32 @@ var CounselXlsx = (function(){
     ".c-part .k{background:#2A2823;border-color:#3A362C;color:#D9C48E}" +
     ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}";
 
+  /* ─────────────────────────────────────────────────────────────
+     v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
+     톤(옐로우·핑크·블루·베이지·그레이)과 밤 모드는 BASE_CSS 의 색 글자를
+     통째로 바꿔 치기 때문에 책상까지 물들었습니다. 이 CSS 는 그 변환을
+     거치지 않고 맨 뒤에 덧입혀, 책상 배경·테두리·이름 글자만 붙잡아 둡니다.
+     ───────────────────────────────────────────────────────────── */
+  var SEAT_WOOD_CSS =
+    /* 학생 책상 — 라이트 오크: 나뭇결 세로줄 + 위는 밝고 아래로 살짝 짙어지는 나무면 */
+    ".seat-desk{background:repeating-linear-gradient(90deg,rgba(186,137,80,.07) 0 1px,transparent 1px 13px),linear-gradient(180deg,#FCE7C6 0%,#F6D3A1 58%,#EDC089 100%);" +
+      "border:1px solid #E0B279;box-shadow:0 2px 0 #D6A268,0 4px 7px rgba(140,95,40,.13),inset 0 1px 0 #FFF8EA}" +
+    ".seat-desk .nm{color:#3F2A11}" +
+    ".seat-desk .sno{background:rgba(255,255,255,.96);border-color:#BFD4EE;color:#245A8E}" +
+    /* 의자도 같은 나무색 — 책상만 나무이고 의자가 회색이면 어색해서요 */
+    ".seat-free .seat-desk .chair{background:linear-gradient(180deg,#C79B64,#A87F4C);box-shadow:0 1px 2px rgba(60,40,15,.22)}" +
+    /* 빈 책상 — 옅은 나무 바탕 + 점선 테두리 */
+    ".seat-desk.blank{background:#FFF9EA;border-style:dashed;border-width:1.5px;border-color:#CDB381;box-shadow:none;color:#B9AA8C}" +
+    ".seat-desk.blank .nm{color:#98866A}" +
+    ".seat-desk.blank .sno{background:#fff;border-color:#D3E0F0;color:#6B6049}" +
+    ".seat-desk.blank.drop,.seat-free .seat-desk.blank.drop{background:#FFF3D2;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.20)}" +
+    ".seat-free .seat-desk.blank.sel{background:#F2F8FF;border-color:#2C5C8F;box-shadow:0 0 0 3px rgba(127,169,218,.30)}" +
+    /* 고른 책상 — 나무색은 그대로, 테두리·번짐만 파랗게 */
+    ".seat-desk.sel{border-color:#5E93D2;box-shadow:0 0 0 4px rgba(127,169,218,.18),0 3px 8px rgba(60,100,160,.22)}" +
+    ".seat-free .seat-desk.sel{border:2px solid #2C5C8F;background:linear-gradient(180deg,#FDF3D6 0%,#F8DFA8 58%,#F1CE93 100%);box-shadow:0 0 0 3px rgba(127,169,218,.32),0 3px 8px rgba(60,100,160,.22)}" +
+    ".seat-free .seat-desk.sel .sno{background:#2C5C8F;border-color:#2C5C8F;color:#fff}" +
+    ".seat-desk.dragging{box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18)}";
+
   function themeOverrides(def){
     if(def.k === "yellow") return "";
     /* v3.1.0 ⑭ — 단추 테두리가 지각 상태색(#EFD67A)을 그대로 써서 노랗게 남던 것 → 테마 테두리색 */
@@ -20391,9 +20417,10 @@ var CounselXlsx = (function(){
       try{ sessionStorage.removeItem("classlog.nightCss.v1"); }catch(e){}
     } else if(BASE_CSS){
       /* v3.1.0 r11 — 밤 모드: 어느 낮 톤을 골라 두었든 같은 차분한 나이트 CSS 한 벌을 씁니다 */
+      /* v3.6.0 r6 — 맨 뒤 SEAT_WOOD_CSS 로 책상 색만 톤·밤과 무관하게 고정 */
       var css = night
-        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA + "\n" + NIGHT_EXTRA_350
-        : themeShiftCss(BASE_CSS, def) + "\n" + themeOverrides(def);
+        ? nightShiftCss(BASE_CSS) + "\n" + themeOverrides(NIGHT_DEF) + "\n" + NIGHT_EXTRA + "\n" + NIGHT_EXTRA_350 + "\n" + SEAT_WOOD_CSS
+        : themeShiftCss(BASE_CSS, def) + "\n" + themeOverrides(def) + "\n" + SEAT_WOOD_CSS;
       var el = old;
       if(!el){ el = document.createElement("style"); el.id = "themeCss"; document.head.appendChild(el); }
       if(el.textContent !== css) el.textContent = css;
