@@ -7706,14 +7706,16 @@ var CounselXlsx = (function(){
     var CW = opts.colw || COLW;   // 열 너비(글자 단위)를 미세 조정할 때만
     var S = stats(data);
     var st = new Styles();
-    var rows = {};            // r → { h, cells: { c → {v, s, num} } }
+    var rows = {};            // r → { h, cells: { c → {v, s, num, br} } }
     var merges = [];
     var pageBreaks = [];
 
     function rowH(rr, h) { rows[rr] = rows[rr] || { cells: {} }; rows[rr].h = h; }
     function put(rr, c, v, style, numeric) {
       rows[rr] = rows[rr] || { cells: {} };
-      rows[rr].cells[c] = { v: v, s: st.id(style), num: !!numeric };
+      /* br = 테두리를 가진 칸. 값이 없어도 셀을 비워 두지 않고 스타일과 함께 내보내야
+         병합 범위의 오른쪽/아래쪽 끝 선이 그려집니다(아래 worksheet 조립부 참고). */
+      rows[rr].cells[c] = { v: v, s: st.id(style), num: !!numeric, br: !!(style && style.border) };
     }
     /* 사각형 블록 — 병합하고 테두리는 가장자리에만 */
     function block(r1, c1, r2, c2, v, style, edges) {
@@ -7941,7 +7943,13 @@ var CounselXlsx = (function(){
       ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1" spans="1:' + NB + '">');
       keys.forEach(function (cn) {
         var cell = cells[cn];
-        if (cell.v == null || cell.v === '') return;
+        if (cell.v == null || cell.v === '') {
+          /* 값 없는 칸이라도 테두리 스타일이 있으면 셀을 내보냅니다.
+             OOXML 은 병합 범위의 바깥 테두리를 범위 안 각 칸의 테두리에서 모으므로,
+             오른쪽 끝 칸(D·G·M·AD열 등)이 빠지면 오른쪽 세로선이 그려지지 않습니다. */
+          if (cell.br) ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"/>');
+          return;
+        }
         if (cell.num && typeof cell.v === 'number') {
           ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"><v>' + cell.v + '</v></c>');
         } else {
