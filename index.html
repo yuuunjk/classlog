@@ -5372,6 +5372,125 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   #view-today .today-bottom{margin-bottom:0}
 }
 
+/* =====================================================================
+   v3.7.0 — 🗣️ 회의록 4칸(안건·논의·결정·후속 조치) + 할 일 마감일정 일지 연동 + ✏️ 손메모 (mm-)
+   ===================================================================== */
+.mm-draft{font-size:11px;font-weight:800;color:#8A6004;background:#FFF3CE;border:1px solid #F0DFA8;border-radius:999px;padding:2px 8px;letter-spacing:-.01em}
+.mm-meta{display:grid;grid-template-columns:150px minmax(0,1fr);gap:7px;margin:0 0 10px}
+.mm-meta input{width:100%;min-width:0;height:33px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:0 10px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink)}
+.mm-meta input:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mm-block{border:1px solid #F1E6CC;background:#FFFDF7;border-radius:13px;padding:8px 10px 9px;min-width:0;display:flex;flex-direction:column}
+.mm-k{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:12.5px;font-weight:800;color:#6B5A32}
+.mm-k .n,.mm-follow-h .n{width:18px;height:18px;border-radius:50%;background:#FFF1C4;border:1px solid #F0D992;color:#8A6004;font-size:10.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.mm-ta{width:100%;border:0;background:transparent;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.62;padding:0;resize:none;min-height:76px;outline:none;letter-spacing:-.02em;field-sizing:content;overflow:hidden}
+.mm-ta::placeholder{color:var(--ink-4)}
+.mm-ta:focus{background:#fff;border-radius:7px;box-shadow:0 0 0 2px #FDF0C4}
+.mm-follow{margin-top:9px;border:1px solid #F4E6C4;background:#FFFCF1;border-radius:15px;padding:9px 11px 10px}
+.mm-follow-h{display:flex;align-items:center;gap:6px;min-width:0}
+.mm-follow-h b{font-size:12.5px;font-weight:800;color:#4A3818}
+.mm-follow-h .hint{margin-left:auto;font-size:11px;font-weight:600;color:#A08F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-sub{display:grid;grid-template-columns:78px minmax(0,1fr);gap:7px;align-items:start;padding:7px 0 0;margin-top:7px;border-top:1px dashed #F0E2BE}
+.mm-sub>.lb{font-size:11.5px;font-weight:800;color:#8A6A15;padding-top:5px;white-space:nowrap}
+.mm-sub>.bd{min-width:0;display:flex;flex-direction:column;gap:5px}
+.mm-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.mm-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #EFE1BC;background:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;color:var(--ink-2);max-width:100%;min-width:0}
+.mm-chip b{font-weight:800;color:#4A3818;white-space:nowrap}
+.mm-chip .sep{color:#C9B580;font-weight:700;flex:0 0 auto}
+.mm-chip .ct{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-chip.none{color:var(--ink-4);border-style:dashed}
+.mm-chip .x{border:0;background:transparent;color:#BFAF8C;font-size:10px;font-weight:800;line-height:1;padding:0 0 0 1px;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.mm-chip .x:hover{color:#99352E}
+.mm-addrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mm-addrow input{height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 9px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink);min-width:0}
+.mm-addrow input[type=text]{flex:1 1 190px}
+.mm-addrow input[type=date]{flex:0 0 132px;font-size:11.5px;font-weight:700;padding:0 6px}
+.mm-addrow input:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.mm-addbtn{flex:0 0 auto;height:30px;padding:0 10px;border:1px solid #E7D6A8;background:#FFF6DC;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;color:#8A6004;cursor:pointer;line-height:1}
+.mm-addbtn:hover{background:#FFEFC2;border-color:#E0C57A}
+.mm-enter{flex:0 0 auto;font-size:10px;font-weight:800;color:#B9A87E;border:1px solid #EFE0BA;border-radius:5px;padding:1px 5px;background:#FFFDF4;white-space:nowrap}
+.mm-todos{display:flex;flex-direction:column;gap:4px}
+.mm-todo{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #F0E4C6;border-radius:9px;padding:4px 7px;min-width:0}
+.mm-todo .cb{width:13px;height:13px;border-radius:4px;border:1.5px solid #DCCB9E;background:#fff;color:#fff;font-size:8px;line-height:1;padding:0;display:grid;place-items:center;flex:0 0 auto;cursor:pointer;font-family:inherit}
+.mm-todo .cb.on{background:#7CC091;border-color:#7CC091}
+.mm-todo .tx{flex:1 1 auto;min-width:0;font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-todo.done .tx{color:var(--ink-4);text-decoration:line-through;text-decoration-color:#D8C9A6}
+.mm-todo .due{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#7A5300;background:#FFF3CE;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mm-todo .lk{flex:0 0 auto;font-size:9.5px;font-weight:800;color:#37744B;background:#EDF7EF;border:1px solid #CDE6D3;border-radius:999px;padding:1px 5px;white-space:nowrap}
+.mm-todo .lk.off{color:#A08F6C;background:#FFFCF1;border-color:#EEE0BC}
+.mm-todo .x{border:0;background:transparent;color:#BFAF8C;font-size:10px;font-weight:800;line-height:1;padding:0 1px;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.mm-todo .rr{display:flex;align-items:center;gap:4px;margin-left:auto;flex:0 0 auto}
+.mm-todo .x:hover{color:#99352E}
+.mm-card .mm-3{margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #F1E6CC;border-radius:11px;background:#FFFDF7;overflow:hidden}
+.mm-cell{padding:7px 10px 8px;min-width:0}
+.mm-cell+.mm-cell{border-left:1px dashed #EFE2C2}
+.mm-cell .k{font-size:10.5px;font-weight:800;color:#A08A55;margin-bottom:2px}
+.mm-cell p{margin:0;font-size:12px;font-weight:500;color:var(--ink-2);line-height:1.58;white-space:pre-wrap;word-break:break-word}
+.mm-cell p.none{color:var(--ink-4)}
+.mm-card .mm-follow{margin-top:7px;padding:7px 10px 8px;border-radius:12px}
+.mm-card .mm-sub{grid-template-columns:72px minmax(0,1fr);padding-top:6px;margin-top:6px}
+.mm-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:10.5px;font-weight:700;color:#37744B;background:#F2F8F4;border:1px solid #DCEBE1;border-radius:8px;padding:3px 8px}
+.mm-legacy{margin-top:6px;font-size:10.5px;font-weight:600;color:var(--ink-4)}
+/* 저장된 회의록의 ✏️ 손메모 — 접어 둔 미리보기 */
+.mm-sk-prev{margin-top:8px;border:1px solid #EFE1BC;border-radius:11px;background:#FFFCF1;padding:0 10px}
+.mm-sk-prev>summary{display:flex;align-items:center;gap:6px;padding:7px 0;cursor:pointer;font-size:11.5px;font-weight:800;color:#37744B;list-style:none}
+.mm-sk-prev>summary::-webkit-details-marker{display:none}
+.mm-sk-prev>summary .hint{font-size:10.5px;font-weight:600;color:#8FA694;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-sk-prev>summary .thumb{margin-left:auto;flex:0 0 auto;width:160px;height:64px;border:1px solid #F0E4C6;border-radius:6px;background:#fff;object-fit:contain}
+.mm-sk-prev>summary .car{margin-left:auto;flex:0 0 auto;font-size:10px;color:#8FA694}
+.mm-sk-prev[open]>summary{border-bottom:1px dashed #EADFC0;margin-bottom:8px}
+.mm-sk-prev img.full{display:block;width:100%;height:auto;border:1px solid #F0E4C6;border-radius:8px;background:#fff;margin:0 0 9px}
+.mm-sk-prev img.full:not([src]){display:none}
+/* ✏️ 회의록 쓰기 카드의 손메모 칸 */
+.mm-sk{margin-top:9px;border:1px solid #F0E2BE;background:#FFFDF7;border-radius:13px}
+.mm-sk-bar{display:flex;align-items:center;gap:7px;width:100%;border:0;background:transparent;font-family:inherit;text-align:left;padding:9px 11px;cursor:pointer;border-radius:13px}
+.mm-sk-bar:hover{background:#FFF9E8}
+.mm-sk-bar b{font-size:12.5px;font-weight:800;color:#4A3818}
+.mm-sk-bar .hint{font-size:11px;font-weight:600;color:#A08F6C;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-sk-bar .st{margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8A6A15;background:#FFF3CE;border:1px solid #F0DFA8;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.mm-sk-bar .car{flex:0 0 auto;font-size:10px;color:#A08F6C;transition:transform .15s}
+.mm-sk-bar[aria-expanded="true"] .car{transform:rotate(180deg)}
+.mm-sk-body{padding:0 10px 10px}
+.mm-sk-body[hidden]{display:none}
+.mm-sk-stage{position:relative;height:300px;border:1px solid #EEE2C4;border-radius:12px;overflow:hidden;background:#FFFDF8;touch-action:none}
+.mm-sk-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mtSketchPaper{pointer-events:none}
+#mtSketchCv{touch-action:none;cursor:crosshair}
+.mm-sk-empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:12.5px;font-weight:700;color:#C3B48F;text-align:center;padding:0 18px}
+.mm-sk-empty[hidden]{display:none}
+.mm-sk-foot{margin-top:6px;font-size:11px;font-weight:600;color:var(--ink-4)}
+/* 오늘 할 일 · 주간 일지에 붙는 출처 표시 */
+.todo .src{flex:0 0 auto;font-size:10px;font-weight:800;color:#37744B;background:#EDF7EF;border:1px solid #CDE6D3;border-radius:999px;padding:1px 6px;letter-spacing:-.01em}
+.wd-tasks{display:flex;flex-direction:column;gap:2px;margin-top:1px}
+.wd-task{display:flex;align-items:flex-start;gap:4px;font-size:10.5px;font-weight:600;color:var(--ink-2);line-height:1.35;min-width:0}
+.wd-task .cb{flex:0 0 auto;width:10px;height:10px;border-radius:3px;border:1.2px solid #DCCB9E;background:#fff;color:#fff;font-size:6.5px;line-height:1;display:grid;place-items:center;margin-top:2px}
+.wd-task.done .cb{background:#7CC091;border-color:#7CC091}
+.wd-task .tx{min-width:0;overflow-wrap:anywhere}
+.wd-task.done .tx{color:var(--ink-4);text-decoration:line-through;text-decoration-color:#D8C9A6}
+.wd-sec-task .wd-lbl{color:#8A6A15}
+.wd-more{font-size:10px;font-weight:700;color:#A0917A;padding-left:14px}
+@media (max-width:900px){ .mm-grid{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .mm-meta{grid-template-columns:1fr}
+  .mm-sub{grid-template-columns:1fr;gap:3px}
+  .mm-sub>.lb{padding-top:0}
+  .mm-card .mm-sub{grid-template-columns:1fr}
+  .mm-card .mm-3{grid-template-columns:1fr}
+  .mm-cell+.mm-cell{border-left:0;border-top:1px dashed #EFE2C2}
+  .mm-follow-h .hint{display:none}
+  .mm-addrow input[type=date]{flex:1 1 120px}
+  .mm-todo{flex-wrap:wrap}
+  .mm-todo .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .mm-sk-bar .hint{display:none}
+  .mm-sk-stage{height:250px}
+  .mm-addbtn{height:32px}
+}
+@media (max-width:480px){ .mm-card .mm-todo .lk{display:none} .mm-sk-prev>summary .thumb{width:120px;height:48px} }
+@media (max-width:430px){
+  .wt-top .seg-butter{width:100%;justify-content:space-between}
+  .wt-top .seg-butter button{padding:0 7px;font-size:12px;gap:4px}
+}
+
 </style>
 <script>
 /* v3.2.0 · v3.3.0 — 밤 모드로 저장해 둔 기기는 첫 그림부터 어둡게 그립니다.
@@ -6161,27 +6280,109 @@ setTimeout(function(){
     </section>
     </div><!-- /교무자료 -->
 
-    <!-- 🗣️ 회의 — 오늘 탭 💼 업무 메모를 날짜별로 그대로 모아 보여 주고, 회의 기록도 직접 쌓아요 -->
+    <!-- 🗣️ 회의록 — ① 안건 ② 논의 ③ 결정 ④ 후속 조치(역할 분담 · 할 일 · 향후 일정) + ✏️ 손메모(배치도·도식)
+         할 일에 마감일정을 넣고 Enter 치면 그 날짜의 오늘·주간 일지 할 일로 이어집니다 -->
     <div class="wt-pane" data-wtpane="meet">
-      <section class="card">
+      <section class="card" id="mtEditor">
         <div class="card-head">
-          <div class="card-title"><span class="ic">🗣️</span>회의 · 업무 메모 <span class="muted" id="mtCount">0건</span></div>
+          <div class="card-title"><span class="ic">📝</span>회의록 쓰기 <span class="mm-draft" id="mtDraftBadge">작성 중</span></div>
           <div class="head-right">
-            <button class="btn-mini" id="mtAddBtn" type="button">＋ 회의 기록</button>
+            <button class="btn-mini ghost" id="mtReset" type="button">비우기</button>
+            <button class="btn-primary" id="mtSaveBtn" type="button">저장</button>
           </div>
         </div>
-        <div class="mt-tools">
-          <label class="field-search">🔍<input id="mtSearch" type="text" placeholder="날짜 · 회의 이름 · 내용으로 찾기" aria-label="회의 검색"></label>
-        </div>
-        <form class="mt-add" id="mtForm" autocomplete="off" hidden>
+        <div class="mm-meta">
           <input id="mtDate" type="date" aria-label="회의 날짜">
           <input id="mtTitle" type="text" maxlength="60" placeholder="회의 이름 (예: 12월 학년 협의회)" aria-label="회의 이름">
-          <textarea id="mtBody" rows="2" placeholder="회의 내용 · 정한 것 · 할 일" aria-label="회의 내용"></textarea>
-          <div class="mt-add-foot">
-            <button class="btn-mini ghost" id="mtCancel" type="button">취소</button>
-            <button class="btn-primary" type="submit">등록</button>
+        </div>
+        <div class="mm-grid">
+          <div class="mm-block">
+            <div class="mm-k"><span class="n">1</span>안건</div>
+            <textarea class="mm-ta" id="mtAgenda" rows="2" placeholder="안건을 한 줄에 하나씩" aria-label="안건"></textarea>
           </div>
-        </form>
+          <div class="mm-block">
+            <div class="mm-k"><span class="n">2</span>논의</div>
+            <textarea class="mm-ta" id="mtDiscuss" rows="2" placeholder="오간 이야기 · 의견" aria-label="논의"></textarea>
+          </div>
+          <div class="mm-block">
+            <div class="mm-k"><span class="n">3</span>결정</div>
+            <textarea class="mm-ta" id="mtDecision" rows="2" placeholder="정한 것" aria-label="결정"></textarea>
+          </div>
+        </div>
+        <div class="mm-follow">
+          <div class="mm-follow-h"><span class="n">4</span><b>후속 조치</b><span class="hint">할 일은 저장하면 마감일의 오늘·주간 일지 할 일로 들어가요</span></div>
+          <div class="mm-sub">
+            <div class="lb">👤 역할 분담</div>
+            <div class="bd">
+              <div class="mm-chips" id="mtRoles"></div>
+              <div class="mm-addrow"><input id="mtRoleIn" type="text" maxlength="50" placeholder="누가 · 무엇을 (예: 김○○ · 모둠 배정)" aria-label="역할 분담"><button class="mm-addbtn" id="mtRoleAdd" type="button">추가</button><span class="mm-enter">Enter</span></div>
+            </div>
+          </div>
+          <div class="mm-sub">
+            <div class="lb">🔔 할 일</div>
+            <div class="bd">
+              <div class="mm-todos" id="mtTodos"></div>
+              <div class="mm-addrow">
+                <input id="mtTodoIn" type="text" maxlength="50" placeholder="내가 해야 하는 것 (예: 운영비 정산서 제출)" aria-label="할 일">
+                <input id="mtTodoDue" type="date" aria-label="마감일정">
+                <button class="mm-addbtn" id="mtTodoAdd" type="button">추가</button>
+                <span class="mm-enter">Enter ↵</span>
+              </div>
+            </div>
+          </div>
+          <div class="mm-sub">
+            <div class="lb">🗓️ 향후 일정</div>
+            <div class="bd">
+              <div class="mm-chips" id="mtPlans"></div>
+              <div class="mm-addrow"><input id="mtPlanIn" type="text" maxlength="50" placeholder="다음 회의 · 추진 일정 (예: 12/18(금) 15:30 다음 협의회)" aria-label="향후 일정"><button class="mm-addbtn" id="mtPlanAdd" type="button">추가</button><span class="mm-enter">Enter</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mm-sk" id="mtSketchBox">
+          <button class="mm-sk-bar" id="mtSketchBar" type="button" aria-expanded="false" aria-controls="mtSketchBody">
+            <span aria-hidden="true">✏️</span><b>손메모</b><span class="hint">배치도 · 도식 — 필요할 때 펼쳐 그려요</span>
+            <span class="st" id="mtSkState">접힘</span><span class="car" aria-hidden="true">▾</span>
+          </button>
+          <div class="mm-sk-body" id="mtSketchBody" hidden>
+            <div class="memo-tools">
+              <div class="tool-seg">
+                <button class="tool on" type="button" data-mtool="pen">✏️ 펜</button>
+                <button class="tool" type="button" data-mtool="hi" title="형광펜 — 굵고 반투명하게 칠합니다">🖍️ 형광펜</button>
+                <button class="tool" type="button" data-mtool="eraser">🧽 지우개</button>
+                <span class="tool-div" aria-hidden="true"></span>
+                <button class="tool arrow" type="button" data-mundo="1" title="되돌리기 (한 획)" aria-label="손메모 되돌리기">↩</button>
+                <button class="tool arrow" type="button" data-mredo="1" title="다시 하기" aria-label="손메모 다시 하기">↪</button>
+                <span class="tool-div" aria-hidden="true"></span>
+                <button class="tool danger" type="button" data-mclear="1">🗑️ 비우기</button>
+                <span class="tool-div" aria-hidden="true"></span>
+                <button class="tool penonly" id="mtSkPenOnly" type="button" aria-pressed="true">🖊️ S펜</button>
+                <span class="tool-div" aria-hidden="true"></span>
+                <span class="tool-color"><span class="color-dots" id="mtSkColors" role="group" aria-label="손메모 펜 색"></span></span>
+                <span class="tool-div" aria-hidden="true"></span>
+                <span class="tool-size" id="mtSkSizes" role="group" aria-label="손메모 펜 굵기">
+                  <button class="tool psz on" type="button" data-msz="thin" aria-label="가는 선" title="가는 선"><svg width="18" height="12" viewBox="0 0 18 12"><line x1="2" y1="6" x2="16" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+                  <button class="tool psz" type="button" data-msz="mid" aria-label="보통 선" title="보통 선"><svg width="18" height="12" viewBox="0 0 18 12"><line x1="2" y1="6" x2="16" y2="6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+                  <button class="tool psz" type="button" data-msz="thick" aria-label="굵은 선" title="굵은 선"><svg width="18" height="12" viewBox="0 0 18 12"><line x1="2" y1="6" x2="16" y2="6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+                </span>
+              </div>
+            </div>
+            <div class="mm-sk-stage" id="mtSketchStage">
+              <canvas id="mtSketchPaper" aria-hidden="true"></canvas>
+              <canvas id="mtSketchCv" aria-label="손메모 캔버스 — 배치도·도식을 그려요"></canvas>
+              <div class="mm-sk-empty" id="mtSkEmpty">S펜이나 손가락으로 배치도 · 도식을 그려 보세요</div>
+            </div>
+            <div class="mm-sk-foot" id="mtSkInfo">그린 배치도·도식은 저장하면 이 회의록에 함께 담겨요.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">🗣️</span>회의록 · 업무 메모 <span class="muted" id="mtCount">0건</span></div>
+          <div class="head-right">
+            <label class="field-search">🔍<input id="mtSearch" type="text" placeholder="날짜 · 회의 이름 · 내용으로 찾기" aria-label="회의 검색"></label>
+          </div>
+        </div>
         <div class="mt-list" id="mtList"></div>
       </section>
     </div>
@@ -7189,7 +7390,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.6.0</span>
+          <span class="hd-chip blue">v3.7.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -10133,6 +10334,7 @@ var CounselXlsx = (function(){
         '<button class="drag-h" data-drag type="button" aria-label="' + esc(t.t) + ' 순서 옮기기" title="☰ 끌어서 순서를 바꿔요">☰</button>' +
         '<button class="cb' + (t.done ? " on" : "") + '" type="button" aria-pressed="' + t.done + '" aria-label="' + esc(t.t) + ' 완료">' + (t.done ? "✓" : "") + '</button>' +
         '<span class="tx" title="눌러서 수정">' + esc(t.t) + '</span>' +
+        (t.src ? '<span class="src">' + esc(t.src) + '</span>' : '') +
         (t.tm ? '<span class="tm">' + esc(t.tm) + '</span>' : '') +
         '<button class="rowx" data-delt="' + i + '" type="button" aria-label="할 일 삭제">✕</button>' +
       '</div>';
@@ -10953,6 +11155,15 @@ var CounselXlsx = (function(){
 
       return h +
         '<div class="wd-sec wd-sec-att"><div class="wd-lbl">출결</div><div class="wd-att">' + attHtml + '</div></div>' +
+        (function(){
+          var mtk = (rec.tasks || []).filter(function(t){ return t && t.src; });
+          if(!mtk.length) return '';
+          return '<div class="wd-sec wd-sec-task"><div class="wd-lbl">회의 할 일</div><div class="wd-tasks">' +
+            mtk.slice(0, 3).map(function(t){
+              return '<div class="wd-task' + (t.done ? " done" : "") + '"><span class="cb">' + (t.done ? "✓" : "") + '</span>' +
+                '<span class="tx">' + esc(t.t) + '</span></div>';
+            }).join("") + (mtk.length > 3 ? '<div class="wd-more">+' + (mtk.length - 3) + '개 더</div>' : '') + '</div></div>';
+        })() +
         '<div class="wd-sec wd-sec-subj"><div class="wd-lbl">시간표</div><div class="wd-subj">' + (subj || '<span>—</span>') + '</div></div>' +
         '<div class="wd-foot">📢 알림장 <b>' + (rec.notices || []).length + '</b> · 🔔 할 일 <b>' + doneN + '/' + (rec.tasks || []).length + '</b></div>' +
         '<div class="wd-sec wd-sec-memo"><div class="wd-lbl">메모</div>' +
@@ -11172,6 +11383,7 @@ var CounselXlsx = (function(){
         return '<div class="dm-item" data-ti="' + i + '"><button class="drag-h" data-drag type="button" aria-label="' + esc(t.t) + ' 순서 옮기기" title="☰ 끌어서 순서를 바꿔요">☰</button>' +
           '<button class="cb' + (t.done ? " on" : "") + '" data-dmt="' + i + '" type="button" style="width:15px;height:15px;border-radius:5px;border:1.5px solid ' + (t.done ? "#7CC091" : "#DCCB9E") + ';background:' + (t.done ? "#7CC091" : "#fff") + ';color:#fff;font-size:7.5px;line-height:1;padding:0;cursor:pointer" aria-pressed="' + t.done + '">' + (t.done ? "✓" : "") + '</button>' +
           '<input type="text" value="' + esc(t.t) + '" placeholder="할 일" aria-label="할 일">' +
+          (t.src ? '<span class="src">' + esc(t.src) + '</span>' : '') +
           '<input class="due-in' + " tm-in" + '" type="text" value="' + esc(t.tm || "") + '" placeholder="시간·장소" aria-label="할 일 시간·장소">' +
           '<button class="rowx" data-dmtx="' + i + '" type="button" aria-label="할 일 삭제">✕</button></div>';
       }).join("") + '</div>' +
@@ -11242,6 +11454,7 @@ var CounselXlsx = (function(){
     dm.rec.tasks = dm.rec.tasks.filter(function(t){ return t.t; });
     DB.days[dm.key] = dm.rec;
     if(dm.key === TODAY_ISO) markManualTimetable(dm.rec);
+    mmPullDayTasks(dm.rec);
     save();
     dm.sig = sig;
     renderWeek(); renderToday(); renderAtt();
@@ -14156,7 +14369,11 @@ var CounselXlsx = (function(){
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
     $$(".wt-pane").forEach(function(p){ p.classList.toggle("on", p.dataset.wtpane === wtTab); });
-    if(wtTab === "meet") renderMeetings();
+    if(wtTab === "meet"){
+      renderMeetings();
+      requestAnimationFrame(function(){ mmGrowAll(); if(MSK.open) mskFit(); });
+      setTimeout(function(){ mmGrowAll(); if(MSK.open) mskFit(); }, 150);
+    }
     if(wtTab === "bud") renderBudget();
     if(wtTab === "seat" && typeof renderSeating === "function"){
       /* v3.3.0 r3 — 자리배치를 열 때마다 저장해 둔 📐 기본 틀(빈 책상·모둠)로 깔아 둡니다 */
@@ -14165,11 +14382,59 @@ var CounselXlsx = (function(){
     }
   }
 
-  /* ---------- 🗣️ 회의 — 오늘 탭 💼 업무 메모 + 직접 적은 회의 기록 ---------- */
-  var mtQ = "", mtEditKey = null;
+  /* ---------- 🗣️ 회의 — 오늘 탭 💼 업무 메모 + 회의록 4칸(안건·논의·결정·후속 조치) ---------- */
+  var mtQ = "";
   function mtDateLabel(k){
     var d = parseISO(k);
     return k.slice(0,4) + "." + pad(d.getMonth()+1) + "." + pad(d.getDate()) + " (" + DOW[d.getDay()] + ")";
+  }
+  /* 마감일정 — 12/9(수) 처럼 짧게 */
+  function mmNoDate(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return "마감 없음";
+    var d = parseISO(k);
+    return (d.getMonth()+1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")";
+  }
+  function mmDueOK(k){ return /^\d{4}-\d{2}-\d{2}$/.test(String(k || "")); }
+  function mmInk(m){
+    try{ return hasVisibleStrokes(m && m.sketch, 520, 240); }catch(e){ return false; }
+  }
+  /* 4칸으로 나누기 전의 옛 기록(body 만 있는 회의록)과 구분합니다 */
+  function mmIsStructured(m){
+    if(!m) return false;
+    return !!(String(m.agenda || "").trim() || String(m.discuss || "").trim() || String(m.decision || "").trim()
+      || (Array.isArray(m.roles) && m.roles.length) || (Array.isArray(m.todos) && m.todos.length)
+      || (Array.isArray(m.plans) && m.plans.length) || mmInk(m));
+  }
+  function mmFindMeeting(id){
+    var list = (DB && Array.isArray(DB.meetings)) ? DB.meetings : [];
+    for(var i = 0; i < list.length; i++){ if(String(list[i].id) === String(id)) return list[i]; }
+    return null;
+  }
+  /* 할 일의 완료 표시는 일지(DB.days) 쪽을 먼저 봅니다 — 회의록 카드와 일지가 같은 상태로 보이게 */
+  function mmTodoState(m, t){
+    var rec = DB.days && DB.days[t && t.due];
+    if(rec && Array.isArray(rec.tasks)){
+      for(var i = 0; i < rec.tasks.length; i++){
+        var x = rec.tasks[i];
+        if(x && x.src === "회의" && String(x.mid) === String(m.id) && String(x.tid) === String(t.id)) return !!x.done;
+      }
+    }
+    return !!(t && t.done);
+  }
+  /* 회의록 한 장을 글로 — 검색과 영구 보관본(.html)이 4칸을 그대로 담습니다 */
+  function mmPlainText(m){
+    if(!m) return "";
+    if(!mmIsStructured(m)) return String(m.body || "");
+    var out = [];
+    function blk(k, v){ v = String(v || "").trim(); if(v) out.push(k + "\n" + v); }
+    blk("① 안건", m.agenda); blk("② 논의", m.discuss); blk("③ 결정", m.decision);
+    var f = [];
+    (m.roles || []).forEach(function(r){ f.push("👤 " + (r.who || "나") + (r.task ? " — " + r.task : "")); });
+    (m.todos || []).forEach(function(t){ f.push("🔔 " + t.t + " (" + mmNoDate(t.due) + ")" + (mmTodoState(m, t) ? " ✓" : "")); });
+    (m.plans || []).forEach(function(pl){ f.push("🗓️ " + pl); });
+    if(f.length) out.push("④ 후속 조치\n" + f.join("\n"));
+    if(mmInk(m)) out.push("✏️ 손메모 (배치도·도식) 있음");
+    return out.join("\n\n");
   }
   function workMemoItems(){
     var out = [];
@@ -14186,10 +14451,98 @@ var CounselXlsx = (function(){
   }
   function meetingItems(){
     return (Array.isArray(DB.meetings) ? DB.meetings : []).map(function(m){
-      return {kind:"meet", key:"m:" + m.id, date:m.date || TODAY_ISO, title:m.title || "", text:m.body || "", item:m};
+      return {kind:"meet", key:"m:" + m.id, date:m.date || TODAY_ISO, title:m.title || "",
+              text:mmPlainText(m), item:m};
     });
   }
   function mtAll(){ return workMemoItems().concat(meetingItems()); }
+  function mmCell(label, text){
+    var v = String(text || "").trim();
+    return '<div class="mm-cell"><div class="k">' + label + '</div>' +
+      (v ? '<p>' + esc(v) + '</p>' : '<p class="none">—</p>') + '</div>';
+  }
+  function mmSketchPrev(key, m){
+    if(!mmInk(m)) return "";
+    var thumb = strokesThumb(m.sketch, 160, 64);
+    if(!thumb) return "";
+    /* 큰 그림은 접혀 있을 때 만들지 않고, 펼칠 때 그 자리에서 그립니다 */
+    return '<details class="mm-sk-prev" data-mtskprev="' + esc(key) + '"><summary><span>✏️ 손메모</span><span class="hint">눌러서 펼쳐 보기</span>' +
+      '<img class="thumb" src="' + thumb + '" alt=""></summary>' +
+      '<img class="full" alt="' + esc((m.title || "회의") + " 손메모") + '"></details>';
+  }
+  function mmMeetCard(x){
+    var m = x.item;
+    var acts = '<span class="mt-acts">' +
+      '<button class="icon-btn" data-mtedit="' + esc(x.key) + '" type="button" title="불러와 고치기" aria-label="수정">✏️</button>' +
+      '<button class="icon-btn" data-mtdel="' + esc(x.key) + '" type="button" title="삭제" aria-label="삭제">✕</button></span>';
+    var head = '<div class="mt-itop"><span class="mt-badge meet">🗣️ 회의 기록</span>' +
+      '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span>' +
+      (x.title ? '<span class="mt-title">' + esc(x.title) + '</span>' : '') + acts + '</div>';
+    if(!mmIsStructured(m)){
+      return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head +
+        '<div class="mt-body-wrap">' + (String(m.body || "").trim() ? '<p class="mt-body">' + esc(m.body) + '</p>' : '') + '</div>' +
+        '<div class="mm-legacy">자유 기록 · 4칸으로 나누기 전에 적은 회의록이에요</div></article>';
+    }
+    var roles = Array.isArray(m.roles) ? m.roles : [];
+    var todos = Array.isArray(m.todos) ? m.todos : [];
+    var plans = Array.isArray(m.plans) ? m.plans : [];
+    var h = '<div class="mm-3">' + mmCell("안건", m.agenda) + mmCell("논의", m.discuss) + mmCell("결정", m.decision) + '</div>';
+    if(roles.length || todos.length || plans.length){
+      h += '<div class="mm-follow"><div class="mm-follow-h"><b>후속 조치</b></div>';
+      if(roles.length){
+        h += '<div class="mm-sub"><div class="lb">👤 역할 분담</div><div class="bd"><div class="mm-chips">' +
+          roles.map(function(r){
+            return '<span class="mm-chip"><b>' + esc(r.who || "나") + '</b>' +
+              (r.task ? '<span class="sep">·</span><span class="ct">' + esc(r.task) + '</span>' : '') + '</span>';
+          }).join("") + '</div></div></div>';
+      }
+      if(todos.length){
+        var doneN = 0;
+        h += '<div class="mm-sub"><div class="lb">🔔 할 일</div><div class="bd"><div class="mm-todos">' +
+          todos.map(function(t){
+            var done = mmTodoState(m, t);
+            if(done) doneN++;
+            var link = mmDueOK(t.due);
+            return '<div class="mm-todo' + (done ? " done" : "") + '">' +
+              '<button class="cb' + (done ? " on" : "") + '" type="button" data-mmtoggle="' + esc(m.id + "|" + t.id) + '" aria-pressed="' + done + '" aria-label="' + esc(t.t) + ' 완료">' + (done ? "✓" : "") + '</button>' +
+              '<span class="tx" title="' + esc(t.t) + '">' + esc(t.t) + '</span>' +
+              '<span class="rr"><span class="due">📅 ' + esc(mmNoDate(t.due)) + '</span>' +
+              '<span class="lk' + (link ? "" : " off") + '">' + (link ? (done ? "완료" : "일지 연동") : "마감일정 없음") + '</span></span></div>';
+          }).join("") + '</div></div></div>';
+        var dues = [];
+        todos.forEach(function(t){ if(mmDueOK(t.due) && dues.indexOf(t.due) < 0) dues.push(t.due); });
+        dues.sort();
+        if(dues.length){
+          h += '<div class="mm-link">🔗 오늘·주간 일지 할 일 ' + todos.length + '개 · ' + dues.map(mmNoDate).join(" · ") +
+            (doneN ? ' · ' + doneN + '개 완료' : '') + '</div>';
+        }
+      }
+      if(plans.length){
+        h += '<div class="mm-sub"><div class="lb">🗓️ 향후 일정</div><div class="bd"><div class="mm-chips">' +
+          plans.map(function(p){ return '<span class="mm-chip"><span class="ct">📅 ' + esc(p) + '</span></span>'; }).join("") +
+          '</div></div></div>';
+      }
+      h += '</div>';
+    }
+    h += mmSketchPrev(x.key, m);
+    return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head + h + '</article>';
+  }
+  function mmWorkCard(x){
+    return '<article class="mt-item work" data-mtkey="' + esc(x.key) + '">' +
+      '<div class="mt-itop"><span class="mt-badge work">💼 업무 메모</span>' +
+      '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span><span class="mt-acts"></span></div>' +
+      '<div class="mt-body-wrap">' + (String(x.text || "").trim() ? '<p class="mt-body">' + esc(x.text) + '</p>' : '') +
+      (x.strokes && x.strokes.length ? '<img class="mt-ink" src="' + strokesThumb(x.strokes, 520, 190) + '" alt="' + esc(mtDateLabel(x.date)) + ' 손글씨 메모">' : '') +
+      '</div></article>';
+  }
+  function mmSearchHay(x){
+    var m = x.item || {};
+    return [x.date, x.title || "", x.text || ""].join(" ") + " " +
+      [m.agenda, m.discuss, m.decision].join(" ") + " " +
+      (Array.isArray(m.roles) ? m.roles.map(function(r){ return (r.who || "") + " " + (r.task || ""); }).join(" ") : "") + " " +
+      (Array.isArray(m.todos) ? m.todos.map(function(t){ return t.t; }).join(" ") : "") + " " +
+      (Array.isArray(m.plans) ? m.plans.join(" ") : "");
+  }
   function renderMeetings(){
     var host = $("#mtList");
     if(!host) return;
@@ -14201,72 +14554,423 @@ var CounselXlsx = (function(){
       return a.kind === b.kind ? 0 : (a.kind === "work" ? -1 : 1);
     });
     if(q){
-      list = list.filter(function(x){
-        return (x.date + " " + (x.title || "") + " " + (x.text || "")).toLowerCase().indexOf(q) >= 0;
-      });
+      list = list.filter(function(x){ return mmSearchHay(x).toLowerCase().indexOf(q) >= 0; });
     }
     if(!list.length){
-      host.innerHTML = '<div class="mt-empty">' + (q ? "찾는 회의·업무 메모가 없어요." :
-        "아직 모인 기록이 없어요.<br>오늘 탭에서 <b>💼 업무 메모</b>를 적으면 날짜별로 여기에 저절로 모이고,<br><b>＋ 회의 기록</b>으로 회의 내용을 바로 쌓을 수도 있어요.") + '</div>';
+      host.innerHTML = '<div class="mt-empty">' + (q ? "찾는 회의록이 없어요." :
+        "아직 모인 기록이 없어요.<br>위 <b>회의록 쓰기</b>에서 안건·논의·결정을 적고 <b>저장</b>을 누르면 여기에 쌓여요.<br>오늘 탭의 <b>💼 업무 메모</b>도 날짜별로 여기 모입니다.") + '</div>';
       return;
     }
-    host.innerHTML = list.map(function(x){
-      var editing = (mtEditKey === x.key);
-      var isWork = x.kind === "work";
-      var body = editing
-        ? '<div class="mt-edit">' +
-            (isWork ? '' : '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-              '<input type="date" data-mtdate="' + esc(x.key) + '" value="' + esc(x.date) + '" style="border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink);width:150px">' +
-              '<input type="text" class="mt-edit-title" data-mttitle="' + esc(x.key) + '" value="' + esc(x.title || "") + '" placeholder="회의 이름" style="flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink)">' +
-            '</div>') +
-            '<textarea data-mttext="' + esc(x.key) + '" rows="4">' + esc(x.text || "") + '</textarea>' +
-            '<div class="mt-edit-foot"><button class="btn-mini ghost" data-mtcancel="1" type="button">취소</button>' +
-              '<button class="btn-mini" data-mtsave="' + esc(x.key) + '" type="button">저장</button></div>' +
-          '</div>'
-        : '<div class="mt-body-wrap">' +
-            (String(x.text || "").trim() ? '<p class="mt-body">' + esc(x.text) + '</p>' : '') +
-            (isWork && x.strokes && x.strokes.length
-              ? '<img class="mt-ink" src="' + strokesThumb(x.strokes, 520, 190) + '" alt="' + esc(mtDateLabel(x.date)) + ' 손글씨 메모">'
-              : '') +
-          '</div>';
-      return '<article class="mt-item' + (isWork ? " work" : "") + '" data-mtkey="' + esc(x.key) + '">' +
-        '<div class="mt-itop">' +
-          '<span class="mt-badge ' + (isWork ? "work" : "meet") + '">' + (isWork ? "💼 업무 메모" : "🗣️ 회의 기록") + '</span>' +
-          '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span>' +
-          (!isWork && x.title ? '<span class="mt-title">' + esc(x.title) + '</span>' : '') +
-          '<span class="mt-acts">' +
-            (editing ? '' : '<button class="icon-btn" data-mtedit="' + esc(x.key) + '" type="button" title="수정" aria-label="수정">✏️</button>') +
-            (isWork ? '' : '<button class="icon-btn" data-mtdel="' + esc(x.key) + '" type="button" title="삭제" aria-label="삭제">✕</button>') +
-          '</span>' +
-        '</div>' + body +
-      '</article>';
-    }).join("");
+    host.innerHTML = list.map(function(x){ return x.kind === "work" ? mmWorkCard(x) : mmMeetCard(x); }).join("");
   }
   function mtFindItem(key){
     var list = mtAll();
     for(var i = 0; i < list.length; i++){ if(list[i].key === key) return list[i]; }
     return null;
   }
-  function mtSave(key, title, text, date){
-    var it = mtFindItem(key);
-    if(!it) return;
-    if(it.kind === "work"){
-      var rec = ensureDay(it.date);
-      rec.work = rec.work || {memo:"", strokes:[]};
-      rec.work.memo = String(text || "");
-      save();
-      if(it.date === TODAY_ISO){ renderMemo(); renderWeek(); }
-      toast("💼 업무 메모를 고쳤어요.");
-    } else {
-      var m = it.item;
-      if(/^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))) m.date = String(date);
-      m.title = String(title || "").trim();
-      m.body = String(text || "");
-      save();
-      toast("🗣️ 회의 기록을 고쳤어요.");
+
+  /* ---------- 회의록 쓰기 — 4칸 + 할 일/마감일정 → 일지 연동 ---------- */
+  var mmRoles = [], mmTodos = [], mmPlans = [], mmEditId = null, mmDirty = false;
+  function mmId(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function mmBadge(){
+    var el = $("#mtDraftBadge");
+    if(el) el.textContent = (mmEditId ? "고치는 중" : "작성 중") + (mmDirty ? " · 저장 전" : "");
+  }
+  function mmMarkDirty(){ mmDirty = true; mmBadge(); }
+  function mmDueISO(add){
+    var d = parseISO(TODAY_ISO);
+    d.setDate(d.getDate() + (add || 0));
+    return iso(d);
+  }
+  function mmDraftDirty(){
+    if(mmEditId) return true;                     /* 고치는 중이면 늘 지킬 것이 있어요 */
+    if(String(($("#mtTitle") || {}).value || "").trim()) return true;
+    if(["#mtAgenda", "#mtDiscuss", "#mtDecision"].some(function(s){ return String(($(s) || {}).value || "").trim(); })) return true;
+    return !!(mmRoles.length || mmTodos.length || mmPlans.length || mskVisible());
+  }
+  function mmRenderDraft(){
+    var r = $("#mtRoles"), t = $("#mtTodos"), p = $("#mtPlans");
+    if(r){
+      r.innerHTML = mmRoles.map(function(x, i){
+        return '<span class="mm-chip"><b>' + esc(x.who || "나") + '</b>' +
+          (x.task ? '<span class="sep">·</span><span class="ct">' + esc(x.task) + '</span>' : '') +
+          '<button class="x" type="button" data-mmx="role:' + i + '" aria-label="역할 삭제">✕</button></span>';
+      }).join("") || '<span class="mm-chip none"><span class="ct">아직 없어요</span></span>';
     }
-    mtEditKey = null;
-    renderMeetings();
+    if(t){
+      t.innerHTML = mmTodos.map(function(x, i){
+        var link = mmDueOK(x.due);
+        return '<div class="mm-todo' + (x.done ? " done" : "") + '">' +
+          '<button class="cb' + (x.done ? " on" : "") + '" type="button" data-mmx="tdone:' + i + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.t) + ' 완료">' + (x.done ? "✓" : "") + '</button>' +
+          '<span class="tx" title="' + esc(x.t) + '">' + esc(x.t) + '</span>' +
+          '<span class="rr"><span class="due">📅 ' + esc(mmNoDate(x.due)) + '</span>' +
+          '<span class="lk' + (link ? "" : " off") + '">' + (link ? "일지 연동" : "마감일정 없음") + '</span>' +
+          '<button class="x" type="button" data-mmx="tdel:' + i + '" aria-label="할 일 삭제">✕</button></span></div>';
+      }).join("");
+    }
+    if(p){
+      p.innerHTML = mmPlans.map(function(x, i){
+        return '<span class="mm-chip"><span class="ct">📅 ' + esc(x) + '</span>' +
+          '<button class="x" type="button" data-mmx="pdel:' + i + '" aria-label="일정 삭제">✕</button></span>';
+      }).join("") || '<span class="mm-chip none"><span class="ct">아직 없어요</span></span>';
+    }
+    mmBadge();
+  }
+  function mmGrow(el){
+    if(!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.max(76, el.scrollHeight) + "px";
+  }
+  function mmGrowAll(){
+    $$("#mtEditor .mm-ta").forEach(mmGrow);
+  }
+  function mmDraftReset(){
+    mmEditId = null; mmDirty = false;
+    mmRoles = []; mmTodos = []; mmPlans = [];
+    if($("#mtTitle")) $("#mtTitle").value = "";
+    ["#mtAgenda", "#mtDiscuss", "#mtDecision"].forEach(function(s){ if($(s)) $(s).value = ""; });
+    if($("#mtDate")) $("#mtDate").value = TODAY_ISO;
+    if($("#mtTodoDue")) $("#mtTodoDue").value = TODAY_ISO;
+    mskLoad([]);
+    mmRenderDraft();
+    mmGrowAll();
+  }
+  function mmAddRole(){
+    var inp = $("#mtRoleIn"); if(!inp) return;
+    var v = String(inp.value || "").trim();
+    if(!v) return;
+    var parts = v.split(/\s*[·:]\s*/);
+    mmRoles.push(parts.length > 1 && parts[0].length <= 8 ? {who:parts[0], task:parts.slice(1).join(" · ")} : {who:"", task:v});
+    inp.value = "";
+    mmRenderDraft();
+    mmMarkDirty();
+  }
+  function mmAddTodo(){
+    var inp = $("#mtTodoIn"); if(!inp) return;
+    var t = String(inp.value || "").trim();
+    if(!t) return;
+    var due = ($("#mtTodoDue") && $("#mtTodoDue").value) || TODAY_ISO;
+    mmTodos.push({id:mmId("td"), t:t, due:due, done:false});
+    inp.value = "";
+    mmRenderDraft();
+    mmMarkDirty();
+    toast("📅 " + mmNoDate(due) + " 일지 할 일로 이어 붙였어요.");
+    inp.focus();
+  }
+  function mmAddPlan(){
+    var inp = $("#mtPlanIn"); if(!inp) return;
+    var v = String(inp.value || "").trim();
+    if(!v) return;
+    mmPlans.push(v);
+    inp.value = "";
+    mmRenderDraft();
+    mmMarkDirty();
+  }
+  function mmLoadMeeting(m){
+    mmEditId = m.id; mmDirty = false;
+    if($("#mtDate")) $("#mtDate").value = m.date || TODAY_ISO;
+    if($("#mtTitle")) $("#mtTitle").value = m.title || "";
+    if($("#mtAgenda")) $("#mtAgenda").value = m.agenda || "";
+    if($("#mtDiscuss")) $("#mtDiscuss").value = m.discuss || "";
+    /* 옛 자유 기록은 ‘결정’ 칸으로 불러와 이어서 고칩니다 */
+    if($("#mtDecision")) $("#mtDecision").value = m.decision || (mmIsStructured(m) ? "" : (m.body || ""));
+    mmRoles = (m.roles || []).map(function(r){ return {who:r.who || "", task:r.task || ""}; });
+    mmTodos = (m.todos || []).map(function(t){
+      return {id:t.id || mmId("td"), t:t.t, due:t.due || "", done:mmTodoState(m, t)};
+    });
+    mmPlans = (m.plans || []).slice();
+    mmRenderDraft();
+    mmGrowAll();
+    mskLoad(m.sketch || []);
+    mmBadge();
+    if($("#mtEditor") && $("#mtEditor").scrollIntoView) $("#mtEditor").scrollIntoView({block:"start", behavior:"smooth"});
+  }
+  /* 저장된 할 일을 그 마감일의 일지(DB.days[date].tasks)로 — 지운 할 일·바뀐 마감일은 옛 줄을 걷어냅니다 */
+  function mmSyncTodos(m){
+    if(!Array.isArray(DB.meetings)) DB.meetings = [];
+    (m.todos || []).forEach(function(t){
+      if(!mmDueOK(t.due)) return;
+      var rec = DB.days[t.due] || blankDay();
+      DB.days[t.due] = rec;
+      if(!Array.isArray(rec.tasks)) rec.tasks = [];
+      rec.tasks = rec.tasks.filter(function(x){ return !(x && x.src === "회의" && String(x.mid) === String(m.id) && String(x.tid) === String(t.id)); });
+      rec.tasks.push({t:t.t, tm:"", done:!!t.done, src:"회의", mid:m.id, tid:t.id});
+    });
+    var keep = {};
+    (m.todos || []).forEach(function(t){ keep[t.due + "|" + t.id] = 1; });
+    Object.keys(DB.days || {}).forEach(function(day){
+      var rec = DB.days[day];
+      if(!rec || !Array.isArray(rec.tasks)) return;
+      rec.tasks = rec.tasks.filter(function(x){ return !(x && x.src === "회의" && String(x.mid) === String(m.id) && !keep[day + "|" + x.tid]); });
+    });
+  }
+  function mmSaveMeeting(){
+    var d = ($("#mtDate") && $("#mtDate").value) || TODAY_ISO;
+    var title = String(($("#mtTitle") && $("#mtTitle").value) || "").trim();
+    var agenda = String(($("#mtAgenda") && $("#mtAgenda").value) || "").trim();
+    var discuss = String(($("#mtDiscuss") && $("#mtDiscuss").value) || "").trim();
+    var decision = String(($("#mtDecision") && $("#mtDecision").value) || "").trim();
+    if(!title && !agenda && !discuss && !decision && !mmTodos.length && !mskVisible()){
+      toast("회의 이름이나 내용을 적어 주세요."); return;
+    }
+    if(!Array.isArray(DB.meetings)) DB.meetings = [];
+    var m = mmEditId ? mmFindMeeting(mmEditId) : null;
+    if(!m){ m = {id:mmId("mt"), madeAt:Date.now()}; DB.meetings.push(m); }
+    m.date = d;
+    m.title = title || "회의록";
+    m.agenda = agenda; m.discuss = discuss; m.decision = decision;
+    m.roles = mmRoles.map(function(r){ return {who:r.who, task:r.task}; });
+    m.todos = mmTodos.map(function(t){
+      return {id:t.id || mmId("td"), t:t.t, due:mmDueOK(t.due) ? t.due : "", done:!!t.done};
+    });
+    m.plans = mmPlans.slice();
+    m.sketch = mskVisible() ? clone(MSK.strokes) : [];
+    mmSyncTodos(m);
+    save();
+    var sent = m.todos.filter(function(t){ return mmDueOK(t.due); });
+    var dues = [];
+    sent.forEach(function(t){ if(dues.indexOf(t.due) < 0) dues.push(t.due); });
+    dues.sort();
+    mmDraftReset();
+    renderMeetings(); renderTasks(); renderWeek();
+    toast("🗣️ 회의록을 저장했어요" + (sent.length ? " · 할 일 " + sent.length + "개를 " + dues.map(mmNoDate).join(" · ") + " 일지로 보냈어요" : "."));
+  }
+  function mmInitDraft(){
+    if($("#mtDate") && !$("#mtDate").value) $("#mtDate").value = TODAY_ISO;
+    if($("#mtTodoDue") && !$("#mtTodoDue").value) $("#mtTodoDue").value = TODAY_ISO;
+    mmRenderDraft();
+    mmGrowAll();
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+      document.fonts.ready.then(function(){ mmGrowAll(); });
+    }
+  }
+
+  /* ---------- 일지 ↔ 회의록 — 완료 체크·이름·삭제를 서로 맞춥니다 ---------- */
+  function mmTaskLink(t){ return !!(t && t.src === "회의" && t.mid != null && t.tid != null); }
+  function mmTaskSyncDone(t){
+    if(!mmTaskLink(t)) return;
+    var m = mmFindMeeting(t.mid); if(!m) return;
+    (m.todos || []).forEach(function(x){ if(String(x.id) === String(t.tid)) x.done = !!t.done; });
+  }
+  function mmTaskSyncText(t){
+    if(!mmTaskLink(t)) return;
+    var m = mmFindMeeting(t.mid); if(!m) return;
+    var v = String(t.t || "").trim();
+    if(!v) return;
+    (m.todos || []).forEach(function(x){ if(String(x.id) === String(t.tid)) x.t = v; });
+  }
+  function mmTaskUnlink(t){
+    if(!mmTaskLink(t)) return;
+    var m = mmFindMeeting(t.mid); if(!m) return;
+    m.todos = (m.todos || []).filter(function(x){ return String(x.id) !== String(t.tid); });
+  }
+  function mmPullDayTasks(rec){
+    ((rec && rec.tasks) || []).forEach(function(t){
+      if(!mmTaskLink(t)) return;
+      mmTaskSyncDone(t);
+      mmTaskSyncText(t);
+    });
+  }
+
+  /* ---------- ✏️ 회의록 손메모 — 배치도·도식 (S펜 · 형광펜 · 지우개) ---------- */
+  var MSK = {open:false, tool:"pen", color:"#4a4a4a", size:"thin", penOnly:true,
+             strokes:[], redo:[], cv:null, paper:null, ctx:null,
+             drawing:false, last:null, cur:null, hoverEraseAt:0};
+  var MSK_COLORS = ["#4a4a4a", "#C0392B", "#2F4D8A"];
+  var MSK_HI = "rgba(255,211,74,.34)";
+  function mskVisible(){ try{ return hasVisibleStrokes(MSK.strokes, 520, 240); }catch(e){ return false; } }
+  function mskWidthPx(e){
+    var base = MSK.size === "thick" ? 4.8 : (MSK.size === "mid" ? 2.8 : 1.6);
+    if(e && e.pointerType === "pen" && e.pressure) return Math.max(1.0, base * (0.7 + 0.7 * e.pressure));
+    return base;
+  }
+  function mskHiWidth(){ return MSK.size === "thick" ? 20 : (MSK.size === "mid" ? 15 : 11); }
+  function mskSyncTools(){
+    var c = $("#mtSkColors");
+    if(c) c.innerHTML = MSK_COLORS.map(function(col){
+      return '<button class="cdot' + (MSK.color === col ? " on" : "") + '" type="button" data-mcolor="' + col + '" style="background:' + col + '" aria-label="펜 색 ' + col + '"></button>';
+    }).join("");
+    $$("#mtSketchBox [data-mtool]").forEach(function(b){ b.classList.toggle("on", b.dataset.mtool === MSK.tool); });
+    $$("#mtSkSizes .psz").forEach(function(b){ b.classList.toggle("on", b.dataset.msz === MSK.size); });
+    if($("#mtSkPenOnly")){
+      $("#mtSkPenOnly").textContent = MSK.penOnly ? "🖊️ S펜" : "✋ 손터치";
+      $("#mtSkPenOnly").setAttribute("aria-pressed", MSK.penOnly ? "true" : "false");
+    }
+    if($("#mtSkEmpty")) $("#mtSkEmpty").hidden = mskVisible();
+    if($("#mtSketchBar")) $("#mtSketchBar").setAttribute("aria-expanded", MSK.open ? "true" : "false");
+    if($("#mtSkState")){
+      var ink = mskVisible();
+      $("#mtSkState").textContent = MSK.open ? (ink ? "펼침 · 그린 손메모 있음" : "펼침") : (ink ? "있음 · 펼치기" : "접힘");
+    }
+  }
+  function mskPaper(){
+    if(!MSK.paper) return;
+    var r = MSK.paper.getBoundingClientRect();
+    if(r.width < 2 || r.height < 2) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var g = MSK.paper.getContext("2d");
+    if(!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, r.width, r.height);
+    g.fillStyle = "#FFFDF8"; g.fillRect(0, 0, r.width, r.height);
+    g.strokeStyle = "rgba(186,164,116,.22)"; g.lineWidth = 1;
+    for(var x = 28; x < r.width; x += 28){ g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, r.height); g.stroke(); }
+    for(var y = 28; y < r.height; y += 28){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(r.width, y + .5); g.stroke(); }
+  }
+  function mskRedraw(){
+    if(!MSK.cv || !MSK.ctx) return;
+    var W = MSK.cv.clientWidth, H = MSK.cv.clientHeight;
+    if(!W || !H) return;
+    paintStrokes(MSK.ctx, MSK.strokes, W, H);
+  }
+  function mskFit(){
+    var stage = $("#mtSketchStage");
+    if(!stage || !MSK.cv) return;
+    var r = stage.getBoundingClientRect();
+    if(r.width < 2 || r.height < 2) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [MSK.cv, MSK.paper].forEach(function(c){
+      if(!c) return;
+      c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+      c.style.width = r.width + "px"; c.style.height = r.height + "px";
+    });
+    MSK.ctx = MSK.cv.getContext("2d");
+    if(MSK.ctx){ MSK.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MSK.ctx.lineCap = "round"; MSK.ctx.lineJoin = "round"; }
+    mskPaper();
+    mskRedraw();
+    mskSyncTools();
+  }
+  function mskToggle(force){
+    MSK.open = (force === undefined) ? !MSK.open : !!force;
+    if($("#mtSketchBody")) $("#mtSketchBody").hidden = !MSK.open;
+    mskSyncTools();
+    if(MSK.open){
+      requestAnimationFrame(mskFit);
+      setTimeout(mskFit, 70);
+      setTimeout(mskFit, 240);
+    }
+  }
+  function mskLoad(strokes){
+    MSK.strokes = Array.isArray(strokes) ? clone(strokes) : [];
+    MSK.redo = [];
+    var ink = mskVisible();
+    MSK.open = ink;                       /* 이미 그려 둔 손메모가 있으면 펼쳐서 보여 줘요 */
+    if($("#mtSketchBody")) $("#mtSketchBody").hidden = !MSK.open;
+    mskSyncTools();
+    if(MSK.open){ requestAnimationFrame(mskFit); setTimeout(mskFit, 80); }
+    else mskRedraw();
+  }
+  function mskPt(e){
+    var r = MSK.cv.getBoundingClientRect();
+    var p = e.touches ? e.touches[0] : e;
+    var x = p.clientX - r.left, y = p.clientY - r.top;
+    return {x:x, y:y, nx:(r.width ? x / r.width : 0), ny:(r.height ? y / r.height : 0)};
+  }
+  function mskDown(e){
+    if(!MSK.cv) return;
+    var penErase = isEraseInput(e);
+    if(!penErase && e.pointerType === "pen" && MSK.hoverEraseAt && (Date.now() - MSK.hoverEraseAt) <= 250) penErase = true;
+    if(MSK.penOnly && !penErase && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
+    MSK.drawing = true;
+    var p = mskPt(e);
+    MSK.last = p;
+    var W = MSK.cv.clientWidth;
+    var erase = MSK.tool === "eraser" || penErase;
+    var hi = !erase && MSK.tool === "hi";
+    var wPx = erase ? 18 : (hi ? mskHiWidth() : mskWidthPx(e));
+    MSK.cur = {pts:[[p.nx, p.ny, W ? wPx / W : .005]],
+               color: erase ? "#000000" : (hi ? MSK_HI : MSK.color),
+               w: W ? wPx / W : .005, erase:erase, hi:hi};
+    MSK.strokes.push(MSK.cur);
+    try{ MSK.cv.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  }
+  function mskMove(e){
+    if(!MSK.cv) return;
+    if(!MSK.drawing){
+      if(e && (isEraseInput(e) || (e.pointerType === "pen" && e.button === 2))) MSK.hoverEraseAt = Date.now();
+      return;
+    }
+    if(isEraseInput(e) && MSK.cur && !MSK.cur.erase){ MSK.cur.erase = true; MSK.cur.color = "#000000"; }
+    var p = mskPt(e), a = MSK.last, b = p;
+    if(!a) a = b;
+    var W = MSK.cv.clientWidth;
+    var erase = MSK.tool === "eraser" || (MSK.cur && MSK.cur.erase);
+    var hi = !erase && MSK.cur && MSK.cur.hi;
+    var wPx = erase ? 18 : (hi ? mskHiWidth() : mskWidthPx(e));
+    if(MSK.ctx){
+      MSK.ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
+      MSK.ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? MSK_HI : MSK.color);
+      MSK.ctx.lineWidth = Math.max(1, wPx);
+      MSK.ctx.beginPath(); MSK.ctx.moveTo(a.x, a.y); MSK.ctx.lineTo(b.x, b.y); MSK.ctx.stroke();
+      MSK.ctx.globalCompositeOperation = "source-over";
+    }
+    if(MSK.cur){
+      MSK.cur.pts.push([b.nx, b.ny, W ? wPx / W : .006]);
+      MSK.cur.w = W ? wPx / W : .006;
+    }
+    MSK.last = p;
+    e.preventDefault();
+  }
+  function mskUp(){
+    if(MSK.drawing && MSK.cur){
+      var st = MSK.cur;
+      MSK.cur = null;
+      if(!st.pts.length) MSK.strokes.pop();
+      else { MSK.redo = []; mmMarkDirty(); }
+    }
+    MSK.drawing = false; MSK.last = null;
+    mskSyncTools();
+  }
+  function mskUndo(){
+    if(!MSK.strokes.length){ toast("되돌릴 손메모가 없어요."); return; }
+    MSK.redo.push(MSK.strokes.pop());
+    mskRedraw(); mskSyncTools(); mmMarkDirty();
+  }
+  function mskRedo(){
+    if(!MSK.redo.length){ toast("다시 그릴 손메모가 없어요."); return; }
+    MSK.strokes.push(MSK.redo.pop());
+    mskRedraw(); mskSyncTools(); mmMarkDirty();
+  }
+  function mskInit(){
+    MSK.cv = $("#mtSketchCv"); MSK.paper = $("#mtSketchPaper");
+    if(!MSK.cv) return;
+    mskSyncTools();
+    MSK.cv.addEventListener("pointerdown", mskDown);
+    MSK.cv.addEventListener("pointermove", mskMove);
+    MSK.cv.addEventListener("pointerup", mskUp);
+    MSK.cv.addEventListener("pointercancel", function(e){
+      try{ if(e && e.pointerId != null && MSK.cv.hasPointerCapture && MSK.cv.hasPointerCapture(e.pointerId)) MSK.cv.releasePointerCapture(e.pointerId); }catch(err){}
+      mskUp();
+    });
+    MSK.cv.addEventListener("pointerleave", function(){ if(MSK.drawing) mskUp(); });
+    MSK.cv.addEventListener("contextmenu", function(e){ e.preventDefault(); }, {passive:false});
+    window.addEventListener("resize", function(){ if(MSK.open) setTimeout(mskFit, 80); });
+    if($("#mtSketchBar")) $("#mtSketchBar").addEventListener("click", function(){ mskToggle(); });
+    if($("#mtSketchBox")) $("#mtSketchBox").addEventListener("click", function(e){
+      var tl = e.target.closest("[data-mtool]");
+      if(tl){ MSK.tool = tl.dataset.mtool; mskSyncTools(); return; }
+      var col = e.target.closest("[data-mcolor]");
+      if(col){ MSK.color = col.dataset.mcolor; MSK.tool = "pen"; mskSyncTools(); return; }
+      var sz = e.target.closest("[data-msz]");
+      if(sz){ MSK.size = sz.dataset.msz; mskSyncTools(); return; }
+      if(e.target.closest("[data-mundo]")){ mskUndo(); return; }
+      if(e.target.closest("[data-mredo]")){ mskRedo(); return; }
+      if(e.target.closest("#mtSkPenOnly")){
+        MSK.penOnly = !MSK.penOnly; mskSyncTools();
+        toast(MSK.penOnly ? "S펜으로만 그릴 수 있어요. 손바닥이 닿아도 괜찮아요." : "손가락으로도 그릴 수 있어요.");
+        return;
+      }
+      if(e.target.closest("[data-mclear]")){
+        if(!MSK.strokes.length){ toast("지울 손메모가 없어요."); return; }
+        askConfirm("손메모 지우기", "이 회의록에 그린 배치도·도식을 모두 지웁니다.", function(){
+          MSK.strokes = []; MSK.redo = [];
+          mskRedraw(); mskSyncTools(); mmMarkDirty();
+          toast("손메모를 지웠어요. 저장하면 빈 손메모로 남아요.");
+        }, "지우기");
+        return;
+      }
+    });
   }
 
   /* ---------- 💰 예산 ---------- */
@@ -14422,6 +15126,22 @@ var CounselXlsx = (function(){
     var ids = {};
     DB.meetings.forEach(function(m){ if(m && m.id != null) ids[String(m.id)] = true; });
     rem.forEach(function(m){ if(m && m.id != null && !ids[String(m.id)]) DB.meetings.push(m); });
+    /* v3.7.0 — 같은 회의록이 양쪽에 있어도 비어 있는 칸은 백업 값으로 채워, 4칸·손메모가 유실되지 않게 */
+    rem.forEach(function(m){
+      if(!m || m.id == null) return;
+      var local = null;
+      DB.meetings.forEach(function(x){ if(x && String(x.id) === String(m.id)) local = x; });
+      if(!local || local === m) return;
+      ['agenda', 'discuss', 'decision', 'body'].forEach(function(k){
+        if(!String(local[k] || '').trim() && String(m[k] || '').trim()) local[k] = m[k];
+      });
+      if(!hasVisibleStrokes(local.sketch, 520, 240) && hasVisibleStrokes(m.sketch, 520, 240)) local.sketch = m.sketch;
+      ['roles', 'todos', 'plans'].forEach(function(k){
+        if(!(Array.isArray(local[k]) && local[k].length) && Array.isArray(m[k]) && m[k].length) local[k] = m[k];
+      });
+      if(!local.title && m.title) local.title = m.title;
+      if(!local.date && m.date) local.date = m.date;
+    });
   }
   function mergeCloudBudget(rem){
     if(!rem || typeof rem !== "object" || Array.isArray(rem)) return;
@@ -17168,9 +17888,12 @@ var CounselXlsx = (function(){
     var wk = "<div class=\"ph\">🗣️ 회의 · 업무 메모 <small>" + mtAllList.length + "건</small></div>";
     wk += mtAllList.length ? mtAllList.map(function(x){
       var isWork = x.kind === "work";
+      var sk = (!isWork && mmInk(x.item)) ? strokesThumb(x.item.sketch, 900, 410) : "";
       return "<article class=\"card\"" + dS(mtDateLabel(x.date) + " " + (isWork ? "업무 메모" : "회의 " + (x.title || "")) + " " + (x.text || "")) + ">" +
         "<h3>" + E(mtDateLabel(x.date)) + " · " + (isWork ? "💼 업무 메모" : "🗣️ 회의" + (x.title ? " · " + E(x.title) : "")) + "</h3>" +
-        "<p class=\"body\">" + (String(x.text || "").trim() ? E(x.text) : "<span class=\"none\">손글씨만 있음</span>") + "</p></article>";
+        "<p class=\"body\">" + (String(x.text || "").trim() ? E(x.text) : "<span class=\"none\">손글씨만 있음</span>") + "</p>" +
+        (sk ? "<img alt=\"손메모\" style=\"display:block;max-width:520px;width:100%;height:auto;margin-top:6px;border:1px solid #E6D9B8;border-radius:8px;background:#fff\" src=\"" + sk + "\">" : "") +
+        "</article>";
     }).join("") : "<p class=\"none\">기록 없음</p>";
 
     var allocAll = 0, spentAll = 0;
@@ -17845,12 +18568,22 @@ var CounselXlsx = (function(){
     $("#taskList").addEventListener("click", function(e){
       var del = e.target.closest("[data-delt]");
       if(del){
-        ensureDay(todayViewISO()).tasks.splice(Number(del.dataset.delt), 1);
+        var tlist = ensureDay(todayViewISO()).tasks;
+        var gone = tlist[Number(del.dataset.delt)];
+        if(gone) mmTaskUnlink(gone);
+        tlist.splice(Number(del.dataset.delt), 1);
         save(); renderTasks(); renderWeek(); toast("할 일을 지웠어요.");
         return;
       }
       var cb = e.target.closest(".cb");
-      if(cb){ ensureDay(todayViewISO()).tasks[Number(cb.closest(".todo").dataset.i)].done ^= true; save(); renderTasks(); return; }
+      if(cb){
+        var ct = ensureDay(todayViewISO()).tasks[Number(cb.closest(".todo").dataset.i)];
+        if(!ct) return;
+        ct.done ^= true;
+        mmTaskSyncDone(ct);
+        save(); renderTasks();
+        return;
+      }
       var tx = e.target.closest(".tx");
       if(!tx || tx.querySelector("input")) return;
       var row = tx.closest(".todo"), i = Number(row.dataset.i);
@@ -17864,7 +18597,7 @@ var CounselXlsx = (function(){
       function commit(ok){
         if(done) return; done = true;
         var v = inp.value.trim();
-        if(ok && v){ item.t = v; save(); renderWeek(); }
+        if(ok && v){ item.t = v; mmTaskSyncText(item); save(); renderWeek(); }
         renderTasks();
       }
       inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ev.preventDefault();commit(true);} if(ev.key==="Escape"){ev.preventDefault();commit(false);} });
@@ -18130,9 +18863,23 @@ var CounselXlsx = (function(){
       var n = e.target.closest("[data-dmn]");
       if(n){ collectDayModal(); dm.rec.notices.splice(Number(n.dataset.dmn), 1); renderDayModal(); return; }
       var t = e.target.closest("[data-dmtx]");
-      if(t){ collectDayModal(); dm.rec.tasks.splice(Number(t.dataset.dmtx), 1); renderDayModal(); return; }
+      if(t){
+        collectDayModal();
+        var ti = Number(t.dataset.dmtx);
+        if(dm.rec.tasks[ti]) mmTaskUnlink(dm.rec.tasks[ti]);
+        dm.rec.tasks.splice(ti, 1);
+        save(); renderDayModal();
+        return;
+      }
       var tk = e.target.closest("[data-dmt]");
-      if(tk){ var i = Number(tk.dataset.dmt); dm.rec.tasks[i].done = !dm.rec.tasks[i].done; renderDayModal(); return; }
+      if(tk){
+        var i = Number(tk.dataset.dmt);
+        if(!dm.rec.tasks[i]) return;
+        dm.rec.tasks[i].done = !dm.rec.tasks[i].done;
+        mmTaskSyncDone(dm.rec.tasks[i]);
+        save(); renderDayModal();
+        return;
+      }
       var a = e.target.closest("[data-dma]");
       if(a){ dm.rec.attendance.splice(Number(a.dataset.dma), 1); renderDayModal(); return; }
       var mx = e.target.closest("[data-dmx]");
@@ -19001,60 +19748,108 @@ var CounselXlsx = (function(){
     if($("#wtTabs")) $("#wtTabs").addEventListener("click", function(e){
       var b = e.target.closest("[data-wt]"); if(b) setWtTab(b.dataset.wt);
     });
-    /* 🗣️ 회의 */
-    if($("#mtAddBtn")) $("#mtAddBtn").addEventListener("click", function(){
-      var f = $("#mtForm"); if(!f) return;
-      f.hidden = !f.hidden;
-      if(!f.hidden){
-        if($("#mtDate") && !$("#mtDate").value) $("#mtDate").value = TODAY_ISO;
-        setTimeout(function(){ if($("#mtTitle")) $("#mtTitle").focus(); }, 40);
+    /* 🗣️ 회의록 — 4칸 쓰기 · 할 일 Enter 추가 · ✏️ 손메모 · 목록 */
+    if($("#mtSearch")) $("#mtSearch").addEventListener("input", function(){ mtQ = this.value; renderMeetings(); });
+    if($("#mtSaveBtn")) $("#mtSaveBtn").addEventListener("click", mmSaveMeeting);
+    if($("#mtReset")) $("#mtReset").addEventListener("click", function(){
+      if(mmDraftDirty()){
+        askConfirm("회의록 비우기", "쓰던 안건·논의·결정과 손메모를 모두 비웁니다.", function(){
+          mmDraftReset();
+          toast("회의록 칸을 비웠어요.");
+        }, "비우기");
+      } else {
+        mmDraftReset();
+        toast("회의록 칸을 비웠어요.");
       }
     });
-    if($("#mtCancel")) $("#mtCancel").addEventListener("click", function(){
-      if($("#mtForm")) $("#mtForm").hidden = true;
-      if($("#mtTitle")) $("#mtTitle").value = "";
-      if($("#mtBody")) $("#mtBody").value = "";
-    });
-    if($("#mtForm")) $("#mtForm").addEventListener("submit", function(e){
+    if($("#mtTodoIn")) $("#mtTodoIn").addEventListener("keydown", function(e){
+      if(e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
-      var d = ($("#mtDate") && $("#mtDate").value) || TODAY_ISO;
-      var title = String(($("#mtTitle") && $("#mtTitle").value) || "").trim();
-      var body = String(($("#mtBody") && $("#mtBody").value) || "").trim();
-      if(!title && !body){ toast("회의 이름이나 내용을 적어 주세요."); return; }
-      if(!Array.isArray(DB.meetings)) DB.meetings = [];
-      DB.meetings.push({id:"mt" + Date.now() + Math.random().toString(36).slice(2,5), date:d, title:title, body:body, madeAt:Date.now()});
-      save();
-      if($("#mtTitle")) $("#mtTitle").value = "";
-      if($("#mtBody")) $("#mtBody").value = "";
-      if($("#mtForm")) $("#mtForm").hidden = true;
-      renderMeetings();
-      toast("🗣️ 회의 기록을 더했어요.");
+      mmAddTodo();
     });
-    if($("#mtSearch")) $("#mtSearch").addEventListener("input", function(){ mtQ = this.value; renderMeetings(); });
+    if($("#mtTodoAdd")) $("#mtTodoAdd").addEventListener("click", function(){ mmAddTodo(); });
+    if($("#mtRoleIn")) $("#mtRoleIn").addEventListener("keydown", function(e){
+      if(e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      mmAddRole();
+    });
+    if($("#mtRoleAdd")) $("#mtRoleAdd").addEventListener("click", function(){ mmAddRole(); });
+    if($("#mtPlanIn")) $("#mtPlanIn").addEventListener("keydown", function(e){
+      if(e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      mmAddPlan();
+    });
+    if($("#mtPlanAdd")) $("#mtPlanAdd").addEventListener("click", function(){ mmAddPlan(); });
+    if($("#mtEditor")){
+      $("#mtEditor").addEventListener("click", function(e){
+        var x = e.target.closest("[data-mmx]");
+        if(!x) return;
+        var p = String(x.dataset.mmx).split(":"), i = Number(p[1]);
+        if(p[0] === "role"){ mmRoles.splice(i, 1); }
+        else if(p[0] === "tdel"){ mmTodos.splice(i, 1); }
+        else if(p[0] === "pdel"){ mmPlans.splice(i, 1); }
+        else if(p[0] === "tdone" && mmTodos[i]){ mmTodos[i].done = !mmTodos[i].done; }
+        else return;
+        mmRenderDraft();
+        mmMarkDirty();
+      });
+      $$("#mtEditor .mm-ta").forEach(function(ta){
+        ta.addEventListener("input", function(){ mmGrow(this); mmMarkDirty(); });
+      });
+      if($("#mtTitle")) $("#mtTitle").addEventListener("input", mmMarkDirty);
+      if($("#mtDate")) $("#mtDate").addEventListener("change", mmMarkDirty);
+    }
+    if($("#mtList")) $("#mtList").addEventListener("toggle", function(e){
+      var d = e.target;
+      if(!d || !d.classList || !d.classList.contains("mm-sk-prev") || !d.open) return;
+      var img = d.querySelector("img.full");
+      if(!img || img.getAttribute("src")) return;
+      var it = mtFindItem(d.getAttribute("data-mtskprev"));
+      if(!it || !it.item) return;
+      var url = strokesThumb(it.item.sketch, 1040, 470);
+      if(url) img.src = url;
+    }, true);
     if($("#mtList")) $("#mtList").addEventListener("click", function(e){
+      var tg = e.target.closest("[data-mmtoggle]");
+      if(tg){
+        var ids = String(tg.dataset.mmtoggle).split("|");
+        var mm = mmFindMeeting(ids[0]), tt = null;
+        if(mm){ (mm.todos || []).forEach(function(t){ if(String(t.id) === String(ids[1])) tt = t; }); }
+        if(!mm || !tt) return;
+        tt.done = !tt.done;
+        var rec = DB.days[tt.due];
+        if(rec && Array.isArray(rec.tasks)){
+          rec.tasks.forEach(function(tk){ if(tk && tk.src === "회의" && String(tk.mid) === String(mm.id) && String(tk.tid) === String(tt.id)) tk.done = tt.done; });
+        }
+        save(); renderMeetings(); renderTasks(); renderWeek();
+        return;
+      }
       var ed = e.target.closest("[data-mtedit]");
-      if(ed){ mtEditKey = ed.dataset.mtedit; renderMeetings(); return; }
-      if(e.target.closest("[data-mtcancel]")){ mtEditKey = null; renderMeetings(); return; }
-      var sv = e.target.closest("[data-mtsave]");
-      if(sv){
-        var key = sv.dataset.mtsave;
-        var ta = document.querySelector('[data-mttext="' + key.replace(/"/g, '\\"') + '"]');
-        var ti = document.querySelector('[data-mttitle="' + key.replace(/"/g, '\\"') + '"]');
-        var di = document.querySelector('[data-mtdate="' + key.replace(/"/g, '\\"') + '"]');
-        mtSave(key, ti ? ti.value : "", ta ? ta.value : "", di ? di.value : "");
+      if(ed){
+        var it = mtFindItem(ed.dataset.mtedit);
+        if(it && it.kind === "meet") mmLoadMeeting(it.item);
         return;
       }
       var del = e.target.closest("[data-mtdel]");
       if(del){
-        var dkey = del.dataset.mtdel;
-        var it = mtFindItem(dkey);
-        if(!it || it.kind !== "meet") return;
-        askConfirm("회의 기록 삭제", mtDateLabel(it.date) + " 회의 기록을 지웁니다.", function(){
-          DB.meetings = (DB.meetings || []).filter(function(m){ return String(m.id) !== String(it.item.id); });
-          save(); renderMeetings(); toast("회의 기록을 지웠어요.");
+        var dit = mtFindItem(del.dataset.mtdel);
+        if(!dit || dit.kind !== "meet") return;
+        var nT = (dit.item.todos || []).length;
+        askConfirm("회의 기록 삭제", mtDateLabel(dit.date) + " 회의 기록을 지웁니다." +
+          (nT ? " 일지에 보낸 할 일 " + nT + "개도 함께 빠져요." : ""), function(){
+          (dit.item.todos || []).forEach(function(t){
+            var rec = DB.days[t.due];
+            if(rec && Array.isArray(rec.tasks)) rec.tasks = rec.tasks.filter(function(tk){ return !(tk && tk.src === "회의" && String(tk.mid) === String(dit.item.id) && String(tk.tid) === String(t.id)); });
+          });
+          DB.meetings = (DB.meetings || []).filter(function(m){ return String(m.id) !== String(dit.item.id); });
+          if(mmEditId && String(mmEditId) === String(dit.item.id)) mmDraftReset();
+          save(); renderMeetings(); renderTasks(); renderWeek();
+          toast("회의 기록을 지웠어요.");
         });
       }
     });
+    mmInitDraft();
+    mskInit();
     /* 💰 예산 */
     if($("#budCatAdd")) $("#budCatAdd").addEventListener("click", function(){ budEditCat = "new"; renderBudget(); });
     if($("#budCats")) $("#budCats").addEventListener("click", function(e){
@@ -20472,6 +21267,7 @@ var CounselXlsx = (function(){
     }catch(e){}
     THEME_RULE = night ? NIGHT_DEF.rule : def.rule;
     try{ if(typeof fitCanvases === "function") fitCanvases(); }catch(e){}
+    try{ if(typeof mskFit === "function") mskFit(); }catch(e){}
     try{ document.querySelector('meta[name="theme-color"]') && document.querySelector('meta[name="theme-color"]').setAttribute("content", night ? "#17191E" : (def.bg || "#FFFCF3")); }catch(e){}
     renderThemeGrid();
     renderNightToggle();
@@ -24012,7 +24808,7 @@ var CounselXlsx = (function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -24150,7 +24946,7 @@ var CounselXlsx = (function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
