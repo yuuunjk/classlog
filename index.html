@@ -5446,7 +5446,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .mm-sk-bar{display:flex;align-items:center;gap:7px;width:100%;border:0;background:transparent;font-family:inherit;text-align:left;padding:9px 11px;cursor:pointer;border-radius:13px}
 .mm-sk-bar:hover{background:#FFF9E8}
 .mm-sk-bar b{font-size:12.5px;font-weight:800;color:#4A3818}
-.mm-sk-bar .hint{font-size:11px;font-weight:600;color:#A08F6C;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mm-sk-bar .st{margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8A6A15;background:#FFF3CE;border:1px solid #F0DFA8;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .mm-sk-bar .car{flex:0 0 auto;font-size:10px;color:#A08F6C;transition:transform .15s}
 .mm-sk-bar[aria-expanded="true"] .car{transform:rotate(180deg)}
@@ -5481,7 +5480,6 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .mm-addrow input[type=date]{flex:1 1 120px}
   .mm-todo{flex-wrap:wrap}
   .mm-todo .tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-  .mm-sk-bar .hint{display:none}
   .mm-sk-stage{height:250px}
   .mm-addbtn{height:32px}
 }
@@ -6340,7 +6338,7 @@ setTimeout(function(){
         </div>
         <div class="mm-sk" id="mtSketchBox">
           <button class="mm-sk-bar" id="mtSketchBar" type="button" aria-expanded="false" aria-controls="mtSketchBody">
-            <span aria-hidden="true">✏️</span><b>손메모</b><span class="hint">배치도 · 도식 — 필요할 때 펼쳐 그려요</span>
+            <span aria-hidden="true">✏️</span><b>손메모</b>
             <span class="st" id="mtSkState">접힘</span><span class="car" aria-hidden="true">▾</span>
           </button>
           <div class="mm-sk-body" id="mtSketchBody" hidden>
