@@ -4205,9 +4205,9 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   .seat-plan{top:86px}
   .seat-grid-wrap > .seat-rows > .seat-row{flex-wrap:wrap;justify-content:center;gap:14px}
   .seat-desk{width:80px;height:34px}
-  .seat-desk .nm{font-size:12.5px}
-  .seat-desk.has-sno .nm{padding:0 2px 0 18px}
-  .seat-desk .sno{min-width:16px;height:16px;font-size:10.5px;line-height:14px}
+  .seat-desk .nm{font-size:16px}
+  .seat-desk.has-sno .nm{padding:0 3px}
+  .seat-desk .sno{min-width:14px;height:14px;font-size:9.5px;line-height:12px;top:-6px}
   .seat-group{padding:15px 6px 7px}
   .seat-row{gap:5px}
 }
@@ -4474,11 +4474,13 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   background:repeating-linear-gradient(90deg, rgba(186,137,80,.07) 0 1px, transparent 1px 13px),linear-gradient(180deg,#FCE7C6 0%,#F6D3A1 58%,#EDC089 100%);
   border:1px solid #E0B279;box-shadow:0 2px 0 #D6A268, 0 4px 7px rgba(140,95,40,.13), inset 0 1px 0 #FFF8EA;
   cursor:grab;user-select:none;touch-action:none}
-.seat-desk .nm{font-size:13.5px;font-weight:800;color:#3F2A11;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-/* v3.5.0 — 이름·번호를 더 크고 선명하게. 번호가 있는 책상은 이름 자리를 번호 옆으로 비켜 둡니다 */
-.seat-desk.has-sno .nm{padding:0 2px 0 20px}
-.seat-desk .sno{position:absolute;left:3px;top:2px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.92);
-  border:1px solid #BFD4EE;color:#245A8E;font-size:11px;font-weight:800;line-height:15px;text-align:center;font-variant-numeric:tabular-nums}
+.seat-desk .nm{font-size:17px;font-weight:800;line-height:1.12;color:#3F2A11;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+/* v3.6.0 r5 — 자리배치 이름을 한눈에 크게(13.5 → 17px).
+   번호는 책상 왼쪽 위 모서리에 살짝 걸쳐 두어 이름이 책상 폭을 거의 다 쓰게 했습니다.
+   (번호가 이름 자리를 밀어내면 3~4글자 이름이 …로 잘려서요) */
+.seat-desk.has-sno .nm{padding:0 3px}
+.seat-desk .sno{position:absolute;left:-1px;top:-8px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:rgba(255,255,255,.96);
+  border:1px solid #BFD4EE;color:#245A8E;font-size:10.5px;font-weight:800;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;z-index:2}
 .seat-desk .pin{position:absolute;right:3px;top:-1px;font-size:9.5px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
 .seat-desk.sel{border:2px solid #5E93D2;box-shadow:0 0 0 4px rgba(127,169,218,.18),0 3px 8px rgba(60,100,160,.22)}
 .seat-desk.dragging{transform:rotate(-2deg);box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18);z-index:5;cursor:grabbing}
@@ -4543,9 +4545,9 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-tray .tray-grid.is-long{-webkit-mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.1) 100%);
   mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.1) 100%)}
 .seat-tray .tray-none{grid-column:1/-1;padding:14px 4px;text-align:center;font-size:11.5px;font-weight:700;color:#8A7650;line-height:1.5}
-.namecard{display:flex;align-items:center;justify-content:center;height:38px;padding:0 6px;
+.namecard{display:flex;align-items:center;justify-content:center;height:38px;padding:0 5px;
   background:#fff;border:1px solid #EFE1BE;border-radius:10px;font-family:inherit;
-  font-size:13.5px;font-weight:800;color:#4A4338;letter-spacing:-.02em;white-space:nowrap;
+  font-size:15px;font-weight:800;color:#4A4338;letter-spacing:-.03em;white-space:nowrap;
   box-shadow:0 1px 2px rgba(160,120,40,.06);cursor:pointer;user-select:none;touch-action:none}
 .namecard:hover{background:#FFF9E8;border-color:#E2C377}
 .namecard.picked{background:#FFF6D9;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.16)}
@@ -4553,7 +4555,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .eb-btn.nameclear{background:#FFFCFA;border-color:#F0D8D1;color:#A2605A}
 .eb-btn.nameclear:hover{background:#FFF6F3;border-color:#E9C4BA}
 .seat-desk.blank{background:#FFF9EA;border-style:dashed;border-width:1.5px;border-color:#CDB381;box-shadow:none;cursor:pointer}
-.seat-desk.blank .nm{font-size:11px;font-weight:700;color:#98866A;letter-spacing:-.01em}
+.seat-desk.blank .nm{font-size:12.5px;font-weight:700;color:#98866A;letter-spacing:-.01em}
 .seat-desk.blank .sno{background:#fff;border-color:#D3E0F0;color:#6B6049}
 .seat-desk.blank.drop{background:#FFF3D2;border-color:#DFB852;box-shadow:0 0 0 3px rgba(223,184,82,.20)}
 /* v3.1.0 r10 — 태블릿 세로(800×1280 · 768×1024 · 1024×1366)에서는 이름 카드를 교실 판 ‘아래’로,
@@ -4897,11 +4899,11 @@ body.app-locked{overflow:hidden}
 .seat-free .seat-desk.rot-270 .chair{left:-8px;top:50%;transform:translateY(-50%) rotate(270deg);opacity:.92}
 .seat-free .seat-desk.flip.rot-0 .chair{bottom:auto;top:-6px}
 .seat-free .seat-desk.flip.rot-180 .chair{top:auto;bottom:-6px}
-.seat-free .seat-desk.standing .nm{font-size:10.5px;line-height:1.18;letter-spacing:-.04em;padding:0 2px;
-  max-width:34px;max-height:24px;white-space:normal;word-break:break-all;display:-webkit-box;
+.seat-free .seat-desk.standing .nm{font-size:11.5px;line-height:1.15;letter-spacing:-.045em;padding:0 1px;
+  max-width:35px;max-height:27px;white-space:normal;word-break:break-all;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.seat-free .seat-desk.standing.has-sno .nm{padding:0 2px}
-.seat-free .seat-desk.standing .sno{left:50%;top:3px;transform:translateX(-50%);min-width:15px;height:16px;font-size:10px;line-height:14px}
+.seat-free .seat-desk.standing.has-sno .nm{padding:0 1px}
+.seat-free .seat-desk.standing .sno{left:50%;top:-6px;transform:translateX(-50%);min-width:15px;height:15px;font-size:10px;line-height:13px}
 .seat-free .seat-desk.standing .pin{right:50%;top:auto;bottom:1px;transform:translateX(50%);font-size:8px}
 .seat-free .seat-desk.sel{border:2px solid #2C5C8F;background:linear-gradient(180deg,#FDF3D6 0%,#F8DFA8 58%,#F1CE93 100%);
   box-shadow:0 0 0 3px rgba(127,169,218,.32),0 3px 8px rgba(60,100,160,.22);z-index:6}
