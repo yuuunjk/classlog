@@ -1,7 +1,8 @@
 /* 우리 반 학급일지 service worker */
-var CACHE = "classlog-v3.8.0-r3";
+var CACHE = "classlog-v3.8.0-r4";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
+  "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function(e){

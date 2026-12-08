@@ -1960,13 +1960,14 @@ td,td.tl{font-size:15.5px}
 .cn-search:focus-within{border-color:#EBD070;background:#fff;box-shadow:0 0 0 2px #FDF0C4}
 #view-counsel .cn-toolbar .filter-chips{margin:0;flex:1 1 auto}
 .cn-new{flex:0 0 auto;padding:7px 12px;font-size:13.5px}
-/* v3.8.0 — 상담 내보내기: 작은 '요지 포함' 체크 + 엑셀/PDF 버튼 한 묶음 */
+/* v3.8.0 — 상담 내보내기: 엑셀/PDF 버튼 한 묶음 */
 .cn-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
-.cn-note-opt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#FFFDF6;border-radius:999px;
-  padding:5px 10px 5px 8px;font-size:12.5px;font-weight:700;color:var(--ink-3);cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
-.cn-note-opt input{width:14px;height:14px;margin:0;accent-color:#C8A84B;flex:0 0 auto}
-.cn-note-opt.on{background:#FFF6D8;border-color:#E7D6A6;color:#7A5E14}
-.cn-note-opt:hover{background:#FFF9E8}
+/* v3.8.0 r4 — 내보내기 창의 ‘상담 내용 요약 포함’ 한 줄 */
+.cn-exp-row{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#FFFDF6;border-radius:12px;
+  padding:11px 13px;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.cn-exp-row input{width:17px;height:17px;margin:0;accent-color:#C8A84B;flex:0 0 auto}
+.cn-exp-row .sub{margin-left:auto;font-size:12px;font-weight:400;color:var(--ink-4)}
+.cn-exp-row.on{background:#FFF6D8;border-color:#E7D6A6;color:#7A5E14}
 
 /* 📌 후속 확인 필요 상단 고정 박스 */
 .cn-followup{
@@ -2107,7 +2108,6 @@ td,td.tl{font-size:15.5px}
   .cn-acts{width:100%;display:flex;flex-wrap:wrap;gap:6px}
   .cn-acts .cn-new{flex:1 1 0;min-width:0;width:auto;justify-content:center;padding:7px 6px;font-size:12px;white-space:nowrap}
   .cn-acts .cn-new:last-child{flex:1 1 100%;font-size:12.5px}
-  .cn-acts .cn-note-opt{flex:0 0 auto;font-size:11.5px;padding:5px 9px 5px 7px}
   .fu-row{flex-wrap:wrap}
   .fu-open{flex:1 1 100%}
   .fu-sum{white-space:normal;word-break:keep-all}
@@ -6055,12 +6055,8 @@ setTimeout(function(){
         <button class="fchip" data-ct="follow" type="button">📌 후속필요 0</button>
       </div>
       <div class="cn-acts">
-        <label class="cn-note-opt on" id="counselNoteOpt" title="요지 포함 — 엑셀·PDF에 상담 내용 1~2줄을 넣어요">
-          <input type="checkbox" id="counselNoteOn" checked>
-          <span id="counselNoteLbl">요지 포함</span>
-        </label>
         <button class="btn-mini cn-new cn-exp" id="counselCsv" type="button" title="증빙용 엑셀 2장 — 1. 상담 실적 요약(A4 1쪽) · 2. 상담 상세 내역">📥 엑셀 통계</button>
-        <button class="btn-mini cn-new cn-exp" id="counselPdf" type="button" title="A4 인쇄·PDF 저장용 상담 실적 보고서">🖨️ PDF 보고서</button>
+        <button class="btn-mini cn-new cn-exp" id="counselPdf" type="button" title="상담 실적 보고서를 .pdf 파일로 만들어 바로 저장해요 (A4 1쪽 요약 + 2쪽부터 상세)">🖨️ PDF 보고서</button>
         <button class="btn-mini cn-new" id="counselNew" type="button">＋ 새 상담</button>
       </div>
     </div>
@@ -7109,6 +7105,28 @@ setTimeout(function(){
   </div>
 </div>
 
+<!-- ================= 📥 상담 내보내기 — 요약 포함 여부를 고르고 바로 저장 ================= -->
+<div class="modal" id="cnExpModal" aria-hidden="true">
+  <div class="mcard" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="cnExpTitle">
+    <div class="mhead">
+      <div class="micon" id="cnExpIcon">📥</div>
+      <div><h2 id="cnExpTitle">엑셀 통계로 저장</h2><p id="cnExpSub">증빙용 2장 — 요약 1쪽 + 상세 내역</p></div>
+      <button class="mx" id="cnExpClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody">
+      <label class="cn-exp-row on" id="cnExpRow">
+        <input type="checkbox" id="cnExpNoteOn" checked>
+        <span>상담 내용 요약 포함</span>
+        <span class="sub" id="cnExpHint">요약을 넣어요</span>
+      </label>
+    </div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="cnExpCancel" type="button">취소</button>
+      <button class="btn-primary" id="cnExpOk" type="button">엑셀 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= ☁️ 드라이브 백업 골라서 복원 ================= -->
 <div class="modal" id="bkPickModal" aria-hidden="true">
   <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="bkPickTitle">
@@ -7715,7 +7733,7 @@ setTimeout(function(){
        1. 상담 실적 요약  → A4 세로 1쪽 고정(fitToHeight=1)
        2. 상담 상세 내역  → A4 세로, 너비 1쪽 맞춤 · 높이는 자동(쪽 넘김)
    - 개인정보 : 이름은 성(姓)만 남긴 3글자(김○○) · 번호 없음 ·
-               상담 내용은 실명 없는 '요지' 한 줄만 (withNote:false 면 요지 칸 없이 5열)
+               상담 내용은 실명 없는 '요약' 한 줄만 (withNote:false 면 요약 칸 없이 5열)
    사용:
      var bytes = CounselXlsxV2.build({ ... });
      var b64   = CounselXlsxV2.toBase64(bytes);
@@ -8055,7 +8073,7 @@ setTimeout(function(){
     var S = stats(data);
     var st = new Styles();
     var put = makePut(st);
-    /* v3.8.0 — 요지 칸은 data.withNote === false 면 통째로 빠집니다(날짜·학생·대상·종류·주제 5열) */
+    /* v3.8.0 — 요약 칸은 data.withNote === false 면 통째로 빠집니다(날짜·학생·대상·종류·주제 5열) */
     var WITH_NOTE = data.withNote !== false;
 
     var GRID  = { s: 'thin', c: C.line };
@@ -8218,9 +8236,9 @@ setTimeout(function(){
 
     var DSPAN = WITH_NOTE ? [4, 4, 3, 3, 5, 11] : [6, 7, 5, 6, 6];
     var DLBL  = WITH_NOTE
-      ? ['날짜', '학생(익명)', '대상', '종류', '주제', '상담 내용 요지']
+      ? ['날짜', '학생(익명)', '대상', '종류', '주제', '상담 내용 요약']
       : ['날짜', '학생(익명)', '대상', '종류', '주제'];
-    var NOTE_W = 11 * COLW * 5.25 - 6;         // 요지 칸 안쪽 폭(pt)
+    var NOTE_W = 11 * COLW * 5.25 - 6;         // 요약 칸 안쪽 폭(pt)
 
     function detailHead(rr) {
       var c = 1;
@@ -8605,7 +8623,7 @@ var CounselReportHtml = (function(){
     var out = ['<table class="detail"><thead><tr>' +
       '<th class="c-no">번호</th><th class="c-date">상담일</th><th class="c-name">학생</th>' +
       '<th class="c-target">대상</th><th class="c-method">방법</th><th class="c-topic">주제</th>' +
-      (withNote ? '<th class="c-body">상담 내용 요지</th>' : '') + '</tr></thead><tbody>'];
+      (withNote ? '<th class="c-body">상담 내용 요약</th>' : '') + '</tr></thead><tbody>'];
     S.rows.forEach(function(r){
       var tgt = (r.target === "parent") ? "parent" : "student";
       out.push('<tr><td class="c-no">' + r.seq + '</td>' +
@@ -8909,11 +8927,11 @@ var CounselReportHtml = (function(){
   function sameDate(a,b){ return a===b; }
 
   var toastEl = $("#toast"), toastTimer = null;
-  function toast(msg){
+  function toast(msg, ms){
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 2600);
   }
 
   /* ============================================================
@@ -13198,10 +13216,10 @@ var CounselReportHtml = (function(){
   /* 상담 실적 내보내기 — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v3.8.0)
      · 지금 보고 있는 목록(학생 선택·대상·검색)을 그대로 내보냅니다
      · v3.8.0 — ① 엑셀: 증빙용 2장(1. 상담 실적 요약 = A4 1쪽 · 2. 상담 상세 내역)
-                  ② PDF: A4 인쇄/PDF 저장용 HTML 보고서를 새 창으로 (요약 1쪽 + 상세)
+                  ② PDF: 누르면 A4 PDF 파일로 바로 저장 (1쪽 요약 + 2쪽부터 상세 · r4)
      · 이름은 성만 남기고(박○○) 번호는 빼며, 상담 내용은 4칸(경위·의견·지도·추후)에서
-       핵심 1~2줄만 '요지'로 줄여 넣습니다(학생 실명은 자동으로 가림).
-       상담 탭의 '요지 포함'을 끄면 요지 없이 주제까지만 나갑니다.
+       핵심 1~2줄만 '요약'으로 줄여 넣습니다(학생 실명은 자동으로 가림).
+       내보내기 창의 '상담 내용 요약 포함'을 끄면 요약 없이 주제까지만 나갑니다.
      · 집계·가림은 모두 이 기기 안에서만 (외부 전송 없음) */
   /* 지금 화면의 필터(학생 선택·대상·검색)를 그대로 적용한 목록 */
   function counselVisibleSet(){
@@ -13232,22 +13250,40 @@ var CounselReportHtml = (function(){
     if(cSearchQ) parts.push("검색 ‘" + counselMaskNames(cSearchQ) + "’");
     return parts.length ? parts.join(" · ") : "전체";
   }
-  /* 요지 포함 / 주제만 — 상담 탭의 작은 체크 하나로 두 내보내기에 함께 적용 (기본: 포함) */
+  /* 요약 포함 / 주제만 — 내보내기 창의 체크 하나로 엑셀·PDF에 함께 적용 (기본: 포함 · 마지막 선택 기억) */
   var CN_NOTE_KEY = "classlog.counsel.note.v1";
   function counselNoteInclude(){
-    var el = $("#counselNoteOn");
+    var el = $("#cnExpNoteOn");
     if(el) return !!el.checked;
     try{ return localStorage.getItem(CN_NOTE_KEY) !== "0"; }catch(e){ return true; }
   }
   function counselNoteSync(){
     var on = true;
     try{ on = localStorage.getItem(CN_NOTE_KEY) !== "0"; }catch(e){}
-    var el = $("#counselNoteOn");
+    var el = $("#cnExpNoteOn");
     if(el) el.checked = on;
-    var lb = $("#counselNoteLbl");
-    if(lb) lb.textContent = on ? "요지 포함" : "주제만";
-    var box = $("#counselNoteOpt");
-    if(box){ box.classList.toggle("on", on); box.title = on ? "요지 포함 — 엑셀·PDF에 상담 내용 1~2줄을 넣어요" : "주제만 — 요지 없이 날짜·대상·방법·주제만 내보내요"; }
+    if($("#cnExpHint")) $("#cnExpHint").textContent = on ? "요약을 넣어요" : "주제만 나가요";
+    var row = $("#cnExpRow");
+    if(row) row.classList.toggle("on", on);
+  }
+  /* v3.8.0 r4 — 엑셀·PDF 버튼을 누르면 작은 창에서 ‘상담 내용 요약 포함’을 고르고 바로 저장 */
+  var cnExpKind = "xlsx";
+  function openCounselExport(kind){
+    cnExpKind = (kind === "pdf") ? "pdf" : "xlsx";
+    var isPdf = cnExpKind === "pdf";
+    if($("#cnExpIcon")) $("#cnExpIcon").textContent = isPdf ? "🖨️" : "📥";
+    if($("#cnExpTitle")) $("#cnExpTitle").textContent = isPdf ? "PDF 보고서로 저장" : "엑셀 통계로 저장";
+    if($("#cnExpSub")) $("#cnExpSub").textContent = isPdf ? "A4 · 1쪽 요약 + 2쪽부터 상세 내역" : "증빙용 2장 · 요약 1쪽 + 상세 내역";
+    if($("#cnExpOk")) $("#cnExpOk").textContent = isPdf ? "PDF 저장" : "엑셀 저장";
+    counselNoteSync();
+    openModal("#cnExpModal");
+  }
+  function closeCounselExport(){ closeModal("#cnExpModal"); }
+  function runCounselExport(){
+    var kind = cnExpKind;
+    closeCounselExport();
+    if(kind === "pdf") exportCounselPdfReport();
+    else exportCounselXlsx();
   }
   /* 담임 이름 — 설정 › 학급에서 적으면 증빙 서류의 작성자 칸에 쓰입니다 */
   function counselTeacherName(){
@@ -13265,7 +13301,7 @@ var CounselReportHtml = (function(){
     var y = NOW_D.getMonth() + 1 >= 3 ? NOW_D.getFullYear() : NOW_D.getFullYear() - 1;
     return { year: y, from: min || (y + "-03-01"), to: max || TODAY_ISO };
   }
-  /* 요지 1~2줄 (60~80자) — 경위 + (있으면) 지도 내용 → 추후 계획 → 옛 메모 순서로 고르고,
+  /* 요약 1~2줄 (60~80자) — 경위 + (있으면) 지도 내용 → 추후 계획 → 옛 메모 순서로 고르고,
      학생 실명이 섞여 있으면 성○○으로 바꿉니다 */
   function counselNoteOf(r){
     var v = counselPartsVal(r || {});
@@ -13330,13 +13366,151 @@ var CounselReportHtml = (function(){
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
       toast(list.length
-        ? "상담 실적 " + list.length + "건을 엑셀 2장(요약·상세)으로 내보냈어요." + (withNote ? "" : " (요지 빼고)")
+        ? "상담 실적 " + list.length + "건을 엑셀 2장(요약·상세)으로 내보냈어요." + (withNote ? "" : " (요약 빼고)")
         : "상담 기록이 0건이라 빈 통계표를 엑셀로 내보냈어요.");
     }catch(e){
       toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
     }
   }
-  /* A4 인쇄 / PDF 저장용 상담 실적 보고서 — 새 창에 그려 놓고 🖨️ 한 번으로 저장 */
+  /* ============================================================
+     v3.8.0 r4 — 📥 PDF 저장: 인쇄 창 없이 .pdf 파일을 그대로 받아요
+     · 보고서 HTML을 화면 밖 iframe에 부산단디고딕으로 그리고,
+       A4 쪽(210×297mm)마다 2배 해상도로 그려(html2canvas) jsPDF로 묶어
+       학급일지_상담실적_YYYY-MM-DD.pdf 로 저장합니다.
+     · 2쪽부터의 상세 표는 쪽 높이(269mm)를 넘지 않게 행 단위로 나눠 담아
+       행이 잘리지 않아요 (쪽마다 표 머리글은 되풀이).
+     · 집계·그리기 모두 이 기기 안에서만 (외부로 나가는 상담 자료 없음)
+     · 라이브러리를 못 불러오면 예전처럼 인쇄 창으로 대체합니다.
+     ============================================================ */
+  var PDF_LIB_SRC = ["vendor/html2canvas.min.js", "vendor/jspdf.umd.min.js"];
+  var pdfLibsPromise = null;
+  function loadScriptOnce(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = new URL(src, location.href).href;
+      s.async = true;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("load failed: " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensurePdfLibs(){
+    if(window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    if(pdfLibsPromise) return pdfLibsPromise;
+    pdfLibsPromise = Promise.all(PDF_LIB_SRC.map(loadScriptOnce)).then(function(){
+      if(!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) throw new Error("lib missing");
+    }).catch(function(err){
+      pdfLibsPromise = null;
+      throw err;
+    });
+    return pdfLibsPromise;
+  }
+  /* 보고서 창에서 부산단디고딕 세 굵기가 다 올 때까지 (최대 6초) */
+  function waitReportFonts(doc){
+    return new Promise(function(resolve){
+      var done = false;
+      function finish(){ if(done) return; done = true; resolve(); }
+      window.setTimeout(finish, 6000);
+      var jobs = [];
+      try{
+        ["300 10pt BusanDandiGothic", "500 10pt BusanDandiGothic", "700 10pt BusanDandiGothic"].forEach(function(f){
+          try{ jobs.push(doc.fonts.load(f, "가나다라 ABC 1234")); }catch(e){}
+        });
+      }catch(e){}
+      Promise.all(jobs).then(function(){ return doc.fonts.ready; })
+        .then(function(){ window.setTimeout(finish, 80); })
+        .catch(function(){ window.setTimeout(finish, 80); });
+    });
+  }
+  /* mm ↔ 화면 px (이 브라우저 기준) */
+  function pdfMmSize(doc){
+    var p = doc.createElement("div");
+    p.style.cssText = "position:absolute;left:0;top:0;width:100mm;height:100mm;visibility:hidden;pointer-events:none";
+    (doc.body || doc.documentElement).appendChild(p);
+    var r = p.getBoundingClientRect();
+    var out = { w: (r.width / 100) || (96 / 25.4), h: (r.height / 100) || (96 / 25.4) };
+    if(p.parentNode) p.parentNode.removeChild(p);
+    return out;
+  }
+  /* 차트 SVG — 그림으로 바뀌어도 글자 크기·색이 그대로 나오게 스타일을 SVG 안에 넣어요 */
+  var PDF_SVG_CSS = 'text{font-family:"BusanDandiGothic","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif}' +
+    '.ax{font-size:10px;fill:#8494A6}.mx{font-size:12px;fill:#33414F;font-weight:700}' +
+    '.bv{font-size:10.5px;fill:#1E3A5F;font-weight:700}.bv.dim{fill:#63798F}.bz{font-size:10px;fill:#B3BFCC}';
+  function inlineChartStyles(doc){
+    Array.prototype.forEach.call(doc.querySelectorAll("svg.chart"), function(svg){
+      if(svg.querySelector("style[data-pdf]")) return;
+      var st = doc.createElementNS("http://www.w3.org/2000/svg", "style");
+      st.setAttribute("data-pdf", "1");
+      st.textContent = PDF_SVG_CSS;
+      svg.insertBefore(st, svg.firstChild);
+    });
+  }
+  /* A4 쪽 나누기 — 1쪽(요약)은 그대로, 2쪽~(상세)은 행 단위로 쪽을 나눔 */
+  function layoutCounselPdfPages(doc){
+    var K = pdfMmSize(doc);
+    var pageW = K.w * 210, pageH = K.h * 297;
+    var wrap = doc.querySelector(".doc");
+    var sheet1 = wrap && wrap.querySelector(".sheet-1");
+    var sheet2 = wrap && wrap.querySelector(".sheet-2");
+    if(!wrap || !sheet1 || !sheet2) return null;
+    var subHead = sheet2.querySelector(".sub-head");
+    var table = sheet2.querySelector("table.detail");
+    if(!table || !table.tBodies.length) return null;
+    var thead = table.tHead, tbody = table.tBodies[0];
+    var rows = Array.prototype.slice.call(tbody.rows);
+
+    function makeSheet(){
+      var s = doc.createElement("section");
+      s.className = "sheet";
+      if(subHead) s.appendChild(subHead.cloneNode(true));
+      var t = doc.createElement("table");
+      t.className = table.className;
+      if(thead) t.appendChild(thead.cloneNode(true));
+      t.appendChild(doc.createElement("tbody"));
+      s.appendChild(t);
+      wrap.appendChild(s);
+      return s;
+    }
+    var detail = [], cur = makeSheet(), body = cur.querySelector("tbody");
+    rows.forEach(function(tr){
+      body.appendChild(tr);
+      /* 쪽 높이(297mm)를 넘으면 그 행부터 다음 쪽으로 넘겨요 */
+      if(body.rows.length > 1 && cur.getBoundingClientRect().height > pageH + 0.6){
+        body.removeChild(tr);
+        detail.push(cur);
+        cur = makeSheet();
+        body = cur.querySelector("tbody");
+        body.appendChild(tr);
+      }
+    });
+    detail.push(cur);
+    if(sheet2.parentNode) sheet2.parentNode.removeChild(sheet2);
+
+    var pages = [sheet1].concat(detail);
+    pages.forEach(function(el){
+      el.style.width = pageW.toFixed(2) + "px";
+      el.style.height = pageH.toFixed(2) + "px";
+      el.style.minHeight = "0";
+      el.style.padding = "14mm";
+      el.style.margin = "0";
+      el.style.boxShadow = "none";
+      el.style.overflow = "hidden";
+      el.style.background = "#fff";
+    });
+    return pages;
+  }
+  /* 예전 방식 — 라이브러리를 못 불러왔을 때만 (새 창 인쇄 → PDF로 저장) */
+  function openCounselPrintReport(html){
+    var w = window.open("", "_blank");
+    if(!w){ toast("새 창이 막혀 있어요. 주소창의 팝업 차단을 풀고 다시 눌러 주세요."); return false; }
+    try{
+      w.document.open(); w.document.write(html); w.document.close();
+    }catch(e){
+      toast("보고서 창을 열지 못했어요.");
+      return false;
+    }
+    return true;
+  }
   function exportCounselPdfReport(){
     var list = counselVisibleSet();
     if(!list.length){ toast("내보낼 상담 기록이 없어요."); return; }
@@ -13361,15 +13535,68 @@ var CounselReportHtml = (function(){
       toast("보고서를 만들지 못했어요.");
       return;
     }
-    var w = window.open("", "_blank");
-    if(!w){ toast("새 창이 막혀 있어요. 주소창의 팝업 차단을 풀고 다시 눌러 주세요."); return; }
-    try{
-      w.document.open(); w.document.write(html); w.document.close();
-    }catch(e){
-      toast("보고서 창을 열지 못했어요.");
-      return;
+
+    var btn = $("#counselPdf");
+    if(btn) btn.disabled = true;
+    toast("PDF 파일을 만들고 있어요...", 12000);
+
+    var frame = null;
+    function cleanup(){
+      if(frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      frame = null;
+      if(btn) btn.disabled = false;
     }
-    toast("보고서를 새 창으로 열었어요. 🖨️ 인쇄 / PDF로 저장을 누르세요.");
+    function fallback(err){
+      if(window.console && console.warn) console.warn("[classlog] PDF 저장 실패 → 인쇄 창", err);
+      cleanup();
+      if(openCounselPrintReport(html)){
+        toast("PDF 파일을 바로 만들지 못해 인쇄 창으로 열었어요. 대상에서 ‘PDF로 저장’을 골라 주세요.", 6000);
+      }
+    }
+
+    ensurePdfLibs().then(function(){
+      frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("tabindex", "-1");
+      frame.title = "상담 실적 보고서 PDF 만드는 곳";
+      frame.style.cssText = "position:fixed;left:-20000px;top:0;width:1024px;height:1200px;border:0;pointer-events:none";
+      document.body.appendChild(frame);
+      var d = frame.contentDocument || frame.contentWindow.document;
+      d.open(); d.write(html); d.close();
+      return waitReportFonts(d);
+    }).then(function(){
+      var doc = frame.contentDocument || frame.contentWindow.document;
+      inlineChartStyles(doc);
+      var pages = layoutCounselPdfPages(doc);
+      if(!pages || !pages.length) throw new Error("layout failed");
+      var shots = [];      /* 쪽마다 PNG 데이터만 들고 있어요 (캔버스는 바로 비워 태블릿 메모리 보호) */
+      return pages.reduce(function(chain, el, i){
+        return chain.then(function(){
+          toast("PDF 파일을 만들고 있어요... " + (i + 1) + "/" + pages.length + "쪽", 12000);
+          return window.html2canvas(el, {
+            scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, imageTimeout: 8000
+          }).then(function(c){
+            shots.push(c.toDataURL("image/png"));
+            try{ c.width = 1; c.height = 1; }catch(e){}
+          });
+        });
+      }, Promise.resolve()).then(function(){ return shots; });
+    }).then(function(shots){
+      var PDF = window.jspdf.jsPDF;
+      var pdf = new PDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+      shots.forEach(function(data, i){
+        if(i) pdf.addPage("a4", "portrait");
+        pdf.addImage(data, "PNG", 0, 0, 210, 297, "p" + (i + 1), "FAST");
+      });
+      var blob = pdf.output("blob");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "학급일지_상담실적_" + TODAY_ISO + ".pdf";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 4000);
+      cleanup();
+      toast("✓ PDF 파일을 저장했어요 — " + shots.length + "쪽" + (withNote ? "" : " (요약 빼고)"), 4200);
+    }).catch(fallback);
   }
 
   function gotoCounsel(no){
@@ -20451,15 +20678,17 @@ var CounselReportHtml = (function(){
       $("#rcText").focus();
     });
 
-    /* 상담 (v2.6.0) */
-    if($("#counselCsv")) $("#counselCsv").addEventListener("click", exportCounselXlsx);
-    if($("#counselPdf")) $("#counselPdf").addEventListener("click", exportCounselPdfReport);
-    if($("#counselNoteOn")){
+    /* 상담 (v2.6.0) — v3.8.0 r4: 두 버튼 모두 작은 내보내기 창에서 ‘상담 내용 요약 포함’을 고르고 저장 */
+    if($("#counselCsv")) $("#counselCsv").addEventListener("click", function(){ openCounselExport("xlsx"); });
+    if($("#counselPdf")) $("#counselPdf").addEventListener("click", function(){ openCounselExport("pdf"); });
+    if($("#cnExpClose")) $("#cnExpClose").addEventListener("click", closeCounselExport);
+    if($("#cnExpCancel")) $("#cnExpCancel").addEventListener("click", closeCounselExport);
+    if($("#cnExpOk")) $("#cnExpOk").addEventListener("click", runCounselExport);
+    if($("#cnExpNoteOn")){
       counselNoteSync();
-      $("#counselNoteOn").addEventListener("change", function(){
+      $("#cnExpNoteOn").addEventListener("change", function(){
         try{ localStorage.setItem(CN_NOTE_KEY, this.checked ? "1" : "0"); }catch(e){}
         counselNoteSync();
-        toast(this.checked ? "상담 내용 요지를 함께 내보내요." : "요지를 빼고 주제까지만 내보내요.");
       });
     }
     if($("#cSearch")) $("#cSearch").addEventListener("input", function(){
