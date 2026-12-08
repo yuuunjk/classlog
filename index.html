@@ -3582,31 +3582,37 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-filters .fchip.abs.on{background:#5B6470;border-color:#5B6470;color:#F7F8FA}
 .ev-filters .fchip.abs.exc{color:#A4483F}
 .ev-filters .fchip.abs.exc.on{background:#A4483F;border-color:#A4483F;color:#FFF5F4}
-.ev-miss-none{font-size:12.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
+.ev-miss-none{font-size:13.5px;color:var(--ink-4);font-weight:600;padding:14px 4px;line-height:1.6}
 
-/* 미실시자 모아보기 팝업 */
-.ev-miss-list{display:flex;flex-direction:column;gap:7px;max-height:56vh;overflow:auto;margin-top:9px;padding-right:2px;
+/* 미실시자 모아보기 팝업 — r10: 글씨를 한 단계씩만 키워 눈이 편하게 (레이아웃은 그대로) */
+.ev-miss-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;margin-top:9px;padding-right:2px;
   scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
 .ev-miss-list::-webkit-scrollbar{width:7px}
 .ev-miss-list::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
-.ev-miss-row{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line-soft);background:#FFFDF8;border-radius:11px;padding:8px 10px}
-.ev-miss-stu{flex:0 0 auto;min-width:88px;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.5}
+.ev-miss-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-soft);background:#FFFDF8;border-radius:11px;padding:9px 11px}
+.ev-miss-stu{flex:0 0 auto;min-width:92px;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.5}
 .ev-miss-stu .n{font-variant-numeric:tabular-nums;color:var(--ink-4);margin-right:3px}
-.ev-miss-cnt{display:block;font-size:10.5px;font-weight:700;color:#B84200;background:#FFF0E6;border-radius:999px;padding:0 6px;margin-top:3px;width:fit-content}
-.ev-miss-tests{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0}
-.ev-miss-chip{border:1px solid #E2D5B0;background:#fff;border-radius:8px;padding:3px 8px;font-family:inherit;font-size:11.5px;
+.ev-miss-cnt{display:block;font-size:11.5px;font-weight:700;color:#B84200;background:#FFF0E6;border-radius:999px;padding:0 7px;margin-top:3px;width:fit-content}
+.ev-miss-tests{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.ev-miss-chip{border:1px solid #E2D5B0;background:#fff;border-radius:8px;padding:4px 9px;font-family:inherit;font-size:12.5px;
   color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-align:left;line-height:1.4}
 .ev-miss-chip:hover{background:#FFF6DC;border-color:#EBD070}
-.ev-miss-chip .tp{font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;flex:0 0 auto}
+.ev-miss-chip .tp{font-size:11px;font-weight:700;padding:0 4px;border-radius:4px;flex:0 0 auto}
 .ev-miss-chip .tp.unit{background:#E9F2FC;color:#1E5E9E;border:1px solid #C9DDF3}
 .ev-miss-chip .tp.perf{background:#E9F6EE;color:#37744B;border:1px solid #C9E6D3}
-.ev-miss-chip .go{font-size:10.5px;font-weight:700;color:#8A6100;white-space:nowrap}
+.ev-miss-chip .go{font-size:11.5px;font-weight:700;color:#8A6100;white-space:nowrap}
 .ev-miss-seg{display:inline-flex;background:#F7EDD3;border:1px solid #F0E2BE;border-radius:11px;padding:2px;gap:2px}
-.ev-miss-seg button{border:0;background:transparent;border-radius:9px;padding:5px 11px;font-family:inherit;font-size:12.5px;
+.ev-miss-seg button{border:0;background:transparent;border-radius:9px;padding:5px 12px;font-family:inherit;font-size:13.5px;
   font-weight:600;color:#6B5B39;cursor:pointer;white-space:nowrap}
 .ev-miss-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
-.ev-miss-seg button b{font-size:11px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
-.ev-miss-hint{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:8px 0 0;line-height:1.5}
+.ev-miss-seg button b{font-size:12px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
+.ev-miss-hint{font-size:12.5px;color:var(--ink-3);font-weight:600;margin:9px 0 0;line-height:1.5}
+/* r10 — 팝업 카드 안에서만 목록이 스크롤되게 (글씨가 커져도 마지막 줄이 확인 버튼에 가리지 않도록) */
+#evMissModal .mhead p{font-size:13.5px}
+#evMissModal .mcard{display:flex;flex-direction:column;overflow:auto;max-height:min(760px,92vh)}
+#evMissModal .mbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#evMissModal .ev-miss-seg{align-self:flex-start}
+#evMissModal .ev-miss-list{flex:1 1 auto;max-height:none;min-height:96px}
 
 /* =====================================================================
    v2.8.4 — ① 단원평가는 등급 비율 배지 없이 점수 통계만
@@ -4870,9 +4876,9 @@ body.app-locked{overflow:hidden}
 .ev-dinfo b{font-weight:800;color:#6B5B39}
 .ev-dinfo span.sep{color:#D8CFBC;font-weight:700}
 /* ⑩ 미실시자 검색 */
-.ev-miss-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#FFFDF6;border-radius:11px;padding:7px 11px;margin:0 0 9px}
-.ev-miss-search span{font-size:12px;opacity:.6}
-.ev-miss-search input{flex:1;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);outline:none;min-width:0}
+.ev-miss-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#FFFDF6;border-radius:11px;padding:8px 12px;margin:0 0 9px}
+.ev-miss-search span{font-size:13px;opacity:.6}
+.ev-miss-search input{flex:1;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);outline:none;min-width:0}
 /* ③ 출결 지각·조퇴 시간 */
 .att-tm{display:inline-block;font-size:10.5px;font-weight:800;color:#8A6004;background:#FFF3CE;border:1px solid #EFD67A;border-radius:999px;padding:0 6px;margin-right:4px}
 .wz2-timebox{margin-top:2px}
