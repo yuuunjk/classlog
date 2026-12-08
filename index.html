@@ -1960,6 +1960,13 @@ td,td.tl{font-size:15.5px}
 .cn-search:focus-within{border-color:#EBD070;background:#fff;box-shadow:0 0 0 2px #FDF0C4}
 #view-counsel .cn-toolbar .filter-chips{margin:0;flex:1 1 auto}
 .cn-new{flex:0 0 auto;padding:7px 12px;font-size:13.5px}
+/* v3.8.0 — 상담 내보내기: 작은 '요지 포함' 체크 + 엑셀/PDF 버튼 한 묶음 */
+.cn-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
+.cn-note-opt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#FFFDF6;border-radius:999px;
+  padding:5px 10px 5px 8px;font-size:12.5px;font-weight:700;color:var(--ink-3);cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.cn-note-opt input{width:14px;height:14px;margin:0;accent-color:#C8A84B;flex:0 0 auto}
+.cn-note-opt.on{background:#FFF6D8;border-color:#E7D6A6;color:#7A5E14}
+.cn-note-opt:hover{background:#FFF9E8}
 
 /* 📌 후속 확인 필요 상단 고정 박스 */
 .cn-followup{
@@ -2097,7 +2104,10 @@ td,td.tl{font-size:15.5px}
   .cn-mobile-pick select{width:100%;border:1px solid #EBD070;background:#FFFDF6;border-radius:11px;padding:9px 10px;font-size:14.5px;font-weight:700;color:var(--ink)}
   #view-counsel .cn-toolbar{padding:8px 9px;gap:6px}
   .cn-search{flex:1 1 100%}
-  .cn-new{width:100%;justify-content:center}
+  .cn-acts{width:100%;display:flex;flex-wrap:wrap;gap:6px}
+  .cn-acts .cn-new{flex:1 1 0;min-width:0;width:auto;justify-content:center;padding:7px 6px;font-size:12px;white-space:nowrap}
+  .cn-acts .cn-new:last-child{flex:1 1 100%;font-size:12.5px}
+  .cn-acts .cn-note-opt{flex:0 0 auto;font-size:11.5px;padding:5px 9px 5px 7px}
   .fu-row{flex-wrap:wrap}
   .fu-open{flex:1 1 100%}
   .fu-sum{white-space:normal;word-break:keep-all}
@@ -6044,8 +6054,15 @@ setTimeout(function(){
         <button class="fchip" data-ct="parent" type="button">👨‍👩‍👧 학부모 0</button>
         <button class="fchip" data-ct="follow" type="button">📌 후속필요 0</button>
       </div>
-      <button class="btn-mini cn-new" id="counselCsv" type="button">📥 엑셀 통계</button>
-      <button class="btn-mini cn-new" id="counselNew" type="button">＋ 새 상담</button>
+      <div class="cn-acts">
+        <label class="cn-note-opt on" id="counselNoteOpt" title="요지 포함 — 엑셀·PDF에 상담 내용 1~2줄을 넣어요">
+          <input type="checkbox" id="counselNoteOn" checked>
+          <span id="counselNoteLbl">요지 포함</span>
+        </label>
+        <button class="btn-mini cn-new cn-exp" id="counselCsv" type="button" title="증빙용 엑셀 2장 — 1. 상담 실적 요약(A4 1쪽) · 2. 상담 상세 내역">📥 엑셀 통계</button>
+        <button class="btn-mini cn-new cn-exp" id="counselPdf" type="button" title="A4 인쇄·PDF 저장용 상담 실적 보고서">🖨️ PDF 보고서</button>
+        <button class="btn-mini cn-new" id="counselNew" type="button">＋ 새 상담</button>
+      </div>
     </div>
 
     <div class="cn-followup" id="counselFollowup" hidden></div>
@@ -7220,6 +7237,13 @@ setTimeout(function(){
           <button class="btn-mini" id="stClassNameSave" type="button">저장</button>
         </div>
       </div>
+      <div class="set-row">
+        <div class="lb">담임 이름<small>상담 엑셀·PDF 보고서의 작성자 칸에 쓰여요 (비워 두면 ‘학급명 담임’으로만 나옵니다)</small></div>
+        <div class="right">
+          <input id="stTeacherName" type="text" maxlength="10" placeholder="예: 윤진경" style="width:min(150px,44vw)" aria-label="담임 이름">
+          <button class="btn-mini" id="stTeacherNameSave" type="button">저장</button>
+        </div>
+      </div>
 <div class="set-sec">🎓 D-day</div>
       <div class="set-row">
         <div class="lb">헤더 D-day<small>가까운 일정을 헤더 오른쪽에 2~4개까지 보여 줘요. 여기서 추가·수정해요</small></div>
@@ -7446,7 +7470,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.7.0</span>
+          <span class="hd-chip blue">v3.8.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -7682,65 +7706,64 @@ setTimeout(function(){
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- v3.6.0 — 상담 통계 .xlsx 빌더 (외부 라이브러리 0 · STORE ZIP + OOXML) -->
+<!-- v3.8.0 — 상담 실적 증빙 엑셀(.xlsx) 2시트 빌더 (외부 라이브러리 0 · STORE ZIP + OOXML) -->
 <script>
 /* =====================================================================
-   학급일지 · 상담 통계 .xlsx 빌더 (v3.6.0 — CSV 내보내기를 대신합니다)
+   학급일지 · 상담 실적 통계 .xlsx 빌더 (v2 — 증빙자료용 네이비 · v3.8.0 이식)
    - 외부 라이브러리 0 : STORE 방식 ZIP + OOXML(XML) 직접 작성
-   - index.html 안에 통째로 들어 있는 전역 1개 (외부 파일·CDN 없음 → 오프라인에서도 동작)
-   - 개인정보 규칙(v2.7.2 → r3) : 이름은 성만(박○○), 번호 없음, 상담 내용·제목·후속 메모 없음
-     → 날짜 · 이름(가림) · 대상 · 종류 · 주제 · 완료여부 + 통계만
-   - 인쇄 : A4 세로 · 너비 1쪽 맞춤 · 높이는 자동 · 눈금선 끔 · 머리글 반복
+   - 시트 2장
+       1. 상담 실적 요약  → A4 세로 1쪽 고정(fitToHeight=1)
+       2. 상담 상세 내역  → A4 세로, 너비 1쪽 맞춤 · 높이는 자동(쪽 넘김)
+   - 개인정보 : 이름은 성(姓)만 남긴 3글자(김○○) · 번호 없음 ·
+               상담 내용은 실명 없는 '요지' 한 줄만 (withNote:false 면 요지 칸 없이 5열)
    사용:
-     var bytes = CounselXlsx.build({ className, baseISO, baseDow, filterLabel, records });
-     var b64   = CounselXlsx.toBase64(bytes);
+     var bytes = CounselXlsxV2.build({ ... });
+     var b64   = CounselXlsxV2.toBase64(bytes);
    records 한 건 = { dateISO:'2026-12-05', no:7, name:'문준서',
-                     target:'student'|'parent', method:'면담', topic:'교우관계', followup:false }
+                     target:'student'|'parent', method:'면담',
+                     topic:'교우관계', note:'교우관계 갈등 경청·중재 지도' }
    ===================================================================== */
-var CounselXlsx = (function(){
+(function (global) {
   'use strict';
 
   /* ------------------------------------------------------------------
-     팔레트 — 학급일지 파스텔 옐로우 톤
+     팔레트 — 공문서 네이비 (흑백 인쇄에서도 단정하게)
      ------------------------------------------------------------------ */
   var C = {
-    gold:     'C8A84B',  // 굵은 테두리
-    goldLine: 'BFA660',  // 표 머리 아래 실선
-    goldSoft: 'D9C68A',  // 소제목 아래 실선
-    line:     'D9D2C5',  // 데이터 격자
-    ink:      '3A3327',  // 본문 글자
-    goldDark: '7A5E14',  // 소제목 글자
-    goldDeep: '4A3A12',  // 큰 제목 글자
-    butter:   'FFF3CE',  // 제목 음영
-    cream:    'FAF3DE',  // 소제목 음영
-    sand:     'F7E8BA',  // 표 머리 음영
-    kpi:      'FFF9E8',  // 요약 카드
-    kpiLine:  'E7D6A6',
-    zebra:    'FDF9EE',  // 짝수 행 미세 음영
-    warn:     '9A5B00'   // 미완료(후속) 글자
+    navy:      '1E3A5F',   // 머리 띠 · 굵은 선
+    navyDeep:  '152B47',   // 제목 글자
+    slate:     '475569',   // 보조 글자
+    ink:       '1F2937',   // 본문
+    inkSoft:   '6B7A8C',   // 각주
+    tint:      'EDF2F7',   // 연한 회청색 틴트 (카드 · 확인란)
+    zebra:     'F8FAFC',   // 짝수 행
+    line:      'CBD5E1',   // 표 격자
+    frame:     '94A3B8',   // 표 바깥 테두리
+    white:     'FFFFFF'
   };
   var FONT   = '맑은 고딕';
   var NB     = 30;        // 격자 열 수 (A~AD)
-  var COLW   = 2.69;      // 기본 열 너비(글자 단위, Arial 10 기준) — 30열 ≈ A4 가로 536pt
-  var PAGE_H = 755.3;     // A4 세로에서 위·아래 여백 0.6in 를 뺀 인쇄 높이(pt)
-  var SECT_H = 22, HEAD_H = 18, ROW_H = 16.5, GAP = 12, CAP_H = 14;
+  var COLW   = 2.69;      // 기본 열 너비(글자 단위) — 30열 ≈ A4 인쇄 폭
+  var PAGE_H = 755.3;     // A4 세로 · 위아래 여백 0.6in 를 뺀 인쇄 높이(pt)
 
-  /* 글꼴 이름표 — 스타일에서 'title' 처럼 이름으로 씁니다 */
+  /* 글꼴 이름표 */
   var FDEF = {
-    title: { sz: 20, b: 1, color: C.goldDeep },
-    sub:   { sz: 9.5, b: 0, color: C.goldDark },
-    sect:  { sz: 11, b: 1, color: C.goldDark },
-    cont:  { sz: 9, b: 1, color: '8A7642' },
-    hdr:   { sz: 9, b: 1, color: '6B5410' },
-    body:  { sz: 10, b: 0, color: C.ink },
-    warn:  { sz: 10, b: 1, color: C.warn },
-    kpiL:  { sz: 8, b: 1, color: '8A7642' },
-    kpiV:  { sz: 16, b: 1, color: C.goldDeep },
-    note:  { sz: 8, b: 0, color: '8A8272' }
+    title: { sz: 16,   b: 1, color: C.navyDeep },
+    detT:  { sz: 13,   b: 1, color: C.navyDeep },
+    sub:   { sz: 8.5,  b: 0, color: C.slate },
+    sect:  { sz: 10,   b: 1, color: C.navy },
+    hdr:   { sz: 9,    b: 1, color: C.white },
+    body:  { sz: 10,   b: 0, color: C.ink },
+    bodySm:{ sz: 9.5,  b: 0, color: C.ink },
+    bodyB: { sz: 10,   b: 1, color: C.navyDeep },
+    kpiL:  { sz: 8,    b: 1, color: C.slate },
+    kpiV:  { sz: 15,   b: 1, color: C.navyDeep },
+    note:  { sz: 8,    b: 0, color: C.inkSoft },
+    cont:  { sz: 9,    b: 1, color: C.slate }
   };
 
   /* ------------------------------------------------------------------
-     ZIP (STORE) — 압축 없이 담는 최소 구현
+     ZIP (STORE)
      ------------------------------------------------------------------ */
   var CRC_TABLE = (function () {
     var t = new Uint32Array(256), n, k, c;
@@ -7828,25 +7851,35 @@ var CounselXlsx = (function(){
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/\r/g, '');
   }
-  function colName(n) {                       // 1 → A, 27 → AA
+  function colName(n) {
     var s = '';
     while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
     return s;
   }
   function ref(r, c) { return colName(c) + r; }
 
+  /* 글자 폭 어림 — 한글·전각 1em, ASCII 0.52em (줄 수 계산용) */
+  function textW(s, pt) {
+    var w = 0, i, code;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) {
+      code = s.charCodeAt(i);
+      if (code <= 0x7F) w += (s.charAt(i) === ' ') ? pt * 0.28 : pt * 0.52;
+      else w += pt;
+    }
+    return w;
+  }
+
   /* ------------------------------------------------------------------
-     스타일 등록기 — font / fill / border / xf 를 중복 없이 모읍니다
+     스타일 등록기
      ------------------------------------------------------------------ */
   function Styles() {
     this.fonts = []; this.fills = []; this.borders = []; this.xfs = [];
     this._fk = {}; this._lk = {}; this._bk = {}; this._xk = {};
-    /* fontId 0 = 통합문서 기본 글꼴. 엑셀은 열 너비(글자 단위)를 이 글꼴의 숫자 폭으로
-       환산하므로, 어디에나 있는 Arial 10 을 둡니다(셀 글꼴은 모두 맑은 고딕으로 지정). */
     this.font({ name: 'Arial', sz: 10, b: 0, color: C.ink });
-    this.fills.push(null);          // 0 = none
-    this.fills.push({ gray: 1 });   // 1 = gray125 (필수)
-    this.borders.push(null);        // 0 = none
+    this.fills.push(null);
+    this.fills.push({ gray: 1 });
+    this.borders.push(null);
   }
   Styles.prototype.font = function (f) {
     if (typeof f === 'string') f = FDEF[f] || FDEF.body;
@@ -7883,7 +7916,9 @@ var CounselXlsx = (function(){
     var out = [];
     out.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
     out.push('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
-    out.push('<numFmts count="2"><numFmt numFmtId="164" formatCode="0%"/><numFmt numFmtId="165" formatCode="0&quot; 건&quot;"/></numFmts>');
+    out.push('<numFmts count="2">' +
+      '<numFmt numFmtId="164" formatCode="0&quot; 건&quot;"/>' +
+      '<numFmt numFmtId="165" formatCode="0.0&quot; 건&quot;"/></numFmts>');
     out.push('<fonts count="' + this.fonts.length + '">');
     this.fonts.forEach(function (f) {
       out.push('<font>' + (f.b ? '<b/>' : '') + (f.i ? '<i/>' : '') +
@@ -7922,18 +7957,16 @@ var CounselXlsx = (function(){
   };
 
   /* ------------------------------------------------------------------
-     이름 가리기 — 성(첫 글자)만 남기고 뒤는 ○○ 두 개 (v3.6.0 r3)
-     · 증빙서류(다면평가 등)에 내는 파일이라 이름 길이와 상관없이 항상 3글자
-       이훈 → 이○○ · 김철수 → 김○○ · 남궁민수 → 남○○
+     이름 가리기 — 성(첫 글자)만 남기고 ○○ 두 개
      ------------------------------------------------------------------ */
   function maskName(name) {
     var s = String(name == null ? '' : name).trim();
-    if (s.length <= 1) return s;              // 빈 값·미상은 그대로
+    if (s.length <= 1) return s;
     return s.charAt(0) + '○○';
   }
 
   /* ------------------------------------------------------------------
-     통계 계산 — 화면의 상담 통계와 같은 집계
+     통계 계산
      ------------------------------------------------------------------ */
   function stats(data) {
     var list = (data.records || []).slice().sort(function (a, b) {
@@ -7941,17 +7974,15 @@ var CounselXlsx = (function(){
       return (a.no || 0) - (b.no || 0);
     });
     var byType = {}, byTopic = {}, byStu = {};
-    var stu = 0, par = 0, follow = 0;
+    var stu = 0, par = 0;
     list.forEach(function (r) {
       if (r.target === 'parent') par++; else stu++;
-      if (r.followup) follow++;
       var m = r.method || '기타';
       byType[m] = (byType[m] || 0) + 1;
       if (r.topic) byTopic[r.topic] = (byTopic[r.topic] || 0) + 1;
       if (r.no) {
-        if (!byStu[r.no]) byStu[r.no] = { no: r.no, name: r.name, n: 0, last: r.dateISO };
+        if (!byStu[r.no]) byStu[r.no] = { no: r.no, name: r.name, n: 0 };
         byStu[r.no].n++;
-        if (r.dateISO > byStu[r.no].last) byStu[r.no].last = r.dateISO;
       }
     });
     function pairs(obj) {
@@ -7960,80 +7991,87 @@ var CounselXlsx = (function(){
     }
     var students = Object.keys(byStu).map(function (k) { return byStu[k]; })
       .sort(function (a, b) { return b.n - a.n || a.no - b.no; });
+
+    /* 월별 (3월~12월 · 학년도) */
+    var months = [], mi;
+    for (mi = 3; mi <= 12; mi++) months.push({ m: mi, stu: 0, par: 0, sum: 0 });
+    list.forEach(function (r) {
+      var mm = parseInt(String(r.dateISO).slice(5, 7), 10);
+      months.forEach(function (x) { if (x.m === mm) { if (r.target === 'parent') x.par++; else x.stu++; x.sum++; } });
+    });
+
+    var classN = data.studentCount || students.length || 0;
     return {
-      list: list,
-      total: list.length, stu: stu, par: par, follow: follow,
-      done: list.length - follow,
-      rate: list.length ? (list.length - follow) / list.length : 0,
-      byType: pairs(byType), byTopic: pairs(byTopic), students: students
+      list: list, total: list.length, stu: stu, par: par,
+      months: months,
+      byType: pairs(byType), byTopic: pairs(byTopic), students: students,
+      joined: students.length, classN: classN,
+      perStu: classN ? list.length / classN : 0
     };
   }
 
   /* ------------------------------------------------------------------
-     시트 그리기
+     시트 그리기 도우미
      ------------------------------------------------------------------ */
-  function build(data, opts) {
+  function newSheet() { return { rows: {}, merges: [], breaks: [], R: 0, Y: 0 }; }
+  function nrow(sh, h) { sh.R++; sh.rows[sh.R] = sh.rows[sh.R] || { cells: {} }; sh.rows[sh.R].h = h; sh.Y += h; return sh.R; }
+  function gap(sh, h) { nrow(sh, h); }
+
+  function makePut(st) {
+    return function put(sh, rr, c, v, style, numeric) {
+      sh.rows[rr] = sh.rows[rr] || { cells: {} };
+      sh.rows[rr].cells[c] = {
+        v: v, s: st.id(style), num: !!numeric,
+        br: !!(style && (style.border || style.fill))
+      };
+    };
+  }
+
+  function block(put, sh, r1, c1, r2, c2, v, style, edges) {
+    var rr, cc, e;
+    for (rr = r1; rr <= r2; rr++) {
+      for (cc = c1; cc <= c2; cc++) {
+        e = {};
+        if (rr === r1 && edges && edges.t) e.t = edges.t;
+        if (rr === r2 && edges && edges.b) e.b = edges.b;
+        if (cc === c1 && edges && edges.l) e.l = edges.l;
+        if (cc === c2 && edges && edges.r) e.r = edges.r;
+        var sty = {
+          font: style.font, fill: style.fill, align: style.align, wrap: style.wrap,
+          indent: style.indent, fmt: style.fmt,
+          border: Object.keys(e).length ? e : null
+        };
+        put(sh, rr, cc, (rr === r1 && cc === c1) ? v : null, sty, style.num);
+      }
+    }
+    if (r1 !== r2 || c1 !== c2) sh.merges.push(ref(r1, c1) + ':' + ref(r2, c2));
+  }
+
+  /* ------------------------------------------------------------------
+     빌드
+     ------------------------------------------------------------------ */
+  function build(data) {
     data = data || {};
-    opts = opts || {};
-    var CW = opts.colw || COLW;   // 열 너비(글자 단위)를 미세 조정할 때만
     var S = stats(data);
     var st = new Styles();
-    var rows = {};            // r → { h, cells: { c → {v, s, num, br} } }
-    var merges = [];
-    var pageBreaks = [];
+    var put = makePut(st);
+    /* v3.8.0 — 요지 칸은 data.withNote === false 면 통째로 빠집니다(날짜·학생·대상·종류·주제 5열) */
+    var WITH_NOTE = data.withNote !== false;
 
-    function rowH(rr, h) { rows[rr] = rows[rr] || { cells: {} }; rows[rr].h = h; }
-    function put(rr, c, v, style, numeric) {
-      rows[rr] = rows[rr] || { cells: {} };
-      /* br = 테두리를 가진 칸. 값이 없어도 셀을 비워 두지 않고 스타일과 함께 내보내야
-         병합 범위의 오른쪽/아래쪽 끝 선이 그려집니다(아래 worksheet 조립부 참고). */
-      rows[rr].cells[c] = { v: v, s: st.id(style), num: !!numeric, br: !!(style && style.border) };
-    }
-    /* 사각형 블록 — 병합하고 테두리는 가장자리에만 */
-    function block(r1, c1, r2, c2, v, style, edges) {
-      var rr, cc, e;
-      for (rr = r1; rr <= r2; rr++) {
-        for (cc = c1; cc <= c2; cc++) {
-          e = {};
-          if (rr === r1 && edges && edges.t) e.t = edges.t;
-          if (rr === r2 && edges && edges.b) e.b = edges.b;
-          if (cc === c1 && edges && edges.l) e.l = edges.l;
-          if (cc === c2 && edges && edges.r) e.r = edges.r;
-          var sty = {
-            font: style.font, fill: style.fill, align: style.align, wrap: style.wrap,
-            indent: style.indent, fmt: style.fmt,
-            border: Object.keys(e).length ? e : null
-          };
-          put(rr, cc, (rr === r1 && cc === c1) ? v : null, sty, style.num);
-        }
-      }
-      if (r1 !== r2 || c1 !== c2) merges.push(ref(r1, c1) + ':' + ref(r2, c2));
-    }
+    var GRID  = { s: 'thin', c: C.line };
+    var FRAME = { s: 'medium', c: C.frame };
+    var RULE  = { s: 'thin', c: C.navy };
 
-    var LINE = { s: 'thin', c: C.line };
-    var GOLD = { s: 'medium', c: C.gold };
-    var HLINE = { s: 'thin', c: C.goldLine };
-    var SOFT = { s: 'thin', c: C.goldSoft };
-
-    /* ── 쪽 넘김을 세는 커서 ─────────────────────────────────── */
-    var R = 0, Y = 0;
-    function nrow(h) { R++; rowH(R, h); Y += h; return R; }
-    function pageBreak() { pageBreaks.push(R); Y = 0; }
-    function needPage(h) { if (Y + h > PAGE_H - 0.5) pageBreak(); }
-
-    /* 소제목 띠 — 제목+머리행+두 줄은 붙어 있도록 */
-    function section(title) {
-      nrow(GAP);
-      needPage(SECT_H + HEAD_H + 2 * ROW_H);
-      var rr = nrow(SECT_H);
-      block(rr, 1, rr, NB, title,
-        { font: 'sect', fill: C.cream, align: 'left', indent: 1 },
-        { b: SOFT, t: null, l: SOFT, r: SOFT });
-      return rr;
-    }
+    var title = data.title ||
+      ((data.schoolYear || new Date().getFullYear()) + '학년도 ' + (data.className || '') +
+       ' 학생·학부모 상담 실적 통계');
+    var subtitle = data.subtitle ||
+      ('조회 기간 ' + (data.termFrom || '') + ' ~ ' + (data.termTo || '') +
+       '  ·  산출 기준: 학급일지 누적 상담 기록부 자동 집계' +
+       '  ·  범위: ' + (data.filterLabel || '전체') + ' 상담 기록');
 
     /* 표 하나 — spans: 열별 격자 칸 수, rowList[0] = 머리행 */
-    function table(r0, c0, spans, rowList, o) {
+    function table(sh, r0, c0, spans, rowList, o) {
       o = o || {};
       var lastIdx = rowList.length - 1;
       rowList.forEach(function (cells, ri) {
@@ -8042,225 +8080,316 @@ var CounselXlsx = (function(){
           var c1 = c, c2 = c + spans[ci] - 1;
           var head = ri === 0;
           var e = {
-            t: head ? GOLD : LINE,
-            b: ri === lastIdx ? GOLD : (head ? HLINE : LINE),
-            l: ci === 0 ? (o.frameL || GOLD) : LINE,
-            r: ci === spans.length - 1 ? GOLD : LINE
+            t: head ? FRAME : GRID,
+            b: ri === lastIdx ? FRAME : GRID,
+            l: ci === 0 ? FRAME : GRID,
+            r: ci === spans.length - 1 ? FRAME : GRID
           };
-          var al = (o.align && o.align[ci]) || 'center';
+          var al = head ? 'center' : ((o.align && o.align[ci]) || 'center');
           var style = {
-            font: head ? 'hdr' : ((o.fonts && o.fonts[ci]) || 'body'),
-            fill: head ? C.sand : (o.zebra && ri % 2 === 0 ? C.zebra : null),
-            align: head ? al : al,
-            indent: (al === 'left' || al === 'right') ? 1 : 0,
+            font: head ? 'hdr'
+              : ((o.boldRows && o.boldRows.indexOf(ri) >= 0) ? 'bodyB' : ((o.fonts && o.fonts[ci]) || 'body')),
+            fill: head ? C.navy : (o.zebra && ri % 2 === 0 ? C.zebra : null),
+            align: al, wrap: head,
             fmt: (!head && o.fmt && o.fmt[ci]) || null,
             num: typeof val === 'number'
           };
-          block(r0 + ri, c1, r0 + ri, c2, val, style, e);
+          block(put, sh, r0 + ri, c1, r0 + ri, c2, val, style, e);
           c = c2 + 1;
         });
       });
     }
 
-    /* ── 1. 제목 ─────────────────────────────────────────────── */
-    nrow(7);
-    var rTitle = nrow(36);
-    block(rTitle, 1, rTitle, NB, '학급일지 상담 통계',
-      { font: 'title', fill: C.butter, align: 'left', indent: 2 },
-      { b: { s: 'medium', c: C.gold }, t: { s: 'thin', c: C.butter }, l: { s: 'thin', c: C.butter }, r: { s: 'thin', c: C.butter } });
-    var rSub = nrow(18);
-    block(rSub, 1, rSub, NB,
-      '기준일 ' + (data.baseISO || '') + ' (' + (data.baseDow || '') + ')   ·   ' + (data.className || '') +
-      '   ·   적용 필터 ' + (data.filterLabel || '전체'),
-      { font: 'sub', fill: C.kpi, align: 'left', indent: 2 },
-      { b: SOFT, t: null, l: SOFT, r: SOFT });
+    /* 소제목 */
+    function section(sh, text) {
+      gap(sh, 10);
+      var r = nrow(sh, 18);
+      block(put, sh, r, 1, r, NB, text, { font: 'sect', align: 'left' }, { b: RULE });
+      return r;
+    }
 
-    /* ── 2. 핵심 요약 카드 5장 ───────────────────────────────── */
-    nrow(GAP);
+    /* ==============================================================
+       1. 상담 실적 요약 (1쪽 고정)
+       ============================================================== */
+    var s1 = newSheet();
+    gap(s1, 6);
+    var r = nrow(s1, 28);
+    block(put, s1, r, 1, r, NB, title, { font: 'title', align: 'center' }, null);
+    r = nrow(s1, 15);
+    block(put, s1, r, 1, r, NB, subtitle, { font: 'sub', align: 'center' }, null);
+    r = nrow(s1, 2);
+    block(put, s1, r, 1, r, NB, '', { fill: C.navy }, null);
+
+    /* 핵심 요약 카드 5장 */
+    gap(s1, 9);
     var KPI = [
-      { label: '총 상담 건수', v: S.total, fmt: 165 },
-      { label: '학생 상담', v: S.stu, fmt: 165 },
-      { label: '학부모 상담', v: S.par, fmt: 165 },
-      { label: '후속 확인 필요', v: S.follow, fmt: 165 },
-      { label: '완료율', v: S.rate, fmt: 164 }
+      { label: '총 상담 건수', v: S.total, fmt: 164 },
+      { label: '학생 상담',    v: S.stu,   fmt: 164 },
+      { label: '학부모 상담',  v: S.par,   fmt: 164 },
+      { label: '참여 학생 수', v: S.joined + '/' + S.classN + '명' },
+      { label: '1인당 평균',   v: S.perStu, fmt: 165 }
     ];
-    var kLabelRow = R + 1, kValueRow = R + 2;
-    nrow(15); nrow(27);
+    var kL = nrow(s1, 14), kV = nrow(s1, 25);
     KPI.forEach(function (k, i) {
       var c1 = i * 6 + 1, c2 = c1 + 5;
-      var accent = (i === 3 && k.v > 0);
-      block(kLabelRow, c1, kLabelRow, c2, k.label,
-        { font: 'kpiL', fill: C.kpi, align: 'center' },
-        { t: { s: 'thin', c: C.kpiLine }, l: { s: 'thin', c: C.kpiLine }, r: { s: 'thin', c: C.kpiLine }, b: null });
-      block(kValueRow, c1, kValueRow, c2, k.v,
-        { font: accent ? { sz: 16, b: 1, color: C.warn } : 'kpiV', fill: C.kpi, align: 'center', fmt: k.fmt, num: true },
-        { b: { s: 'thin', c: C.kpiLine }, l: { s: 'thin', c: C.kpiLine }, r: { s: 'thin', c: C.kpiLine }, t: null });
+      block(put, s1, kL, c1, kL, c2, k.label,
+        { font: 'kpiL', fill: C.tint, align: 'center' },
+        { t: GRID, l: GRID, r: GRID });
+      block(put, s1, kV, c1, kV, c2, k.v,
+        { font: 'kpiV', fill: C.tint, align: 'center', fmt: k.fmt, num: typeof k.v === 'number' },
+        { b: GRID, l: GRID, r: GRID });
     });
 
-    /* ── 3. 대상별 · 종류별 · 주제별 ───────────────────────────
-       왼쪽 단에 대상별 위·종류별 아래로 쌓아 주제별(아홉 줄)과 높이를 맞춥니다 */
-    section('대상별 · 종류별 · 주제별 통계');
+    /* 1. 월별 상담 실적 */
+    section(s1, '1.  월별 상담 실적');
+    var mHead = ['구분'], mStu = ['학생'], mPar = ['학부모'], mSum = ['합계'];
+    S.months.forEach(function (x) {
+      mHead.push(x.m + '월'); mStu.push(x.stu); mPar.push(x.par); mSum.push(x.sum);
+    });
+    mHead.push('합계'); mStu.push(S.stu); mPar.push(S.par); mSum.push(S.total);
+    var mSpans = [8];
+    for (var mi2 = 0; mi2 < 11; mi2++) mSpans.push(2);
+    var m0 = s1.R + 1;
+    table(s1, m0, 1, mSpans, [mHead, mStu, mPar, mSum],
+      { align: ['left'], boldRows: [3] });
+    /* 합계 행은 굵게 */
+    nrow(s1, 17); nrow(s1, 18.5); nrow(s1, 18.5); nrow(s1, 18.5);
+
+    /* 2. 대상별 · 종류별 · 주제별 */
+    section(s1, '2.  대상별 · 종류별 · 주제별 현황');
     var t1 = [['대상', '건수'], ['학생', S.stu], ['학부모', S.par]];
     var t2 = [['종류', '건수']].concat(S.byType.map(function (x) { return [x.k, x.v]; }));
-    var t3 = [['주제', '건수']].concat(S.byTopic.map(function (x) { return [x.k, x.v]; }));
-    /* 0건일 때도 표가 홀로 뜨지 않게 '— 0' 한 줄 (빈 통계표) */
-    if (t2.length === 1) t2.push(['—', 0]);
-    if (t3.length === 1) t3.push(['—', 0]);
-    var blockRows = Math.max(t1.length + 1 + t2.length, t3.length);
-    var r0 = R + 1;
-    table(r0, 1, [7, 6], t1, { align: ['left', 'right'] });
-    table(r0 + t1.length + 1, 1, [7, 6], t2, { align: ['left', 'right'] });
-    table(r0, 15, [10, 6], t3, { align: ['left', 'right'] });
-    for (var i2 = 0; i2 < blockRows; i2++) nrow(i2 === 0 ? HEAD_H : ROW_H);
+    /* 주제별은 두 표로 나란히 — 세 표의 높이를 맞추고 빈 칸을 남기지 않습니다 */
+    var tp = S.byTopic.slice();
+    var halfT = Math.ceil(tp.length / 2);
+    var t3a = [['주제', '건수']].concat(tp.slice(0, halfT).map(function (x) { return [x.k, x.v]; }));
+    var t3b = [['주제', '건수']].concat(tp.slice(halfT).map(function (x) { return [x.k, x.v]; }));
+    var blockRows = Math.max(t1.length, t2.length, t3a.length, t3b.length);
+    var b0 = s1.R + 1;
+    table(s1, b0, 1,  [5, 3], t1, { align: ['left'] });
+    table(s1, b0, 9,  [5, 3], t2, { align: ['left'] });
+    table(s1, b0, 17, [5, 2], t3a, { align: ['left'] });
+    if (t3b.length > 1) table(s1, b0, 24, [5, 2], t3b, { align: ['left'] });
+    for (var br = 0; br < blockRows; br++) nrow(s1, br === 0 ? 17 : 18.5);
 
-    /* ── 4. 학생별 상담 횟수 (두 단) ─────────────────────────── */
-    section('학생별 상담 횟수');
-    var half = Math.ceil(S.students.length / 2);
-    var g1 = S.students.slice(0, half), g2 = S.students.slice(half);
-    var maxRows = Math.max(g1.length, g2.length);
-    var s0 = nrow(HEAD_H);
-    /* r3 — 번호 열 없이 이름 · 상담 횟수만 (번호로 학생을 유추할 수 있어 뺌) */
-    table(s0, 1, [9, 6], [['이름', '상담 횟수']].concat(g1.map(function (x) {
-      return [maskName(x.name), x.n];
-    })), { align: ['left', 'right'], zebra: true });
-    if (g2.length) {
-      table(s0, 16, [9, 6], [['이름', '상담 횟수']].concat(g2.map(function (x) {
-        return [maskName(x.name), x.n];
-      })), { align: ['left', 'right'], zebra: true, frameL: LINE });
-    }
-    for (var i3 = 1; i3 <= maxRows; i3++) nrow(ROW_H);
+    /* 3. 학생별 상담 횟수 — 세 단(9 / 9 / 9) */
+    section(s1, '3.  학생별 상담 횟수');
+    var per = Math.ceil(S.students.length / 3) || 1;
+    var groups = [], gi;
+    for (gi = 0; gi < 3; gi++) groups.push(S.students.slice(gi * per, (gi + 1) * per));
+    var maxRows = Math.max(groups[0].length, groups[1].length, groups[2].length);
+    var g0 = s1.R + 1;
+    groups.forEach(function (g, idx) {
+      if (!g.length) return;
+      var rowsg = [['이름', '횟수']].concat(g.map(function (x) { return [maskName(x.name), x.n]; }));
+      table(s1, g0, idx * 10 + 1, [7, 3], rowsg, { align: ['left'], zebra: true });
+    });
+    for (var gr = 0; gr <= maxRows; gr++) nrow(s1, gr === 0 ? 17 : 18.5);
 
-    /* ── 5. 상담 상세 내역 — 쪽을 넘기면 머리행을 다시 ─────────── */
-    section('상담 상세 내역');
-    /* r3 — 번호 열 제거, 남은 여유(2칸)는 주제로 (날짜·이름·대상·종류·완료여부는 그대로) */
-    var DSPAN = [4, 4, 3, 3, 11, 5];
-    var DLBL = ['날짜', '이름', '대상', '종류', '주제', '완료여부'];
+    /* 담임 확인란 — 남는 자리를 확인란 위 여백으로 써서 1쪽을 꽉 채웁니다 */
+    var TAIL_H = 34 + 6 + 13 + 13;                 // 확인란 + gap + 각주 두 줄
+    var freeH = PAGE_H - s1.Y - TAIL_H;
+    gap(s1, Math.max(12, Math.min(150, Math.round(freeH) - 4)));
+    var cfr = nrow(s1, 34);
+    block(put, s1, cfr, 1, cfr, 16,
+      '작성자 : ' + (data.className || '') + ' 담임 ' + (data.teacher || '') + '     (인)',
+      { font: 'body', fill: C.tint, align: 'left' },
+      { t: FRAME, b: FRAME, l: FRAME });
+    block(put, s1, cfr, 17, cfr, NB,
+      '확인일 : ' + (data.confirmDate || ''),
+      { font: 'body', fill: C.tint, align: 'left' },
+      { t: FRAME, b: FRAME, l: FRAME, r: FRAME });
+
+    /* 각주 */
+    gap(s1, 6);
+    r = nrow(s1, 13);
+    block(put, s1, r, 1, r, NB,
+      '※ 위 통계는 학급일지 상담 기록부에 남긴 상담 기록을 조회 기간 동안 자동 집계한 결과입니다.',
+      { font: 'note', align: 'left' }, null);
+    r = nrow(s1, 13);
+    block(put, s1, r, 1, r, NB,
+      WITH_NOTE
+        ? '※ 학생 이름은 성(姓)만 남긴 3글자(예: 김○○)로 가렸고, 상담 내용은 개인정보·타인 실명이 없는 요지만 수록했습니다.'
+        : '※ 학생 이름은 성(姓)만 남긴 3글자(예: 김○○)로 가렸고, 상담 내용은 넣지 않아 날짜·대상·종류·주제만 수록했습니다.',
+      { font: 'note', align: 'left' }, null);
+
+    /* ==============================================================
+       2. 상담 상세 내역
+       ============================================================== */
+    var s2 = newSheet();
+    gap(s2, 6);
+    r = nrow(s2, 22);
+    block(put, s2, r, 1, r, 18, '2.  상담 상세 내역',
+      { font: 'detT', align: 'left' }, null);
+    block(put, s2, r, 19, r, NB,
+      (data.className || '') + '   ·   총 ' + S.total + '건   ·   최근 날짜부터',
+      { font: 'sub', align: 'right' }, null);
+    r = nrow(s2, 2);
+    block(put, s2, r, 1, r, NB, '', { fill: C.navy }, null);
+    gap(s2, 8);
+
+    var DSPAN = WITH_NOTE ? [4, 4, 3, 3, 5, 11] : [6, 7, 5, 6, 6];
+    var DLBL  = WITH_NOTE
+      ? ['날짜', '학생(익명)', '대상', '종류', '주제', '상담 내용 요지']
+      : ['날짜', '학생(익명)', '대상', '종류', '주제'];
+    var NOTE_W = 11 * COLW * 5.25 - 6;         // 요지 칸 안쪽 폭(pt)
+
     function detailHead(rr) {
       var c = 1;
       DLBL.forEach(function (t, i) {
         var c1 = c, c2 = c + DSPAN[i] - 1;
-        block(rr, c1, rr, c2, t, { font: 'hdr', fill: C.sand, align: 'center' },
-          { t: GOLD, b: HLINE, l: i === 0 ? GOLD : LINE, r: i === DSPAN.length - 1 ? GOLD : LINE });
+        block(put, s2, rr, c1, rr, c2, t,
+          { font: 'hdr', fill: C.navy, align: 'center', wrap: true },
+          { t: FRAME, b: FRAME, l: i === 0 ? FRAME : GRID, r: i === DSPAN.length - 1 ? FRAME : GRID });
         c = c2 + 1;
       });
     }
-    function detailRow(rr, x, idx, last) {
+    function noteH(txt) {
+      if (!WITH_NOTE) return 18.5;
+      var w = textW(txt, 9.5) * 1.07, avail = NOTE_W;   // 줄바꿈 낭비 7% 여유
+      var lines = Math.max(1, Math.ceil(w / avail));
+      return Math.max(16.5, lines * 12.6 + 4.4);
+    }
+    function detailRow(rr, x, idx, last, h) {
       var vals = [
         x.dateISO, maskName(x.name),
         x.target === 'parent' ? '학부모' : '학생',
-        x.method || '기타', x.topic || '—',
-        x.followup ? '미완료(후속)' : '완료'
+        x.method || '기타', x.topic || '—'
       ];
+      if (WITH_NOTE) vals.push(x.note || '');
       var c = 1, zebra = idx % 2 === 1 ? C.zebra : null;
       vals.forEach(function (v, i) {
         var c1 = c, c2 = c + DSPAN[i] - 1;
-        var align = i === 4 ? 'left' : 'center';
-        block(rr, c1, rr, c2, v, {
-          font: (i === 5 && x.followup) ? 'warn' : 'body',
-          fill: zebra, align: align, indent: align === 'left' ? 1 : 0, num: typeof v === 'number'
+        var al = (WITH_NOTE && i === 5) ? 'left' : 'center';
+        block(put, s2, rr, c1, rr, c2, v, {
+          font: i === 0 ? 'bodySm' : 'body', fill: zebra, align: al,
+          wrap: WITH_NOTE && i === 5, num: typeof v === 'number'
         }, {
-          t: LINE, b: last ? GOLD : LINE,
-          l: i === 0 ? GOLD : LINE, r: i === DSPAN.length - 1 ? GOLD : LINE
+          t: GRID, b: last ? FRAME : GRID,
+          l: i === 0 ? FRAME : GRID, r: i === DSPAN.length - 1 ? FRAME : GRID
         });
         c = c2 + 1;
       });
     }
-    detailHead(nrow(HEAD_H));
-    var n = S.list.length, iRow = 0, iPart = 0;   // iPart: 쪽마다 줄무늬를 처음부터 다시
-    while (iRow < n) {
-      if (Y + ROW_H > PAGE_H - 0.5) {           // 이 쪽이 꽉 찼으면 다음 쪽에 "(이어서)" 머리
-        pageBreak();
-        var rCap = nrow(CAP_H);
-        block(rCap, 1, rCap, NB, '상담 상세 내역 (이어서)',
-          { font: 'cont', align: 'left', indent: 1 }, null);
-        detailHead(nrow(HEAD_H));
-        iPart = 0;
-      }
-      var lastOfPart = (iRow === n - 1) || (Y + 2 * ROW_H > PAGE_H - 0.5);
-      detailRow(nrow(ROW_H), S.list[iRow], iPart, lastOfPart);
-      iRow++; iPart++;
-    }
 
-    /* ── 6. 각주 ─────────────────────────────────────────────── */
-    nrow(GAP);
-    needPage(30);
-    var rNote = nrow(30);
-    block(rNote, 1, rNote, NB,
-      '※ 학생 이름은 성만 남기고 가렸고(예: 박○○), 상담 내용·제목·후속 메모는 개인정보 보호를 위해 넣지 않았습니다. ' +
-      '상세 내역은 최근 날짜부터입니다.',
-      { font: 'note', align: 'left', indent: 1, wrap: true }, null);
+    detailHead(nrow(s2, 26));
+
+    /* 쪽 나눔은 먼저 계산하고(두 번 훑기) 그 결과대로 그립니다 —
+       쪽 끝 줄의 아래 테두리와 이어서 머리행이 어긋나지 않게. */
+    var n = S.list.length, i;
+    var heights = S.list.map(function (x) { return noteH(x.note); });
+    var pages = [], curPage = [], curY = s2.Y;
+    for (i = 0; i < n; i++) {
+      if (curY + heights[i] > PAGE_H - 0.5 && curPage.length) {
+        pages.push(curPage); curPage = []; curY = 41;   // 이어서 띠(15) + 머리행(26)
+      }
+      curPage.push(i);
+      curY += heights[i];
+    }
+    if (curPage.length) pages.push(curPage);
+
+    pages.forEach(function (page, pi) {
+      if (pi > 0) {
+        s2.breaks.push(s2.R);
+        gap(s2, 8);
+        var rc = nrow(s2, 15);
+        block(put, s2, rc, 1, rc, NB, '2.  상담 상세 내역  (이어서)',
+          { font: 'cont', align: 'left' }, null);
+        detailHead(nrow(s2, 26));
+      }
+      page.forEach(function (idx2, k) {
+        detailRow(nrow(s2, heights[idx2]), S.list[idx2], k, k === page.length - 1, heights[idx2]);
+      });
+    });
+
+    /* 마지막 쪽 아래 한 줄 — 증빙 범위 */
+    gap(s2, 10);
+    r = nrow(s2, 24);
+    block(put, s2, r, 1, r, NB,
+      '※ 위 ' + S.total + '건은 조회 기간(' + (data.termFrom || '') + ' ~ ' + (data.termTo || '') +
+      ')에 학급일지 상담 기록부에 남긴 상담 기록 전체이며, 상세 내역은 최근 날짜부터입니다.',
+      { font: 'note', align: 'left', wrap: true }, null);
 
     /* ------------------------------------------------------------------
-       worksheet.xml 조립
+       worksheet.xml
        ------------------------------------------------------------------ */
-    var maxRow = R;
-    var ws = [];
-    ws.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
-    ws.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
-    ws.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
-    ws.push('<dimension ref="A1:' + ref(maxRow, NB) + '"/>');
-    ws.push('<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews>');
-    ws.push('<sheetFormatPr defaultRowHeight="16" baseColWidth="8"/>');
-    ws.push('<cols>');
-    for (var c9 = 1; c9 <= NB; c9++) {
-      ws.push('<col min="' + c9 + '" max="' + c9 + '" width="' + CW + '" customWidth="1"/>');
-    }
-    ws.push('</cols><sheetData>');
-    Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (rn) {
-      var row = rows[rn];
-      var cells = (row && row.cells) || {};
-      var keys = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
-      if (!keys.length) {
-        ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1"/>');
-        return;
+    function sheetXml(sh, o) {
+      var maxRow = sh.R, ws = [];
+      ws.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+      ws.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
+      ws.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+      ws.push('<dimension ref="A1:' + ref(maxRow, NB) + '"/>');
+      ws.push('<sheetViews><sheetView showGridLines="0"' + (o.tab ? ' tabSelected="1"' : '') +
+        ' workbookViewId="0"/></sheetViews>');
+      ws.push('<sheetFormatPr defaultRowHeight="16" baseColWidth="8"/>');
+      ws.push('<cols>');
+      for (var c9 = 1; c9 <= NB; c9++) {
+        ws.push('<col min="' + c9 + '" max="' + c9 + '" width="' + COLW + '" customWidth="1"/>');
       }
-      ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1" spans="1:' + NB + '">');
-      keys.forEach(function (cn) {
-        var cell = cells[cn];
-        if (cell.v == null || cell.v === '') {
-          /* 값 없는 칸이라도 테두리 스타일이 있으면 셀을 내보냅니다.
-             OOXML 은 병합 범위의 바깥 테두리를 범위 안 각 칸의 테두리에서 모으므로,
-             오른쪽 끝 칸(D·G·M·AD열 등)이 빠지면 오른쪽 세로선이 그려지지 않습니다. */
-          if (cell.br) ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"/>');
+      ws.push('</cols><sheetData>');
+      Object.keys(sh.rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (rn) {
+        var row = sh.rows[rn];
+        var cells = (row && row.cells) || {};
+        var keys = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+        if (!keys.length) {
+          ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1"/>');
           return;
         }
-        if (cell.num && typeof cell.v === 'number') {
-          ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"><v>' + cell.v + '</v></c>');
-        } else {
-          ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' +
-            esc(cell.v) + '</t></is></c>');
-        }
+        ws.push('<row r="' + rn + '" ht="' + (row.h == null ? 16 : row.h) + '" customHeight="1" spans="1:' + NB + '">');
+        keys.forEach(function (cn) {
+          var cell = cells[cn];
+          if (cell.v == null || cell.v === '') {
+            if (cell.br) ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"/>');
+            return;
+          }
+          if (cell.num && typeof cell.v === 'number') {
+            ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '"><v>' + cell.v + '</v></c>');
+          } else {
+            ws.push('<c r="' + ref(rn, cn) + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' +
+              esc(cell.v) + '</t></is></c>');
+          }
+        });
+        ws.push('</row>');
       });
-      ws.push('</row>');
-    });
-    ws.push('</sheetData>');
-    if (merges.length) {
-      ws.push('<mergeCells count="' + merges.length + '">');
-      merges.forEach(function (m) { ws.push('<mergeCell ref="' + m + '"/>'); });
-      ws.push('</mergeCells>');
+      ws.push('</sheetData>');
+      if (sh.merges.length) {
+        ws.push('<mergeCells count="' + sh.merges.length + '">');
+        sh.merges.forEach(function (m) { ws.push('<mergeCell ref="' + m + '"/>'); });
+        ws.push('</mergeCells>');
+      }
+      ws.push('<printOptions gridLines="0" horizontalCentered="0"/>');
+      ws.push('<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>');
+      ws.push('<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="' + o.fitH + '"' +
+        ' horizontalDpi="600" verticalDpi="600"/>');
+      ws.push('<headerFooter><oddFooter>&amp;L&amp;8 ' + esc(o.footL) +
+        '&amp;R&amp;8&amp;P / &amp;N</oddFooter></headerFooter>');
+      if (sh.breaks.length) {
+        ws.push('<rowBreaks count="' + sh.breaks.length + '" manualBreakCount="' + sh.breaks.length + '">');
+        sh.breaks.forEach(function (b) { ws.push('<brk id="' + b + '" max="16383" man="1"/>'); });
+        ws.push('</rowBreaks>');
+      }
+      ws.push('</worksheet>');
+      return { xml: ws.join(''), maxRow: maxRow };
     }
-    ws.push('<printOptions gridLines="0" horizontalCentered="0"/>');
-    ws.push('<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>');
-    ws.push('<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"' +
-      ' horizontalDpi="600" verticalDpi="600"/>');
-    ws.push('<headerFooter><oddFooter>&amp;L&amp;8 ' + esc((data.className || '') + ' · 학급일지 상담 통계') +
-      '&amp;R&amp;8&amp;P / &amp;N</oddFooter></headerFooter>');
-    if (pageBreaks.length) {
-      ws.push('<rowBreaks count="' + pageBreaks.length + '" manualBreakCount="' + pageBreaks.length + '">');
-      pageBreaks.forEach(function (b) { ws.push('<brk id="' + b + '" max="16383" man="1"/>'); });
-      ws.push('</rowBreaks>');
-    }
-    ws.push('</worksheet>');
 
-    var sheetName = '상담통계';
+    var S1NAME = '1. 상담 실적 요약';
+    var S2NAME = '2. 상담 상세 내역';
+    var x1 = sheetXml(s1, { fitH: 1, tab: true,  footL: (data.className || '') + ' · 상담 실적 통계' });
+    var x2 = sheetXml(s2, { fitH: 0, tab: false, footL: (data.className || '') + ' · 상담 상세 내역' });
+
     var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<fileVersion appName="xl"/><workbookPr/>' +
       '<bookViews><workbookView activeTab="0"/></bookViews>' +
-      '<sheets><sheet name="' + esc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>' +
-      '<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">' +
-      esc(sheetName) + '!$A$1:$' + colName(NB) + '$' + maxRow + '</definedName></definedNames>' +
+      '<sheets>' +
+      '<sheet name="' + esc(S1NAME) + '" sheetId="1" r:id="rId1"/>' +
+      '<sheet name="' + esc(S2NAME) + '" sheetId="2" r:id="rId2"/>' +
+      '</sheets>' +
+      '<definedNames>' +
+      '<definedName name="_xlnm.Print_Area" localSheetId="0">' + esc("'" + S1NAME + "'!$A$1:$" + colName(NB) + '$' + x1.maxRow) + '</definedName>' +
+      '<definedName name="_xlnm.Print_Area" localSheetId="1">' + esc("'" + S2NAME + "'!$A$1:$" + colName(NB) + '$' + x2.maxRow) + '</definedName>' +
+      '</definedNames>' +
       '<calcPr calcId="0"/></workbook>';
 
     var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -8269,6 +8398,7 @@ var CounselXlsx = (function(){
       '<Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
       '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
       '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
@@ -8284,7 +8414,8 @@ var CounselXlsx = (function(){
     var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
       '</Relationships>';
 
     var nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
@@ -8292,7 +8423,7 @@ var CounselXlsx = (function(){
       '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
       'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-      '<dc:title>학급일지 상담 통계</dc:title><dc:creator>학급일지</dc:creator>' +
+      '<dc:title>' + esc(title) + '</dc:title><dc:creator>학급일지</dc:creator>' +
       '<cp:lastModifiedBy>학급일지</cp:lastModifiedBy>' +
       '<dcterms:created xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:created>' +
       '<dcterms:modified xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:modified>' +
@@ -8303,8 +8434,9 @@ var CounselXlsx = (function(){
       'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
       '<Application>학급일지</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>' +
       '<HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>워크시트</vt:lpstr></vt:variant>' +
-      '<vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs>' +
-      '<TitlesOfParts><vt:vector size="1" baseType="lpstr"><vt:lpstr>' + esc(sheetName) + '</vt:lpstr></vt:vector></TitlesOfParts>' +
+      '<vt:variant><vt:i4>2</vt:i4></vt:variant></vt:vector></HeadingPairs>' +
+      '<TitlesOfParts><vt:vector size="2" baseType="lpstr"><vt:lpstr>' + esc(S1NAME) + '</vt:lpstr>' +
+      '<vt:lpstr>' + esc(S2NAME) + '</vt:lpstr></vt:vector></TitlesOfParts>' +
       '</Properties>';
 
     return zip([
@@ -8315,7 +8447,8 @@ var CounselXlsx = (function(){
       { name: 'xl/workbook.xml', data: utf8(workbook) },
       { name: 'xl/_rels/workbook.xml.rels', data: utf8(wbRels) },
       { name: 'xl/styles.xml', data: utf8(st.xml()) },
-      { name: 'xl/worksheets/sheet1.xml', data: utf8(ws.join('')) }
+      { name: 'xl/worksheets/sheet1.xml', data: utf8(x1.xml) },
+      { name: 'xl/worksheets/sheet2.xml', data: utf8(x2.xml) }
     ]);
   }
 
@@ -8325,7 +8458,415 @@ var CounselXlsx = (function(){
     return btoa(s);
   }
 
-  return { build: build, stats: stats, maskName: maskName, toBase64: toBase64 };
+  global.CounselXlsxV2 = { build: build, stats: stats, maskName: maskName, toBase64: toBase64 };
+})(typeof window !== 'undefined' ? window : this);
+</script>
+
+<!-- v3.8.0 — 상담 실적 보고서(A4 인쇄·PDF 저장용 HTML) 빌더 — 외부 라이브러리 0 -->
+<script>
+/* =====================================================================
+   학급일지 · 상담 실적 보고서 (A4 인쇄 / PDF 저장용 HTML)  — v3.8.0
+   - 시안 work/classlog-counsel-html-mock/report.html 의 레이아웃·SVG 월별
+     막대그래프·KPI·분포 바·학생별 4단 표·담임 확인란·2쪽~ 상세 내역을
+     앱 자료(DB.counsel)로 그대로 그립니다.
+   - 외부 라이브러리 0 · 글꼴은 앱과 같은 부산단디고딕(눈누 CDN) 을 씁니다
+     (base64 를 넣지 않아 가볍습니다 · 오프라인이면 맑은 고딕으로 대신)
+   - 집계·이름 가림은 모두 이 기기 안에서만 (외부 전송 없음)
+   사용:
+     var html = CounselReportHtml.build({ className, teacher, schoolYear,
+       termFrom, termTo, printedOn, studentCount, withNote, records:[
+         { dateISO, name, target:'student'|'parent', method, topic, note } ] });
+   ===================================================================== */
+var CounselReportHtml = (function(){
+  'use strict';
+
+  var TARGET_LABEL = { student: "학생", parent: "학부모" };
+  var TARGETS = ["student", "parent"];
+  var METHODS = ["면담", "전화", "메시지", "기타"];
+  var TOPICS = ["교우관계", "학습", "생활습관", "정서·마음", "진로·진학",
+                "건강·출결", "가정·돌봄", "학교폭력·사안", "기타"];
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function mask(name){
+    var s = String(name == null ? "" : name).trim();
+    if(s.length <= 1) return s;
+    return s.charAt(0) + "○○";
+  }
+  function pct(n, d){ return d ? (n / d * 100).toFixed(1) : "0.0"; }
+  function one(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+
+  /* ---------------------------------------------------------------- 집계 */
+  function stats(data){
+    var rows = (data.records || []).slice().sort(function(a, b){
+      if(a.dateISO !== b.dateISO) return a.dateISO < b.dateISO ? 1 : -1;
+      return (b.seq0 || 0) - (a.seq0 || 0);
+    });
+    var byTarget = { student: 0, parent: 0 }, byMethod = {}, byTopic = {}, perStudent = {};
+    var maxDate = "", minDate = "";
+    rows.forEach(function(r, i){
+      r.seq = i + 1;
+      r.masked = mask(r.name);
+      var t = (r.target === "parent") ? "parent" : "student";
+      byTarget[t]++;
+      var m = r.method || "기타";
+      byMethod[m] = (byMethod[m] || 0) + 1;
+      var tp = r.topic || "";
+      if(tp) byTopic[tp] = (byTopic[tp] || 0) + 1;
+      /* 같은 성이 여럿이어도 학생 수가 줄지 않게 번호로 셉니다 (이름은 성○○로 가린 채) */
+      var key = (r.no != null && r.no !== "") ? ("no:" + r.no) : ("nm:" + r.masked);
+      if(!perStudent[key]) perStudent[key] = { no: r.no, name: r.masked, n: 0 };
+      perStudent[key].n++;
+      if(r.dateISO){ if(r.dateISO > maxDate) maxDate = r.dateISO; if(!minDate || r.dateISO < minDate) minDate = r.dateISO; }
+    });
+
+    /* 월별 — 학년도 3~12월 (3~12월 밖 기록이 있으면 그 달도 함께) */
+    var mi, monthSet = {};
+    for(mi = 3; mi <= 12; mi++) monthSet[mi] = true;
+    rows.forEach(function(r){ var m = parseInt(String(r.dateISO || "").slice(5, 7), 10); if(m) monthSet[m] = true; });
+    var monthNums = Object.keys(monthSet).map(Number).sort(function(a, b){ return a - b; });
+    var months = monthNums.map(function(m){ return { m: m, stu: 0, par: 0, sum: 0 }; });
+    rows.forEach(function(r){
+      var m = parseInt(String(r.dateISO || "").slice(5, 7), 10);
+      if(!m) return;
+      months.forEach(function(x){ if(x.m === m){ if(r.target === "parent") x.par++; else x.stu++; x.sum++; } });
+    });
+
+    var students = Object.keys(perStudent).map(function(k){ return perStudent[k]; })
+      .sort(function(a, b){ return b.n - a.n || ((a.no || 0) - (b.no || 0)) || (a.name < b.name ? -1 : 1); });
+    var counts = students.map(function(x){ return x.n; });
+    var total = rows.length;
+    return {
+      rows: rows, total: total, stu: byTarget.student, par: byTarget.parent,
+      byTarget: byTarget, byMethod: byMethod, byTopic: byTopic,
+      students: students, joined: students.length,
+      classN: data.studentCount || students.length || 0,
+      avg: students.length ? total / students.length : 0,
+      maxPer: counts.length ? Math.max.apply(null, counts) : 0,
+      months: months, minDate: minDate, maxDate: maxDate
+    };
+  }
+
+  /* ------------------------------------------------------- 월별 막대그래프 */
+  function monthlyChart(S){
+    var W = 690, H = 126, L = 30, R = 666, T = 12, B = 94;
+    var peak = 0;
+    S.months.forEach(function(x){ if(x.sum > peak) peak = x.sum; });
+    var step = peak <= 9 ? 3 : (peak <= 20 ? 5 : (peak <= 40 ? 10 : Math.ceil(peak / 5 / 10) * 10));
+    var ymax = Math.max(step * 3, Math.ceil(peak / step) * step);
+    function y(v){ return B - (B - T) * v / ymax; }
+    var out = [];
+    var groupW = (R - L) / S.months.length;
+    var barW = 17, gap = 4;
+    out.push('<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="월별 상담 추이 막대그래프">');
+    for(var t = 0; t <= ymax; t += step){
+      var yy = y(t);
+      out.push('<line x1="' + L + '" y1="' + yy.toFixed(2) + '" x2="' + R + '" y2="' + yy.toFixed(2) + '" stroke="#CBD5E1" stroke-width="' +
+        (t ? '1.1" stroke-dasharray="3 3' : '1.6') + '"/>');
+      out.push('<text x="' + (L - 8) + '" y="' + (yy + 4).toFixed(2) + '" text-anchor="end" class="ax">' + t + '</text>');
+    }
+    out.push('<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#94A3B8" stroke-width="1.2"/>');
+    S.months.forEach(function(x, i){
+      var cx = L + groupW * i + groupW / 2;
+      var x1 = cx - (barW * 2 + gap) / 2, x2 = x1 + barW + gap;
+      [[x1, x.stu, "#1E3A5F"], [x2, x.par, "#9DB1C8"]].forEach(function(b){
+        var v = b[1], h = (B - T) * v / ymax;
+        if(v){
+          out.push('<rect x="' + b[0].toFixed(2) + '" y="' + (B - h).toFixed(2) + '" width="' + barW + '" height="' + h.toFixed(2) + '" fill="' + b[2] + '"/>');
+          out.push('<text x="' + (b[0] + barW / 2).toFixed(2) + '" y="' + (B - h - 5).toFixed(2) + '" text-anchor="middle" class="bv' +
+            (b[2] === "#1E3A5F" ? '' : ' dim') + '">' + v + '</text>');
+        }else{
+          out.push('<text x="' + (b[0] + barW / 2).toFixed(2) + '" y="' + (B - 6) + '" text-anchor="middle" class="bz">0</text>');
+        }
+      });
+      out.push('<text x="' + cx.toFixed(2) + '" y="' + (B + 23) + '" text-anchor="middle" class="mx">' + x.m + '월</text>');
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* --------------------------------------------------------- 분포 막대 한 줄 */
+  function distRow(label, value, maximum){
+    var w = !maximum ? 0 : Math.max(2.2, value / maximum * 100);
+    return '<div class="drow"><span class="dlab">' + esc(label) + '</span>' +
+      '<span class="track"><span class="fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+      '<span class="dval' + (value ? '' : ' zero') + '">' + value + '</span></div>';
+  }
+
+  /* -------------------------------------------------- 학생별 표 (4단 × n줄) */
+  function studentTable(S){
+    var cols = 4, list = S.students.slice();
+    var perCol = Math.max(1, Math.ceil(list.length / cols));
+    var cg = '<colgroup>';
+    for(var c0 = 0; c0 < cols; c0++) cg += '<col style="width:33.5mm"><col style="width:12mm">';
+    cg += '</colgroup>';
+    var head = '';
+    for(var c1 = 0; c1 < cols; c1++) head += '<th class="nm">학생</th><th class="ct">횟수</th>';
+    var body = '';
+    for(var r = 0; r < perCol; r++){
+      var tds = '';
+      for(var c2 = 0; c2 < cols; c2++){
+        var item = list[c2 * perCol + r];
+        if(item) tds += '<td class="nm">' + esc(item.name) + '</td><td class="ct">' + item.n + '</td>';
+        else tds += '<td class="nm empty"></td><td class="ct empty"></td>';
+      }
+      body += '<tr>' + tds + '</tr>';
+    }
+    return '<table class="grid student-grid">' + cg + '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  /* ------------------------------------------------------------ 상세 표 */
+  function detailTable(S, withNote){
+    var out = ['<table class="detail"><thead><tr>' +
+      '<th class="c-no">번호</th><th class="c-date">상담일</th><th class="c-name">학생</th>' +
+      '<th class="c-target">대상</th><th class="c-method">방법</th><th class="c-topic">주제</th>' +
+      (withNote ? '<th class="c-body">상담 내용 요지</th>' : '') + '</tr></thead><tbody>'];
+    S.rows.forEach(function(r){
+      var tgt = (r.target === "parent") ? "parent" : "student";
+      out.push('<tr><td class="c-no">' + r.seq + '</td>' +
+        '<td class="c-date">' + esc(r.dateISO) + '</td>' +
+        '<td class="c-name">' + esc(r.masked) + '</td>' +
+        '<td class="c-target"><span class="tag t-' + tgt + '">' + TARGET_LABEL[tgt] + '</span></td>' +
+        '<td class="c-method">' + esc(r.method || "기타") + '</td>' +
+        '<td class="c-topic">' + esc(r.topic || "—") + '</td>' +
+        (withNote ? '<td class="c-body">' + esc(r.note || "") + '</td>' : '') + '</tr>');
+    });
+    out.push('</tbody></table>');
+    return out.join('');
+  }
+
+  /* -------------------------------------------------------------- CSS */
+  var CSS = [
+':root{--navy:#1E3A5F;--navy-soft:#2F5378;--ink:#26323F;--muted:#5B6B7C;',
+'--bg:#F8FAFC;--line:#CBD5E1;--tint:#E8EEF6;--track:#EDF1F6}',
+'*{box-sizing:border-box}',
+'html{-webkit-text-size-adjust:100%}',
+'body{margin:0;background:#E7ECF2;color:var(--ink);',
+'font-family:"BusanDandiGothic","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;',
+'font-weight:500;font-size:9.4pt;line-height:1.5;letter-spacing:-.012em;',
+'word-break:keep-all;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+'@page{size:A4;margin:14mm}',
+'.sheet{width:182mm;margin:0 auto;background:#fff}',
+'@media screen{.doc{display:block;padding:10mm 0 16mm}',
+'.sheet{padding:14mm;min-height:269mm;box-shadow:0 1.5mm 7mm rgba(15,23,42,.16)}',
+'.sheet+.sheet{margin-top:9mm}}',
+'@media print{body{background:#fff}.doc{padding:0}.no-print{display:none!important}',
+'.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.sheet-2{break-before:page}}',
+'.print-btn{position:fixed;top:18px;right:18px;z-index:50;border:0;cursor:pointer;',
+'background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:12.5px;',
+'padding:11px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(30,58,95,.35)}',
+'.print-btn:hover{background:#162C48}',
+'.hint{max-width:182mm;margin:0 auto 4mm;padding:2.4mm 3.4mm;background:#EDF2F7;border:1px solid var(--line);',
+'border-left:3px solid var(--navy);border-radius:1mm;font-size:8pt;color:#3B4B5E;line-height:1.55}',
+'.hint b{color:var(--navy)}',
+'.doc-head{padding-bottom:2.8mm;border-bottom:2.2px solid var(--navy)}',
+'.eyebrow{margin:0 0 1.4mm;font-size:7.8pt;font-weight:700;letter-spacing:.1em;color:#6B7C8F}',
+'.eyebrow b{color:var(--navy)}',
+'h1{margin:0;color:var(--navy);font-size:19pt;font-weight:700;letter-spacing:-.03em;line-height:1.22}',
+'h1 .pre{display:block;font-size:10.6pt;font-weight:700;letter-spacing:.02em;color:var(--navy-soft);margin-bottom:.4mm}',
+'.meta-strip{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:3.2mm;',
+'background:#F1F5F9;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:1mm;overflow:hidden}',
+'.meta-cell{padding:1.9mm 3.2mm;border-left:1px solid var(--line);min-width:0}',
+'.meta-cell:first-child{border-left:0}',
+'.meta-k{display:block;font-size:7.4pt;font-weight:700;letter-spacing:.1em;color:#6B7C8F;margin-bottom:.5mm}',
+'.meta-v{display:block;font-size:8.8pt;font-weight:700;color:#1F2A36;white-space:nowrap}',
+'.sec{display:flex;align-items:baseline;gap:2mm;margin:3.2mm 0 2mm;padding-bottom:1.2mm;border-bottom:1px solid var(--line)}',
+'.sec .sq{width:2.2mm;height:2.2mm;background:var(--navy);border-radius:.3mm;align-self:center;flex:none}',
+'.sec h2{margin:0;font-size:10.6pt;font-weight:700;color:var(--navy);letter-spacing:-.02em}',
+'.sec .note{margin-left:auto;font-size:7.6pt;color:var(--muted);font-weight:500}',
+'.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3.4mm}',
+'.kpi{padding:2.2mm 3mm 2.1mm;background:var(--bg);border:1px solid var(--line);border-radius:1.2mm}',
+'.kpi .k{display:block;font-size:7.9pt;font-weight:700;color:#5B6B7C;letter-spacing:-.01em}',
+'.kpi .v{display:flex;align-items:baseline;gap:1mm;margin-top:.9mm;color:var(--navy)}',
+'.kpi .v b{font-size:19pt;font-weight:700;line-height:1;letter-spacing:-.03em}',
+'.kpi .v i{font-style:normal;font-size:8.6pt;font-weight:700;color:var(--navy-soft)}',
+'.kpi .s{display:block;margin-top:1.1mm;font-size:7.4pt;color:#77879A}',
+'.chart{display:block;width:100%;height:auto}',
+'.chart .ax{font-size:10px;fill:#8494A6;font-family:inherit}',
+'.chart .mx{font-size:12px;fill:#33414F;font-weight:700}',
+'.chart .bv{font-size:10.5px;fill:#1E3A5F;font-weight:700}',
+'.chart .bv.dim{fill:#63798F}',
+'.chart .bz{font-size:10px;fill:#B3BFCC}',
+'.legend{display:flex;gap:4mm;align-items:center}',
+'.legend span{display:flex;align-items:center;gap:1.3mm;font-size:7.6pt;color:#5B6B7C}',
+'.legend i{width:3.2mm;height:3.2mm;border-radius:.4mm;display:inline-block}',
+'.dists{display:grid;grid-template-columns:1fr 1.42fr;gap:2.8mm}',
+'.card{border:1px solid var(--line);border-radius:1.2mm;padding:2.3mm 3mm 2mm;background:#fff}',
+'.card h3{margin:0 0 1.2mm;font-size:8.2pt;font-weight:700;letter-spacing:.02em;color:var(--navy);display:flex;align-items:baseline;gap:1.6mm}',
+'.card h3 em{font-style:normal;font-size:7.2pt;font-weight:500;color:#8494A6;letter-spacing:0}',
+'.card .sub{border-top:1px dashed #D9E1EA;margin-top:1.8mm;padding-top:1.8mm}',
+'.drow{display:grid;grid-template-columns:15mm 1fr 6.5mm;align-items:center;gap:2mm;padding:.38mm 0}',
+'.dlab{font-size:8.2pt;color:#33414F;white-space:nowrap}',
+'.track{height:2.8mm;background:var(--track);border-radius:.5mm;overflow:hidden}',
+'.fill{display:block;height:100%;background:var(--navy);border-radius:.5mm}',
+'.dval{font-size:8.4pt;font-weight:700;color:#1F2A36;text-align:right}',
+'.dval.zero{color:#B3BFCC}',
+'.topics .drow{padding:.4mm 0}',
+'.stack{display:flex;height:4.8mm;margin-top:1.8mm;border-radius:.6mm;overflow:hidden;font-size:7.2pt;font-weight:700}',
+'.stack .st{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap}',
+'.stack .st-s{background:var(--navy)}',
+'.stack .st-p{background:#9DB1C8;color:#1E3A5F}',
+'table{border-collapse:collapse;width:100%}',
+'.grid th,.grid td{padding:.95mm 2mm;font-size:8pt}',
+'.grid thead th{background:var(--tint);color:var(--navy);font-weight:700;font-size:7.8pt;letter-spacing:.04em;',
+'border-top:1.2px solid var(--navy);border-bottom:1px solid var(--line)}',
+'.grid td{border-bottom:1px solid #E5EBF2}',
+'.grid .nm{text-align:left}',
+'.grid .ct{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy)}',
+'.grid .empty{background:#FBFCFE}',
+'.student-grid{table-layout:fixed}',
+'.student-grid thead th{border-left:1px solid var(--line)}',
+'.student-grid tbody td:nth-child(3n+1){border-left:1px solid #EDF1F6}',
+'.sign{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;margin-top:3mm;padding-top:2.4mm;border-top:1.6px solid var(--navy)}',
+'.sign .who{font-size:8.4pt;line-height:1.6;color:#33414F}',
+'.kpis,.dists,.sign,.sec,.grid{break-inside:avoid;page-break-inside:avoid}',
+'.detail,.detail tbody{break-inside:auto;page-break-inside:auto}',
+'.sign .who b{display:inline-block;width:13mm;color:#6B7C8F;font-size:7.4pt;letter-spacing:.1em}',
+'.sign .right{text-align:right;font-size:8.4pt;color:#33414F;line-height:1.6}',
+'.sign .right .nm{font-size:9.6pt;font-weight:700;color:var(--navy)}',
+'.seal{display:inline-flex;align-items:center;justify-content:center;width:8.5mm;height:8.5mm;',
+'border:1px solid #B9C6D4;border-radius:50%;font-size:6.6pt;color:#98A6B6;margin-left:2mm;vertical-align:middle}',
+'.sub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:2.6mm;border-bottom:2.2px solid var(--navy)}',
+'.sub-head .eb{margin:0 0 1.2mm;font-size:7.6pt;font-weight:700;letter-spacing:.14em;color:#6B7C8F}',
+'.sub-head h2{margin:0;font-size:14.5pt;font-weight:700;color:var(--navy);letter-spacing:-.03em}',
+'.sub-head h2 .lite{font-weight:500;font-size:10pt;color:#6B7C8F;letter-spacing:0}',
+'.sub-head .right{text-align:right;font-size:7.8pt;color:#6B7C8F;line-height:1.6;white-space:nowrap}',
+'.sub-head .right b{color:var(--navy);font-weight:700;font-size:8.6pt}',
+'.detail{margin-top:3.2mm;font-size:8.1pt}',
+'.detail thead{display:table-header-group}',
+'.detail thead th{background:var(--tint);color:var(--navy);font-weight:700;font-size:7.5pt;letter-spacing:.03em;',
+'padding:1.7mm 1.8mm;text-align:left;border-top:1.4px solid var(--navy);border-bottom:1px solid #9FB0C4}',
+'.detail tbody td{padding:1.6mm 1.8mm;border-bottom:1px solid #E5EBF2;vertical-align:top;line-height:1.44}',
+'.detail tbody tr:nth-child(even) td{background:#FAFCFE}',
+'.detail tr{break-inside:avoid;page-break-inside:avoid}',
+'.detail .c-no{width:9mm;text-align:right;color:#8494A6;font-variant-numeric:tabular-nums;font-size:7.6pt}',
+'.detail thead th.c-no{text-align:right}',
+'.detail .c-date{width:20mm;white-space:nowrap;font-variant-numeric:tabular-nums;color:#33414F}',
+'.detail .c-name{width:14mm;font-weight:700;color:#1F2A36;white-space:nowrap}',
+'.detail .c-target{width:12mm;white-space:nowrap}',
+'.detail .c-method{width:12mm;white-space:nowrap;color:#33414F}',
+'.detail .c-topic{width:21mm;white-space:nowrap;color:#33414F}',
+'.detail .c-body{color:#2A3642}',
+'.tag{display:inline-block;padding:.35mm 1.2mm;border-radius:.6mm;font-size:7pt;font-weight:700}',
+'.t-student{background:#E8EEF6;color:#1E3A5F}',
+'.t-parent{background:#F1F5F9;color:#4A6482;border:1px solid #DCE5EF}',
+'@media screen and (max-width:820px){',
+'.doc{padding:0 0 10mm}',
+'.sheet{width:auto;min-height:0;margin:0 8px 8px;padding:7mm 6mm;box-shadow:0 1mm 4mm rgba(15,23,42,.14)}',
+'.hint{margin:0 8px 4mm}',
+'.meta-strip{grid-template-columns:1fr}',
+'.meta-cell+.meta-cell{border-left:0;border-top:1px solid var(--line)}',
+'.meta-v{white-space:normal}',
+'.kpis{grid-template-columns:1fr 1fr}',
+'.dists{grid-template-columns:1fr}',
+'.student-grid{table-layout:auto}',
+'.student-grid col{width:auto!important}',
+'.detail{font-size:7.4pt;display:block;overflow-x:auto}',
+'.detail .c-date{width:auto}',
+'.print-btn{top:auto;bottom:16px;right:16px}}',
+'.endnote{margin:3mm 0 0;font-size:7.4pt;color:#7A8899;line-height:1.6}',
+'@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:300;font-display:block;',
+'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95L.woff2") format("woff2")}',
+'@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:500;font-display:block;',
+'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95M.woff2") format("woff2")}',
+'@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:700;font-display:block;',
+'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95B.woff2") format("woff2")}'
+  ].join('\n');
+
+  /* -------------------------------------------------------------- build */
+  function build(data){
+    var S = stats(data);
+    var withNote = data.withNote !== false;
+    var year = data.schoolYear || new Date().getFullYear();
+    var className = data.className || "";
+    var teacher = data.teacher || "";
+    var from = data.termFrom || S.minDate || "";
+    var to = data.termTo || data.printedOn || "";
+    var maxTarget = Math.max(S.byTarget.student, S.byTarget.parent, 1);
+    var maxMethod = 1, maxTopic = 1;
+    METHODS.forEach(function(m){ if((S.byMethod[m] || 0) > maxMethod) maxMethod = S.byMethod[m]; });
+    TOPICS.forEach(function(t){ if((S.byTopic[t] || 0) > maxTopic) maxTopic = S.byTopic[t]; });
+    var topics = TOPICS.slice();
+    Object.keys(S.byTopic).forEach(function(t){ if(topics.indexOf(t) < 0) topics.push(t); });
+
+    var d = String(data.printedOn || "").split("-");
+    var koDate = d.length === 3 ? (Number(d[0]) + "년 " + Number(d[1]) + "월 " + Number(d[2]) + "일") : String(data.printedOn || "");
+    var idx = (data.filterLabel && data.filterLabel !== "전체")
+      ? '<div class="hint no-print">📌 이 보고서는 지금 화면의 조건(<b>' + esc(data.filterLabel) + '</b>)으로 뽑았습니다.</div>' : '';
+
+    var h = [];
+    h.push('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">');
+    h.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    h.push('<title>' + esc(year + "학년도 " + className + " 학생·부모 상담 실적 보고서") + ' · 인쇄용</title>');
+    h.push('<style>' + CSS + '</style></head><body>');
+    h.push('<button class="print-btn no-print" type="button" onclick="window.print()">🖨️ 인쇄 / PDF로 저장</button>');
+    h.push('<div class="doc">');
+    h.push('<div class="hint no-print">🖨️ 위 <b>인쇄 / PDF로 저장</b> 을 누르면 인쇄 창이 열립니다. ' +
+      '대상에서 <b>PDF로 저장</b>을 고르고, 용지 <b>A4</b> · 여백 <b>기본</b> · <b>배경 그래픽</b>을 켜면 이 화면 그대로 저장돼요.</div>');
+    h.push(idx);
+
+    /* ---------------- 1쪽 · 요약 ---------------- */
+    h.push('<section class="sheet sheet-1">');
+    h.push('<header class="doc-head"><p class="eyebrow">학급일지 <b>·</b> 상담 기록부 자동 집계</p>');
+    h.push('<h1><span class="pre">' + esc(year + "학년도 " + className) + '</span>학생·부모 상담 실적 보고서</h1></header>');
+    h.push('<div class="meta-strip">');
+    h.push('<div class="meta-cell"><span class="meta-k">조회 기간</span><span class="meta-v">' + esc(from + " ~ " + to) + '</span></div>');
+    h.push('<div class="meta-cell"><span class="meta-k">산출 기준</span><span class="meta-v">학급일지 누적 상담 기록부 자동 집계</span></div>');
+    h.push('<div class="meta-cell"><span class="meta-k">대상</span><span class="meta-v">' + esc(className + " (" + S.classN + "명)") + '</span></div>');
+    h.push('</div>');
+
+    h.push('<div class="kpis">');
+    h.push('<div class="kpi"><span class="k">총 상담 건수</span><span class="v"><b>' + S.total + '</b><i>건</i></span><span class="s">월 평균 ' + one(S.total / S.months.length) + '건</span></div>');
+    h.push('<div class="kpi"><span class="k">학생 상담</span><span class="v"><b>' + S.stu + '</b><i>건</i></span><span class="s">전체의 ' + pct(S.stu, S.total) + '%</span></div>');
+    h.push('<div class="kpi"><span class="k">학부모 상담</span><span class="v"><b>' + S.par + '</b><i>건</i></span><span class="s">전체의 ' + pct(S.par, S.total) + '%</span></div>');
+    h.push('<div class="kpi"><span class="k">참여 학생</span><span class="v"><b>' + S.joined + '/' + S.classN + '</b><i>명</i></span><span class="s">1인 평균 ' + one(S.avg) + '회 · 최대 ' + S.maxPer + '회</span></div>');
+    h.push('</div>');
+
+    h.push('<div class="sec"><span class="sq"></span><h2>월별 상담 추이</h2>');
+    h.push('<span class="legend note" style="margin-left:auto"><span><i style="background:#1E3A5F"></i>학생</span>' +
+      '<span><i style="background:#9DB1C8"></i>학부모</span><span style="color:#8494A6">단위: 건</span></span></div>');
+    h.push(monthlyChart(S));
+
+    h.push('<div class="sec"><span class="sq"></span><h2>상담 분포</h2><span class="note">건수 · 막대는 항목별 최댓값 기준</span></div>');
+    h.push('<div class="dists"><div class="card"><h3>대상별 <em>학생 / 학부모</em></h3><div class="drows">');
+    TARGETS.forEach(function(t){ h.push(distRow(TARGET_LABEL[t], S.byTarget[t], maxTarget)); });
+    h.push('</div><div class="stack" role="img" aria-label="학생 ' + pct(S.stu, S.total) + '% · 학부모 ' + pct(S.par, S.total) + '%">');
+    h.push('<span class="st st-s" style="width:' + (S.total ? S.stu / S.total * 100 : 0).toFixed(1) + '%">' + pct(S.stu, S.total) + '%</span>');
+    h.push('<span class="st st-p" style="width:' + (S.total ? S.par / S.total * 100 : 0).toFixed(1) + '%">' + pct(S.par, S.total) + '%</span>');
+    h.push('</div><div class="sub"><h3>방법별 <em>면담 · 전화 · 메시지 · 기타</em></h3><div class="drows">');
+    METHODS.forEach(function(m){ h.push(distRow(m, S.byMethod[m] || 0, maxMethod)); });
+    h.push('</div></div></div>');
+    h.push('<div class="card topics"><h3>주제별 <em>' + topics.length + '개 주제</em></h3><div class="drows">');
+    topics.forEach(function(t){ h.push(distRow(t, S.byTopic[t] || 0, maxTopic)); });
+    h.push('</div></div></div>');
+
+    h.push('<div class="sec"><span class="sq"></span><h2>학생별 상담 횟수</h2><span class="note">이름은 성만 남기고 가림 · ' + S.students.length + '명</span></div>');
+    h.push(studentTable(S));
+
+    h.push('<div class="sign"><div class="who">');
+    h.push('<div><b>작성</b>' + esc((className ? className + " 담임 " : "담임 ") + teacher) + '<span class="seal">(인)</span></div>');
+    h.push('<div><b>출력일시</b>' + esc(data.printedOn || "") + '</div>');
+    h.push('</div><div class="right"><div class="nm">' + esc(koDate) + '</div><div>학급일지 상담 기록부 자동 산출</div></div></div>');
+    h.push('</section>');
+
+    /* ---------------- 2쪽~ · 상세 ---------------- */
+    h.push('<section class="sheet sheet-2"><div class="sub-head"><div>');
+    h.push('<p class="eb">' + esc(year + "학년도 " + className + " 학생·부모 상담 실적 보고서") + '</p>');
+    h.push('<h2>상담 기록 상세 내역 <span class="lite">(익명 처리본)</span></h2></div>');
+    h.push('<div class="right">총 <b>' + S.total + '건</b>' + (S.maxDate ? ' · 최근 상담 <b>' + esc(S.maxDate) + '</b>' : '') +
+      '<br>학생 이름은 성○○ · 번호는 순번</div></div>');
+    h.push(detailTable(S, withNote));
+    h.push('<p class="endnote">' + (withNote
+      ? '※ 상담 내용 요지는 학급일지 상담 기록부의 경위 · 의견 · 지도 · 추후 계획을 그대로 줄인 것이며, 상담 기록에 없는 내용은 넣지 않았습니다. 학생 이름은 성만 남겨 가렸습니다.'
+      : '※ 상담 내용은 넣지 않고 날짜 · 대상 · 방법 · 주제만 수록했습니다. 학생 이름은 성만 남겨 가렸습니다.') + '</p>');
+    h.push('</section></div></body></html>');
+    return h.join('');
+  }
+
+  return { build: build, stats: stats, maskName: mask };
 })();
 </script>
 
@@ -12678,11 +13219,14 @@ var CounselXlsx = (function(){
     }).join("") || '<span class="tag-empty">오늘 메모에 태그가 없어요</span>';
   }
 
-  /* 상담 통계 엑셀(.xlsx) — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v3.6.0)
+  /* 상담 실적 내보내기 — 다면평가·학교폭력 실적 제출용 (v2.7.0 → v3.8.0)
      · 지금 보고 있는 목록(학생 선택·대상·검색)을 그대로 내보냅니다
-     · v3.6.0 — CSV 대신 서식 있는 .xlsx : A4 세로 · 너비 1쪽 맞춤 · 쪽이 넘어가면
-       '상담 상세 내역 (이어서)' 와 표 머리행이 다시 나옵니다 (인쇄해서 내도 잘리지 않게)
-     · 이름은 성만 남기고(박○○) 번호는 빼며, 상담 내용(4칸 문장)·제목·후속 메모는 넣지 않습니다 */
+     · v3.8.0 — ① 엑셀: 증빙용 2장(1. 상담 실적 요약 = A4 1쪽 · 2. 상담 상세 내역)
+                  ② PDF: A4 인쇄/PDF 저장용 HTML 보고서를 새 창으로 (요약 1쪽 + 상세)
+     · 이름은 성만 남기고(박○○) 번호는 빼며, 상담 내용은 4칸(경위·의견·지도·추후)에서
+       핵심 1~2줄만 '요지'로 줄여 넣습니다(학생 실명은 자동으로 가림).
+       상담 탭의 '요지 포함'을 끄면 요지 없이 주제까지만 나갑니다.
+     · 집계·가림은 모두 이 기기 안에서만 (외부 전송 없음) */
   /* 지금 화면의 필터(학생 선택·대상·검색)를 그대로 적용한 목록 */
   function counselVisibleSet(){
     var hit = counselSorted().filter(counselHit);
@@ -12698,7 +13242,7 @@ var CounselXlsx = (function(){
   function counselMaskNames(t){
     var s = String(t == null ? "" : t);
     (DB.students || []).forEach(function(st){
-      if(st && st.name && s.indexOf(st.name) >= 0) s = s.split(st.name).join(CounselXlsx.maskName(st.name));
+      if(st && st.name && s.indexOf(st.name) >= 0) s = s.split(st.name).join(CounselXlsxV2.maskName(st.name));
     });
     return s;
   }
@@ -12712,36 +13256,144 @@ var CounselXlsx = (function(){
     if(cSearchQ) parts.push("검색 ‘" + counselMaskNames(cSearchQ) + "’");
     return parts.length ? parts.join(" · ") : "전체";
   }
-  function exportCounselXlsx(){
-    var list = counselVisibleSet();
-    var records = list.map(function(r){
+  /* 요지 포함 / 주제만 — 상담 탭의 작은 체크 하나로 두 내보내기에 함께 적용 (기본: 포함) */
+  var CN_NOTE_KEY = "classlog.counsel.note.v1";
+  function counselNoteInclude(){
+    var el = $("#counselNoteOn");
+    if(el) return !!el.checked;
+    try{ return localStorage.getItem(CN_NOTE_KEY) !== "0"; }catch(e){ return true; }
+  }
+  function counselNoteSync(){
+    var on = true;
+    try{ on = localStorage.getItem(CN_NOTE_KEY) !== "0"; }catch(e){}
+    var el = $("#counselNoteOn");
+    if(el) el.checked = on;
+    var lb = $("#counselNoteLbl");
+    if(lb) lb.textContent = on ? "요지 포함" : "주제만";
+    var box = $("#counselNoteOpt");
+    if(box){ box.classList.toggle("on", on); box.title = on ? "요지 포함 — 엑셀·PDF에 상담 내용 1~2줄을 넣어요" : "주제만 — 요지 없이 날짜·대상·방법·주제만 내보내요"; }
+  }
+  /* 담임 이름 — 설정 › 학급에서 적으면 증빙 서류의 작성자 칸에 쓰입니다 */
+  function counselTeacherName(){
+    return (DB.meta && DB.meta.teacher ? String(DB.meta.teacher) : "").trim();
+  }
+  /* 조회 기간 — 기록이 있으면 실제 첫~최근 날짜, 없으면 학년도 시작(3월 1일)~오늘 */
+  function counselTermRange(list){
+    var min = "", max = "";
+    (list || []).forEach(function(r){
+      var k = counselISO(r);
+      if(!k) return;
+      if(!min || k < min) min = k;
+      if(!max || k > max) max = k;
+    });
+    var y = NOW_D.getMonth() + 1 >= 3 ? NOW_D.getFullYear() : NOW_D.getFullYear() - 1;
+    return { year: y, from: min || (y + "-03-01"), to: max || TODAY_ISO };
+  }
+  /* 요지 1~2줄 (60~80자) — 경위 + (있으면) 지도 내용 → 추후 계획 → 옛 메모 순서로 고르고,
+     학생 실명이 섞여 있으면 성○○으로 바꿉니다 */
+  function counselNoteOf(r){
+    var v = counselPartsVal(r || {});
+    var fact = String(v.fact || "").trim();
+    var guide = String(v.guide || "").trim();
+    var plan = String(v.plan || "").trim();
+    var s = fact ? (fact + (guide ? " " + guide : ""))
+                 : (guide ? (guide + (plan ? " " + plan : "")) : plan);
+    if(!s) s = String((r && (r.memo || r.body)) || "").trim();
+    s = s.replace(/\s+/g, " ").trim();
+    if(!s) return "";
+    /* 문장 단위로 끊어 — 45자가 될 때까지 최대 두 문장 */
+    var parts = [], cur = "", i, ch;
+    for(i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      cur += ch;
+      if(".!?。".indexOf(ch) >= 0 && (i + 1 >= s.length || s.charAt(i + 1) === " ")){
+        parts.push(cur.trim()); cur = "";
+      }
+    }
+    if(cur.trim()) parts.push(cur.trim());
+    if(!parts.length) parts.push(s);
+    var out = parts[0];
+    if(out.length < 45 && parts[1] && out.length + 1 + parts[1].length <= 80) out += " " + parts[1];
+    out = counselMaskNames(out).trim();
+    if(out.length > 80) out = out.slice(0, 79).replace(/[\s,·]$/, "") + "…";
+    return out;
+  }
+  /* 두 내보내기가 함께 쓰는 기록 묶음 */
+  function counselExportRecords(list, withNote){
+    return list.map(function(r){
       return {
         dateISO: counselISO(r), no: r.no, name: nameOf(r.no),
         target: targetOfCounsel(r), method: counselMethodOf(r),
-        topic: counselTopicOf(r), followup: isFollow(r)
+        topic: counselTopicOf(r), note: withNote ? counselNoteOf(r) : ""
       };
     });
+  }
+  function exportCounselXlsx(){
+    var list = counselVisibleSet();
+    var withNote = counselNoteInclude();
+    var range = counselTermRange(list);
+    var records = counselExportRecords(list, withNote);
     var today = parseISO(TODAY_ISO);
     try{
-      var bytes = CounselXlsx.build({
+      var bytes = CounselXlsxV2.build({
         className: DB.className || "",
-        baseISO: TODAY_ISO,
-        baseDow: DOW[today.getDay()],
+        schoolYear: range.year,
+        studentCount: DB.students.length,
+        termFrom: range.from,
+        termTo: range.to,
         filterLabel: counselFilterLabel(),
+        teacher: counselTeacherName(),
+        confirmDate: range.year + "년 " + pad(today.getMonth() + 1) + "월 " + pad(today.getDate()) + "일",
+        withNote: withNote,
         records: records
       });
       var blob = new Blob([bytes], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "학급일지_상담통계_" + TODAY_ISO + ".xlsx";
+      a.download = "학급일지_상담실적_" + TODAY_ISO + ".xlsx";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
       toast(list.length
-        ? "상담 통계 " + list.length + "건을 엑셀로 내보냈어요. (A4 세로 · 상담 내용은 빼고)"
+        ? "상담 실적 " + list.length + "건을 엑셀 2장(요약·상세)으로 내보냈어요." + (withNote ? "" : " (요지 빼고)")
         : "상담 기록이 0건이라 빈 통계표를 엑셀로 내보냈어요.");
     }catch(e){
       toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
     }
+  }
+  /* A4 인쇄 / PDF 저장용 상담 실적 보고서 — 새 창에 그려 놓고 🖨️ 한 번으로 저장 */
+  function exportCounselPdfReport(){
+    var list = counselVisibleSet();
+    if(!list.length){ toast("내보낼 상담 기록이 없어요."); return; }
+    var withNote = counselNoteInclude();
+    var range = counselTermRange(list);
+    var records = counselExportRecords(list, withNote);
+    var html;
+    try{
+      html = CounselReportHtml.build({
+        className: DB.className || "",
+        teacher: counselTeacherName(),
+        schoolYear: range.year,
+        termFrom: range.from,
+        termTo: range.to,
+        printedOn: TODAY_ISO,
+        studentCount: DB.students.length,
+        filterLabel: counselFilterLabel(),
+        withNote: withNote,
+        records: records
+      });
+    }catch(e){
+      toast("보고서를 만들지 못했어요.");
+      return;
+    }
+    var w = window.open("", "_blank");
+    if(!w){ toast("새 창이 막혀 있어요. 주소창의 팝업 차단을 풀고 다시 눌러 주세요."); return; }
+    try{
+      w.document.open(); w.document.write(html); w.document.close();
+    }catch(e){
+      toast("보고서 창을 열지 못했어요.");
+      return;
+    }
+    toast("보고서를 새 창으로 열었어요. 🖨️ 인쇄 / PDF로 저장을 누르세요.");
   }
 
   function gotoCounsel(no){
@@ -16300,6 +16952,8 @@ var CounselXlsx = (function(){
     if(spw && document.activeElement !== spw && spw.value !== String(DB.settings.pw)) spw.value = DB.settings.pw;
     var scn = $("#stClassName");
     if(scn && document.activeElement !== scn) scn.value = DB.className || "";
+    var stn = $("#stTeacherName");
+    if(stn && document.activeElement !== stn) stn.value = (DB.meta && DB.meta.teacher) || "";
     var be = $("#backupEveryChip"); if(be) be.textContent = backupIntervalLabel();
     var bl = $("#backupLastChip"); if(bl) bl.textContent = "마지막 " + timeLabel(DB.settings.lastBackup);
     var tc = $("#sheetTabsChip");
@@ -17762,6 +18416,15 @@ var CounselXlsx = (function(){
     if($("#appLockClassTitle")) $("#appLockClassTitle").textContent = DB.className + " 학급일지";
     renderSettingsSummary();
     toast("🏫 학급 이름을 ‘" + DB.className + "’(으)로 바꿨어요");
+  }
+  /* v3.8.0 — 담임 이름 (상담 증빙 엑셀·PDF 보고서의 작성자 칸) */
+  function saveTeacherName(){
+    var v = String(($("#stTeacherName") && $("#stTeacherName").value) || "").trim().slice(0, 10);
+    DB.meta = DB.meta || {};
+    DB.meta.teacher = v;
+    save();
+    renderSettingsSummary();
+    toast(v ? "담임 이름을 ‘" + v + "’(으)로 저장했어요" : "담임 이름을 비웠어요");
   }
   /* 보관본(.html)의 서식 — 이 파일 하나만으로 열리고 인쇄될 수 있게(외부 요청 0) */
   var ARCHIVE_CSS = [
@@ -19814,6 +20477,15 @@ var CounselXlsx = (function(){
 
     /* 상담 (v2.6.0) */
     if($("#counselCsv")) $("#counselCsv").addEventListener("click", exportCounselXlsx);
+    if($("#counselPdf")) $("#counselPdf").addEventListener("click", exportCounselPdfReport);
+    if($("#counselNoteOn")){
+      counselNoteSync();
+      $("#counselNoteOn").addEventListener("change", function(){
+        try{ localStorage.setItem(CN_NOTE_KEY, this.checked ? "1" : "0"); }catch(e){}
+        counselNoteSync();
+        toast(this.checked ? "상담 내용 요지를 함께 내보내요." : "요지를 빼고 주제까지만 내보내요.");
+      });
+    }
     if($("#cSearch")) $("#cSearch").addEventListener("input", function(){
       cSearchQ = String(this.value || "").trim().toLowerCase();
       cPage = 1;
@@ -20822,6 +21494,10 @@ var CounselXlsx = (function(){
     $("#stBackupNow").addEventListener("click", function(){ backupNow(true); });
     /* v2.9.0 — 학급 이름 · 학년도 마감 보관본 · 새 학년도 시작 */
     if($("#stClassNameSave")) $("#stClassNameSave").addEventListener("click", saveClassName);
+    if($("#stTeacherNameSave")) $("#stTeacherNameSave").addEventListener("click", saveTeacherName);
+    if($("#stTeacherName")) $("#stTeacherName").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); saveTeacherName(); }
+    });
     if($("#stClassName")) $("#stClassName").addEventListener("keydown", function(e){
       if(e.key === "Enter"){ e.preventDefault(); saveClassName(); }
     });
