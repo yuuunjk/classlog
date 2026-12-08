@@ -3616,12 +3616,17 @@ table.stu-table td.td-seat{padding:0 3px !important}
   font-weight:600;color:#6B5B39;cursor:pointer;white-space:nowrap}
 .ev-miss-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
 .ev-miss-seg button b{font-size:12px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
+/* v3.8.0 r5 — 상태(미실시·재시험)와 평가 유형(전체·단원·수행)을 한 줄에: 넓으면 양끝, 좁으면 아랫줄로 */
+.ev-miss-segrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ev-miss-typeseg{background:#FCF7EA;border-color:#EEE3C9}
+.ev-miss-typeseg button{font-size:12.5px;padding:4px 10px;color:#7A6A45}
+.ev-miss-typeseg button.on{background:#3B3324;color:#FFF6DC}
 .ev-miss-hint{font-size:12.5px;color:var(--ink-3);font-weight:600;margin:9px 0 0;line-height:1.5}
 /* r10 — 팝업 카드 안에서만 목록이 스크롤되게 (글씨가 커져도 마지막 줄이 확인 버튼에 가리지 않도록) */
 #evMissModal .mhead p{font-size:13.5px}
 #evMissModal .mcard{display:flex;flex-direction:column;overflow:auto;max-height:min(760px,92vh)}
 #evMissModal .mbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-#evMissModal .ev-miss-seg{align-self:flex-start}
+#evMissModal .ev-miss-segrow{align-self:stretch}
 #evMissModal .ev-miss-list{flex:1 1 auto;max-height:none;min-height:96px}
 #evMissModal .ev-miss-list:has(.ev-miss-none){min-height:0}
 
@@ -7689,9 +7694,16 @@ setTimeout(function(){
       <button class="mx" id="evMissClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
-      <div class="ev-miss-seg" id="evMissSeg">
-        <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
-        <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
+      <div class="ev-miss-segrow">
+        <div class="ev-miss-seg" id="evMissSeg" role="group" aria-label="모아보기 상태">
+          <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
+          <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
+        </div>
+        <div class="ev-miss-seg ev-miss-typeseg" id="evMissTypeSeg" role="group" aria-label="평가 유형">
+          <button type="button" data-emt="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-emt="unit" aria-pressed="false">단원평가</button>
+          <button type="button" data-emt="perf" aria-pressed="false">수행평가</button>
+        </div>
       </div>
       <div class="ev-miss-search"><span aria-hidden="true">🔍</span><input id="evMissSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="미실시·재시험 학생 이름·번호 검색" autocomplete="off"></div>
       <div class="ev-miss-list" id="evMissList"></div>
@@ -14441,6 +14453,7 @@ var CounselReportHtml = (function(){
   }
   /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
   var evMissFilter = "all", evMissKind = "miss";
+  var evMissType = "all";   /* v3.8.0 r5 — 팝업 안 평가 유형 거르기: all | unit | perf */
   /* v3.7.0 r7 — ⚡ 단계 자동 켜 둔 상태 (이 기기에만 · 백업 JSON 에는 안 실려요) */
   var EV_AUTO_KEY = "classlog.evAutoGrade.v1";
   var evAutoOn = (function(){ try{ return localStorage.getItem(EV_AUTO_KEY) === "1"; }catch(e){ return false; } })();
@@ -14566,8 +14579,8 @@ var CounselReportHtml = (function(){
 
   /* v3.7.0 r9 — 평가 도구 줄의 ‘⏳ 미실시 n / 재시험 n’ 숫자를 최신 상태로 맞춥니다 */
   function evSyncMissToolbar(){
-    if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss").length;
-    if($("#evRetToolCnt")) $("#evRetToolCnt").textContent = evMissingGroups("retest").length;
+    if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss", "all").length;
+    if($("#evRetToolCnt")) $("#evRetToolCnt").textContent = evMissingGroups("retest", "all").length;
   }
   function renderEval(){
     /* v2.8.3 — 처음 열 때는 지금 학기를 먼저 보여 주되, 비어 있으면 평가가 있는 학기로 */
@@ -15129,13 +15142,18 @@ var CounselReportHtml = (function(){
   function evSemesterEvals(){
     return evals().filter(function(r){ return r && String(r.sem || "1") === evSem; });
   }
-  function evMissingGroups(kind){
+  /* v3.8.0 r5 — 유형(단원평가·수행평가)까지 걸러 모아 봅니다. type 을 안 넣으면 예전처럼 전체 */
+  function evMissingGroups(kind, type){
+    type = (type === "unit" || type === "perf") ? type : "all";
     var out = [];
     DB.students.slice().sort(function(a, b){ return a.no - b.no; }).forEach(function(st){
       var items = [];
       evSemesterEvals().forEach(function(r){
+        var perf = evIsPerf(r);
+        if(type === "unit" && perf) return;
+        if(type === "perf" && !perf) return;
         if(kind === "retest"){
-          if(evIsPerf(r) && evRetestOf(r, st.no) && !evMissOf(r, st.no)) items.push(r);
+          if(perf && evRetestOf(r, st.no) && !evMissOf(r, st.no)) items.push(r);
         } else if(!evMissOf(r, st.no) && !evDone(r, st.no)) items.push(r);
       });
       if(items.length) out.push({st:st, items:items});
@@ -15145,6 +15163,7 @@ var CounselReportHtml = (function(){
   var evMissQ = "";   /* v3.1.0 ⑩ — 미실시자 모아보기 이름·번호 검색 */
   function openEvMissing(kind){
     evMissKind = (kind === "retest") ? kind : "miss";
+    evMissType = "all";     /* v3.8.0 r5 — 열 때는 단원·수행 모두 보여 주고, 필요하면 팝업에서 고릅니다 */
     evMissQ = "";
     if($("#evMissSearch")) $("#evMissSearch").value = "";
     renderEvMissing();
@@ -15152,26 +15171,36 @@ var CounselReportHtml = (function(){
   }
   function renderEvMissing(){
     if(evMissKind === "absent") evMissKind = "miss";
-    var groups = evMissingGroups(evMissKind);
+    var groups = evMissingGroups(evMissKind, evMissType);
     var q = String(evMissQ || "").trim();
     if(q) groups = groups.filter(function(g){
       return String(g.st.no) === q || String(g.st.name).indexOf(q) >= 0;
     });
-    if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss").length;
-    if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest").length;
+    /* v3.8.0 r5 — 숫자도 지금 고른 유형(전체·단원·수행) 기준으로 */
+    if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss", evMissType).length;
+    if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest", evMissType).length;
     if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요";
     $$("#evMissSeg [data-emv]").forEach(function(b){
       var on = b.dataset.emv === evMissKind;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    $$("#evMissTypeSeg [data-emt]").forEach(function(b){
+      var on = b.dataset.emt === evMissType;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     if(!$("#evMissList")) return;
     if(!groups.length){
-      $("#evMissList").innerHTML = '<div class="ev-miss-none">' + (q
+      var tname = evMissType === "unit" ? "단원평가" : evMissType === "perf" ? "수행평가" : "평가";
+      var noneTxt = q
         ? "‘" + esc(q) + "’ 와 맞는 학생이 없어요."
         : evMissKind === "retest"
-        ? "🔁 재시험 대상으로 표시한 학생이 없어요."
-        : "🎉 이 학기 평가를 모두 채점했어요 — 미실시한 학생이 없어요.") + '</div>';
+        ? (evMissType === "all" ? "🔁 재시험 대상으로 표시한 학생이 없어요."
+          : evMissType === "unit" ? "🔁 재시험 대상은 수행평가에서만 표시해요 — 단원평가에는 없어요."
+          : "🔁 수행평가 재시험 대상으로 표시한 학생이 없어요.")
+        : "🎉 이 학기 " + tname + "를 모두 채점했어요 — 미실시한 학생이 없어요.";
+      $("#evMissList").innerHTML = '<div class="ev-miss-none">' + noneTxt + '</div>';
       return;
     }
     var goLbl = evMissKind === "miss" ? "입력 →" : "채점 →";
@@ -20662,6 +20691,11 @@ var CounselReportHtml = (function(){
     if($("#evMissSeg")) $("#evMissSeg").addEventListener("click", function(e){
       var b = e.target.closest("[data-emv]"); if(!b) return;
       evMissKind = b.dataset.emv;
+      renderEvMissing();
+    });
+    if($("#evMissTypeSeg")) $("#evMissTypeSeg").addEventListener("click", function(e){
+      var b = e.target.closest("[data-emt]"); if(!b) return;
+      evMissType = b.dataset.emt;
       renderEvMissing();
     });
     if($("#evMissList")) $("#evMissList").addEventListener("click", function(e){
