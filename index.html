@@ -13905,8 +13905,8 @@ var CounselXlsx = (function(){
      · 점수만 적으면 평가단계를 저절로 켜요
        76~100 ◎ 매우잘함 / 51~75 ○ 잘함 / 26~50 △ 보통 / 0~25 ☆ 노력요함
      · 빈칸으로 지우면 그 학생의 단계도 풀고, 이미 눌러 둔 단계는 덮어쓰지 않아요
-     · ☆ 로 채워지는 학생은 ☆ 를 직접 누를 때처럼 🔁 재시험도 함께 켜요
-       (이미 🔁 를 끈 학생은 그대로 둡니다)
+     · v3.7.0 r8 — ☆ 로 채워져도 🔁 재시험은 켜지 않아요 (재시험은 손으로 켜고 꺼요).
+       이미 손으로 켜 둔 🔁 는 건드리지 않습니다.
      ============================================================ */
   function evAutoKeyOf(sc){
     if(sc == null || sc === "") return "";
@@ -13943,10 +13943,9 @@ var CounselXlsx = (function(){
     }
     if(was === want) return false;
     r.grades[no] = want;
-    if(want === "low"){
-      r.retest = r.retest || {};
-      if(!r.retest[no]) r.retest[no] = true;
-    }
+    /* v3.7.0 r8 — 점수로 ☆(노력요함)가 찍혀도 🔁 재시험은 자동으로 켜지 않아요.
+       재시험은 선생님이 손으로 정하는 것이라 여기서 r.retest 는 건드리지 않습니다
+       (이미 켜 둔 🔁 는 그대로 두고, 새로 켜지도, 끄지도 않아요). */
     return true;
   }
   /* 모드를 켠 순간 — 점수는 있는데 단계가 빈 학생만 채워요 */
@@ -13962,10 +13961,7 @@ var CounselXlsx = (function(){
       if(!want) return;
       r.grades = r.grades || {};
       r.grades[st.no] = want;
-      if(want === "low"){
-        r.retest = r.retest || {};
-        if(!r.retest[st.no]) r.retest[st.no] = true;
-      }
+      /* v3.7.0 r8 — 모드를 켜며 한꺼번에 채울 때도 🔁 재시험은 켜지 않아요 (손으로 정해요) */
       n++;
     });
     return n;
