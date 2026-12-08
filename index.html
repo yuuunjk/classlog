@@ -3121,11 +3121,12 @@ table.stu-table td.td-seat{padding:0 3px !important}
 
 /* ---------- 평가 등급 — 1안 · 명도 4단계 (따뜻한 브라운-토프) ----------
    ◎ 매우잘함 → 가장 진한 에스프레소, ○ 잘함 → 모카, △ 보통 → 오트,
-   ✕ 노력요함 → 아이보리 + 얇은 테두리. 채도 높은 색 4개를 쓰지 않아요. */
+   ★ 노력요함 → 아이보리 + 얇은 테두리. 채도 높은 색 4개를 쓰지 않아요.
+   v3.7.0 r5 — 노력요함은 이 학교에서 ★ (2026-12-08 요청) */
 .ev-dchip.v-very{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
 .ev-dchip.v-good{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
 .ev-dchip.v-mid{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
-.ev-dchip.v-low{background:#FFFDF7;border-color:#C4B393;border-width:1.5px;color:#7A6A52}
+.ev-dchip.v-low{background:#FFFDF7;border-color:#B49B74;color:#6E5E46}
 .ev-dchip.v-very em,.ev-dchip.v-good em{opacity:.72}
 .ev-dchip.v-mid em{opacity:.66}
 .ev-dchip.v-low em{opacity:.72}
@@ -3133,9 +3134,15 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-g.on[data-g="very"]{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
 .ev-g.on[data-g="good"]{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
 .ev-g.on[data-g="mid"]{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
-.ev-g.on[data-g="low"]{background:#FFFDF7;border-color:#C4B393;border-width:1.5px;color:#7A6A52}
+.ev-g.on[data-g="low"]{background:#FFFDF7;border-color:#B49B74;color:#6E5E46}
 .ev-g.on:hover{filter:brightness(1.06)}
 .ev-g.on[data-g="low"]:hover{background:#FFF7E6}
+/* v3.7.0 r5 — ★ 노력요함을 눌러도 테두리 네 면이 온전히 보이도록
+   · 등급 단추는 줄어들지 않게(flex:0 0 auto) — 좁은 화면에서도 4면 그대로
+   · 바로 옆에 붙는 🔁 재시험 / ❌ 제외 단추와 4px 띄워 반짝이 테두리가 등급 단추를 덮지 않게 */
+.ev-btns .ev-g{flex:0 0 auto}
+.ev-row.has-rt .ev-rt,.ev-row.unit-only .ev-ms{margin-left:2px}
+.ev-g:focus-visible{outline:2px solid #B49B74;outline-offset:1px}
 
 /* 명렬표 범례도 같은 명도 순서로 */
 .ev-legend span:nth-child(1) b{color:#3E2C1A}
@@ -3596,7 +3603,7 @@ table.stu-table td.td-seat{padding:0 3px !important}
    v2.8.4 — ① 단원평가는 등급 비율 배지 없이 점수 통계만
             ② 채점표 명단 3열(1~9 · 10~18 · 19~27) · 이름·점수 칸 확대
    ===================================================================== */
-/* ① 단원평가 — ◎/○/△/✕ 비율 알약은 감춥니다 (v3.1.0 r4: 현황 줄은 수행·단원 모두 한 줄 그대로) */
+/* ① 단원평가 — ◎/○/△/★ 비율 알약은 감춥니다 (v3.1.0 r4: 현황 줄은 수행·단원 모두 한 줄 그대로) */
 
 /* ② 채점표 — 이름과 점수 칸을 키워 잘못 누르지 않게 */
 .ev-row{gap:5px;padding:4px 5px;border-radius:9px}
@@ -4135,7 +4142,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 /* ---------- ① 평가: 1024 태블릿에서 칸이 넘치지 않게 ---------- */
 .ev-grid > .ev-list, .ev-grid > .ev-main{min-width:0}
 .ev-rost, .ev-row{min-width:0}
-.ev-row .ev-btns{min-width:0;overflow:hidden}
+.ev-row .ev-btns{min-width:max-content;overflow:visible}
 .ev-row .ev-nm{min-width:0}
 @media (max-width:1180px){
   .ev-rost.is-perf,.ev-rost.is-unit{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4147,7 +4154,7 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   }
   .ev-row.has-rt{grid-template-columns:18px minmax(30px,1fr) auto 20px 20px 40px !important;gap:2px}
   .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto 40px minmax(0,1fr) !important;gap:3px}
-  .ev-row{overflow:hidden}
+  .ev-row{overflow:visible}
   .ev-rost .ev-sc{width:40px;padding:7px 4px}
   .ev-g{width:23px;height:23px}
   .ev-btns{gap:2px !important}
@@ -6200,7 +6207,7 @@ setTimeout(function(){
             <div class="ev-rost-head">
               <span id="evRostHeadLbl">번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
-                <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>✕</b> 노력요함</span></span>
+                <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>★</b> 노력요함</span></span>
                 <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
                 <span id="evLegendMs" hidden><b id="evLegendMsIc">🚫</b> <span id="evLegendMsTx">미응시</span></span>
               </span>
@@ -9534,12 +9541,60 @@ var CounselXlsx = (function(){
   var currentView = "today";
   var stuUnlocked = false, lockTimer = null;
 
+  /* ============================================================
+     v3.7.0 r5 — 새로고침(당겨서 새로고침)해도 보던 탭·서브탭 그대로
+     · 탭·서브탭만 localStorage(classlog.ui.v1)에 남겨요 — 기록이 든
+       classlog.v2 는 건드리지 않고, 용량도 몇십 바이트입니다.
+     · 잠금은 그대로 — boot() 이 잠금 화면을 먼저 띄운 뒤 그 아래 화면만
+       되살리고, 학생기초자료는 늘 그 탭의 잠금 화면을 거집니다.
+     ============================================================ */
+  var UI_KEY = "classlog.ui.v1";
+  var UI_VIEWS = {today:1, week:1, att:1, students:1, record:1, counsel:1, eval:1, info:1, check:1};
+  var UI = {view:"today", wt:"docs", seat:1, att:"month", ck:"doing", memo:"class", ev:"", evSem:"1"};
+  function uiRead(){
+    var s = null;
+    try{ s = JSON.parse(localStorage.getItem(UI_KEY) || "null"); }catch(e){ return UI; }
+    if(!s || typeof s !== "object") return UI;
+    if(UI_VIEWS[s.view]) UI.view = s.view;
+    if(/^(docs|meet|bud|seat)$/.test(String(s.wt))) UI.wt = s.wt;
+    if(/^[1-4]$/.test(String(s.seat))) UI.seat = Number(s.seat);
+    if(/^(month|student|docs)$/.test(String(s.att))) UI.att = s.att;
+    if(/^(doing|done)$/.test(String(s.ck))) UI.ck = s.ck;
+    if(/^(class|life|work)$/.test(String(s.memo))) UI.memo = s.memo;
+    if(/^[12]$/.test(String(s.evSem))) UI.evSem = String(s.evSem);
+    if(typeof s.ev === "string") UI.ev = s.ev;
+    return UI;
+  }
+  function uiSave(patch){
+    try{
+      for(var k in patch) if(Object.prototype.hasOwnProperty.call(patch, k)) UI[k] = patch[k];
+      localStorage.setItem(UI_KEY, JSON.stringify(UI));
+    }catch(e){}
+  }
+  /* 새로고침 뒤 한 번 — 저장해 둔 탭·서브탭으로 화면을 맞춥니다 */
+  function uiApply(){
+    var s = uiRead();
+    /* uiSave 가 UI 를 고쳐 쓰므로 먼저 값만 딱 잡아 둡니다 */
+    var v = {view:s.view, wt:s.wt, seat:s.seat, att:s.att, ck:s.ck, memo:s.memo, ev:s.ev, evSem:s.evSem};
+    evSem = v.evSem;                     /* 평가 학기·고른 평가는 renderEval 보다 먼저 */
+    evSelId = v.ev || null;
+    seatTab = v.seat;                    /* ⚠️ setWtTab → renderSeating 이 탭을 다시 그리므로 먼저 */
+    ckTab = v.ck;
+    showView(v.view);
+    if(v.wt !== "docs") setWtTab(v.wt);
+    if(v.wt === "seat") seatSetTab(v.seat);
+    if(v.att !== "month") setAttView(v.att);
+    if(v.ck === "done") renderCheck();
+    if(v.memo !== "class") setMemoTab(v.memo);
+  }
+
   function showView(name){
     if(!name) return;
     if(currentView === "students" && name !== "students" && stuUnlocked) lockStudents(true);
     currentView = name;
-    /* v2.6.4 — 당겨서 새로고침해도 보던 탭을 그대로 열어요 */
+    /* v2.6.4 — 당겨서 새로고침해도 보던 탭을 그대로 열어요 (v3.7.0 r5: localStorage) */
     try{ sessionStorage.setItem("classlog.view", name); }catch(e){}
+    uiSave({view:name});
     $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
     $$(".tab").forEach(function(t){
       var on = t.dataset.view === name;
@@ -10562,6 +10617,7 @@ var CounselXlsx = (function(){
   /* 탭 바꾸기 — ✏️ 수업 필기 ↔ 📝 생활 메모 ↔ 💼 업무 메모 */
   function setMemoTab(tab){
     memo.tab = (tab === "life") ? "life" : (tab === "work") ? "work" : "class";
+    uiSave({memo:memo.tab});
     redoStrokes = [];
     memo.textMode = false;
     renderMemoTools();
@@ -11503,6 +11559,7 @@ var CounselXlsx = (function(){
   }
   function setAttView(v){
     attView = (v === "docs") ? "docs" : (v === "student") ? "student" : "month";
+    uiSave({att:attView});
     var mv = $("#attMonthView"), dv = $("#attDocsView"), sv = $("#attStuView");
     if(mv) mv.hidden = attView !== "month";
     if(dv) dv.hidden = attView !== "docs";
@@ -13344,9 +13401,9 @@ var CounselXlsx = (function(){
      ------------------------------------------------------------
      · 1·2학기 · 단원/수행 · 과목으로 나눠 평가를 등록하고
        왼쪽 목록에서 고르면 오른쪽에 채점표가 열립니다.
-     · 오른쪽 위: 채점 진행(N/27명 · %), 등급 분포(◎○△✕), 점수 평균·최고·최저
+     · 오른쪽 위: 채점 진행(N/27명 · %), 등급 분포(◎○△★), 점수 평균·최고·최저
      · 오른쪽 아래: 11자 명렬표(왼쪽 1~14번 · 오른쪽 15~27번) —
-       한 줄에 번호·이름·◎○△✕ 버튼·점수 칸. 점수 칸에서 Enter/Tab 이면
+       한 줄에 번호·이름·◎○△★ 버튼·점수 칸. 점수 칸에서 Enter/Tab 이면
        다음 번호 학생으로 넘어가 빠르게 채점할 수 있어요.
      ============================================================ */
   var EVAL_DEFAULT_SUBJECTS = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
@@ -13354,9 +13411,9 @@ var CounselXlsx = (function(){
     {k:"very", mark:"◎", label:"매우잘함"},
     {k:"good", mark:"○", label:"잘함"},
     {k:"mid",  mark:"△", label:"보통"},
-    {k:"low",  mark:"✕", label:"노력요함"}
+    {k:"low",  mark:"★", label:"노력요함"}
   ];
-  /* v2.9.1 — 단원평가 학생별 단계: 기초 / 기본 / 심화 (◎○△✕ 등급과 별개) */
+  /* v2.9.1 — 단원평가 학생별 단계: 기초 / 기본 / 심화 (◎○△★ 등급과 별개) */
   var EVAL_TIERS = [
     {k:"found", label:"기초"},
     {k:"basic", label:"기본"},
@@ -13706,7 +13763,7 @@ var CounselXlsx = (function(){
     if($("#evGraded")) $("#evGraded").textContent = t.graded;
     if($("#evGradedOf")) $("#evGradedOf").textContent = "/" + t.applied + "명";
     if($("#evPct")) $("#evPct").textContent = t.pct + "%";
-    /* v2.8.4 — 단원평가는 등급 분포(◎/○/△/✕ %) 배지를 쓰지 않고 점수 통계만 보여 줍니다.
+    /* v2.8.4 — 단원평가는 등급 분포(◎/○/△/★ %) 배지를 쓰지 않고 점수 통계만 보여 줍니다.
        수행평가에서만 등급 비율 알약을 그대로 씁니다. */
     var isPerfEval = evIsPerf(r);
     var tierStat = (!isPerfEval && evTierStats(r).any) ? evTierStats(r).list.filter(function(o){ return o.n > 0; }).map(function(o){
@@ -13751,7 +13808,7 @@ var CounselXlsx = (function(){
     return '<div class="ev-row' + ((g || s != null || tier) && !ms ? " graded" : "") + (perf ? " has-rt" : " unit-only has-ms") + (rt ? " rt" : "") + (ms ? " ms" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
-      /* v2.9.1 — diff: 단원평가는 이름 옆에 ‘기초·기본·심화’ 알약(다시 누르면 해제), 수행평가는 ◎○△✕ 그대로 */
+      /* v2.9.1 — diff: 단원평가는 이름 옆에 ‘기초·기본·심화’ 알약(다시 누르면 해제), 수행평가는 ◎○△★ 그대로 */
       (perf ? '<span class="ev-btns">' + EVAL_GRADES.map(function(G){
         return '<button type="button" class="ev-g' + (g === G.k ? " on" : "") + '" data-g="' + G.k + '" data-no="' + st.no +
           '" aria-pressed="' + (g === G.k) + '" aria-label="' + esc(st.name + " " + G.label) + '" title="' + G.label + '">' + G.mark + '</button>';
@@ -13779,7 +13836,7 @@ var CounselXlsx = (function(){
     var was = r.grades[no];
     if(was === g) delete r.grades[no];
     else r.grades[no] = g;
-    /* v2.8.2 — 수행평가에서 ✕ 노력요함을 고르면 재시험 대상(🔁)이 저절로 켜져요.
+    /* v2.8.2 — 수행평가에서 ★ 노력요함을 고르면 재시험 대상(🔁)이 저절로 켜져요.
        그 뒤 🔁 을 눌러 직접 끄고 켜는 것이 우선입니다 (재시험을 봤거나 안 보기로 한 경우). */
     if(g === "low" && was !== "low" && evIsPerf(r)){
       r.retest = r.retest || {};
@@ -14377,6 +14434,7 @@ var CounselXlsx = (function(){
   function setWtTab(t){
     var prevTab = wtTab;
     wtTab = (t === "meet" || t === "bud" || t === "seat") ? t : "docs";
+    uiSave({wt:wtTab});
     $$("#wtTabs button").forEach(function(b){
       var on = b.dataset.wt === wtTab;
       b.classList.toggle("on", on);
@@ -19299,7 +19357,9 @@ var CounselXlsx = (function(){
     /* 평가 (v2.8.0) */
     if($("#evSemSeg")) $("#evSemSeg").addEventListener("click", function(e){
       var b = e.target.closest("[data-sem]"); if(!b) return;
-      evSem = b.dataset.sem; evSelId = null; evMissFilter = "all"; renderEval();
+      evSem = b.dataset.sem; evSelId = null; evMissFilter = "all";
+      uiSave({evSem:evSem, ev:""});
+      renderEval();
     });
     if($("#evTypeChips")) $("#evTypeChips").addEventListener("click", function(e){
       var b = e.target.closest("[data-et]"); if(!b) return;
@@ -19319,6 +19379,7 @@ var CounselXlsx = (function(){
       }
       var b = e.target.closest("[data-evc]"); if(!b) return;
       evSelId = b.dataset.evc;
+      uiSave({ev:String(evSelId), evSem:evSem});
       renderEval();
     });
     if($("#evRost")){
@@ -19990,6 +20051,7 @@ var CounselXlsx = (function(){
     if($("#ckTabs")) $("#ckTabs").addEventListener("click", function(e){
       var b = e.target.closest("[data-cktab]"); if(!b) return;
       ckTab = b.dataset.cktab === "done" ? "done" : "doing";
+      uiSave({ck:ckTab});
       renderCheck();
     });
     /* 체크리스트 제목 검색 — 입력할 때마다 바로 걸러서 보여 줍니다 */
@@ -20689,11 +20751,9 @@ var CounselXlsx = (function(){
     renderDemoBar();
     layoutRail();   /* v2.9.2 — 본문이 다 그려진 뒤 레일 시작선·헤더 왼쪽선을 다시 맞춥니다 */
     updateClockLabel();
-    /* v2.6.4 — 새로고침(당겨서 새로고침) 뒤에도 보던 탭 그대로: 자료는 새로 받고 화면만 유지 */
-    try{
-      var lastView = sessionStorage.getItem("classlog.view");
-      if(lastView && lastView !== "today" && document.getElementById("view-" + lastView)) showView(lastView);
-    }catch(e){}
+    /* v2.6.4 → v3.7.0 r5 — 새로고침(당겨서 새로고침) 뒤에도 보던 탭·서브탭 그대로:
+       자료는 새로 받고 화면만 유지해요. 저장값이 이상하면 ‘오늘’로 돌아갑니다. */
+    try{ uiApply(); }catch(e){}
     if($("#cDate")) $("#cDate").value = TODAY_ISO;
     save({ noSync: true });   /* v2.6.2 — 여기서 syncRev 를 찍으면 드라이브 백업을 못 불러와요 */
 
@@ -21127,11 +21187,11 @@ var CounselXlsx = (function(){
     ".ev-g.on[data-g=\"very\"]{background:#4A4232;border-color:#5A5040;color:#E2D6BC}" +
     ".ev-g.on[data-g=\"good\"]{background:#3B3529;border-color:#4A4234;color:#D2C7AC}" +
     ".ev-g.on[data-g=\"mid\"]{background:#2C2A24;border-color:#3A372E;color:#C0B69E}" +
-    ".ev-g.on[data-g=\"low\"]{background:#23262D;border-color:#363A44;color:#A5A3A0}" +
+    ".ev-g.on[data-g=\"low\"]{background:#23262D;border-color:#5F6572;color:#D6D1C6}" +
     ".ev-dchip.v-very{background:#4A4232;border-color:transparent;color:#E2D6BC}" +
     ".ev-dchip.v-good{background:#3B3529;border-color:transparent;color:#D2C7AC}" +
     ".ev-dchip.v-mid{background:#2C2A24;border-color:transparent;color:#C0B69E}" +
-    ".ev-dchip.v-low{background:#23262D;border-color:transparent;color:#A5A3A0}" +
+    ".ev-dchip.v-low{background:#23262D;border-color:#4C515C;color:#C9C6BD}" +
     ".ev-legend span:nth-child(1) b{color:#C6B99A}.ev-legend span:nth-child(2) b{color:#B3A78D}" +
     ".ev-legend span:nth-child(3) b{color:#A09A8B}.ev-legend span:nth-child(4) b{color:#8B8E96}" +
     ".ev-row:hover{background:#24272E}.ev-row.graded{background:#212520}" +
@@ -21517,6 +21577,7 @@ var CounselXlsx = (function(){
   function seatSetTab(n){
     n = Number(n);
     seatTab = (n >= 1 && n <= 4) ? n : 1;
+    uiSave({seat:seatTab});
     var tabs = document.querySelectorAll("#seatTabs .stab");
     [].forEach.call(tabs, function(t){
       var on = Number(t.getAttribute("data-stab")) === seatTab;
