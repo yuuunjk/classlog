@@ -8204,20 +8204,9 @@ setTimeout(function(){
     });
     for (var gr = 0; gr <= maxRows; gr++) nrow(s1, gr === 0 ? 17 : 18.5);
 
-    /* 담임 확인란 — 남는 자리를 확인란 위 여백으로 써서 1쪽을 꽉 채웁니다 */
-    var TAIL_H = 34;                               // 확인란 한 줄
-    var freeH = PAGE_H - s1.Y - TAIL_H;
-    gap(s1, Math.max(12, Math.min(150, Math.round(freeH) - 4)));
-    var cfr = nrow(s1, 34);
-    block(put, s1, cfr, 1, cfr, 16,
-      '작성자 : ' + (data.className || '') + ' 담임 ' + (data.teacher || '') + '     (인)',
-      { font: 'body', fill: C.tint, align: 'left' },
-      { t: FRAME, b: FRAME, l: FRAME });
-    block(put, s1, cfr, 17, cfr, NB,
-      '학급일지 앱 내 상담기록 내보내기 자료',
-      { font: 'body', fill: C.tint, align: 'left' },
-      { t: FRAME, b: FRAME, l: FRAME, r: FRAME });
-    /* v3.8.0 r1 — 각주 두 줄은 뺐습니다 (화면에는 확인란만 단정하게) */
+    /* v3.8.0 r4 — 1쪽 하단 '작성자 : … (인)' 칸은 뺐습니다 (같은 표기가 위 메타 줄에 있어요) */
+    gap(s1, Math.max(12, Math.min(150, Math.round(PAGE_H - s1.Y) - 4)));
+    nrow(s1, 12);
 
     /* ==============================================================
        2. 상담 상세 내역
@@ -8460,6 +8449,124 @@ setTimeout(function(){
 
   global.CounselXlsxV2 = { build: build, stats: stats, maskName: maskName, toBase64: toBase64 };
 })(typeof window !== 'undefined' ? window : this);
+</script>
+
+<!-- v3.8.0 r4 — 이름 가리기: 우리 반 명단 + 다른 반 학생 이름까지 성○○ -->
+<script>
+/* =====================================================================
+   학급일지 · 이름 가리기 (상담 엑셀·PDF 공통)  — v3.8.0 r4
+   - ① 아는 이름(우리 반 명단)은 어디서든 그대로 가립니다.
+   - ② 명단에 없는 '다른 반 학생' 이름도 성씨 + 이름 1~2자 뒤에 조사·호칭·
+        문장부호가 오면 사람 이름으로 보고 성○○로 가립니다.
+        ("6학년 1반 박민수 학생과 다툼" → "6학년 1반 박○○ 학생과 다툼")
+   - ③ '정리하고', '문제가', '오후에' 같은 흔한 낱말은 불용어로 걸러 냅니다.
+   ===================================================================== */
+var CounselMask = (function(){
+  'use strict';
+
+  /* 주요 성씨 (한 글자) */
+  var SURNAME = "김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용";
+  /* 이름 뒤에 바로 붙어야 '사람'으로 확실해지는 조사 (긴 것부터) */
+  var PARTICLE = ["이랑","에게서","에게","한테","하고","부터","까지","보다","처럼","이라고","라도",
+                  "이","가","은","는","을","를","와","과","랑","께","의","도","만"];
+  /* 띄어 써도 되는 호칭 — '박민수 학생'처럼 이름과 호칭 사이에 한 칸이 있는 경우 */
+  var HONOR = ["학생","친구","선배","후배","어머니","아버지","씨","군","양"];
+  /* 이름이 아닌 흔한 낱말 — 이 글자로 시작하는 낱말도 함께 걸러 냅니다 */
+  var STOP = ("정리 이유 한번 고민 문제 장점 강점 조금 오후 오전 오늘 선생 학생 부모 학부모 선생님 " +
+    "단원 수학 국어 영어 과학 사회 미술 음악 체육 실과 도덕 " +
+    "정도 정답 정성 정직 정확 정서 정오 정각 정류 정지 정상 정원 정보 정부 정신 " +
+    "이내 이외 이전 이후 이용 이익 이웃 이야기 이틀 이불 이모 이날 이때 이번 이사 " +
+    "오류 오해 오답 오래 오븐 오이 " +
+    "고민 고생 고정 고등 고기 고향 고구마 " +
+    "문의 문장 문화 문서 문법 문구 " +
+    "장기 장소 장면 장난 장갑 장미 강당 강의 강조 강점 강물 강아지 " +
+    "조사 조정 조심 조용 조금 조카 조명 " +
+    "한쪽 한글 한자 한강 한낮 한마디 " +
+    "학급 학원 학교 학기 " +
+    "선물 선배 선생 선수 선풍기 " +
+    "설날 설명 설거지 설득 " +
+    "배려 배움 배구 배달 " +
+    "백지 백화점 백성 " +
+    "남매 남편 남학생 " +
+    "심리 심각 심장 " +
+    "노력 노트 노인 노래 " +
+    "하루 하교 하늘 하품 " +
+    "성적 성격 성공 성실 성함 성인 " +
+    "차이 차례 차량 차분 " +
+    "주말 주제 주소 주의 주변 주인 주방 " +
+    "우산 우유 우려 우체국 우연 " +
+    "구역 구급 구경 구름 구두 " +
+    "민원 민족 민속 " +
+    "진짜 진심 진로 진학 " +
+    "지금 지도 지역 지원 지식 지난 지하 지갑 지구 지하철 " +
+    "엄마 엄지 " +
+    "채소 채점 " +
+    "원래 원인 원서 " +
+    "천천 천장 " +
+    "방학 방과 방문 방송 " +
+    "공부 공지 공책 공기 공원 " +
+    "현장 현실 현관 " +
+    "함수 변명 변화 염려 " +
+    "여행 여름 여유 여자 여러 " +
+    "추가 추석 추천 " +
+    "도서 도움 도장 도착 도시 " +
+    "소리 소식 소개 소중 소풍 " +
+    "석사 " +
+    "마음 마지막 마당 " +
+    "길이 길어 길게 " +
+    "연필 연락 연구 연기 " +
+    "위험 위로 위반 " +
+    "표정 표현 명단 명절 " +
+    "기분 기억 기간 기회 기다림 기차 기사 " +
+    "반장 반응 반성 " +
+    "라면 왕복 왕따 금요일 금방 금액 " +
+    "옥수수 육상 인사 인정 인상 인원 " +
+    "맹세 제목 제출 제안 제사 " +
+    "모둠 모습 모의 모자 탁자 " +
+    "국어 국수 국물 " +
+    "어머니 어머님 어른 어제 " +
+    "은근 은혜 은행 " +
+    "편지 편의 편식 " +
+    "용서 용기 용돈 " +
+    "김치 김밥 김장 박수 박물관 최근 최선 최대 최소 최고 윤리 임시"
+  ).split(/\s+/);
+
+  var STOPMAP = {};
+  STOP.forEach(function(w){ if(w) STOPMAP[w] = 1; });
+
+  var RE_HONOR = new RegExp("([" + SURNAME + "])([가-힣])(?=\\s?(?:씨|군|양|학생))", "g");
+  var RE_NAME = new RegExp("([" + SURNAME + "])([가-힣]{2})(?=\\s?(?:" + HONOR.join("|") + ")|(?:" +
+    PARTICLE.join("|") + ")|[,.)\\]·/!?]|$)", "g");
+
+  function maskOne(name){
+    var s = String(name == null ? "" : name).trim();
+    if(s.length <= 1) return s;
+    return s.charAt(0) + "○○";
+  }
+  function block(tok, sur, giv){
+    var two = sur + giv.charAt(0);
+    return !!(STOPMAP[tok] || STOPMAP[two] || STOPMAP[giv] || STOPMAP[sur + giv]);
+  }
+
+  /* text 안의 이름을 성○○로 — known(우리 반 명단)은 먼저 지우고, 남은 이름은 규칙으로 */
+  function maskNames(text, known){
+    var s = String(text == null ? "" : text);
+    (known || []).forEach(function(n){
+      n = String(n == null ? "" : n).trim();
+      if(n.length > 1 && s.indexOf(n) >= 0) s = s.split(n).join(maskOne(n));
+    });
+    s = s.replace(RE_NAME, function(all, sur, giv){
+      return block(all, sur, giv) ? all : sur + "○○";
+    });
+    /* 이름이 한 자인 경우 — '김 군', '박양', '이 학생' 처럼 호칭이 붙을 때만 */
+    s = s.replace(RE_HONOR, function(all, sur, giv){
+      return block(all.replace(/\s/g, ""), sur, giv) ? all : sur + "○○" + all.slice(sur.length + giv.length);
+    });
+    return s;
+  }
+
+  return { maskNames: maskNames, maskOne: maskOne, STOP: STOP };
+})();
 </script>
 
 <!-- v3.8.0 — 상담 실적 보고서(A4 인쇄·PDF 저장용 HTML) 빌더 — 외부 라이브러리 0 -->
@@ -8721,15 +8828,8 @@ var CounselReportHtml = (function(){
 '.student-grid{table-layout:fixed}',
 '.student-grid thead th{border-left:1px solid var(--line)}',
 '.student-grid tbody td:nth-child(3n+1){border-left:1px solid #EDF1F6}',
-'.sign{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;margin-top:3mm;padding-top:2.4mm;border-top:1.6px solid var(--navy)}',
-'.sign .who{font-size:8.4pt;line-height:1.6;color:#33414F}',
-'.kpis,.dists,.sign,.sec,.grid{break-inside:avoid;page-break-inside:avoid}',
+'.kpis,.dists,.sec,.grid{break-inside:avoid;page-break-inside:avoid}',
 '.detail,.detail tbody{break-inside:auto;page-break-inside:auto}',
-'.sign .who b{display:inline-block;width:13mm;color:#6B7C8F;font-size:7.4pt;letter-spacing:.1em}',
-'.sign .right{text-align:right;font-size:8.4pt;color:#33414F;line-height:1.6}',
-'.sign .right .nm{font-size:9.6pt;font-weight:700;color:var(--navy)}',
-'.seal{display:inline-flex;align-items:center;justify-content:center;width:8.5mm;height:8.5mm;',
-'border:1px solid #B9C6D4;border-radius:50%;font-size:6.6pt;color:#98A6B6;margin-left:2mm;vertical-align:middle}',
 '.sub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:2.6mm;border-bottom:2.2px solid var(--navy)}',
 '.sub-head .eb{margin:0 0 1.2mm;font-size:7.6pt;font-weight:700;letter-spacing:.14em;color:#6B7C8F}',
 '.sub-head h2{margin:0;font-size:14.5pt;font-weight:700;color:var(--navy);letter-spacing:-.03em}',
@@ -8845,9 +8945,7 @@ var CounselReportHtml = (function(){
     h.push('<div class="sec"><span class="sq"></span><h2>학생별 상담 횟수</h2></div>');
     h.push(studentTable(S));
 
-    h.push('<div class="sign"><div class="who">');
-    h.push('<div><b>작성</b>' + esc((className ? className + " 담임 " : "담임 ") + teacher) + '<span class="seal">(인)</span></div>');
-    h.push('</div><div class="right">학급일지 앱 내 상담기록 내보내기 자료</div></div>');
+    /* v3.8.0 r4 — 하단 작성·서명란과 '내보내기 자료' 줄은 뺐습니다 (같은 표기가 위 메타 줄에 있어요) */
     h.push('</section>');
 
     /* ---------------- 2쪽~ · 상세 ---------------- */
@@ -13234,11 +13332,9 @@ var CounselReportHtml = (function(){
   /* 파일에 적히는 필터 이름표 — 학생 이름은 여기서도 가운데를 가립니다
      (한 학생만 골랐을 때 · 검색어에 이름을 넣었을 때 실명이 파일에 남지 않게) */
   function counselMaskNames(t){
-    var s = String(t == null ? "" : t);
-    (DB.students || []).forEach(function(st){
-      if(st && st.name && s.indexOf(st.name) >= 0) s = s.split(st.name).join(CounselXlsxV2.maskName(st.name));
-    });
-    return s;
+    var names = (DB.students || []).map(function(st){ return st && st.name; });
+    /* 우리 반 명단 + 다른 반 학생 이름(성씨+이름+조사·호칭) 모두 성○○ */
+    return CounselMask.maskNames(t, names);
   }
   function counselFilterLabel(){
     var parts = [];
