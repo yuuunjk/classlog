@@ -1074,9 +1074,13 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 /* v3.4.0 — 자리배치 열 (학업 상·중·하 · 성향 · 앞자리 배려) */
 .stu-table th:nth-child(14){width:118px}
 .stu-table th.th-seat{white-space:nowrap}
-.stu-table th.th-seat .eye{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:3px;
-  border-radius:7px;border:1px solid #E7D9B6;background:#FFFDF6;font-size:11px;cursor:pointer;vertical-align:-4px;
-  line-height:1;padding:0;box-shadow:0 1px 1px rgba(170,130,30,.08)}
+/* v3.7.0 r6 — '자리배치' 글자와 👀/🕶️ 버튼의 세로 중심을 한 줄로 맞춤 */
+.stu-table th.th-seat .th-seat-in{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
+.stu-table th.th-seat .th-seat-txt{display:inline-flex;align-items:center;line-height:1}
+.stu-table th.th-seat .eye{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:20px;height:20px;margin:0;
+  border-radius:7px;border:1px solid #E7D9B6;background:#FFFDF6;font-size:11px;cursor:pointer;
+  line-height:1;padding:0;text-align:center;box-shadow:0 1px 1px rgba(170,130,30,.08)}
 .stu-table th.th-seat .eye:hover{background:#FFF3D2;border-color:#DDBF6C}
 .stu-table th.th-seat.hid{color:#B9A987}
 .stu-table td.td-seat{cursor:pointer;padding:0 4px;white-space:nowrap}
@@ -5970,7 +5974,7 @@ setTimeout(function(){
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th><th class="th-seat">자리배치 <button class="eye" id="stuSeatEye" type="button" aria-label="자리배치 칸 숨기기" aria-pressed="false" title="누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)">👀</button></th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th><th class="th-seat"><span class="th-seat-in"><span class="th-seat-txt">자리배치</span><button class="eye" id="stuSeatEye" type="button" aria-label="자리배치 칸 숨기기" aria-pressed="false" title="누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)">👀</button></span></th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
