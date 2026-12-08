@@ -8067,7 +8067,7 @@ setTimeout(function(){
        ' 학생·학부모 상담 실적 통계');
     var subtitle = data.subtitle ||
       ('조회 기간 ' + (data.termFrom || '') + ' ~ ' + (data.termTo || '') +
-       '  ·  산출 기준: 학급일지 누적 상담 기록부 자동 집계' +
+       '  ·  산출 기준: 학급일지 앱 내 상담기록 내보내기 자료' +
        '  ·  범위: ' + (data.filterLabel || '전체') + ' 상담 기록');
 
     /* 표 하나 — spans: 열별 격자 칸 수, rowList[0] = 머리행 */
@@ -8187,7 +8187,7 @@ setTimeout(function(){
     for (var gr = 0; gr <= maxRows; gr++) nrow(s1, gr === 0 ? 17 : 18.5);
 
     /* 담임 확인란 — 남는 자리를 확인란 위 여백으로 써서 1쪽을 꽉 채웁니다 */
-    var TAIL_H = 34 + 6 + 13 + 13;                 // 확인란 + gap + 각주 두 줄
+    var TAIL_H = 34;                               // 확인란 한 줄
     var freeH = PAGE_H - s1.Y - TAIL_H;
     gap(s1, Math.max(12, Math.min(150, Math.round(freeH) - 4)));
     var cfr = nrow(s1, 34);
@@ -8196,22 +8196,10 @@ setTimeout(function(){
       { font: 'body', fill: C.tint, align: 'left' },
       { t: FRAME, b: FRAME, l: FRAME });
     block(put, s1, cfr, 17, cfr, NB,
-      '확인일 : ' + (data.confirmDate || ''),
+      '학급일지 앱 내 상담기록 내보내기 자료',
       { font: 'body', fill: C.tint, align: 'left' },
       { t: FRAME, b: FRAME, l: FRAME, r: FRAME });
-
-    /* 각주 */
-    gap(s1, 6);
-    r = nrow(s1, 13);
-    block(put, s1, r, 1, r, NB,
-      '※ 위 통계는 학급일지 상담 기록부에 남긴 상담 기록을 조회 기간 동안 자동 집계한 결과입니다.',
-      { font: 'note', align: 'left' }, null);
-    r = nrow(s1, 13);
-    block(put, s1, r, 1, r, NB,
-      WITH_NOTE
-        ? '※ 학생 이름은 성(姓)만 남긴 3글자(예: 김○○)로 가렸고, 상담 내용은 개인정보·타인 실명이 없는 요지만 수록했습니다.'
-        : '※ 학생 이름은 성(姓)만 남긴 3글자(예: 김○○)로 가렸고, 상담 내용은 넣지 않아 날짜·대상·종류·주제만 수록했습니다.',
-      { font: 'note', align: 'left' }, null);
+    /* v3.8.0 r1 — 각주 두 줄은 뺐습니다 (화면에는 확인란만 단정하게) */
 
     /* ==============================================================
        2. 상담 상세 내역
@@ -8302,13 +8290,7 @@ setTimeout(function(){
       });
     });
 
-    /* 마지막 쪽 아래 한 줄 — 증빙 범위 */
-    gap(s2, 10);
-    r = nrow(s2, 24);
-    block(put, s2, r, 1, r, NB,
-      '※ 위 ' + S.total + '건은 조회 기간(' + (data.termFrom || '') + ' ~ ' + (data.termTo || '') +
-      ')에 학급일지 상담 기록부에 남긴 상담 기록 전체이며, 상세 내역은 최근 날짜부터입니다.',
-      { font: 'note', align: 'left', wrap: true }, null);
+    /* v3.8.0 r1 — 표 아래 설명문은 넣지 않습니다 */
 
     /* ------------------------------------------------------------------
        worksheet.xml
@@ -8667,12 +8649,13 @@ var CounselReportHtml = (function(){
 '.eyebrow b{color:var(--navy)}',
 'h1{margin:0;color:var(--navy);font-size:19pt;font-weight:700;letter-spacing:-.03em;line-height:1.22}',
 'h1 .pre{display:block;font-size:10.6pt;font-weight:700;letter-spacing:.02em;color:var(--navy-soft);margin-bottom:.4mm}',
-'.meta-strip{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:3.2mm;',
+'.meta-strip{display:grid;grid-template-columns:1fr 1.62fr 0.95fr;margin-top:3.2mm;',
 'background:#F1F5F9;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:1mm;overflow:hidden}',
 '.meta-cell{padding:1.9mm 3.2mm;border-left:1px solid var(--line);min-width:0}',
 '.meta-cell:first-child{border-left:0}',
 '.meta-k{display:block;font-size:7.4pt;font-weight:700;letter-spacing:.1em;color:#6B7C8F;margin-bottom:.5mm}',
 '.meta-v{display:block;font-size:8.8pt;font-weight:700;color:#1F2A36;white-space:nowrap}',
+'.meta-cell:nth-child(2) .meta-v{font-size:8.2pt;letter-spacing:-.02em}',
 '.sec{display:flex;align-items:baseline;gap:2mm;margin:3.2mm 0 2mm;padding-bottom:1.2mm;border-bottom:1px solid var(--line)}',
 '.sec .sq{width:2.2mm;height:2.2mm;background:var(--navy);border-radius:.3mm;align-self:center;flex:none}',
 '.sec h2{margin:0;font-size:10.6pt;font-weight:700;color:var(--navy);letter-spacing:-.02em}',
@@ -8792,8 +8775,6 @@ var CounselReportHtml = (function(){
     var topics = TOPICS.slice();
     Object.keys(S.byTopic).forEach(function(t){ if(topics.indexOf(t) < 0) topics.push(t); });
 
-    var d = String(data.printedOn || "").split("-");
-    var koDate = d.length === 3 ? (Number(d[0]) + "년 " + Number(d[1]) + "월 " + Number(d[2]) + "일") : String(data.printedOn || "");
     var idx = (data.filterLabel && data.filterLabel !== "전체")
       ? '<div class="hint no-print">📌 이 보고서는 지금 화면의 조건(<b>' + esc(data.filterLabel) + '</b>)으로 뽑았습니다.</div>' : '';
 
@@ -8810,11 +8791,11 @@ var CounselReportHtml = (function(){
 
     /* ---------------- 1쪽 · 요약 ---------------- */
     h.push('<section class="sheet sheet-1">');
-    h.push('<header class="doc-head"><p class="eyebrow">학급일지 <b>·</b> 상담 기록부 자동 집계</p>');
+    h.push('<header class="doc-head">');
     h.push('<h1><span class="pre">' + esc(year + "학년도 " + className) + '</span>학생·부모 상담 실적 보고서</h1></header>');
     h.push('<div class="meta-strip">');
     h.push('<div class="meta-cell"><span class="meta-k">조회 기간</span><span class="meta-v">' + esc(from + " ~ " + to) + '</span></div>');
-    h.push('<div class="meta-cell"><span class="meta-k">산출 기준</span><span class="meta-v">학급일지 누적 상담 기록부 자동 집계</span></div>');
+    h.push('<div class="meta-cell"><span class="meta-k">산출 기준</span><span class="meta-v">학급일지 앱 내 상담기록 내보내기 자료</span></div>');
     h.push('<div class="meta-cell"><span class="meta-k">대상</span><span class="meta-v">' + esc(className + " (" + S.classN + "명)") + '</span></div>');
     h.push('</div>');
 
@@ -8830,7 +8811,7 @@ var CounselReportHtml = (function(){
       '<span><i style="background:#9DB1C8"></i>학부모</span><span style="color:#8494A6">단위: 건</span></span></div>');
     h.push(monthlyChart(S));
 
-    h.push('<div class="sec"><span class="sq"></span><h2>상담 분포</h2><span class="note">건수 · 막대는 항목별 최댓값 기준</span></div>');
+    h.push('<div class="sec"><span class="sq"></span><h2>상담 분포</h2></div>');
     h.push('<div class="dists"><div class="card"><h3>대상별 <em>학생 / 학부모</em></h3><div class="drows">');
     TARGETS.forEach(function(t){ h.push(distRow(TARGET_LABEL[t], S.byTarget[t], maxTarget)); });
     h.push('</div><div class="stack" role="img" aria-label="학생 ' + pct(S.stu, S.total) + '% · 학부모 ' + pct(S.par, S.total) + '%">');
@@ -8843,25 +8824,20 @@ var CounselReportHtml = (function(){
     topics.forEach(function(t){ h.push(distRow(t, S.byTopic[t] || 0, maxTopic)); });
     h.push('</div></div></div>');
 
-    h.push('<div class="sec"><span class="sq"></span><h2>학생별 상담 횟수</h2><span class="note">이름은 성만 남기고 가림 · ' + S.students.length + '명</span></div>');
+    h.push('<div class="sec"><span class="sq"></span><h2>학생별 상담 횟수</h2></div>');
     h.push(studentTable(S));
 
     h.push('<div class="sign"><div class="who">');
     h.push('<div><b>작성</b>' + esc((className ? className + " 담임 " : "담임 ") + teacher) + '<span class="seal">(인)</span></div>');
-    h.push('<div><b>출력일시</b>' + esc(data.printedOn || "") + '</div>');
-    h.push('</div><div class="right"><div class="nm">' + esc(koDate) + '</div><div>학급일지 상담 기록부 자동 산출</div></div></div>');
+    h.push('</div><div class="right">학급일지 앱 내 상담기록 내보내기 자료</div></div>');
     h.push('</section>');
 
     /* ---------------- 2쪽~ · 상세 ---------------- */
     h.push('<section class="sheet sheet-2"><div class="sub-head"><div>');
     h.push('<p class="eb">' + esc(year + "학년도 " + className + " 학생·부모 상담 실적 보고서") + '</p>');
     h.push('<h2>상담 기록 상세 내역 <span class="lite">(익명 처리본)</span></h2></div>');
-    h.push('<div class="right">총 <b>' + S.total + '건</b>' + (S.maxDate ? ' · 최근 상담 <b>' + esc(S.maxDate) + '</b>' : '') +
-      '<br>학생 이름은 성○○ · 번호는 순번</div></div>');
+    h.push('<div class="right">총 <b>' + S.total + '건</b>' + (S.maxDate ? ' · 최근 상담 <b>' + esc(S.maxDate) + '</b>' : '') + '</div></div>');
     h.push(detailTable(S, withNote));
-    h.push('<p class="endnote">' + (withNote
-      ? '※ 상담 내용 요지는 학급일지 상담 기록부의 경위 · 의견 · 지도 · 추후 계획을 그대로 줄인 것이며, 상담 기록에 없는 내용은 넣지 않았습니다. 학생 이름은 성만 남겨 가렸습니다.'
-      : '※ 상담 내용은 넣지 않고 날짜 · 대상 · 방법 · 주제만 수록했습니다. 학생 이름은 성만 남겨 가렸습니다.') + '</p>');
     h.push('</section></div></body></html>');
     return h.join('');
   }
