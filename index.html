@@ -6200,7 +6200,7 @@ setTimeout(function(){
       <div class="ev-subjwrap"><div class="ev-subjchips" id="evSubjects"></div></div>
       <span class="ev-toolright">
         <button class="btn-mini ghost" id="evHwpxBtn" type="button" title="드라이브의 수행평가 계획 .hwpx 표를 읽어 수행평가 목록을 만듭니다">📄 .hwpx 수행평가</button>
-        <button class="btn-mini ghost" id="evMissBtn" type="button" title="아직 채점하지 않은 평가·재시험 대상·미응시 학생을 모아 봐요">⏳ 미실시자 <b id="evMissToolCnt">0</b>명</button>
+        <button class="btn-mini ghost" id="evMissBtn" type="button" title="아직 채점하지 않은 평가·재시험 대상·미응시 학생을 모아 봐요">⏳ 미실시 <b id="evMissToolCnt">0</b> / 재시험 <b id="evRetToolCnt">0</b></button>
         <button class="btn-mini ghost" id="evSubjManage" type="button">✏️ 과목 수정</button>
         <button class="btn-mini primary" id="evNew" type="button">＋ 새 평가 등록</button>
       </span>
@@ -7636,7 +7636,7 @@ setTimeout(function(){
   <div class="mcard" style="width:min(680px,100%)" role="dialog" aria-modal="true" aria-labelledby="evmissTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#FFEEDC,#F8D9B8)">⏳</div>
-      <div><h2 id="evmissTitle">미실시자 모아보기</h2><p id="evMissSub">1학기 · 아직 채점하지 않은 평가를 학생별로 모았어요</p></div>
+      <div><h2 id="evmissTitle">미실시 · 재시험 모아보기</h2><p id="evMissSub">1학기 · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요</p></div>
       <button class="mx" id="evMissClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
@@ -7644,7 +7644,7 @@ setTimeout(function(){
         <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
         <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
       </div>
-      <div class="ev-miss-search"><span aria-hidden="true">🔍</span><input id="evMissSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="미실시자 이름·번호 검색" autocomplete="off"></div>
+      <div class="ev-miss-search"><span aria-hidden="true">🔍</span><input id="evMissSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="미실시·재시험 학생 이름·번호 검색" autocomplete="off"></div>
       <div class="ev-miss-list" id="evMissList"></div>
       <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 고른 묶음(미실시·재시험) 학생만 보이게 걸러 줍니다.</p>
     </div>
@@ -13599,6 +13599,11 @@ var CounselXlsx = (function(){
     return String(n % 1 ? n.toFixed(1) : n) + "%";
   }
 
+  /* v3.7.0 r9 — 평가 도구 줄의 ‘⏳ 미실시 n / 재시험 n’ 숫자를 최신 상태로 맞춥니다 */
+  function evSyncMissToolbar(){
+    if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss").length;
+    if($("#evRetToolCnt")) $("#evRetToolCnt").textContent = evMissingGroups("retest").length;
+  }
   function renderEval(){
     /* v2.8.3 — 처음 열 때는 지금 학기를 먼저 보여 주되, 비어 있으면 평가가 있는 학기로 */
     if(!window.__evSemInit){
@@ -13639,7 +13644,7 @@ var CounselXlsx = (function(){
     if(!keep) evSelId = list.length ? list[0].id : null;
     /* 다른 평가로 넘어가면 채점표 거르기를 ‘전체’로 돌려둡니다 */
     if(String(prevSel) !== String(evSelId)) evMissFilter = "all";
-    if($("#evMissToolCnt")) $("#evMissToolCnt").textContent = evMissingGroups("miss").length;
+    evSyncMissToolbar();
     if($("#evCards")){
       $("#evCards").innerHTML = list.length ? evAccordionHtml(list)
         : '<div class="ev-empty-cards">이 학기에 등록한 평가가 없어요.<br>＋ 새 평가 등록으로 더해 보세요.</div>';
@@ -13716,6 +13721,8 @@ var CounselXlsx = (function(){
 
   function refreshEvCard(r){
     if(!r) return;
+    /* v3.7.0 r9 — 채점·점수·재시험을 바꿀 때도 도구 줄의 미실시·재시험 숫자를 함께 최신화 */
+    evSyncMissToolbar();
     var el = null;
     $$("#evCards [data-evc]").forEach(function(b){ if(String(b.dataset.evc) === String(r.id)) el = b; });
     if(!el) return;
@@ -14187,9 +14194,7 @@ var CounselXlsx = (function(){
     });
     if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss").length;
     if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest").length;
-    if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · " + (evMissKind === "retest"
-      ? "수행평가 재시험 대상(🔁)을 학생별로 모았어요"
-      : "아직 채점하지 않은 평가를 학생별로 모았어요");
+    if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요";
     $$("#evMissSeg [data-emv]").forEach(function(b){
       var on = b.dataset.emv === evMissKind;
       b.classList.toggle("on", on);
