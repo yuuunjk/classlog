@@ -8528,8 +8528,14 @@ var CounselMask = (function(){
     "은근 은혜 은행 " +
     "편지 편의 편식 " +
     "용서 용기 용돈 " +
-    "김치 김밥 김장 박수 박물관 최근 최선 최대 최소 최고 윤리 임시"
+    "김치 김밥 김장 박수 박물관 최근 최선 최대 최소 최고 윤리 임시 " +
+    "이해 이의 이자 이력 이론 이별 이자 이달 이듬"
   ).split(/\s+/);
+
+  /* 이름 둘째 글자로는 거의 쓰지 않는 토씨·어미 — '정했다', '하기로' 같은 말을 이름으로 보지 않습니다 */
+  var END_BAD = "다요까죠로고니며면자려데게만는을를야냐더거줄척래듯뿐밖쯤간중때쪽등";
+  var ENDMAP = {};
+  END_BAD.split("").forEach(function(c){ ENDMAP[c] = 1; });
 
   var STOPMAP = {};
   STOP.forEach(function(w){ if(w) STOPMAP[w] = 1; });
@@ -8545,6 +8551,7 @@ var CounselMask = (function(){
   }
   function block(tok, sur, giv){
     var two = sur + giv.charAt(0);
+    if(giv.length > 1 && ENDMAP[giv.charAt(giv.length - 1)]) return true;   /* 어미로 끝나면 이름이 아니에요 */
     return !!(STOPMAP[tok] || STOPMAP[two] || STOPMAP[giv] || STOPMAP[sur + giv]);
   }
 
