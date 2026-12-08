@@ -3749,6 +3749,19 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .ev-row.unit-only{grid-template-columns:20px 88px 58px minmax(0,1fr) !important;gap:6px}
 .ev-row.unit-only .ev-nm{overflow:hidden;text-overflow:ellipsis}
 #evFillAll[hidden]{display:none !important}
+/* ============================================================
+   v3.7.0 r7 — ⚡ 단계 자동 : 점수를 적으면 평가단계를 저절로
+   · 수행평가 채점표에서만 보여요 (#evFillAll 과 같은 규칙)
+   · 켜 두면 이름표가 `⚡ 단계 자동 켜짐` 으로 바뀌고 노란 알약이 돼요
+   ============================================================ */
+#evAutoGrade[hidden]{display:none !important}
+#evAutoGrade.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A4A00;box-shadow:0 2px 6px rgba(214,168,42,.14)}
+#evAutoGrade.on:hover{background:#FFE79C;border-color:#DFBE60;color:#7A4A00}
+@media (max-width:760px){
+  /* 휴대폰 — 단추가 넷이라 제 줄을 다 쓰고 두 줄로 가지런히 접어요 */
+  .ev-dacts{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:5px}
+  .ev-dacts .btn-mini{flex:1 1 auto;justify-content:center}
+}
 /* 수행평가 채점표는 등급 버튼이 붙어 줄이 길어요 — 3열이 되면 한 줄이 본문 밖으로 나가므로
    v3.7.0 r6 — 이름·재시험·점수 칸이 다 들어가는 폭(1720px)까지는 2열로 내려 잘리지 않게 */
 @media (min-width:1260px) and (max-width:1719px){
@@ -6213,6 +6226,8 @@ setTimeout(function(){
             </div>
             <div class="ev-dacts">
               <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
+              <!-- v3.7.0 r7 — ⚡ 단계 자동: 점수를 적으면 ◎○△☆를 저절로 (수행평가에서만) -->
+              <button class="btn-mini ghost" id="evAutoGrade" type="button" aria-pressed="false" title="점수를 적으면 단계를 저절로 채우는 모드">⚡ 단계 자동</button>
               <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
@@ -13461,6 +13476,9 @@ var CounselXlsx = (function(){
   }
   /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
   var evMissFilter = "all", evMissKind = "miss";
+  /* v3.7.0 r7 — ⚡ 단계 자동 켜 둔 상태 (이 기기에만 · 백업 JSON 에는 안 실려요) */
+  var EV_AUTO_KEY = "classlog.evAutoGrade.v1";
+  var evAutoOn = (function(){ try{ return localStorage.getItem(EV_AUTO_KEY) === "1"; }catch(e){ return false; } })();
 
   function evalSubjects(){
     if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = EVAL_DEFAULT_SUBJECTS.slice();
@@ -13784,6 +13802,7 @@ var CounselXlsx = (function(){
     /* v2.8.3 — 단원평가는 등급이 없으니 등급 범례·문구도 감춥니다 */
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = perf ? "inline-flex" : "none";
     if($("#evFillAll")) $("#evFillAll").hidden = !perf;
+    if($("#evAutoGrade")) $("#evAutoGrade").hidden = !perf;   /* v3.7.0 r7 — 단계 자동은 수행평가만 */
     if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 재시험 · 점수" : "번호 · 이름 · 단계 · 제외 · 점수";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
@@ -13830,6 +13849,9 @@ var CounselXlsx = (function(){
     }
     /* v2.9.0 ⑥ ‘전체 ◎ 채우기’는 수행평가에만 — 단원평가는 등급을 쓰지 않아요 */
     if($("#evFillAll")) $("#evFillAll").hidden = !isPerfEval;
+    /* v3.7.0 r7 — ⚡ 단계 자동도 수행평가에서만 */
+    if($("#evAutoGrade")) $("#evAutoGrade").hidden = !isPerfEval;
+    evAutoBtnSync();
   }
 
   function evRowHtml(r, st){
@@ -13875,6 +13897,119 @@ var CounselXlsx = (function(){
     }
     save();
     renderEval();
+  }
+
+  /* ============================================================
+     v3.7.0 r7 — ⚡ 단계 자동 모드
+     ------------------------------------------------------------
+     · 점수만 적으면 평가단계를 저절로 켜요
+       76~100 ◎ 매우잘함 / 51~75 ○ 잘함 / 26~50 △ 보통 / 0~25 ☆ 노력요함
+     · 빈칸으로 지우면 그 학생의 단계도 풀고, 이미 눌러 둔 단계는 덮어쓰지 않아요
+     · ☆ 로 채워지는 학생은 ☆ 를 직접 누를 때처럼 🔁 재시험도 함께 켜요
+       (이미 🔁 를 끈 학생은 그대로 둡니다)
+     ============================================================ */
+  function evAutoKeyOf(sc){
+    if(sc == null || sc === "") return "";
+    var n = Number(sc);
+    if(!isFinite(n)) return "";
+    n = Math.max(0, Math.min(100, n));
+    return n >= 76 ? "very" : n >= 51 ? "good" : n >= 26 ? "mid" : "low";
+  }
+  function evAutoSaveState(){
+    try{ localStorage.setItem(EV_AUTO_KEY, evAutoOn ? "1" : "0"); }catch(e){}
+  }
+  function evAutoBtnSync(){
+    var b = $("#evAutoGrade");
+    if(!b) return;
+    var on = !!evAutoOn;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var label = on ? "⚡ 단계 자동 켜짐" : "⚡ 단계 자동";
+    if(b.textContent !== label) b.textContent = label;
+    b.title = on
+      ? "점수를 적으면 단계를 저절로 채우고 있어요 — 76~100 ◎ · 51~75 ○ · 26~50 △ · 0~25 ☆ (누르면 꺼요)"
+      : "점수를 적으면 단계를 저절로 채우는 모드 — 76~100 ◎ · 51~75 ○ · 26~50 △ · 0~25 ☆";
+  }
+  /* 점수 하나 → 단계 하나. 바뀐 게 있으면 true */
+  function evAutoApply(r, no){
+    if(!r || !evAutoOn || !evIsPerf(r)) return false;
+    var want = evAutoKeyOf(evScoreOf(r, no));
+    r.grades = r.grades || {};
+    var was = r.grades[no] || "";
+    if(!want){
+      if(!was) return false;
+      delete r.grades[no];
+      return true;
+    }
+    if(was === want) return false;
+    r.grades[no] = want;
+    if(want === "low"){
+      r.retest = r.retest || {};
+      if(!r.retest[no]) r.retest[no] = true;
+    }
+    return true;
+  }
+  /* 모드를 켠 순간 — 점수는 있는데 단계가 빈 학생만 채워요 */
+  function evAutoFillAll(r){
+    if(!r || !evIsPerf(r)) return 0;
+    var n = 0;
+    DB.students.forEach(function(st){
+      if(evMissOf(r, st.no)) return;
+      if(evGradeOf(r, st.no)) return;
+      var sc = evScoreOf(r, st.no);
+      if(sc == null) return;
+      var want = evAutoKeyOf(sc);
+      if(!want) return;
+      r.grades = r.grades || {};
+      r.grades[st.no] = want;
+      if(want === "low"){
+        r.retest = r.retest || {};
+        if(!r.retest[st.no]) r.retest[st.no] = true;
+      }
+      n++;
+    });
+    return n;
+  }
+  /* 한 줄의 ◎○△☆ · 🔁 표시만 다시 칠해요 (채점표 전체를 다시 그리지 않아 입력 중 커서가 튀지 않아요) */
+  function evPaintRow(r, row, no){
+    if(!r || !row) return;
+    var g = evGradeOf(r, no), rt = evRetestOf(r, no), sc = evScoreOf(r, no);
+    $$(".ev-g", row).forEach(function(b){
+      var on = b.dataset.g === g;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var rb = $(".ev-rt", row);
+    if(rb){
+      rb.classList.toggle("on", rt);
+      rb.setAttribute("aria-pressed", rt ? "true" : "false");
+      rb.title = rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시";
+    }
+    row.classList.toggle("rt", rt);
+    row.classList.toggle("graded", !!g || sc != null || !!evTierOf(r, no));
+  }
+  function evToggleAuto(){
+    evAutoOn = !evAutoOn;
+    evAutoSaveState();
+    evAutoBtnSync();
+    if(!evAutoOn){
+      toast("⚡ 단계 자동 껐어요 — 이제 단계는 직접 눌러 주세요");
+      return;
+    }
+    var r = evalById(evSelId);
+    if(!r || !evIsPerf(r)){
+      toast("⚡ 단계 자동 켜짐 — 수행평가 채점표에서 점수를 적으면 ◎ ○ △ ☆를 채워요");
+      return;
+    }
+    var n = evAutoFillAll(r);
+    if(n){
+      save();
+      renderEvalDetail();
+      refreshEvCard(r);
+      toast("⚡ 단계 자동 켜짐 — 이미 적힌 점수 " + n + "명의 단계도 채웠어요");
+    } else {
+      toast("⚡ 단계 자동 켜짐 — 점수를 적으면 ◎ ○ △ ☆를 저절로 채워요");
+    }
   }
   function evToggleRetest(no){
     var r = evalById(evSelId);
@@ -19488,25 +19623,40 @@ var CounselXlsx = (function(){
       });
       $("#evRost").addEventListener("input", function(e){
         var inp = e.target.closest(".ev-sc"); if(!inp) return;
-        evSetScore(Number(inp.dataset.no), inp.value);
+        var no = Number(inp.dataset.no);
+        evSetScore(no, inp.value);
         var r = evalById(evSelId);
         if(r){
+          /* v3.7.0 r7 — 단계 자동이 켜져 있으면 적은 점수에 맞춰 ◎○△☆도 바로 */
+          if(evAutoApply(r, no)) save();
           updateEvAnalysis(r);
           refreshEvCard(r);
           renderEvFilters(r);
           var row = inp.closest(".ev-row");
-          if(row) row.classList.toggle("graded", !!evGradeOf(r, Number(inp.dataset.no)) || evScoreOf(r, Number(inp.dataset.no)) != null || !!evTierOf(r, Number(inp.dataset.no)));
+          if(row) evPaintRow(r, row, no);
         }
       });
       $("#evRost").addEventListener("keydown", function(e){
         var inp = e.target.closest(".ev-sc"); if(!inp) return;
         if(e.key === "Enter" || e.key === "Tab"){
           e.preventDefault();
-          evSetScore(Number(inp.dataset.no), inp.value);
+          var no = Number(inp.dataset.no);
+          evSetScore(no, inp.value);
+          /* v3.7.0 r7 — Enter·Tab 으로 넘길 때도 단계 자동이 함께 */
+          var r = evalById(evSelId);
+          if(r){
+            if(evAutoApply(r, no)) save();
+            updateEvAnalysis(r);
+            refreshEvCard(r);
+            renderEvFilters(r);
+            var row = inp.closest(".ev-row");
+            if(row) evPaintRow(r, row, no);
+          }
           evNextInput(inp, e.shiftKey);
         }
       });
     }
+    if($("#evAutoGrade")) $("#evAutoGrade").addEventListener("click", evToggleAuto);
     if($("#evFillAll")) $("#evFillAll").addEventListener("click", function(){
       var r = evalById(evSelId); if(!r) return;
       if(!evIsPerf(r)){ toast("‘전체 ◎ 채우기’는 수행평가에서만 써요."); return; }
@@ -21328,6 +21478,9 @@ var CounselXlsx = (function(){
     ".ev-sc{background:#1B1E24;border-color:#2C3038;color:#D4D1C9}" +
     ".ev-sc:focus{background:#20232A;border-color:#4A4536;box-shadow:none}" +
     ".ev-row.ms .ev-sc{background:#20232A;color:#83868F}" +
+    /* v3.7.0 r7 — ⚡ 단계 자동 켜짐 — 밤에는 눈부시지 않은 금빛 알약 */
+    "#evAutoGrade.on{background:#3A3220;border-color:#4A3F27;color:#E9C97A;box-shadow:none}" +
+    "#evAutoGrade.on:hover{background:#443A24;border-color:#574A2C;color:#F0D48A}" +
     "#evTypeChips{background:#1B1E24;border-color:#262A32}#evTypeChips .fchip{color:#B0AEA7}" +
     /* ── 그 밖 ── */
     ".toast{background:#2E2B24;color:#D8CDB4;border:1px solid #3A362C}" +
