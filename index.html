@@ -1048,7 +1048,7 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .stu-table th:nth-child(1),.stu-table td:nth-child(1),
 .stu-table th:nth-child(2),.stu-table td:nth-child(2){position:sticky;z-index:3;background:#FFFDF6}
 .stu-table th:nth-child(1),.stu-table td:nth-child(1){left:0}
-.stu-table th:nth-child(2),.stu-table td:nth-child(2){left:44px;box-shadow:7px 0 7px -7px rgba(120,96,40,.45)}
+.stu-table th:nth-child(2),.stu-table td:nth-child(2){left:var(--stu-no-w,44px);box-shadow:7px 0 7px -7px rgba(120,96,40,.45)}
 .stu-table th:nth-child(1),.stu-table th:nth-child(2){background:#FFFBEF;z-index:4}
 .stu-table tbody td{height:32px;font-size:12.5px;border-bottom:1px solid #FBF4E2;text-align:center}
 .stu-table tbody td.tl{text-align:left;padding-left:8px}
@@ -1087,9 +1087,8 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .tk.t{color:#8A7E66;font-weight:700}
 .tk.p{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border:1px solid #E0BC5F;color:#5C4206;padding:0 6px}
 .tk.p.back{background:#F1EBDD;border-color:#DED2B6;color:#6E6349}
-.tk.sep{color:#C9B78F;font-weight:700;padding:0 1px}
-.tk.empty{color:#C6BAA2;font-weight:700}
 .tk.hid{color:#C9B78F;font-weight:700;letter-spacing:.08em}
+.tk.empty{color:#C6BAA2;font-weight:700}
 @media (max-width:520px){ table.stu-table{min-width:1080px} }
 
 /* ---------------- info: credential cards ---------------- */
@@ -2967,6 +2966,19 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 .table-wrap::-webkit-scrollbar{height:9px}
 .table-wrap::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 .table-wrap::-webkit-scrollbar-track{background:#FBF4E2;border-radius:99px}
+
+/* v3.7.0 r4 — 학생기초자료: 자리배치 칸을 학업·성향·앞자리 세 칸으로 나눠 세로줄을 맞추고,
+   1368 가로에서 표가 카드 밖으로 넘치지 않도록 좌우 여백·칸 폭을 살짝 줄였습니다 */
+table.stu-table th{padding-left:7px !important;padding-right:7px !important}
+table.stu-table td.ro-cell{padding-left:7px !important;padding-right:7px !important}
+table.stu-table th:nth-child(2){padding-left:12px !important;padding-right:12px !important}
+table.stu-table td.nm-cell{padding-left:12px !important;padding-right:12px !important}
+table.stu-table td.hl-health input{min-width:108px !important}
+table.stu-table td.td-seat{padding:0 3px !important}
+.stu-table td.td-seat .seat3{display:inline-grid;grid-template-columns:15px 26px 25px;column-gap:4px;
+  align-items:center;justify-items:center;vertical-align:middle}
+.stu-table td.td-seat .seat3 .tk{padding:0}
+.stu-table td.td-seat .seat3 .tk.p{padding:0 5px}
 
 /* ---------- 출결 등록 · 여러 날 연속 토글 ---------- */
 .wz2-seqbox{margin-top:auto;padding-top:9px;border-top:1px dashed #EFE2C2}
@@ -12111,11 +12123,18 @@ var CounselXlsx = (function(){
   function seatColHidden(){ try{ return localStorage.getItem(SEAT_COL_HIDE_KEY) === "1"; }catch(e){ return false; } }
   function seatCellHtml(no){
     if(seatColHidden()) return '<span class="tk hid">•••</span>';
-    var e = seatPrefOf(no), bits = [];
-    if(e.a) bits.push('<span class="tk a">' + esc(e.a) + '</span>');
-    if(e.t) bits.push('<span class="tk t">' + esc(e.t) + '</span>');
-    if(e.p) bits.push('<span class="tk p' + (e.p === "뒤" ? " back" : "") + '">' + esc(e.p) + '</span>');
-    return bits.length ? bits.join('<span class="tk sep">·</span>') : '<span class="tk empty">—</span>';
+    var e = seatPrefOf(no);
+    /* v3.7.0 r4 — 학업 · 성향 · 앞자리를 늘 같은 폭의 세 칸(.sk)에 담아 1번부터 끝 번까지 세로줄을 맞춥니다.
+       값이 없는 칸도 빈 채로 자리를 지켜 줄이 어긋나지 않고, 세 값이 모두 없으면 표의 다른 칸처럼 은은한 — 를 둡니다. */
+    if(!e.a && !e.t && !e.p) return '<span class="tk empty">—</span>';
+    function sk(v, cls){
+      return '<span class="sk">' + (v ? '<span class="tk ' + cls + '">' + esc(v) + '</span>' : '') + '</span>';
+    }
+    return '<span class="seat3">' +
+      sk(e.a, "a") +
+      sk(e.t, "t") +
+      sk(e.p, "p" + (e.p === "뒤" ? " back" : "")) +
+      '</span>';
   }
   function paintSeatHead(){
     var hidden = seatColHidden(), eye = $("#stuSeatEye"), th = eye ? eye.closest("th") : null;
@@ -12136,6 +12155,16 @@ var CounselXlsx = (function(){
       td.title = hidden ? "자리배치 칸이 가려져 있어요 · 열 제목의 🕶️를 누르면 다시 보여요" : "눌러서 학업 · 성향 · 앞자리를 골라요";
     });
   }
+  /* v3.7.0 r4 — 번호 칸 폭이 화면마다 조금씩 달라져도 이름 칸이 바로 옆에 붙도록
+     고정 위치를 번호 칸의 실제 폭으로 맞춰요(가로로 밀어도 사이가 벌어지지 않아요) */
+  function syncStuNoWidth(){
+    var t = document.querySelector("#view-students table.stu-table");
+    var td = t && t.querySelector("#stuBody tr td");
+    if(!t || !td) return;
+    var w = td.getBoundingClientRect().width;
+    if(w > 0) t.style.setProperty("--stu-no-w", w + "px");
+  }
+  window.addEventListener("resize", function(){ setTimeout(syncStuNoWidth, 80); });
 
 
   function renderStudents(){
@@ -12169,6 +12198,7 @@ var CounselXlsx = (function(){
       '</tr>';
     }).join("");
     paintSeatHead();
+    syncStuNoWidth();
     $("#stuSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
   }
   function csvCell(v){
