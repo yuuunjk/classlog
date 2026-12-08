@@ -1090,16 +1090,6 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .tk.sep{color:#C9B78F;font-weight:700;padding:0 1px}
 .tk.empty{color:#C6BAA2;font-weight:700}
 .tk.hid{color:#C9B78F;font-weight:700;letter-spacing:.08em}
-.stu-seat-note{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:6px 12px;
-  background:linear-gradient(180deg,#FFFAEA 0%,#FFF4D6 100%);border:1px solid #EFDCA8;border-radius:11px;
-  font-size:11.8px;font-weight:700;color:#6B5521;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
-.stu-seat-note .ic{font-size:13px;flex:0 0 auto}
-.stu-seat-note b{font-weight:800;color:#5C4406}
-.stu-seat-note .hide{display:inline-block;min-width:24px;text-align:center;color:#8A6004;letter-spacing:.09em;
-  background:#FFF3CE;border:1px solid #EFDCA8;border-radius:5px;padding:0 3px;font-weight:800}
-.stu-seat-note .r{margin-left:auto;color:#9A8656;font-weight:700;flex:0 0 auto;padding-left:10px}
-.stu-seat-note .r b{color:#7A5A08}
-.stu-seat-note.hid{background:#FFF8E8;border-style:dashed;color:#9A8656}
 @media (max-width:520px){ table.stu-table{min-width:1080px} }
 
 /* ---------------- info: credential cards ---------------- */
@@ -5958,14 +5948,10 @@ setTimeout(function(){
             <button class="btn-mini danger" id="stuRelock" type="button">🔒 잠금</button>
           </div>
         </div>
-        <div class="stu-seat-note" id="stuSeatNote">
-          <span class="ic">👁️</span><span><b>자리배치</b> 칸은 여기서도 채워요 — 열 제목의 <b>👁️</b>를 누르면 전체 칸이 <span class="hide">•••</span>로 가려져요</span>
-          <span class="r">값은 그대로 남아요 · <b>자리배치 › 1. 조건</b>과 자동 연동</span>
-        </div>
         <div class="table-wrap">
           <table class="stu-table">
             <thead>
-              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th><th class="th-seat">자리배치 <button class="eye" id="stuSeatEye" type="button" aria-label="자리배치 칸 숨기기" aria-pressed="false" title="누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)">👁️</button></th></tr>
+              <tr><th>번호</th><th>이름</th><th>성별</th><th>생년월일</th><th>도로명주소</th><th>본인연락처</th><th>부이름</th><th>부연락처</th><th>모이름</th><th>모연락처</th><th>본교형제자매</th><th>비고</th><th class="hl-health-th">건강</th><th class="th-seat">자리배치 <button class="eye" id="stuSeatEye" type="button" aria-label="자리배치 칸 숨기기" aria-pressed="false" title="누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)">👀</button></th></tr>
             </thead>
             <tbody id="stuBody"></tbody>
           </table>
@@ -12119,7 +12105,8 @@ var CounselXlsx = (function(){
 
   /* v3.4.0 — 학생기초자료 › 자리배치 열 (학업 · 성향 · 앞자리 배려)
      · 값은 DB.seating.prefs 에 쌓여 자리배치 › 1. 조건과 바로 이어집니다.
-     · 열 제목의 👁️는 이 기기에서만 숨김 상태를 기억하고, 값은 지우지 않아요. */
+     · 열 제목의 눈 아이콘은 지금 상태를 보여 줘요 — 👀 보이는 중 · 🕶️ 가린 중(누르면 바뀜).
+     · 숨김 상태는 이 기기에서만 기억하고, 값은 지우지 않아요. */
   var SEAT_COL_HIDE_KEY = "classlog.stuSeatHide.v1";
   function seatColHidden(){ try{ return localStorage.getItem(SEAT_COL_HIDE_KEY) === "1"; }catch(e){ return false; } }
   function seatCellHtml(no){
@@ -12133,13 +12120,12 @@ var CounselXlsx = (function(){
   function paintSeatHead(){
     var hidden = seatColHidden(), eye = $("#stuSeatEye"), th = eye ? eye.closest("th") : null;
     if(eye){
-      eye.textContent = hidden ? "🙈" : "👁️";
+      eye.textContent = hidden ? "🕶️" : "👀";
       eye.setAttribute("aria-pressed", hidden ? "true" : "false");
       eye.setAttribute("aria-label", hidden ? "자리배치 칸 보이기" : "자리배치 칸 숨기기");
       eye.title = hidden ? "누르면 자리배치 칸을 다시 보여 줘요" : "누르면 자리배치 칸 전체를 •••로 가려요 (값은 그대로 남아요)";
     }
     if(th) th.classList.toggle("hid", hidden);
-    if($("#stuSeatNote")) $("#stuSeatNote").classList.toggle("hid", hidden);
   }
   function paintSeatCol(){
     paintSeatHead();
@@ -12147,7 +12133,7 @@ var CounselXlsx = (function(){
     $$("#stuBody td.td-seat").forEach(function(td){
       var no = Number(td.dataset.seatno);
       td.innerHTML = seatCellHtml(no);
-      td.title = hidden ? "자리배치 칸이 가려져 있어요 · 열 제목의 👁️로 다시 볼 수 있어요" : "눌러서 학업 · 성향 · 앞자리를 골라요";
+      td.title = hidden ? "자리배치 칸이 가려져 있어요 · 열 제목의 🕶️를 누르면 다시 보여요" : "눌러서 학업 · 성향 · 앞자리를 골라요";
     });
   }
 
@@ -12179,7 +12165,7 @@ var CounselXlsx = (function(){
           }
           return '<td class="ro-cell' + (c.cls === "wide" ? ' tl' : '') + '">' + (v ? esc(v) : '<span class="ro-empty">—</span>') + '</td>';
         }).join("") +
-        '<td class="ro-cell td-seat" data-seatno="' + st.no + '" title="' + (seatColHidden() ? "자리배치 칸이 가려져 있어요 · 열 제목의 👁️로 다시 볼 수 있어요" : "눌러서 학업 · 성향 · 앞자리를 골라요") + '">' + seatCellHtml(st.no) + '</td>' +
+        '<td class="ro-cell td-seat" data-seatno="' + st.no + '" title="' + (seatColHidden() ? "자리배치 칸이 가려져 있어요 · 열 제목의 🕶️를 누르면 다시 보여요" : "눌러서 학업 · 성향 · 앞자리를 골라요") + '">' + seatCellHtml(st.no) + '</td>' +
       '</tr>';
     }).join("");
     paintSeatHead();
@@ -21173,7 +21159,10 @@ var CounselXlsx = (function(){
     ".seat-desk.sel{border-color:#5E93D2;box-shadow:0 0 0 4px rgba(127,169,218,.18),0 3px 8px rgba(60,100,160,.22)}" +
     ".seat-free .seat-desk.sel{border:2px solid #2C5C8F;background:linear-gradient(180deg,#FDF3D6 0%,#F8DFA8 58%,#F1CE93 100%);box-shadow:0 0 0 3px rgba(127,169,218,.32),0 3px 8px rgba(60,100,160,.22)}" +
     ".seat-free .seat-desk.sel .sno{background:#2C5C8F;border-color:#2C5C8F;color:#fff}" +
-    ".seat-desk.dragging{box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18)}";
+    ".seat-desk.dragging{box-shadow:0 14px 24px rgba(70,110,170,.28),0 0 0 5px rgba(127,169,218,.18)}" +
+    /* v3.7.0 r3 — 밤 모드에서도 학생기초자료 열 제목 눈 아이콘(🕶️ 검은 선글라스)이 보이도록 단추만 밝게 */
+    ".stu-table th.th-seat .eye{background:#E9DEC4;border-color:#B9AC8A;box-shadow:none}" +
+    ".stu-table th.th-seat .eye:hover{background:#F3E9D0;border-color:#CDBE9C}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 —  밤 모드에서도 자리배치도는 낮의 본연 색 그대로
@@ -25957,7 +25946,7 @@ var CounselXlsx = (function(){
       e.stopPropagation();
       try{ localStorage.setItem(SEAT_COL_HIDE_KEY, seatColHidden() ? "0" : "1"); }catch(err){}
       paintSeatCol();
-      toast(seatColHidden() ? "🙈 자리배치 칸을 가렸어요 · 값은 그대로 남아요" : "👁️ 자리배치 칸을 다시 보여 줘요");
+      toast(seatColHidden() ? "🕶️ 자리배치 칸을 가렸어요 · 값은 그대로 남아요" : "👀 자리배치 칸을 다시 보여 줘요");
     });
     if($("#seatPop")) $("#seatPop").addEventListener("click", function(e){
       if(e.target.closest("#spClose")){ closeSeatPop(); return; }
