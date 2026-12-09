@@ -3155,11 +3155,13 @@ table.stu-table td.td-seat{padding:0 3px !important}
 /* ---------- 평가 등급 — 1안 · 명도 4단계 (따뜻한 브라운-토프) ----------
    ◎ 매우잘함 → 가장 진한 에스프레소, ○ 잘함 → 모카, △ 보통 → 오트,
    ☆ 노력요함 → 아이보리 + 얇은 테두리. 채도 높은 색 4개를 쓰지 않아요.
-   v3.7.0 r6 — 노력요함은 이 학교에서 테두리만 있는 흰 별 ☆ (2026-12-08 요청) */
+   v3.7.0 r6 — 노력요함은 이 학교에서 테두리만 있는 흰 별 ☆ (2026-12-08 요청)
+   v3.5.0 r2 — 고른 ☆ 가 미선택 흰 칸(#fff)과 한눈에 갈리도록 크림 바탕(#F3E6CC) +
+   모카 테두리(1.5px #9C8263) + 살짝 뜬 그림자. 명도 흐름(◎ → ○ → △ → ☆)은 그대로예요. */
 .ev-dchip.v-very{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
 .ev-dchip.v-good{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
 .ev-dchip.v-mid{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
-.ev-dchip.v-low{background:#FFFDF7;border-color:#B49B74;color:#6E5E46}
+.ev-dchip.v-low{background:#F3E6CC;border-color:#9C8263;color:#3E2C1A}
 .ev-dchip.v-very em,.ev-dchip.v-good em{opacity:.72}
 .ev-dchip.v-mid em{opacity:.66}
 .ev-dchip.v-low em{opacity:.72}
@@ -3167,9 +3169,9 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-g.on[data-g="very"]{background:#3E2C1A;border-color:#3E2C1A;color:#FFFFFF}
 .ev-g.on[data-g="good"]{background:#8B6F4E;border-color:#8B6F4E;color:#FFFFFF}
 .ev-g.on[data-g="mid"]{background:#E4D4B4;border-color:#E4D4B4;color:#3E2C1A}
-.ev-g.on[data-g="low"]{background:#FFFDF7;border-color:#B49B74;color:#6E5E46}
+.ev-g.on[data-g="low"]{background:#F3E6CC;border:1.5px solid #9C8263;color:#3E2C1A;box-shadow:0 1px 3px rgba(139,111,78,.20)}
 .ev-g.on:hover{filter:brightness(1.06)}
-.ev-g.on[data-g="low"]:hover{background:#FFF7E6}
+.ev-g.on[data-g="low"]:hover{background:#EFE2C7}
 /* v3.7.0 r5 — ☆ 노력요함을 눌러도 테두리 네 면이 온전히 보이도록
    · 등급 단추는 줄어들지 않게(flex:0 0 auto) — 좁은 화면에서도 4면 그대로
    · 바로 옆에 붙는 🔁 재시험 / ❌ 제외 단추와 4px 띄워 반짝이 테두리가 등급 단추를 덮지 않게 */
@@ -23045,11 +23047,11 @@ var CounselReportHtml = (function(){
     ".ev-g.on[data-g=\"very\"]{background:#4A4232;border-color:#5A5040;color:#E2D6BC}" +
     ".ev-g.on[data-g=\"good\"]{background:#3B3529;border-color:#4A4234;color:#D2C7AC}" +
     ".ev-g.on[data-g=\"mid\"]{background:#2C2A24;border-color:#3A372E;color:#C0B69E}" +
-    ".ev-g.on[data-g=\"low\"]{background:#23262D;border-color:#5F6572;color:#D6D1C6}" +
+    ".ev-g.on[data-g=\"low\"]{background:#2A2E36;border-color:#9A8E76;color:#F2EBD9}" +
     ".ev-dchip.v-very{background:#4A4232;border-color:transparent;color:#E2D6BC}" +
     ".ev-dchip.v-good{background:#3B3529;border-color:transparent;color:#D2C7AC}" +
     ".ev-dchip.v-mid{background:#2C2A24;border-color:transparent;color:#C0B69E}" +
-    ".ev-dchip.v-low{background:#23262D;border-color:#4C515C;color:#C9C6BD}" +
+    ".ev-dchip.v-low{background:#2A2E36;border-color:#9A8E76;color:#F2EBD9}" +
     /* 단원평가 기초·기본·심화 — 밤에는 노랑이 회색으로 빠져 구분이 사라지지 않게 따뜻한 톤을 직접 정합니다 */
     ".ev-t{background:#1C1F26;border-color:#31353F;color:#8F8B82}" +
     ".ev-t:hover{background:#262A33;border-color:#3C424E;color:#CDBE99}" +
