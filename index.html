@@ -1987,6 +1987,22 @@ td,td.tl{font-size:15.5px}
 .cn-minseg button:focus-visible{outline:2px solid #EBD070;outline-offset:1px}
 .cn-neis-note{margin:8px 0 0;font-size:11.5px;font-weight:400;line-height:1.5;color:var(--ink-4);word-break:keep-all}
 .cn-neis-note b{font-weight:700;color:var(--ink-3)}
+/* v3.5.0 r4 — 내보내기 창 기간(전체 · 이번 달 · 이번 학기 · 직접 선택) */
+.cn-range{border:1px solid var(--line);background:#FFFDF6;border-radius:13px;padding:10px 12px 9px;margin-bottom:10px}
+.cn-range-head{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.cn-range-head .k{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.cn-range-head .sub{margin-left:auto;font-size:12px;font-weight:400;color:var(--ink-4);white-space:nowrap}
+.cn-rseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cn-rseg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 3px;font-family:inherit;
+  font-size:12.5px;font-weight:700;color:var(--ink-3);cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.cn-rseg button.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A5309}
+.cn-rseg button:focus-visible{outline:2px solid #EBD070;outline-offset:1px}
+.cn-rdate{display:flex;align-items:center;gap:6px;margin-top:7px}
+.cn-rdate input{flex:1 1 0;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 8px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);color-scheme:light}
+.cn-rdate .dash{color:var(--ink-4);font-weight:700;flex:0 0 auto}
+.cn-rcount{margin:7px 0 0;font-size:11.5px;font-weight:600;color:var(--ink-4);letter-spacing:-.01em}
+.cn-rcount b{font-weight:800;color:#7A5E14}
 
 /* 📌 후속 확인 필요 상단 고정 박스 */
 .cn-followup{
@@ -7172,6 +7188,21 @@ setTimeout(function(){
         <button type="button" data-cf="pdf" aria-pressed="false"><span class="ic">🖨️</span>PDF 보고서</button>
         <button type="button" data-cf="neis" aria-pressed="false"><span class="ic">📤</span>나이스 업로드</button>
       </div>
+      <div class="cn-range" id="cnExpRange">
+        <div class="cn-range-head"><span class="k">기간</span><span class="sub" id="cnExpRangeHint">전체 기록</span></div>
+        <div class="cn-rseg" id="cnExpRangeSeg" role="group" aria-label="내보낼 기간">
+          <button type="button" data-rg="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-rg="month" aria-pressed="false">이번 달</button>
+          <button type="button" data-rg="term" aria-pressed="false">이번 학기</button>
+          <button type="button" data-rg="custom" aria-pressed="false">직접 선택</button>
+        </div>
+        <div class="cn-rdate" id="cnExpRangeDates" hidden>
+          <input type="date" id="cnExpFrom" aria-label="시작일">
+          <span class="dash" aria-hidden="true">~</span>
+          <input type="date" id="cnExpTo" aria-label="종료일">
+        </div>
+        <p class="cn-rcount" id="cnExpRangeCount">기간 내 <b>0</b>건</p>
+      </div>
       <div id="cnExpNoteBox">
         <label class="cn-exp-row on" id="cnExpRow">
           <input type="checkbox" id="cnExpNoteOn" checked>
@@ -9411,7 +9442,7 @@ var CounselReportHtml = (function(){
     /* ---------------- 2쪽~ · 상세 ---------------- */
     h.push('<section class="sheet sheet-2"><div class="sub-head"><div>');
     h.push('<p class="eb">' + esc(year + "학년도 " + className + " 학생·부모 상담 실적 보고서") + '</p>');
-    h.push('<h2>상담 기록 상세 내역 <span class="lite">(익명 처리본)</span></h2></div>');
+    h.push('<h2>상담 기록 상세 내역</h2></div>');
     h.push('<div class="right">총 <b>' + S.total + '건</b>' + (S.maxDate ? ' · 최근 상담 <b>' + esc(S.maxDate) + '</b>' : '') + '</div></div>');
     h.push(detailTable(S, withNote));
     h.push('</section></div></body></html>');
@@ -13850,6 +13881,135 @@ var CounselReportHtml = (function(){
     counselMinutesSync();
   }
   var cnExpKind = "xlsx";
+  /* ============================================================
+     v3.5.0 r4 — 📤 내보내기 기간: 전체 · 이번 달 · 이번 학기 · 직접 선택
+     · 고른 기간은 엑셀 통계 · PDF 보고서 · 나이스 업로드 세 가지에 모두 적용
+     · 고른 기간은 이 기기에 기억 (기본: 전체 = 예전과 똑같이 모든 기록)
+     ============================================================ */
+  var CN_RG_KEY = "classlog.counsel.range.v1";
+  var cnExpRange = null;
+  var CN_RG_MODES = ["all", "month", "term", "custom"];
+  function counselRangeState(){
+    if(cnExpRange) return cnExpRange;
+    var o = null;
+    try{ o = JSON.parse(localStorage.getItem(CN_RG_KEY) || "null"); }catch(e){}
+    cnExpRange = (o && typeof o === "object")
+      ? {mode:String(o.mode || "all"), from:String(o.from || ""), to:String(o.to || "")}
+      : {mode:"all", from:"", to:""};
+    if(CN_RG_MODES.indexOf(cnExpRange.mode) < 0) cnExpRange.mode = "all";
+    return cnExpRange;
+  }
+  function counselRangeSave(){
+    try{ localStorage.setItem(CN_RG_KEY, JSON.stringify(counselRangeState())); }catch(e){}
+  }
+  function counselISOof(d){ return iso(d); }
+  /* 이번 달 1일 ~ 오늘 */
+  function counselMonthBounds(){
+    var y = NOW_D.getFullYear(), m = NOW_D.getMonth();
+    return {from:counselISOof(new Date(y, m, 1)), to:counselISOof(new Date(y, m + 1, 0))};
+  }
+  /* 이번 학기 — 1학기 3/1~8/31 · 2학기 9/1~다음 해 2월말 */
+  function counselTermBounds(){
+    var y = NOW_D.getFullYear(), m = NOW_D.getMonth() + 1, from, to;
+    if(m >= 3 && m <= 8){ from = new Date(y, 2, 1); to = new Date(y, 7, 31); }
+    else if(m >= 9){ from = new Date(y, 8, 1); to = new Date(y + 1, 1, 28); }
+    else { from = new Date(y - 1, 8, 1); to = new Date(y, 1, 28); }
+    return {from:counselISOof(from), to:counselISOof(to)};
+  }
+  function counselRangeBounds(){
+    var st = counselRangeState(), b = null;
+    if(st.mode === "month") b = counselMonthBounds();
+    else if(st.mode === "term") b = counselTermBounds();
+    else if(st.mode === "custom" && st.from && st.to) b = {from:st.from, to:st.to};
+    if(b && b.from > b.to) b = {from:b.to, to:b.from};
+    return b;
+  }
+  /* 화면 필터(학생·대상·검색) + 기간까지 적용한, 실제로 내보낼 기록 */
+  function counselExportSet(){
+    var list = counselVisibleSet();
+    var b = counselRangeBounds();
+    if(!b) return list;
+    return list.filter(function(r){
+      var k = counselISO(r);
+      return k && k >= b.from && k <= b.to;
+    });
+  }
+  /* 보고서 머리말의 조회 기간 — 기간을 골랐으면 그 기간 그대로 */
+  function counselExportRange(list){
+    var b = counselRangeBounds();
+    if(!b) return counselTermRange(list);
+    var y = Number(String(b.from).slice(0, 4)) || NOW_D.getFullYear();
+    var m = Number(String(b.from).slice(5, 7)) || 1;
+    return {year:(m >= 3 ? y : y - 1), from:b.from, to:b.to};
+  }
+  function counselRangeText(){
+    var st = counselRangeState(), b = counselRangeBounds();
+    if(st.mode === "all") return "전체 기록";
+    if(!b) return "기간을 골라 주세요";
+    return b.from + " ~ " + b.to;
+  }
+  function counselRangeSync(){
+    var st = counselRangeState();
+    var seg = $("#cnExpRangeSeg");
+    if(seg){
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+        var on = b.getAttribute("data-rg") === st.mode;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    /* 직접 선택 칸 — 기록의 첫~최근 날짜로 미리 채워 둽니다 */
+    var all = counselVisibleSet(), minD = "", maxD = "";
+    all.forEach(function(r){
+      var k = counselISO(r);
+      if(!k) return;
+      if(!minD || k < minD) minD = k;
+      if(!maxD || k > maxD) maxD = k;
+    });
+    var b = counselRangeBounds();
+    var fromEl = $("#cnExpFrom"), toEl = $("#cnExpTo");
+    if(fromEl && !fromEl.value) fromEl.value = (b && b.from) || minD || TODAY_ISO;
+    if(toEl && !toEl.value) toEl.value = (b && b.to) || maxD || TODAY_ISO;
+    var wrap = $("#cnExpRangeDates");
+    if(wrap) wrap.hidden = st.mode !== "custom";
+    if($("#cnExpRangeHint")) $("#cnExpRangeHint").textContent = counselRangeText();
+    var n = counselExportSet().length;
+    if($("#cnExpRangeCount")){
+      $("#cnExpRangeCount").innerHTML = st.mode === "all"
+        ? "내보낼 기록 <b>" + n + "</b>건"
+        : "기간 내 <b>" + n + "</b>건" + (n !== all.length ? " · 전체 " + all.length + "건" : "");
+    }
+  }
+  function counselRangeSetMode(mode){
+    if(CN_RG_MODES.indexOf(mode) < 0) return;
+    var st = counselRangeState();
+    st.mode = mode;
+    if(mode === "month" || mode === "term"){
+      var b = (mode === "month") ? counselMonthBounds() : counselTermBounds();
+      st.from = b.from; st.to = b.to;
+    } else if(mode === "custom"){
+      if(!st.from || !st.to){
+        var all = counselVisibleSet(), minD = "", maxD = "";
+        all.forEach(function(r){ var k = counselISO(r); if(!k) return;
+          if(!minD || k < minD) minD = k; if(!maxD || k > maxD) maxD = k; });
+        st.from = minD || TODAY_ISO; st.to = maxD || TODAY_ISO;
+      }
+      if($("#cnExpFrom")) $("#cnExpFrom").value = st.from;
+      if($("#cnExpTo")) $("#cnExpTo").value = st.to;
+    }
+    counselRangeSave();
+    counselRangeSync();
+  }
+  function counselRangeSetDate(which, val){
+    var st = counselRangeState();
+    st.mode = "custom";
+    if(which === "from") st.from = String(val || "");
+    else st.to = String(val || "");
+    if(!st.from || !st.to) return;
+    if(st.from > st.to){ if(which === "from") st.to = st.from; else st.from = st.to; }
+    counselRangeSave();
+    counselRangeSync();
+  }
   function counselExportKindSet(kind){
     cnExpKind = (kind === "pdf" || kind === "neis") ? kind : "xlsx";
     var isPdf = cnExpKind === "pdf", isNeis = cnExpKind === "neis";
@@ -13872,6 +14032,7 @@ var CounselReportHtml = (function(){
   function openCounselExport(kind){
     counselNoteSync();
     counselExportKindSet(kind);
+    counselRangeSync();
     openModal("#cnExpModal");
   }
   function closeCounselExport(){ closeModal("#cnExpModal"); }
@@ -13939,9 +14100,9 @@ var CounselReportHtml = (function(){
     });
   }
   function exportCounselXlsx(){
-    var list = counselVisibleSet();
+    var list = counselExportSet();
     var withNote = counselNoteInclude();
-    var range = counselTermRange(list);
+    var range = counselExportRange(list);
     var records = counselExportRecords(list, withNote);
     var today = parseISO(TODAY_ISO);
     try{
@@ -14110,10 +14271,10 @@ var CounselReportHtml = (function(){
     return true;
   }
   function exportCounselPdfReport(){
-    var list = counselVisibleSet();
-    if(!list.length){ toast("내보낼 상담 기록이 없어요."); return; }
+    var list = counselExportSet();
+    if(!list.length){ toast("내보낼 상담 기록이 없어요." + (counselRangeBounds() ? " (기간을 넓혀 보세요)" : "")); return; }
     var withNote = counselNoteInclude();
-    var range = counselTermRange(list);
+    var range = counselExportRange(list);
     var records = counselExportRecords(list, withNote);
     var html;
     try{
@@ -14271,7 +14432,7 @@ var CounselReportHtml = (function(){
     ];
   }
   function exportCounselNeis(){
-    var list = counselVisibleSet();
+    var list = counselExportSet();
     var minutes = counselMinutes();
     var grade = counselGradeLabel();
     var rows = list.map(function(r){ return counselNeisRow(r, minutes, grade); });
@@ -21462,6 +21623,14 @@ var CounselReportHtml = (function(){
     if($("#cnExpClose")) $("#cnExpClose").addEventListener("click", closeCounselExport);
     if($("#cnExpCancel")) $("#cnExpCancel").addEventListener("click", closeCounselExport);
     if($("#cnExpOk")) $("#cnExpOk").addEventListener("click", runCounselExport);
+    /* v3.5.0 r4 — 내보낼 기간 고르기 */
+    if($("#cnExpRangeSeg")) $("#cnExpRangeSeg").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button[data-rg]") : null;
+      if(!b) return;
+      counselRangeSetMode(b.getAttribute("data-rg"));
+    });
+    if($("#cnExpFrom")) $("#cnExpFrom").addEventListener("change", function(){ counselRangeSetDate("from", this.value); });
+    if($("#cnExpTo")) $("#cnExpTo").addEventListener("change", function(){ counselRangeSetDate("to", this.value); });
     if($("#cnExpNoteOn")){
       counselNoteSync();
       $("#cnExpNoteOn").addEventListener("change", function(){
@@ -23196,6 +23365,13 @@ var CounselReportHtml = (function(){
     ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}" +
     /* v3.8.0 r6 — 나이스 상담 내보내기 창의 형식·상담시간 고른 칸이 밤에도 보이게 */
     ".cn-fmt button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4;box-shadow:none}" +
+    /* v3.5.0 r4 — 내보내기 창 기간 칩·날짜칸 */
+    ".cn-range{background:#1B1E24;border-color:#2A2E36}" +
+    ".cn-range-head .k{color:#C9BD9F}" +
+    ".cn-rseg button{background:#22252C;border-color:#2C3038;color:#B0AEA7}" +
+    ".cn-rseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}" +
+    ".cn-rdate input{background:#1C1F25;border-color:#2C3038;color:#D4D1C9;color-scheme:dark}" +
+    ".cn-rcount b{color:#D9C48E}"+
     ".cn-minseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}";
 
   /* ─────────────────────────────────────────────────────────────
@@ -24287,7 +24463,9 @@ var CounselReportHtml = (function(){
     return {x:left - padX + inset, y:top - padY - 8};   /* 윤곽 위쪽 선에 걸치게 */
   }
   /* v3.8.0 r5 — 모둠 숫자(B2) 자리: 모둠 맨 윗줄 가운데, 배지 아랫변이 윗선에 닿게.
-     · 윗선에 반쯤 걸치면 3책상 줄 모둠에서 가운데 책상 이름을 덮어서, 위로 올려 놓습니다. */
+     · 윗선에 반쯤 걸치면 3책상 줄 모둠에서 가운데 책상 이름을 덮어서, 위로 올려 놓습니다.
+     · v3.5.0 r4 — 책상 위로 솟은 모둠 내 번호(.sno)를 덮지 않게 2px 띄워 두고,
+       그려 낸 뒤 seatFitGroupTags() 가 실제 크기로 다시 앉힙니다. */
   var SEAT_GTAG_SIZE = 24;
   function seatGroupBadgePos(rects){
     var i, r, top = 1e9, L = 1e9, R = -1e9;
@@ -24298,74 +24476,161 @@ var CounselReportHtml = (function(){
     }
     if(L > 1e8) return {x:0, y:0};
     var x = (L + R) / 2 - SEAT_GTAG_SIZE / 2;
-    var y = top - SEAT_GTAG_SIZE;                 /* 아랫변이 윗선에 닿게 */
+    var y = top - SEAT_GTAG_SIZE - 2;             /* 책상 윗선에서 2px 띄움 */
     if(y < 0) y = 0;                              /* 판 맨 윗줄은 잘리지 않게 */
     return {x:x, y:y};
   }
-  /* v3.5.0 — 모둠 이름표 자리 다듬기
-     · 판 맨 윗줄 모둠은 이름표가 위로 올라갈 자리가 없어 책상 위에 얹힙니다.
-       그대로 두면 맨 윗줄 왼쪽 책상의 모둠 내 번호(.sno)를 가려요.
-     · 번호를 비켜 간 자리 중 이름(.nm)을 가장 적게 가리는 곳을 고르고,
-       그런 자리가 없으면 첫 줄과 둘째 줄 사이 빈 틈으로 내립니다.
-     · offsetLeft/Top 은 scale 변환과 무관해서 판 좌표 그대로 계산할 수 있어요. */
+  /* v3.5.0 r4 — 모둠 숫자 배지 자리 다듬기
+     · 배지는 모둠 맨 윗줄 위(윗선)에 그대로 두되, 책상 위로 솟은 모둠 내 번호(.sno)와
+       겹치면 좌우로만 조금 비켜 갑니다. (위로 올리면 판 맨 윗줄 모둠의 배지가 잘려요.)
+     · 좌우로 비킬 자리가 없으면 위로 → 모둠 바깥 왼쪽·오른쪽 → 모둠 안 줄 사이 →
+       모둠 아래 순서로 빈 자리를 찾아, 어떤 배치에서도 책상·모둠 내 번호와 1px도 겹치지 않아요.
+     · getBoundingClientRect 는 scale 변환이 곱해져 오므로 판 좌표로 되돌려 계산합니다. */
   function seatFitGroupTags(){
     var plan = $("#seatPlan");
     var free = plan ? plan.querySelector(".seat-free") : null;
     if(!free) return;
-    var tags = [].slice.call(free.querySelectorAll(".seat-gtag:not(.sq)"));
+    var tags = [].slice.call(free.querySelectorAll(".seat-gtag"));
     if(!tags.length) return;
-    var BW = free.offsetWidth || SEAT_MIN_W;
+    var fr = free.getBoundingClientRect();
+    var BW = free.offsetWidth || SEAT_MIN_W, BH = free.offsetHeight || SEAT_H;
+    if(!fr.width || !BW || !BH) return;
+    var sc = fr.width / BW || 1;
+    function rel(el){
+      var b = el.getBoundingClientRect();
+      return {x:(b.left - fr.left) / sc, y:(b.top - fr.top) / sc, w:b.width / sc, h:b.height / sc};
+    }
+    var deskRects = [].slice.call(free.querySelectorAll(".seat-desk")).map(function(d){
+      var sno = d.querySelector(".sno");
+      return {g:d.getAttribute("data-g"), r:rel(d), sno:sno ? rel(sno) : null};
+    });
+    var byG = {};
+    deskRects.forEach(function(d){ if(d.g != null){ (byG[d.g] = byG[d.g] || []).push(d.r); } });
+    var covers = {};
+    Object.keys(byG).forEach(function(g){
+      covers[g] = byG[g].map(function(r){ return {x:r.x - 9, y:r.y - 12, w:r.w + 18, h:r.h + 24}; });
+    });
+    var EPS = 0.6;
+    function hit(a, b){
+      return a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS &&
+             a.y < b.y + b.h - EPS && b.y < a.y + a.h - EPS;
+    }
+    var placed = [];
+    /* 그 y 띠에서 ‘원하는 x’에 가장 가까운, 장애물이 닿지 않는 왼쪽 끝 x */
+    function nearestFreeX(y, h, w, want, obs){
+      var xMin = 1, xMax = BW - w - 1;
+      if(xMax < xMin) return null;
+      var spans = [], i, s;
+      for(i = 0; i < obs.length; i++){
+        s = obs[i];
+        if(s.y < y + h - EPS && y < s.y + s.h - EPS) spans.push([s.x, s.x + s.w]);
+      }
+      spans.sort(function(a, b){ return a[0] - b[0]; });
+      var cur = xMin, gaps = [];
+      for(i = 0; i < spans.length; i++){
+        s = spans[i];
+        if(s[1] <= cur) continue;
+        if(s[0] > cur) gaps.push([cur, Math.min(s[0], xMax)]);
+        cur = Math.max(cur, s[1]);
+        if(cur >= xMax) break;
+      }
+      if(cur < xMax) gaps.push([cur, xMax]);
+      var best = null, bestD = 1e9;
+      gaps.forEach(function(fp){
+        if(fp[1] - fp[0] < w - 0.01) return;
+        var x = Math.round(Math.max(fp[0], Math.min(fp[1] - w, want)));
+        var d = Math.abs(x - want);
+        if(d < bestD){ bestD = d; best = x; }
+      });
+      return best;
+    }
+    function obsFor(own, withCovers){
+      var out = [];
+      deskRects.forEach(function(d){ out.push(d.r); if(d.sno) out.push(d.sno); });
+      if(withCovers) Object.keys(covers).forEach(function(g){
+        if(g === own) return;
+        covers[g].forEach(function(c){ out.push(c); });
+      });
+      placed.forEach(function(p){ out.push(p); });
+      return out;
+    }
+    tags.sort(function(a, b){ return Number(a.getAttribute("data-g")) - Number(b.getAttribute("data-g")); });
     tags.forEach(function(tag){
       var g = tag.getAttribute("data-g");
       if(g == null) return;
-      var desks = [].slice.call(free.querySelectorAll('.seat-desk[data-g="' + g + '"]'));
-      if(!desks.length) return;
-      var tw = tag.offsetWidth, th = tag.offsetHeight;
-      var x0 = tag.offsetLeft, y0 = Math.max(0, tag.offsetTop);
-      var wins = [];
-      desks.forEach(function(d){
-        var dx = d.offsetLeft, dy = d.offsetTop;
-        var sno = d.querySelector(".sno"), nm = d.querySelector(".nm");
-        if(sno) wins.push({kind:"sno", x:dx + sno.offsetLeft, y:dy + sno.offsetTop, w:sno.offsetWidth, h:sno.offsetHeight});
-        if(nm) wins.push({kind:"nm", x:dx + nm.offsetLeft, y:dy + nm.offsetTop, w:nm.offsetWidth, h:nm.offsetHeight});
-      });
-      function hits(x, y, kind){
-        var n = 0;
-        for(var i = 0; i < wins.length; i++){
-          var w = wins[i];
-          if(kind && w.kind !== kind) continue;
-          var ox = Math.min(x + tw, w.x + w.w) - Math.max(x, w.x);
-          var oy = Math.min(y + th, w.y + w.h) - Math.max(y, w.y);
-          if(ox > 1 && oy > 1) n += ox * oy;
-        }
-        return n;
+      var rects = byG[g];
+      if(!rects || !rects.length) return;
+      var W = Math.round(tag.offsetWidth) || SEAT_GTAG_SIZE;
+      var H = Math.round(tag.offsetHeight) || SEAT_GTAG_SIZE;
+      var i, r;
+      var top = 1e9, gTop = 1e9, gBot = -1e9, gL = 1e9, gR = -1e9;
+      for(i = 0; i < rects.length; i++){
+        r = rects[i];
+        if(r.y < top) top = r.y;
+        if(r.y < gTop) gTop = r.y;
+        if(r.y + r.h > gBot) gBot = r.y + r.h;
+        if(r.x < gL) gL = r.x;
+        if(r.x + r.w > gR) gR = r.x + r.w;
       }
-      if(!hits(x0, y0, "sno")) return;          /* 지금 자리에서 번호를 안 가리면 그대로 */
-      /* 맨 윗줄 정보 — 첫 줄 아래 틈 · 모둠 아래 · 번호 오른쪽 */
-      var topY = Math.min.apply(null, desks.map(function(d){ return d.offsetTop; }));
-      var firstRow = desks.filter(function(d){ return d.offsetTop <= topY + .5; });
-      var rowBot = topY + Math.max.apply(null, firstRow.map(function(d){ return d.offsetHeight; }));
-      var groupBot = Math.max.apply(null, desks.map(function(d){ return d.offsetTop + d.offsetHeight; }));
-      var nextY = 1e9;
-      desks.forEach(function(d){ if(d.offsetTop > topY + .5 && d.offsetTop < nextY) nextY = d.offsetTop; });
-      var firstLeft = Math.min.apply(null, firstRow.map(function(d){ return d.offsetLeft; }));
-      var topSno = null;
-      wins.forEach(function(w){
-        if(w.kind !== "sno") return;
-        if(!topSno || w.x < topSno.x) topSno = w;
-      });
-      var H = free.offsetHeight || SEAT_H;
-      var cands = [];
-      if(nextY < 1e9 && rowBot + 2 + th + 1 <= nextY) cands.push({x:firstLeft, y:rowBot + 2});
-      cands.push({x:firstLeft, y:groupBot + 2});
-      if(topSno) cands.push({x:topSno.x + topSno.w + 4, y:y0});
+      if(gTop > 1e8) return;
+      var rowBot = top, L = 1e9, R = -1e9;
+      for(i = 0; i < rects.length; i++){
+        r = rects[i];
+        if(r.y > top + .5) continue;
+        if(r.y + r.h > rowBot) rowBot = r.y + r.h;
+        if(r.x < L) L = r.x;
+        if(r.x + r.w > R) R = r.x + r.w;
+      }
+      var want = (L + R) / 2 - W / 2;                 /* 모둠 맨 윗줄 가운데 */
+      var nextTop = 1e9;
+      for(i = 0; i < rects.length; i++) if(rects[i].y > top + .5 && rects[i].y < nextTop) nextTop = rects[i].y;
+      var cands = [];                                  /* {y, want, maxShift} */
+      var ups = [0, 4, 8, 12, 16, 22, 28];
+      for(i = 0; i < ups.length; i++) cands.push({y:top - H - 2 - ups[i], want:want, maxShift:48});
+      cands.push({y:top - H - 2, want:gL - W - 4, maxShift:3});      /* 모둠 바깥 왼쪽 */
+      cands.push({y:top - H - 2, want:gR + 4, maxShift:3});          /* 모둠 바깥 오른쪽 */
+      cands.push({y:Math.max(1, top - H - 2), want:gL - W - 4, maxShift:3});   /* 판 맨 윗줄 — 왼쪽 옆 */
+      cands.push({y:Math.max(1, top - H - 2), want:gR + 4, maxShift:3});       /* 판 맨 윗줄 — 오른쪽 옆 */
+      if(nextTop < 1e9){
+        var bandTop = rowBot + 2, bandBot = Math.min(nextTop - 9, gBot + 11);
+        var gy = Math.round(bandTop + Math.max(0, (bandBot - bandTop - H) / 2));
+        cands.push({y:gy, want:want, maxShift:12});                  /* 모둠 안 줄 사이 */
+        cands.push({y:gy + 4, want:want, maxShift:12});
+      }
+      cands.push({y:gBot + 14, want:want, maxShift:12});             /* 모둠 아래 */
+      cands.push({y:gBot + 28, want:want, maxShift:16});
+      cands.push({y:gBot + 42, want:want, maxShift:20});
       var pick = null;
-      for(var ci = 0; ci < cands.length; ci++){
-        var cx = Math.round(Math.max(0, Math.min(BW - tw, cands[ci].x)));
-        var cy = Math.round(Math.max(0, Math.min(H - th, cands[ci].y)));
-        if(!pick) pick = {x:cx, y:cy};
-        if(!hits(cx, cy, null)){ pick = {x:cx, y:cy}; break; }
+      /* 1차는 다른 모둠 윤곽까지 피하고, 그 안에서 자리를 못 찾으면 윤곽은 양보합니다 */
+      var passes = [true, false];
+      for(var pi = 0; pi < passes.length && !pick; pi++){
+        var obs = obsFor(g, passes[pi]);
+        for(i = 0; i < cands.length; i++){
+          var c = cands[i];
+          if(c.y < 1 || c.y + H > BH - 1) continue;
+          var x = nearestFreeX(c.y, H, W, c.want, obs);
+          if(x == null) continue;
+          if(Math.abs(x - c.want) > c.maxShift) continue;
+          pick = {x:x, y:Math.round(c.y)};
+          break;
+        }
       }
+      /* 그래도 없으면 — 판 안에서 모둠 가운데에 가장 가까운 빈 자리를 찾아요 */
+      if(!pick){
+        var idealY = Math.max(1, Math.min(BH - H - 1, top - H - 2));
+        var bestS = 1e18;
+        for(var yy = 1; yy <= BH - H - 1; yy += 4){
+          var ox = nearestFreeX(yy, H, W, want, obsFor(g, false));
+          if(ox == null) continue;
+          var s = Math.abs(ox - want) + Math.abs(yy - idealY) * 1.6;
+          if(s < bestS){ bestS = s; pick = {x:ox, y:yy}; }
+        }
+      }
+      if(!pick){
+        pick = {x:Math.round(Math.max(1, Math.min(BW - W - 1, want))),
+                y:Math.round(Math.max(1, Math.min(BH - H - 1, top - H - 2)))};
+      }
+      placed.push({x:pick.x, y:pick.y, w:W, h:H});
       tag.style.left = pick.x + "px";
       tag.style.top = pick.y + "px";
     });
