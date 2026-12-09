@@ -23777,6 +23777,8 @@ var CounselReportHtml = (function(){
     var card = document.querySelector(".seat-card");
     if(card) card.setAttribute("data-stab", String(seatTab));
     seatSyncSel();
+    /* v3.5.0 r6 — 탭마다 도구줄 높이가 달라도 교실 판 아랫변이 늘 같은 선에 서도록 */
+    try{ seatFreeScale(); }catch(e){}
   }
   /* 책상을 고르면 도구 줄 자리에 선택 도구가 열려요 (교실 판은 안 밀림) */
   function seatSyncSel(){
@@ -24916,9 +24918,14 @@ var CounselReportHtml = (function(){
       var topOff = teacher ? 20 : (plan.offsetTop || 104), botOff = teacher ? 110 : (fill ? 12 : 28);
       /* v3.2.0 — 반올림으로 1px 모자라 맨 아래 책상 테두리가 걸리지 않게 올림 */
       var baseH = Math.ceil(SEAT_H * sc + topOff + botOff) + 1;
-      /* v3.5.0 r6 — 남는 공간만큼 키우되 240px까지만 (아주 큰 화면에서 허허벌판이 되지 않게) */
+      /* v3.5.0 r6 — 남는 공간만큼 키우되 240px까지만 (아주 큰 화면에서 허허벌판이 되지 않게)
+         · 탭마다 도구줄 높이가 조금씩 달라도 교실 판의 아랫변이 늘 같은 선(레일 끝선)에 서도록,
+           한 줄(44px) 안쪽으로 남는 자리면 판 높이를 그 선에 딱 맞춤니다. */
       var H = baseH;
-      if(fill && fillH > baseH) H = Math.min(fillH, baseH + 240);
+      if(fill){
+        if(fillH >= baseH) H = Math.min(fillH, baseH + 240);
+        else if(fillH >= baseH - SEAT_CH) H = fillH;
+      }
       scene.style.height = H + "px";
       /* v3.5.0 r6 — 커진 만큼 책상 묶음을 바닥 한가운데로:
          칠판·교탁 밑 여백과 맨 뒷줄 뒤 여백이 같아지도록 (위아래 6px은 꼭 남김이요)
