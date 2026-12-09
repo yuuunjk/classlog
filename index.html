@@ -3792,9 +3792,9 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 #evAutoGrade.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A4A00;box-shadow:0 2px 6px rgba(214,168,42,.14)}
 #evAutoGrade.on:hover{background:#FFE79C;border-color:#DFBE60;color:#7A4A00}
 @media (max-width:760px){
-  /* 휴대폰 — 단추가 넷이라 제 줄을 다 쓰고 두 줄로 가지런히 접어요 */
+  /* 휴대폰 — 평가 도구 단추는 두 개씩 두 줄로 가지런히 (v3.9.0 r2: 📥 나이스 엑셀 받기 제거 뒤 홀로 늘어나던 🗑️ 삭제 정리) */
   .ev-dacts{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:5px}
-  .ev-dacts .btn-mini{flex:1 1 auto;justify-content:center}
+  .ev-dacts .btn-mini{flex:1 1 calc(50% - 3px);justify-content:center}
 }
 /* 수행평가 채점표는 등급 버튼이 붙어 줄이 길어요 — 3열이 되면 한 줄이 본문 밖으로 나가므로
    v3.7.0 r6 — 이름·재시험·점수 칸이 다 들어가는 폭(1720px)까지는 2열로 내려 잘리지 않게 */
