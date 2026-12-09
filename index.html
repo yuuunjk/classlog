@@ -24285,7 +24285,7 @@ var CounselReportHtml = (function(){
   function seatDeskHtml(d, idx, S){
     var L = seatDeskLabel(d, S);
     var cls = "seat-desk" + (seatSelHas(idx) ? " sel" : "") + (d && d.no == null ? " blank" : "") + (L.no !== "" ? " has-sno" : "");
-    var g = d && d.g ? ' style="--gc:' + SEAT_GROUP_COLORS[d.g - 1] + '"' : "";
+    var g = d && d.g ? ' style="--gc:' + seatGroupColor(d.g) + '"' : "";
     return '<div class="' + cls + '" data-idx="' + idx + '" ' + (d && d.no == null ? 'data-blank="1"' : '') +
       (d && d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "")) + '"' : '') + '>' +
       (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
@@ -24293,9 +24293,19 @@ var CounselReportHtml = (function(){
       (d && d.no != null && S.fixed.indexOf(Number(d.no)) >= 0 ? '<span class="pin">📌</span>' : '') +
     '</div>';
   }
-  var SEAT_GROUP_COLORS = ["#8CC79B","#7FA9DA","#DDB45F","#BBAAE0","#8CCAC2","#E2A29B"];
-  var SEAT_GROUP_TINTS = ["rgba(239,248,241,.80)","rgba(237,243,252,.85)","rgba(251,244,220,.85)","rgba(245,241,252,.80)","rgba(234,247,245,.80)","rgba(252,240,238,.80)"];
-  var SEAT_GROUP_INKS = ["#37744B","#2C5C8F","#8A6004","#5B4494","#2A6F6A","#9F463D"];
+  /* v3.5.0 r5 — 모둠 색을 1빨강 · 2주황 · 3노랑 · 4초록 · 5파랑 · 6남색 · 7보라 순서의 파스텔로.
+     · 테두리(--gc)와 바탕(--gt)은 베이지 톤과 어울리는 부드러운 파스텔,
+       모둠 번호 배지·이름표 글자는 진한 색(--gci)이라 흰 숫자도 또렷하게 읽힙니다(대비 5.1:1 이상).
+     · 3모둠 노랑은 흰 숫자가 묻지 않게 머스타드 계열로 눌렀어요.
+     · 8모둠부터는 색이 다시 돌아가고, 이름표 숫자는 ⑩까지 동그라미로 씁니다. */
+  var SEAT_GROUP_COLORS = ["#DE8E89","#E5A268","#D8B94E","#85BC8A","#82B1DE","#94A0CB","#B394D5"];
+  var SEAT_GROUP_TINTS = ["#FBEEEB","#FDF3E7","#FBF6DF","#EBF5EC","#EAF2FB","#ECEFF8","#F4EEFA"];
+  var SEAT_GROUP_INKS = ["#B03A35","#A9561C","#856312","#3D7A4D","#2E6296","#3A4574","#6A4C9B"];
+  var SEAT_GROUP_MARKS = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+  function seatGroupColor(g){ return SEAT_GROUP_COLORS[(Math.max(1, Number(g) || 1) - 1) % SEAT_GROUP_COLORS.length]; }
+  function seatGroupTint(g){ return SEAT_GROUP_TINTS[(Math.max(1, Number(g) || 1) - 1) % SEAT_GROUP_TINTS.length]; }
+  function seatGroupInk(g){ return SEAT_GROUP_INKS[(Math.max(1, Number(g) || 1) - 1) % SEAT_GROUP_INKS.length]; }
+  function seatGroupMark(g){ return SEAT_GROUP_MARKS[Number(g) - 1] || String(g); }
 
   function renderSeating(){
     var host = $("#seatPlan");
@@ -24398,8 +24408,8 @@ var CounselReportHtml = (function(){
       for(var i = 0; i < list.length; i += 2){
         rows += '<div class="seat-row">' + seatDeskHtml(list[i].d, list[i].i, S) + (list[i + 1] ? seatDeskHtml(list[i + 1].d, list[i + 1].i, S) : '') + '</div>';
       }
-      html += '<div class="seat-group" style="--gc:' + SEAT_GROUP_COLORS[(g - 1) % 6] + ';--gt:' + SEAT_GROUP_TINTS[(g - 1) % 6] + ';--gci:' + SEAT_GROUP_INKS[(g - 1) % 6] + '">' +
-        '<span class="tag">' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span style="opacity:.65">' + list.length + '명</span></span>' +
+      html += '<div class="seat-group" style="--gc:' + seatGroupColor(g) + ';--gt:' + seatGroupTint(g) + ';--gci:' + seatGroupInk(g) + '">' +
+        '<span class="tag">' + seatGroupMark(g) + '모둠 <span style="opacity:.65">' + list.length + '명</span></span>' +
         '<div class="seat-rows">' + rows + '</div></div>';
     });
     return '<div class="seat-grid-wrap" style="flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px">' + html + '</div>';
@@ -24764,12 +24774,12 @@ var CounselReportHtml = (function(){
       var rects = gd[g], cover = seatGroupCover(rects);
       var dpath = seatLoopsPath(seatUnionLoops(cover, BW, SEAT_H, 10));
       if(!dpath) return;
-      var gc = SEAT_GROUP_COLORS[(g - 1) % 6], gt = SEAT_GROUP_TINTS[(g - 1) % 6], gci = SEAT_GROUP_INKS[(g - 1) % 6];
+      var gc = seatGroupColor(g), gt = seatGroupTint(g), gci = seatGroupInk(g);
       /* v3.1.0 r10 — 이름표는 맨 위 줄 왼쪽 책상 위에 (L자·ㅗ자도 빈 자리에 찍히지 않게) */
       var tp = seatGroupBadgePos(rects);
       paths += '<path d="' + dpath + '" fill="' + gt + '" fill-rule="evenodd" stroke="' + gc +
         '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>';
-      tags += '<div class="seat-gtag sq" data-g="' + g + '" title="' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] +
+      tags += '<div class="seat-gtag sq" data-g="' + g + '" title="' + seatGroupMark(g) +
         '모둠 ' + rects.length + '자리" aria-label="' + (g) + '모둠 ' + rects.length + '자리" style="left:' +
         Math.round(Math.max(0, tp.x)) + 'px;top:' + Math.round(Math.max(0, tp.y)) + 'px;--gc:' + gci +
         ';--gci:' + gci + '">' + g + '</div>';
@@ -24805,7 +24815,7 @@ var CounselReportHtml = (function(){
       html += '<div class="' + cls + '" data-idx="' + i + '"' + (d.no == null ? ' data-blank="1"' : '') +
         (d.g != null ? ' data-g="' + d.g + '"' : '') +
         ' style="left:' + fx(x, box.w) + 'px;top:' + fy(y, box.h) + 'px;width:' + box.w + 'px;height:' + box.h + 'px' +
-        (d.g ? ";--gc:" + SEAT_GROUP_COLORS[(d.g - 1) % 6] : "") + '"' +
+        (d.g ? ";--gc:" + seatGroupColor(d.g) : "") + '"' +
         (d.no != null ? ' title="' + esc(Number(d.no) + "번 " + L.nm + (d.n != null ? " · 모둠 " + d.n + "번" : "") + (box.rot ? " · " + box.rot + "° 회전" : "")) + '"'
           : ' title="' + esc("빈 책상" + (d.g != null ? " · " + d.g + "모둠" + (d.n != null ? " " + d.n + "번" : "") : "") + (seatCardPick != null ? " — 누르면 여기에 앉혀요" : "")) + '"') + '>' +
         (L.no !== "" ? '<span class="sno">' + L.no + '</span>' : '') +
@@ -27202,8 +27212,8 @@ var CounselReportHtml = (function(){
       var tel = plan.querySelector('.seat-gtag[data-g="' + o.g + '"]');
       var tp = tel ? rectOf(tel) : null;
       if(!tp){ var tq = seatGroupTagPos(o.rects, 9 * sc, 12 * sc, 4 * sc); tp = {x:tq.x, y:tq.y}; }
-      groups.push({d:d, gc:o.gc, n:o.rects.length, bx:nx, by:ny, tx:tp.x, ty:tp.y,
-                   label:["①","②","③","④","⑤","⑥"][(o.g - 1) % 6] + "모둠 " + o.rects.length + "자리"});
+      groups.push({d:d, gc:o.gc, gt:seatGroupTint(o.g), gci:seatGroupInk(o.g), n:o.rects.length, bx:nx, by:ny, tx:tp.x, ty:tp.y,
+                   label:seatGroupMark(o.g) + "모둠 " + o.rects.length + "자리"});
     });
     var desks = [];
     plan.querySelectorAll(".seat-desk").forEach(function(el){
@@ -27235,11 +27245,11 @@ var CounselReportHtml = (function(){
     var boardFirst = seatStudentView;
     var board = '<div class="board"><span>칠판</span><p>자기 이름이 적힌 자리에 앉으세요!</p></div>';
     var gsvg = groups.filter(function(g){ return g.d; }).map(function(g){
-      return '<path d="' + g.d + '" fill="none" stroke="' + esc(g.gc) + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"/>';
+      return '<path d="' + g.d + '" fill="' + esc(g.gt || "none") + '" fill-opacity=".9" stroke="' + esc(g.gc) + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"/>';
     }).join("");
     var gtags = groups.map(function(g){
       return '<span class="gtag" style="left:' + Math.round(Math.max(0, g.tx - minX + pad)) + 'px;top:' + Math.round(Math.max(0, g.ty - minY + pad)) +
-        'px;border-color:' + esc(g.gc) + '">' + esc(g.label) + '</span>';
+        'px;border-color:' + esc(g.gc) + ';color:' + esc(g.gci || "#7A6A4E") + '">' + esc(g.label) + '</span>';
     }).join("");
     var body = (gsvg ? '<svg class="gsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H +
         '" style="position:absolute;left:0;top:0"><g transform="translate(' + Math.round(pad - minX) + ' ' + Math.round(pad - minY) + ')">' +
