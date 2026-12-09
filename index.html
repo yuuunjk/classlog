@@ -1987,7 +1987,7 @@ td,td.tl{font-size:15.5px}
 .cn-minseg button:focus-visible{outline:2px solid #EBD070;outline-offset:1px}
 .cn-neis-note{margin:8px 0 0;font-size:11.5px;font-weight:400;line-height:1.5;color:var(--ink-4);word-break:keep-all}
 .cn-neis-note b{font-weight:700;color:var(--ink-3)}
-/* v3.5.0 r4 — 내보내기 창 기간(전체 · 이번 달 · 이번 학기 · 직접 선택) */
+/* v3.5.0 r4 — 내보내기 창 기간(전체 · 이번 달 · 이번 학기 · 직접 선택) · r5 — 이번 학기 기준을 설정 › 학사일정에서 */
 .cn-range{border:1px solid var(--line);background:#FFFDF6;border-radius:13px;padding:10px 12px 9px;margin-bottom:10px}
 .cn-range-head{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
 .cn-range-head .k{font-size:13.5px;font-weight:700;color:var(--ink-2)}
@@ -13908,13 +13908,29 @@ var CounselReportHtml = (function(){
     var y = NOW_D.getFullYear(), m = NOW_D.getMonth();
     return {from:counselISOof(new Date(y, m, 1)), to:counselISOof(new Date(y, m + 1, 0))};
   }
-  /* 이번 학기 — 1학기 3/1~8/31 · 2학기 9/1~다음 해 2월말 */
+  /* v3.5.0 r5 — 이번 학기: 설정 › 학사일정을 먼저 쓰고, 비어 있는 칸만 3/1 · 8/31 · 9/1 · 다음 해 2월 말로 채웁니다.
+     · 1학기 = 1학기 시작일 ~ 2학기 개학식 전날 (개학식이 없으면 여름방학식, 그것도 없으면 8/31)
+     · 2학기 = 2학기 개학식 ~ 종업·졸업식 (없으면 9/1 ~ 다음 해 2월 말)
+     오늘(TODAY_ISO)이 2학기 개학식(없으면 9/1) 당일이거나 그 뒤면 2학기로 봅니다.
+     부를 때마다 DB.settings.acad를 읽으므로 학사일정을 고친 뒤 내보내기 창을 열면 바로 반영됩니다. */
   function counselTermBounds(){
-    var y = NOW_D.getFullYear(), m = NOW_D.getMonth() + 1, from, to;
-    if(m >= 3 && m <= 8){ from = new Date(y, 2, 1); to = new Date(y, 7, 31); }
-    else if(m >= 9){ from = new Date(y, 8, 1); to = new Date(y + 1, 1, 28); }
-    else { from = new Date(y - 1, 8, 1); to = new Date(y, 1, 28); }
-    return {from:counselISOof(from), to:counselISOof(to)};
+    var a = (DB.settings && DB.settings.acad) || {};
+    var sy = acadYearBase();               /* 이번 학년도(3월 기준) — 다른 학년도 날짜는 쓰지 않습니다 */
+    var ok = function(v){
+      var k = String(v || "");
+      return /^\d{4}-\d{2}-\d{2}$/.test(k) && sameAcadYear(k, sy) ? k : "";
+    };
+    var s1 = ok(a.s1), summer = ok(a.summer), s2 = ok(a.s2), end = ok(a.end);
+    var dayBefore = function(k){ var d = parseISO(k); return counselISOof(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); };
+    var first = {
+      from: s1 || (sy + "-03-01"),
+      to: s2 ? dayBefore(s2) : (summer || (sy + "-08-31"))
+    };
+    var second = {
+      from: s2 || (sy + "-09-01"),
+      to: end || counselISOof(new Date(sy + 1, 2, 0))   /* 다음 해 2월 말일(윤년 29일) */
+    };
+    return TODAY_ISO >= second.from ? second : first;
   }
   function counselRangeBounds(){
     var st = counselRangeState(), b = null;
@@ -14056,7 +14072,7 @@ var CounselReportHtml = (function(){
       if(!min || k < min) min = k;
       if(!max || k > max) max = k;
     });
-    var y = NOW_D.getMonth() + 1 >= 3 ? NOW_D.getFullYear() : NOW_D.getFullYear() - 1;
+    var y = acadYearBase();   /* v3.5.0 r5 — 학년도도 학사일정과 같은 3월 기준 */
     return { year: y, from: min || (y + "-03-01"), to: max || TODAY_ISO };
   }
   /* 요약 1~2줄 (60~80자) — 경위 + (있으면) 지도 내용 → 추후 계획 → 옛 메모 순서로 고르고,
