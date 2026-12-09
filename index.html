@@ -6275,7 +6275,6 @@ setTimeout(function(){
               <button class="btn-mini ghost" id="evAutoGrade" type="button" aria-pressed="false" title="점수를 적으면 단계를 저절로 채우는 모드">⚡ 단계 자동</button>
               <!-- v3.9.0 — ✍️ 일괄 회수: 사인을 받아 온 학생을 한 번에 (수행평가·단원평가) -->
               <button class="btn-mini ghost" id="evCollectAll" type="button" aria-pressed="false" hidden title="사인을 받아 온 학생을 한 번에 회수로 표시">✍️ 일괄 회수</button>
-              <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
           </div>
@@ -15317,34 +15316,6 @@ var CounselReportHtml = (function(){
     toast((kind === "retest" ? "🔁 " : "⏳ ") + (r.subject || "") + " · " + (r.title || "") + " 채점표로 왔어요");
   }
 
-  function exportEvalCsv(){
-    var r = evalById(evSelId);
-    if(!r){ toast("평가를 먼저 골라 주세요."); return; }
-    /* v3.0.0 — 보지 않은 학생이 있을 때만 마지막 칸을 더해요 (수행 🚫 미응시 · 단원 ❌ 제외, 평소 나이스 양식 그대로) */
-    var anyAbsent = DB.students.some(function(st){ return evMissOf(r, st.no); });
-    var apCsv = evAbsentMeta(r);
-    var head = ["학기","구분","과목","평가명","날짜","번호","이름","등급","점수","단계"];
-    if(anyAbsent) head.push(apCsv.label);
-    var rows = [head.join(",")];
-    DB.students.forEach(function(st){
-      var g = evGradeOf(r, st.no), sc = evScoreOf(r, st.no);
-      var gl = (EVAL_GRADES.filter(function(G){ return G.k === g; })[0] || {}).label || "";
-      var line = [evSemLabel(r.sem), (r.type === "perf" ? "수행평가" : "단원평가"), r.subject || "", r.title || "", r.date || "",
-        st.no, st.name, gl, (sc == null ? "" : sc), (evTierOf(r, st.no) ? (EVAL_TIERS.filter(function(T){ return T.k === evTierOf(r, st.no); })[0] || {}).label || "" : "")];
-      if(anyAbsent) line.push(evMissOf(r, st.no) ? apCsv.label : "");
-      rows.push(line.map(csvCell).join(","));
-    });
-    var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"});
-    var a = document.createElement("a");
-    var d = new Date();
-    var safe = String(r.title || "평가").replace(/[\\/:*?"<>|]/g, "").slice(0, 30);
-    a.href = URL.createObjectURL(blob);
-    a.download = "평가_" + evSemLabel(r.sem) + "_" + (r.subject || "") + "_" + safe + "_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + ".csv";
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 400);
-    toast("📥 나이스에 올릴 수 있는 엑셀(CSV)로 내려받았어요");
-  }
-
   /* ============================================================
      v2.9.0 ⑦ 구글 드라이브 .hwpx 수행평가 계획 → 수행평가 목록 자동 생성
      ------------------------------------------------------------
@@ -20766,7 +20737,6 @@ var CounselReportHtml = (function(){
         toast("📊 " + DB.students.length + "명을 ◎ 로 채웠어요");
       }, "채우기");
     });
-    if($("#evCsv")) $("#evCsv").addEventListener("click", exportEvalCsv);
     /* v2.8.2 — 채점표 거르기 · 미실시자/재시험 모아보기 */
     if($("#evFilters")) $("#evFilters").addEventListener("click", function(e){
       var b = e.target.closest("[data-emf]"); if(!b) return;
