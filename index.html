@@ -3649,7 +3649,7 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-miss-seg button.on{background:#3B3324;color:#FFF6DC;box-shadow:0 3px 8px rgba(59,51,36,.18)}
 .ev-miss-seg button b{font-size:12px;font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
 /* v3.8.0 r5 — 상태(미실시·재시험)와 평가 유형(전체·단원·수행)을 한 줄에: 넓으면 양끝, 좁으면 아랫줄로 */
-.ev-miss-segrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ev-miss-segrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 11px}   /* v3.5.0 r3 — 검색창과 붙어 보이지 않게 아래 11px */
 .ev-miss-typeseg{background:#FCF7EA;border-color:#EEE3C9}
 .ev-miss-typeseg button{font-size:12.5px;padding:4px 10px;color:#7A6A45}
 .ev-miss-typeseg button.on{background:#3B3324;color:#FFF6DC}
@@ -3659,6 +3659,9 @@ table.stu-table td.td-seat{padding:0 3px !important}
 #evMissModal .mcard{display:flex;flex-direction:column;overflow:auto;max-height:min(760px,92vh)}
 #evMissModal .mbody{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 #evMissModal .ev-miss-segrow{align-self:stretch}
+/* v3.5.0 r3 — 분류 버튼 줄 · 검색창 · 목록 사이를 같은 11px 리듬으로 (붙어 보이던 간격) */
+#evMissModal .ev-miss-search{margin:0 0 11px}
+#evMissModal .ev-miss-list{margin-top:0}
 #evMissModal .ev-miss-list{flex:1 1 auto;max-height:none;min-height:96px}
 #evMissModal .ev-miss-list:has(.ev-miss-none){min-height:0}
 
@@ -5389,6 +5392,9 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 .cn-wchip.on{background:linear-gradient(180deg,#FCEAA8 0%,#F5DA7C 100%);border-color:#DFB852;color:#5C4406;
   box-shadow:0 1px 2px rgba(180,140,40,.16)}
 .cn-wchip.on b{color:#8A6004}
+/* v3.5.0 r3 — 학생을 안 고른 채 저장을 누르면 이 칸을 한 번 짚어 줍니다 */
+.cn-who.need .cn-who-box{border-color:#E0A93B;background:#FFFCF0;box-shadow:0 0 0 3px rgba(224,169,59,.18)}
+.cn-who.need .cn-who-box:focus-within{box-shadow:0 0 0 3px rgba(224,169,59,.26)}
 .cn-wempty{font-size:12px;font-weight:700;color:#A2936F;padding:4px 6px}
 
 .cn-photo{margin-top:2px;border:1px dashed #EFE1BE;border-radius:11px;padding:8px 9px;background:#FFFCF1}
@@ -8830,30 +8836,41 @@ var NeisCounselXlsx = (function (global) {
 })(typeof window !== 'undefined' ? window : this);
 </script>
 
-<!-- v3.8.0 r4 — 이름 가리기: 우리 반 명단 + 다른 반 학생 이름까지 성○○ -->
+<!-- v3.8.0 r4 · v3.5.0 r3 — 이름 가리기: 우리 반 명단 + 다른 반 학생 이름까지 성○○ -->
 <script>
 /* =====================================================================
-   학급일지 · 이름 가리기 (상담 엑셀·PDF 공통)  — v3.8.0 r4
-   - ① 아는 이름(우리 반 명단)은 어디서든 그대로 가립니다.
-   - ② 명단에 없는 '다른 반 학생' 이름도 성씨 + 이름 1~2자 뒤에 조사·호칭·
-        문장부호가 오면 사람 이름으로 보고 성○○로 가립니다.
+   학급일지 · 이름 가리기 (상담 엑셀·PDF·나이스 공통)  — v3.5.0 r3
+   - ① 아는 이름(우리 반 명단)은 어디서든 그대로 가립니다(긴 이름부터).
+   - ② 명단에 없는 '다른 반 학생' 이름도 성씨 + 이름 2자면 사람 이름으로 보고
+        성○○로 가립니다. 뒤에 무엇이 오든(조사 · 호칭 · 괄호 · 띄어 쓴 낱말 ·
+        문장 끝) 폭넓게 잡습니다.
         ("6학년 1반 박민수 학생과 다툼" → "6학년 1반 박○○ 학생과 다툼")
+        ("박지아(3반) 엄마와 통화" → "박○○(3반) 엄마와 통화")
+        ("김민준 오늘 다툼" → "김○○ 오늘 다툼")
    - ③ '정리하고', '문제가', '오후에' 같은 흔한 낱말은 불용어로 걸러 냅니다.
+   - ④ 이름 끝글자 규칙: '아·야·하·준'처럼 실제 이름에 흔한 끝글자는 이름으로
+        인정하고, '다·요·까·고·니' 같은 어미만 이름이 아니라고 봅니다.
+        사람을 가리키는 말(학생·엄마·측·등)이나 괄호가 붙으면 어미 검사도
+        훨씬 너그러워져 '다함·지아' 같은 이름이 살아남습니다.
    ===================================================================== */
 var CounselMask = (function(){
   'use strict';
 
   /* 주요 성씨 (한 글자) */
   var SURNAME = "김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용";
-  /* 이름 뒤에 바로 붙어야 '사람'으로 확실해지는 조사 (긴 것부터) */
-  var PARTICLE = ["이랑","에게서","에게","한테","하고","부터","까지","보다","처럼","이라고","라도",
-                  "이","가","은","는","을","를","와","과","랑","께","의","도","만"];
-  /* 띄어 써도 되는 호칭 — '박민수 학생'처럼 이름과 호칭 사이에 한 칸이 있는 경우 */
-  var HONOR = ["학생","친구","선배","후배","어머니","아버지","씨","군","양"];
+  /* 이름 뒤에 바로 붙어도 사람으로 읽히는 조사 (긴 것부터) */
+  var PARTICLE = ["이랑은","이랑","에게서","한테서","에게","한테","하고","부터","까지","보다","처럼",
+                  "이라고","이라도","이라는","이란","이나","이며","이고","이지만","이었다","이다","이에요","이든지","이든",
+                  "이","가","은","는","을","를","와","과","랑","께","의","도","만","야","아","여"];
+  /* 띄어 써도 되는, 사람을 가리키는 말 — 이 말이 붙으면 이름으로 봅니다
+     ('박서연 엄마와 통화', '김민준 등 3명', '최지우 측 학부모', '이준호(2반)' ) */
+  var HUMAN = ["학생","친구","선배","후배","어머니","아버지","어머님","아버님","엄마","아빠",
+               "부모님","부모","학부모","보호자","가족","형제","자매","형","누나","언니","오빠","동생",
+               "할머니","할아버지","아들","딸","아이","어린이","또래","짝","씨","군","양","측","등","네","쪽","님"];
   /* 이름이 아닌 흔한 낱말 — 이 글자로 시작하는 낱말도 함께 걸러 냅니다 */
   var STOP = ("정리 이유 한번 고민 문제 장점 강점 조금 오후 오전 오늘 선생 학생 부모 학부모 선생님 " +
     "단원 수학 국어 영어 과학 사회 미술 음악 체육 실과 도덕 " +
-    "정도 정답 정성 정직 정확 정서 정오 정각 정류 정지 정상 정원 정보 정부 정신 " +
+    "정도 정답 정성 정직 정확 정오 정각 정류 정지 정상 정원 정보 정부 정신 " +
     "이내 이외 이전 이후 이용 이익 이웃 이야기 이틀 이불 이모 이날 이때 이번 이사 " +
     "오류 오해 오답 오래 오븐 오이 " +
     "고민 고생 고정 고등 고기 고향 고구마 " +
@@ -8908,49 +8925,102 @@ var CounselMask = (function(){
     "편지 편의 편식 " +
     "용서 용기 용돈 " +
     "김치 김밥 김장 박수 박물관 최근 최선 최대 최소 최고 윤리 임시 " +
-    "이해 이의 이자 이력 이론 이별 이자 이달 이듬 " +
+    "이해 이의 이자 이력 이론 이별 이달 이듬 " +
     "신청 연습 확인 안내 보충 관찰 경청 중재 격려 칭찬 준비 마무리 알림 보관 작성 접수 " +
     "배정 활동 수업 과제 숙제 발표 응원 조율 협의 점검 회복 휴식 등교 급식 청소 정돈 " +
-    "소통 배려 심부름 이야기 나눔 " +
-    "드림"            /* '부탁드림·확인드림·감사드림'의 '드림'이 성씨 '탁·사' 뒤에서 이름으로 가려지지 않게 (v3.8.0 r6) */
+    "소통 배려 심부름 나눔 " +
+    /* v3.5.0 r3 — 이름 뒤에 띄어 쓴 낱말이 와도 가리도록 넓히면서, 흔한 낱말을 더 채웠습니다 */
+    "이름 모양 내용 경우 필요 자리 생각 시간 공간 관계 감정 상황 대화 행동 규칙 약속 방법 과정 " +
+    "결과 목적 의미 태도 습관 성향 집중 물건 교실 복도 운동 놀이 게임 영상 그림 독서 주차 사용 " +
+    "점심 저녁 아침 때문 처음 다음 자신 서로 우리 저희 모두 함께 다시 매우 아주 정말 특히 만약 " +
+    "혹시 계속 먼저 나중 그때 얼굴 머리 가슴 어깨 손목 발목 무릎 다리 눈물 웃음 걱정 기쁨 슬픔 " +
+    "화남 짜증 말투 말씨 자세 몸짓 예절 장래 관련 중요 가능 어려 좋아 싫어 같은 다른 " +
+    "드림"            /* '부탁드림·확인드림·감사드림'의 '드림'이 성씨 '탁·사' 뒤에서 이름으로 가려지지 않게 */
   ).split(/\s+/);
-
-  /* 이름 둘째 글자로는 거의 쓰지 않는 토씨·어미 — '정했다', '하기로', '연습함' 같은 말을 이름으로 보지 않습니다 */
-  var END_BAD = "다요까죠로고니며면자려데게만는을를야냐더거줄척래듯뿐밖쯤간중때쪽등함됨";
-  var ENDMAP = {};
-  END_BAD.split("").forEach(function(c){ ENDMAP[c] = 1; });
 
   var STOPMAP = {};
   STOP.forEach(function(w){ if(w) STOPMAP[w] = 1; });
 
-  var RE_HONOR = new RegExp("([" + SURNAME + "])([가-힣])(?=\\s?(?:씨|군|양|학생))", "g");
-  var RE_NAME = new RegExp("([" + SURNAME + "])([가-힣]{2})(?=\\s?(?:" + HONOR.join("|") + ")|(?:" +
-    PARTICLE.join("|") + ")|[,.)\\]·/!?]|$)", "g");
+  /* 이름 끝글자로는 보기 어려운 어미 — '정했다', '하기로', '연습함' 같은 말을 이름으로 보지 않습니다.
+     '아·야·하·준'처럼 실제 이름에 흔한 끝글자는 넣지 않습니다. */
+  var END_BAD = "다요까죠로고니며면자려데게는을를더거줄척래듯뿐밖쯤간중등쪽함됨과와께가적";
+  /* 그중에서도 사람을 가리키는 말·괄호가 붙어도 이름으로 보기 어려운 것 (동사·형용사 어미) */
+  var END_STRONG = "다요까죠니며면려데게는을를더거줄척래듯뿐밖쯤했합됩였습겠";
+  var ENDMAP = {}, STRONGMAP = {};
+  END_BAD.split("").forEach(function(c){ ENDMAP[c] = 1; });
+  END_STRONG.split("").forEach(function(c){ STRONGMAP[c] = 1; });
+
+  var HUMAN_ALT = HUMAN.join("|");
+  var PART_ALT = PARTICLE.join("|");
+  /* 이름 뒤에 올 수 있는 것 — 띄어쓰기 · 괄호 · 문장부호 · 끝 · 조사 · 호칭 */
+  var AFTER = "\\s\\(\\)\\[\\]{}<>,.;:!?/·'\"“”‘’…~\\-–—";
+  var RE_NAME = new RegExp("([" + SURNAME + "])([가-힣]{2})(?=[" + AFTER + "]|$|" + HUMAN_ALT + "|" + PART_ALT + ")", "g");
+  /* 이름이 한 자인 경우 — '김 군', '박양', '이 학생' 처럼 호칭이 붙을 때만
+     (호칭까지 한 토큰으로 보고 불용어와 대조합니다 — '어머님'·'친구'를 이름으로 보지 않게) */
+  var RE_HONOR = new RegExp("([" + SURNAME + "])([가-힣])(\\s?(?:씨|군|양|학생|친구|측|네|등|님))", "g");
 
   function maskOne(name){
     var s = String(name == null ? "" : name).trim();
     if(s.length <= 1) return s;
     return s.charAt(0) + "○○";
   }
-  function block(tok, sur, giv){
+  /* 이름 뒤에 무엇이 오는지 — 'strong'(사람을 가리키는 말·괄호·끝) 이면 어미 검사를 푼다 */
+  function followKind(rest){
+    if(!rest) return "strong";
+    var c = rest.charAt(0);
+    if(c === "(" || c === "[") return "strong";
+    if(/\s/.test(c)){
+      var w = rest.replace(/^\s+/, "").slice(0, 6), i;
+      for(i = 0; i < HUMAN.length; i++){ if(w.indexOf(HUMAN[i]) === 0) return "strong"; }
+      return "bare";
+    }
+    var j;
+    for(j = 0; j < HUMAN.length; j++){ if(rest.indexOf(HUMAN[j]) === 0) return "strong"; }
+    return "bare";
+  }
+  var BADMID = "들님씨";   /* 이름 가운데에 나오지 않는 글자 (복수 접미사·호칭) */
+  /* given 부분이 호칭·사람 말로 시작하면 이름이 아니에요 ('학부모님과' → '모님과') */
+  function givHuman(giv){
+    for(var i = 0; i < BADMID.length; i++){ if(giv.indexOf(BADMID.charAt(i)) >= 0) return true; }
+    for(var j = 0; j < HUMAN.length; j++){
+      if(HUMAN[j].length <= 2 && giv.indexOf(HUMAN[j]) === 0) return true;
+    }
+    return false;
+  }
+  function blocked(tok, sur, giv, strong){
     var two = sur + giv.charAt(0);
-    if(giv.length > 1 && ENDMAP[giv.charAt(giv.length - 1)]) return true;   /* 어미로 끝나면 이름이 아니에요 */
-    return !!(STOPMAP[tok] || STOPMAP[two] || STOPMAP[giv] || STOPMAP[sur + giv]);
+    if(STOPMAP[tok] || STOPMAP[two] || STOPMAP[giv]) return true;
+    if(giv.length > 1 && givHuman(giv)) return true;
+    var last = giv.charAt(giv.length - 1);
+    if(strong){ return !!STRONGMAP[last]; }
+    return !!ENDMAP[last];
+  }
+
+  /* 앞 글자가 한글이면 더 긴 낱말의 꼬리이므로 이름으로 보지 않습니다 ('정서준' → '서준'만 잡는 일 방지) */
+  function insideWord(whole, off){
+    var c = String(whole || "").charAt(off - 1);
+    return !!c && /[가-힣]/.test(c);
   }
 
   /* text 안의 이름을 성○○로 — known(우리 반 명단)은 먼저 지우고, 남은 이름은 규칙으로 */
   function maskNames(text, known){
     var s = String(text == null ? "" : text);
-    (known || []).forEach(function(n){
-      n = String(n == null ? "" : n).trim();
-      if(n.length > 1 && s.indexOf(n) >= 0) s = s.split(n).join(maskOne(n));
+    var list = (known || []).map(function(n){ return String(n == null ? "" : n).trim(); })
+      .filter(function(n){ return n.length > 1; })
+      .sort(function(a, b){ return b.length - a.length; });   /* 긴 이름부터 (겹치는 이름) */
+    list.forEach(function(n){
+      if(s.indexOf(n) >= 0) s = s.split(n).join(maskOne(n));
     });
-    s = s.replace(RE_NAME, function(all, sur, giv){
-      return block(all, sur, giv) ? all : sur + "○○";
+    s = s.replace(RE_NAME, function(all, sur, giv, off, whole){
+      if(insideWord(whole, off)) return all;
+      var rest = String(whole || "").slice(off + all.length);
+      return blocked(all, sur, giv, followKind(rest) === "strong") ? all : sur + "○○";
     });
-    /* 이름이 한 자인 경우 — '김 군', '박양', '이 학생' 처럼 호칭이 붙을 때만 */
-    s = s.replace(RE_HONOR, function(all, sur, giv){
-      return block(all.replace(/\s/g, ""), sur, giv) ? all : sur + "○○" + all.slice(sur.length + giv.length);
+    s = s.replace(RE_HONOR, function(all, sur, giv, hold, off, whole){
+      if(insideWord(whole, off)) return all;
+      var rest = String(whole || "").slice(off + all.length);
+      var tok = sur + giv + String(hold || "").replace(/\s/g, "");
+      return blocked(tok, sur, giv, followKind(rest) === "strong") ? all : sur + "○○" + hold;
     });
     return s;
   }
@@ -13861,9 +13931,10 @@ var CounselReportHtml = (function(){
   function counselExportRecords(list, withNote){
     return list.map(function(r){
       return {
-        dateISO: counselISO(r), no: r.no, name: nameOf(r.no),
+        dateISO: counselISO(r), no: r.no, name: CounselMask.maskOne(nameOf(r.no)),   /* v3.5.0 r3 — 넘길 때부터 가린 이름 */
         target: targetOfCounsel(r), method: counselMethodOf(r),
-        topic: counselTopicOf(r), note: withNote ? counselNoteOf(r) : ""
+        /* v3.5.0 r3 — 주제·요약도 이름 가리기를 거쳐 다른 반 학생 이름이 남지 않게 */
+        topic: counselMaskNames(counselTopicOf(r)), note: withNote ? counselNoteOf(r) : ""
       };
     });
   }
@@ -14158,7 +14229,7 @@ var CounselReportHtml = (function(){
   }
   function counselNeisRow(r, minutes, grade){
     var target = targetOfCounsel(r);
-    var topic = counselTopicOf(r);
+    var topic = counselMaskNames(counselTopicOf(r));   /* v3.5.0 r3 — 주제도 성○○ */
     var note = counselNoteOf(r);            /* 경위 + 지도 · 이미 성○○로 가려 둔 글 */
     var hay = [topic, note, counselTextOf(r), (r && r.title) || ""].join(" ")
       .replace(/체험학습|현장학습/g, " ");   /* '체험학습 신청서'를 학습 상담으로 보지 않게 */
@@ -14261,8 +14332,12 @@ var CounselReportHtml = (function(){
     }
     var list = cnWhoList();
     if($("#cWhoN")) $("#cWhoN").textContent = list.length + "명";
-    if($("#cWhoHint")) $("#cWhoHint").textContent = cWhoSingle ? "수정할 때는 한 학생만 골라요" : "여러 명을 한 번에 골라도 돼요";
+    if($("#cWhoHint")) $("#cWhoHint").textContent = cWhoSingle ? "수정할 때는 한 학생만 골라요"
+      : (list.length ? "여러 명을 한 번에 골라도 돼요" : "학생을 선택하세요 · 여러 명도 괜찮아요");
     if($("#cNo")) $("#cNo").value = list.length ? String(list[0]) : "";
+    /* v3.5.0 r3 — 학생을 고르면 안내 표시를 걷어요 */
+    var who = $("#cWhoBox") ? $("#cWhoBox").closest(".cn-who") : null;
+    if(who && list.length) who.classList.remove("need");
   }
   function cnWhoSet(pick, single){
     cWhoSel = {};
@@ -14506,9 +14581,11 @@ var CounselReportHtml = (function(){
       if($("#cFollow")) $("#cFollow").checked = isFollow(rec);
     } else {
       cEditId = null;
-      cnWhoSet([Number(cFilter || (DB.students[0] ? DB.students[0].no : 0))], false);
+      /* v3.5.0 r3 — 새 상담은 학생을 고르지 않은 채로 엽니다 (1번 학생 자동 선택 제거).
+         다만 화면에서 학생 한 명을 골라 보고 있었으면 그 학생만 미리 골라 둡니다. */
+      cnWhoSet(cFilter ? [Number(cFilter)] : [], false);
       cnPhotosSet([]);
-      $("#cNo").value = String(cFilter || (DB.students[0] ? DB.students[0].no : ""));
+      $("#cNo").value = cFilter ? String(cFilter) : "";
       if($("#cTarget")) $("#cTarget").value = (cTargetFilter === "parent" ? "parent" : "student");
       typeSel.value = (cTargetFilter === "parent" ? "전화" : "면담");
       if($("#cTopic")) $("#cTopic").value = "";
@@ -14521,7 +14598,9 @@ var CounselReportHtml = (function(){
     try{ form.scrollIntoView({ block: "nearest" }); }catch(e){}
     cnGrowAll();
     var taFirst = $("#cQuad") ? $("#cQuad").querySelector("textarea") : null;
-    (taFirst || $("#counselForm")).focus();
+    /* v3.5.0 r3 — 학생을 먼저 고르는 칸에서 시작 (이미 골라 두었으면 본문 첫 칸으로) */
+    var chipFirst = (!cnWhoList().length && $("#cWhoBox")) ? $("#cWhoBox").querySelector("button[data-cwho]") : null;
+    (chipFirst || taFirst || $("#counselForm")).focus();
   }
 
 
@@ -21502,7 +21581,18 @@ var CounselReportHtml = (function(){
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
     if($("#cSave")) $("#cSave").addEventListener("click", function(){
       var nos = cnWhoList();
-      if(!nos.length){ toast("상담한 학생을 한 명 이상 골라 주세요."); return; }
+      if(!nos.length){
+        toast("학생을 선택해 주세요.");
+        var wb = $("#cWhoBox");
+        var whoFld = wb ? wb.closest(".cn-who") : null;
+        if(whoFld) whoFld.classList.add("need");
+        if(wb){
+          var wchip = wb.querySelector("button[data-cwho]");
+          try{ wb.scrollIntoView({ block: "center" }); }catch(e){}
+          (wchip || wb).focus();
+        }
+        return;
+      }
       var no = Number(nos[0]);
       /* v3.5.0 — 4칸 중 한 칸이라도 적혔으면 저장 (모두 비어 있으면 안내) */
       var pv = cnQuadGet();
