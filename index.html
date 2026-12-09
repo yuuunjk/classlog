@@ -3158,9 +3158,9 @@ table.stu-table td.td-seat{padding:0 3px !important}
 /* v3.7.0 r6 — 🔁 재시험 / ❌ 제외 단추의 반짝이 테두리(2px)가 4면 모두 보이도록
    · 단추가 제 칸보다 커서 옆 칸(점수 입력칸)에 덮이던 문제: 칸을 단추+테두리 폭으로 넓힘
    · 칸 안에서 가운데 정렬 + z-index 1 — 이웃 칸이 겹쳐도 테두리가 위에 그려짐 */
-.ev-rt,.ev-ms{justify-self:center;position:relative}
-.ev-rt.on,.ev-ms.on{z-index:1}
-.ev-row.has-rt .ev-rt,.ev-row.unit-only .ev-ms{margin-left:0}
+.ev-rt,.ev-ms,.ev-ck{justify-self:center;position:relative}
+.ev-rt.on,.ev-ms.on,.ev-ck.on{z-index:1}
+.ev-row.has-rt .ev-rt,.ev-row.has-rt .ev-ck,.ev-row.unit-only .ev-ms{margin-left:0}
 .ev-g:focus-visible{outline:2px solid #B49B74;outline-offset:1px}
 
 /* 명렬표 범례도 같은 명도 순서로 */
@@ -3571,11 +3571,22 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-filters .fchip.miss.on{background:#B84200;border-color:#B84200;color:#FFF3EA}
 .ev-filters .fchip.ret{color:#99352E}
 .ev-filters .fchip.ret.on{background:#99352E;border-color:#99352E;color:#FFF3F1}
-.ev-row.has-rt{grid-template-columns:20px minmax(0,84px) auto 28px minmax(44px,1fr)}
+.ev-row.has-rt{grid-template-columns:20px minmax(0,76px) auto minmax(40px,1fr) 28px 28px}
 .ev-rt{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
   font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
 .ev-rt:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
 .ev-rt.on{filter:none;opacity:1;background:#FFF0E6;border-color:#F0B68A;box-shadow:0 0 0 2px #FCE7D8}
+/* v3.9.0 — ✍️ 사인 회수: 점수 칸 바로 옆, 재시험 단추와 같은 크기·같은 자리 규칙 */
+.ev-ck{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
+  font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
+.ev-ck:hover{opacity:.85;background:#F5FBF6;border-color:#BFDBC7}
+.ev-ck.on{filter:none;opacity:1;background:#E8F4EC;border-color:#8CBE9C;box-shadow:0 0 0 2px #DCEEE2}
+/* 제외(❌)한 학생은 사인 회수를 표시하지 않아요 — 눌리지 않는 흐린 단추 */
+.ev-ck:disabled,.ev-ck.dis{opacity:.5;filter:grayscale(1);cursor:not-allowed;background:#EFEBE2;border-style:dashed;border-color:#CFC5B0;box-shadow:none}
+#evCollectAll[hidden]{display:none !important}
+#evCollectAll.on{background:#E8F4EC;border-color:#8CBE9C;color:#2F6B47;box-shadow:0 2px 6px rgba(60,120,86,.14)}
+#evCollectAll.on:hover{background:#DCEFDF;border-color:#79B189;color:#2F6B47}
+#evCollectAll .ev-ckn{font-weight:700;font-size:11px;margin-left:3px;color:#4E7A5C;font-variant-numeric:tabular-nums}
 .ev-row.rt{background:#FFF9F1}
 /* v3.0.0 — 보지 않은 학생 단추: 수행평가 🚫 미응시 · 단원평가 ❌ 제외 (재시험 버튼과 같은 자리) */
 .ev-ms{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
@@ -3641,12 +3652,13 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-no{font-size:12px}
 .ev-nm{font-size:14px;letter-spacing:-.01em}
 .ev-sc{width:58px;padding:7px 7px;font-size:13.5px;font-weight:600;border-radius:9px}
-.ev-row.unit-only{grid-template-columns:20px minmax(40px,1fr) 58px}
+.ev-row.unit-only{grid-template-columns:20px minmax(40px,1fr) 58px 28px 28px}
 .ev-row.unit-only .ev-sc{width:58px}
 .ev-row.unit-only .ev-nm{font-size:14.5px}
-.ev-row.has-rt{grid-template-columns:20px minmax(0,84px) auto 28px minmax(44px,1fr)}
+.ev-row.has-rt{grid-template-columns:20px minmax(0,76px) auto minmax(40px,1fr) 28px 28px}
 .ev-g{width:26px;height:26px;font-size:13px;border-radius:8px}
 .ev-rt{width:24px;height:24px;border-radius:8px;font-size:12px}
+.ev-ck{width:24px;height:24px;border-radius:8px;font-size:12px}
 /* 넓은 3열 화면에서 이름 사이가 멀어도 줄을 따라가기 쉽게 — 아주 옅은 줄 안내 */
 @media (min-width:1260px){
   .ev-row{box-shadow:inset 0 -1px 0 #F7EFDD}
@@ -3790,21 +3802,24 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   .ev-rost.is-perf, .ev-rost.is-unit{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(14,auto)}
 }
 /* 이름 바로 옆에 등급 버튼·재시험·점수 칸이 차례로 — 줄마다 같은 자리에 */
-.ev-row.has-rt{grid-template-columns:20px minmax(0,84px) auto 28px minmax(44px,1fr) !important;gap:5px}
+.ev-row.has-rt{grid-template-columns:20px minmax(0,76px) auto minmax(40px,1fr) 28px 28px !important;gap:5px}
 /* v3.7.0 r6 — 이름 3글자 + 여유만 남기고, 남는 폭은 맨 끝 점수 칸이 받아 오른쪽에 붙어요
    (줄마다 같은 자리 · 재시험 반짝이 테두리가 옆 칸에 덮이지 않게 28px 칸 유지) */
 .ev-row.has-rt>.ev-sc{width:100%;max-width:64px;justify-self:end}
 
 /* ---------- ⑩ v2.9.1 단원평가 — 이름 옆 기초·기본·심화 알약 + 미응시·점수 칸 ---------- */
-.ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 28px 48px !important;gap:5px}
+.ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 48px 28px 28px !important;gap:5px}
 .ev-row.unit-only .ev-sc{width:48px;padding:7px 5px}
+.ev-row.unit-only .ev-ck{justify-self:center}
+.ev-row.unit-only>.ev-sc{justify-self:end}
 .ev-tiers{display:inline-flex;gap:3px;flex:0 0 auto}
 .ev-t{height:22px;padding:0 6px;border-radius:999px;border:1px solid #EFE2C2;background:#fff;
   font-family:inherit;font-size:10.5px;font-weight:700;color:#8B7D64;letter-spacing:-.04em;
   cursor:pointer;line-height:1;white-space:nowrap;transition:.1s}
 .ev-t:hover{background:#FFFCF0;border-color:#E8D3A0;color:#8A6A15}
-.ev-t.on[data-t="found"]{background:#FFF9E6;border-color:#E7CE8A;color:#8A6004}
-.ev-t.on[data-t="basic"]{background:#FBEBBE;border-color:#E2C377;color:#7A5309;box-shadow:0 1px 3px rgba(214,168,42,.18)}
+/* v3.9.0 — 단원평가 기초가 미선택(흰색)과 거의 같아 보이던 것: 기초(노랑) → 기본(앰버) → 심화(고동)로 명도가 한 단계씩 확실히 진해집니다 */
+.ev-t.on[data-t="found"]{background:#FFDC72;border-color:#D9A31C;color:#5C3E00;box-shadow:0 1px 3px rgba(196,146,20,.22)}
+.ev-t.on[data-t="basic"]{background:#DE9E22;border-color:#B4790D;color:#4A2F00;box-shadow:0 1px 3px rgba(160,110,10,.22)}
 .ev-t.on[data-t="deep"]{background:#3B3324;border-color:#3B3324;color:#FFF6DC;box-shadow:0 2px 6px rgba(59,51,36,.22)}
 .ev-tavg{font-style:normal;color:#8A6A15;font-weight:700;margin-left:2px;font-variant-numeric:tabular-nums}
 .ev-srow.ev-3l .l4{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;
@@ -4218,8 +4233,8 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
     grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important;
     grid-auto-flow:row !important;gap:3px 12px
   }
-  .ev-row.has-rt{grid-template-columns:18px minmax(0,74px) auto 26px minmax(40px,1fr) !important;gap:3px}
-  .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto 40px minmax(0,1fr) !important;gap:3px}
+  .ev-row.has-rt{grid-template-columns:18px minmax(0,66px) auto minmax(38px,1fr) 26px 26px !important;gap:3px}
+  .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto minmax(0,1fr) 26px 26px !important;gap:3px}
   .ev-row{overflow:visible}
   .ev-rost .ev-sc{width:40px;padding:7px 4px}
   .ev-g{width:23px;height:23px}
@@ -4231,8 +4246,8 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
   .ev-rost.is-perf{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important;grid-auto-flow:row !important}
 }
 @media (max-width:760px){
-  .ev-row.has-rt{grid-template-columns:16px minmax(0,62px) auto 26px minmax(38px,1fr) !important;gap:3px}
-  .ev-row.unit-only{grid-template-columns:16px minmax(30px,60px) auto 38px minmax(0,1fr) !important}
+  .ev-row.has-rt{grid-template-columns:16px minmax(0,58px) auto minmax(36px,1fr) 26px 26px !important;gap:3px}
+  .ev-row.unit-only{grid-template-columns:16px minmax(30px,60px) auto minmax(0,1fr) 26px 26px !important}
   .ev-row .ev-t{height:20px;padding:0 3px;font-size:9.5px}
   .ev-rost .ev-sc{width:38px;padding:6px 3px;font-size:12px}
 }
@@ -4835,6 +4850,11 @@ body.app-locked{overflow:hidden}
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;
   white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px rgba(160,120,40,.10);z-index:8}
 .seat-free .seat-gtag span{opacity:.65;font-weight:700}
+/* v3.9.0 — 모둠 숫자: 윗선 가운데 24×24 둥근 네모에 모둠 진한 색을 채우고 흰 숫자 */
+.seat-free .seat-gtag.sq{width:24px;height:24px;padding:0;box-sizing:border-box;border-radius:7px;
+  border:2px solid #FFFDF6;background:var(--gc,#8A6004);color:#fff;font-size:14px;font-weight:800;
+  letter-spacing:-.02em;display:grid;place-items:center;box-shadow:0 2px 5px rgba(90,70,35,.28)}
+.seat-free .seat-gtag.sq span{display:none}
 .seat-free .seat-desk[style*="--gc"]{border-color:var(--gc)}
 .seat-free .seat-desk::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:2.5px;border-radius:2px;background:var(--gc,transparent);opacity:.55}
 .seat-scene.teacher-view .seat-board{top:auto;bottom:10px}
@@ -6253,6 +6273,8 @@ setTimeout(function(){
               <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
               <!-- v3.7.0 r7 — ⚡ 단계 자동: 점수를 적으면 ◎○△☆를 저절로 (수행평가에서만) -->
               <button class="btn-mini ghost" id="evAutoGrade" type="button" aria-pressed="false" title="점수를 적으면 단계를 저절로 채우는 모드">⚡ 단계 자동</button>
+              <!-- v3.9.0 — ✍️ 일괄 회수: 사인을 받아 온 학생을 한 번에 (수행평가·단원평가) -->
+              <button class="btn-mini ghost" id="evCollectAll" type="button" aria-pressed="false" hidden title="사인을 받아 온 학생을 한 번에 회수로 표시">✍️ 일괄 회수</button>
               <button class="btn-mini" id="evCsv" type="button">📥 나이스 엑셀 받기</button>
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
@@ -6279,6 +6301,7 @@ setTimeout(function(){
               <span id="evRostHeadLbl">번호 · 이름 · 등급 · 점수</span>
               <span class="ev-legend">
                 <span id="evLegendGrades"><span><b>◎</b> 매우잘함</span><span><b>○</b> 잘함</span><span><b>△</b> 보통</span><span><b>☆</b> 노력요함</span></span>
+                <span id="evLegendCk" hidden><b>✍️</b> 사인 회수</span>
                 <span id="evLegendRt" hidden><b>🔁</b> 재시험</span>
                 <span id="evLegendMs" hidden><b id="evLegendMsIc">🚫</b> <span id="evLegendMsTx">미응시</span></span>
               </span>
@@ -7493,7 +7516,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.8.0</span>
+          <span class="hd-chip blue">v3.9.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -14781,6 +14804,8 @@ var CounselReportHtml = (function(){
     if($("#evFAbsentIc")) $("#evFAbsentIc").textContent = "❌";
     if($("#evFAbsentLbl")) $("#evFAbsentLbl").textContent = "제외";
     if($("#evLegendRt")) $("#evLegendRt").hidden = !perf;
+    if($("#evLegendCk")) $("#evLegendCk").hidden = false;
+    evCollectBtnSync(r);
     if($("#evLegendMs")) $("#evLegendMs").hidden = perf;
     if($("#evLegendMsIc")) $("#evLegendMsIc").textContent = "❌";
     if($("#evLegendMsTx")) $("#evLegendMsTx").textContent = "제외";
@@ -14788,7 +14813,7 @@ var CounselReportHtml = (function(){
     if($("#evLegendGrades")) $("#evLegendGrades").style.display = perf ? "inline-flex" : "none";
     if($("#evFillAll")) $("#evFillAll").hidden = !perf;
     if($("#evAutoGrade")) $("#evAutoGrade").hidden = !perf;   /* v3.7.0 r7 — 단계 자동은 수행평가만 */
-    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 재시험 · 점수" : "번호 · 이름 · 단계 · 제외 · 점수";
+    if($("#evRostHeadLbl")) $("#evRostHeadLbl").textContent = perf ? "번호 · 이름 · 등급 · 점수 · 사인 회수 · 재시험" : "번호 · 이름 · 단계 · 점수 · 사인 회수 · 제외";
     $$("#evFilters [data-emf]").forEach(function(b){ b.classList.toggle("on", b.dataset.emf === evMissFilter); });
   }
 
@@ -14843,6 +14868,20 @@ var CounselReportHtml = (function(){
     var g = evGradeOf(r, st.no), s = evScoreOf(r, st.no);
     var perf = evIsPerf(r), rt = evRetestOf(r, st.no), tier = evTierOf(r, st.no), ms = evMissOf(r, st.no);
     var ap = evAbsentMeta(r);
+    var ckOff = !!ms;                                  /* 제외(❌)한 학생은 회수 단추를 잠가요 */
+    var ck = evSignOf(r, st.no) && !ckOff;
+    /* v3.9.0 — 점수 칸 오른쪽에 ✍️ 사인 회수, 그 옆에 🔁 재시험(수행) / ❌ 제외(단원) */
+    var scHtml = '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
+        (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">';
+    var ckHtml = '<button type="button" class="ev-ck' + (ck ? " on" : "") + (ckOff ? " dis" : "") + '" data-ck="' + st.no + '"' +
+        (ckOff ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="' + ck + '" title="' +
+        (ckOff ? (ap.label + "한 학생은 사인 회수를 표시하지 않아요") : ck ? "사인 회수됨 — 누르면 해제" : "사인을 받아 왔으면 회수로 표시") +
+        '" aria-label="' + esc(st.name + " 사인 회수") + '">✍️</button>';
+    var rtHtml = perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
+        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : "";
+    var msHtml = perf ? "" : '<button type="button" class="ev-ms exc' + (ms ? " on" : "") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
+        '" title="' + (ms ? "제외 — 누르면 해제" : "제외로 표시 (보지 않고 넘어감 · 평균·응시율에서 빼요)") +
+        '" aria-label="' + esc(st.name + " 제외") + '">❌</button>';
     return '<div class="ev-row' + ((g || s != null || tier) && !ms ? " graded" : "") + (perf ? " has-rt" : " unit-only has-ms") + (rt ? " rt" : "") + (ms ? " ms" : "") + '" data-row="' + st.no + '">' +
       '<span class="ev-no">' + st.no + '</span>' +
       '<span class="ev-nm" title="' + esc(st.name) + '">' + esc(st.name) + '</span>' +
@@ -14856,15 +14895,62 @@ var CounselReportHtml = (function(){
           return '<button type="button" class="ev-t' + (on ? " on" : "") + '" data-t="' + T.k + '" data-no="' + st.no +
             '" aria-pressed="' + on + '" title="' + T.label + (on ? " — 누르면 해제" : " 단계로 표시") + '" aria-label="' + esc(st.name + " " + T.label) + '">' + T.label + '</button>';
         }).join("") + '</span>') +
-      (perf ? '<button type="button" class="ev-rt' + (rt ? " on" : "") + '" data-rt="' + st.no + '" aria-pressed="' + rt +
-        '" title="' + (rt ? "재시험 대상 — 누르면 해제" : "재시험 대상으로 표시") + '" aria-label="' + esc(st.name + " 재시험 대상") + '">🔁</button>' : '') +
-      /* v3.1.0 ⑪ — 수행평가의 🚫 미응시는 없어졌어요. 단원평가 ❌ 제외만 남깁니다 */
-      (perf ? '' : '<button type="button" class="ev-ms exc' + (ms ? " on" : "") + '" data-ms="' + st.no + '" aria-pressed="' + ms +
-        '" title="' + (ms ? "제외 — 누르면 해제" : "제외로 표시 (보지 않고 넘어감 · 평균·응시율에서 빼요)") +
-        '" aria-label="' + esc(st.name + " 제외") + '">❌</button>') +
-      '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
-        (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">' +
+      /* v3.9.0 — 수행평가와 같은 순서로: 단원평가도 점수 → ✍️ 사인 회수 → ❌ 제외 */
+      (perf ? scHtml + ckHtml + rtHtml : scHtml + ckHtml + msHtml) +
     '</div>';
+  }
+
+  /* v3.9.0 — ✍️ 사인 회수 (평가마다 따로 저장 · 제외한 학생은 잠김) */
+  function evSignOf(r, no){ return !!(r && r.sign && r.sign[no]); }
+  /* 회수 대상 — 제외(❌)한 학생은 빼고 셉니다 */
+  function evSignScope(r){
+    var out = [];
+    (DB.students || []).forEach(function(st){ if(!evMissOf(r, st.no)) out.push(st.no); });
+    return out;
+  }
+  function evSignCount(r){
+    var n = 0;
+    evSignScope(r).forEach(function(no){ if(evSignOf(r, no)) n++; });
+    return n;
+  }
+  function evToggleSign(no){
+    var r = evalById(evSelId);
+    if(!r) return;
+    if(evMissOf(r, no)) return;          /* 제외한 학생은 표시할 수 없어요 */
+    r.sign = r.sign || {};
+    if(r.sign[no]) delete r.sign[no];
+    else r.sign[no] = true;
+    save();
+    renderEval();
+  }
+  function evCollectBtnSync(r){
+    var b = $("#evCollectAll");
+    if(!b || !r) return;
+    var total = evSignScope(r).length, ck = evSignCount(r);
+    var all = total > 0 && ck >= total;
+    b.hidden = false;                    /* v3.9.0 — 단원평가에서도 보여요 */
+    b.classList.toggle("on", all);
+    b.setAttribute("aria-pressed", all ? "true" : "false");
+    var label = all ? "✓ 전체 회수됨" : "✍️ 일괄 회수" + (ck ? ' <b class="ev-ckn">' + ck + "/" + total + "</b>" : "");
+    if(b.innerHTML !== label) b.innerHTML = label;
+    b.title = all ? "모두 회수했어요 — 누르면 표시를 모두 지워요" : "사인을 받아 온 학생을 한 번에 회수로 표시";
+  }
+  function evCollectAll(){
+    var r = evalById(evSelId);
+    if(!r) return;
+    var scope = evSignScope(r), total = scope.length, ck = evSignCount(r);
+    if(total && ck >= total){
+      askConfirm("일괄 회수 해제", "사인 회수로 표시한 " + ck + "명을 모두 풉니다.", function(){
+        r.sign = {};
+        save(); renderEval();
+        toast("✍️ 사인 회수 표시를 모두 지웠어요");
+      }, "해제");
+      return;
+    }
+    r.sign = r.sign || {};
+    scope.forEach(function(no){ r.sign[no] = true; });
+    save(); renderEval();
+    toast("✍️ " + total + "명을 사인 회수로 표시했어요");
   }
 
   function evSetGrade(no, g){
@@ -15023,6 +15109,7 @@ var CounselReportHtml = (function(){
     if(r.scores) delete r.scores[no];
     if(r.tiers) delete r.tiers[no];
     if(r.retest) delete r.retest[no];   /* 아직 안 본 학생은 재시험 대상이 아니에요 */
+    if(r.sign) delete r.sign[no];       /* v3.9.0 — 제외한 학생은 사인 회수도 풀려요 */
     save(); renderEval();
     toast(ap.ic + " " + nm + " " + ap.label + " — 평균·응시·채점에서 뺐어요" +
       (had ? " · 적어 둔 점수·등급" + (perf ? "을" : "·단계를") + " 비웠어요" : "") +
@@ -20618,6 +20705,8 @@ var CounselReportHtml = (function(){
     });
     if($("#evRost")){
       $("#evRost").addEventListener("click", function(e){
+        var ck = e.target.closest("[data-ck]");
+        if(ck){ evToggleSign(Number(ck.dataset.ck)); return; }
         var rt = e.target.closest("[data-rt]");
         if(rt){ evToggleRetest(Number(rt.dataset.rt)); return; }
         var ms = e.target.closest("[data-ms]");
@@ -20663,6 +20752,7 @@ var CounselReportHtml = (function(){
       });
     }
     if($("#evAutoGrade")) $("#evAutoGrade").addEventListener("click", evToggleAuto);
+    if($("#evCollectAll")) $("#evCollectAll").addEventListener("click", evCollectAll);
     if($("#evFillAll")) $("#evFillAll").addEventListener("click", function(){
       var r = evalById(evSelId); if(!r) return;
       if(!evIsPerf(r)){ toast("‘전체 ◎ 채우기’는 수행평가에서만 써요."); return; }
@@ -22498,10 +22588,18 @@ var CounselReportHtml = (function(){
     ".ev-dchip.v-good{background:#3B3529;border-color:transparent;color:#D2C7AC}" +
     ".ev-dchip.v-mid{background:#2C2A24;border-color:transparent;color:#C0B69E}" +
     ".ev-dchip.v-low{background:#23262D;border-color:#4C515C;color:#C9C6BD}" +
+    /* 단원평가 기초·기본·심화 — 밤에는 노랑이 회색으로 빠져 구분이 사라지지 않게 따뜻한 톤을 직접 정합니다 */
+    ".ev-t{background:#1C1F26;border-color:#31353F;color:#8F8B82}" +
+    ".ev-t:hover{background:#262A33;border-color:#3C424E;color:#CDBE99}" +
+    ".ev-t.on[data-t=\"found\"]{background:#443814;border-color:#7C6524;color:#F2D284;box-shadow:none}" +
+    ".ev-t.on[data-t=\"basic\"]{background:#66470F;border-color:#9A6E1C;color:#FFDF9C;box-shadow:none}" +
+    ".ev-t.on[data-t=\"deep\"]{background:#D6C6A0;border-color:#D6C6A0;color:#241E12;box-shadow:none}" +
     ".ev-legend span:nth-child(1) b{color:#C6B99A}.ev-legend span:nth-child(2) b{color:#B3A78D}" +
     ".ev-legend span:nth-child(3) b{color:#A09A8B}.ev-legend span:nth-child(4) b{color:#8B8E96}" +
     ".ev-row:hover{background:#24272E}.ev-row.graded{background:#212520}" +
     ".ev-sc{background:#1B1E24;border-color:#2C3038;color:#D4D1C9}" +
+    ".ev-ck{background:#1B1E24;border-color:#2C3038}" +
+    ".ev-ck.on{background:#1F2C24;border-color:#3E6B50;box-shadow:0 0 0 2px #24352B}" +
     ".ev-sc:focus{background:#20232A;border-color:#4A4536;box-shadow:none}" +
     ".ev-row.ms .ev-sc{background:#20232A;color:#83868F}" +
     /* v3.7.0 r7 — ⚡ 단계 자동 켜짐 — 밤에는 눈부시지 않은 금빛 알약 */
@@ -22519,6 +22617,7 @@ var CounselReportHtml = (function(){
     ".seat-desk .sno{background:rgba(255,255,255,.9);border-color:#C7DAF0;color:#2F6499}" +
     ".seat-desk.blank .sno{background:#FFFDF6;border-color:#D3E0F0;color:#6B6049}" +
     ".seat-free .seat-gtag{background:#FFFDF6;border-color:var(--gc,#DDB45F);color:var(--gci,#8A6004)}" +
+    /* 모둠 숫자(B2)는 자리판이 밤에도 나무색 그대로라 크림 halo를 그대로 둡니다 */
     ".seat-tray .tray-t{color:#E2DCCA}" +
     ".namecard{background:#262A31;border-color:#3A3F49;color:#E2DCCA}";
 
@@ -23622,6 +23721,22 @@ var CounselReportHtml = (function(){
        그려 낸 뒤 seatFitGroupTags() 가 번호(.sno)를 피해 자리를 다시 잡아요. */
     return {x:left - padX + inset, y:top - padY - 8};   /* 윤곽 위쪽 선에 걸치게 */
   }
+  /* v3.9.0 — 모둠 숫자(B2) 자리: 모둠 맨 윗줄 가운데, 배지 아랫변이 윗선에 닿게.
+     · 윗선에 반쯤 걸치면 3책상 줄 모둠에서 가운데 책상 이름을 덮어서, 위로 올려 놓습니다. */
+  var SEAT_GTAG_SIZE = 24;
+  function seatGroupBadgePos(rects){
+    var i, r, top = 1e9, L = 1e9, R = -1e9;
+    for(i = 0; i < rects.length; i++) if(rects[i].y < top) top = rects[i].y;
+    for(i = 0; i < rects.length; i++){
+      r = rects[i];
+      if(r.y <= top + .5){ if(r.x < L) L = r.x; if(r.x + r.w > R) R = r.x + r.w; }
+    }
+    if(L > 1e8) return {x:0, y:0};
+    var x = (L + R) / 2 - SEAT_GTAG_SIZE / 2;
+    var y = top - SEAT_GTAG_SIZE;                 /* 아랫변이 윗선에 닿게 */
+    if(y < 0) y = 0;                              /* 판 맨 윗줄은 잘리지 않게 */
+    return {x:x, y:y};
+  }
   /* v3.5.0 — 모둠 이름표 자리 다듬기
      · 판 맨 윗줄 모둠은 이름표가 위로 올라갈 자리가 없어 책상 위에 얹힙니다.
        그대로 두면 맨 윗줄 왼쪽 책상의 모둠 내 번호(.sno)를 가려요.
@@ -23632,7 +23747,7 @@ var CounselReportHtml = (function(){
     var plan = $("#seatPlan");
     var free = plan ? plan.querySelector(".seat-free") : null;
     if(!free) return;
-    var tags = [].slice.call(free.querySelectorAll(".seat-gtag"));
+    var tags = [].slice.call(free.querySelectorAll(".seat-gtag:not(.sq)"));
     if(!tags.length) return;
     var BW = free.offsetWidth || SEAT_MIN_W;
     tags.forEach(function(tag){
@@ -23805,12 +23920,13 @@ var CounselReportHtml = (function(){
       if(!dpath) return;
       var gc = SEAT_GROUP_COLORS[(g - 1) % 6], gt = SEAT_GROUP_TINTS[(g - 1) % 6], gci = SEAT_GROUP_INKS[(g - 1) % 6];
       /* v3.1.0 r10 — 이름표는 맨 위 줄 왼쪽 책상 위에 (L자·ㅗ자도 빈 자리에 찍히지 않게) */
-      var tp = seatGroupTagPos(rects);
+      var tp = seatGroupBadgePos(rects);
       paths += '<path d="' + dpath + '" fill="' + gt + '" fill-rule="evenodd" stroke="' + gc +
         '" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>';
-      tags += '<div class="seat-gtag" data-g="' + g + '" style="left:' + Math.round(Math.max(0, tp.x)) +
-        'px;top:' + Math.round(Math.max(0, tp.y)) + 'px;--gc:' + gc + ';--gci:' + gci + '">' +
-        ["①","②","③","④","⑤","⑥"][(g - 1) % 6] + '모둠 <span>' + rects.length + '자리</span></div>';
+      tags += '<div class="seat-gtag sq" data-g="' + g + '" title="' + ["①","②","③","④","⑤","⑥"][(g - 1) % 6] +
+        '모둠 ' + rects.length + '자리" aria-label="' + (g) + '모둠 ' + rects.length + '자리" style="left:' +
+        Math.round(Math.max(0, tp.x)) + 'px;top:' + Math.round(Math.max(0, tp.y)) + 'px;--gc:' + gci +
+        ';--gci:' + gci + '">' + g + '</div>';
     });
     if(!paths && !tags) return "";
     return (paths ? '<svg class="seat-gsvg" width="' + BW + '" height="' + SEAT_H + '" viewBox="0 0 ' + BW + ' ' + SEAT_H +
