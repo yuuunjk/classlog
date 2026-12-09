@@ -4564,10 +4564,19 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-editbar .ebgrp.boxed{background:#FFFCF1;border:1px solid #F3E6C2;border-radius:11px;padding:3px 6px;gap:5px}
 @media (max-width:760px){ .seat-editbar .ebgrp.boxed{padding:2px 5px} }
 .eb-label{font-size:11.5px;font-weight:800;color:#8A7650;white-space:nowrap}
-.gchips{display:inline-flex;align-items:center;gap:3px}
-.gchip{display:inline-flex;align-items:center;height:27px;padding:0 7px;border-radius:8px;background:#fff;border:1px solid #EFE1BE;
-  color:#5B5241;font-family:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer}
-.gchip.on{background:#EDF3FC;border-color:#7FA9DA;color:#2C5C8F;box-shadow:0 0 0 2px rgba(127,169,218,.14)}
+.gchips{display:inline-flex;align-items:center;gap:2px}
+/* v3.5.0 r6 — 모둠 칩도 자리판 모둠 색(1빨강·2주황·3노랑·4초록·5파랑·6남색·7보라)과 같은 팔레트.
+   --gc(테두리) · --gt(바탕) · --gci(글씨)는 자리판과 같은 SEAT_GROUP_* 값에서
+   seatPaintGroupChips() 가 넣어 줍니다 — 팔레트는 한 곳만 고치면 함께 바뀝니다.
+   고른 칩은 자리판 모둠 배지처럼 진한 모둠 색으로 채우고 흰 글씨라 한눈에 갈립니다. */
+.gchip{display:inline-flex;align-items:center;justify-content:center;height:27px;min-width:24px;padding:0 4px;border-radius:7px;
+  background:var(--gt,#fff);border:1.4px solid var(--gc,#EFE1BE);color:var(--gci,#5B5241);
+  font-family:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;
+  transition:background .12s,border-color .12s,box-shadow .12s}
+.gchip .gmark{font-size:12.5px;line-height:1;font-weight:800;color:inherit}
+.gchip:hover{border-color:var(--gci,#E7C97A)}
+.gchip.on{background:var(--gci,#2C5C8F);border-color:var(--gci,#2C5C8F);color:#fff;
+  box-shadow:0 0 0 2px var(--gt,#EDF3FC),0 1px 2px rgba(90,70,35,0.18)}
 
 .seat-scene{position:relative;height:470px;border:1px solid #E7D8B2;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,#E8F6EE 0%,#E3F2EA 24%,#DFEFE6 28%,#F8E7CB 28.5%,#F6E3C4 100%)}
@@ -4595,6 +4604,8 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-clock::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:9px;background:#8A7650;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(18deg)}
 .seat-clock::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:7px;background:#C08A4A;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(126deg)}
 .seat-plan{position:absolute;left:12px;right:12px;top:104px;bottom:28px;overflow:auto;margin:0 auto}
+/* v3.5.0 r6 — 판을 레일 끝선까지 키운 화면에서는 아래 여백을 12px로 (위아래 여백을 고르게) */
+.seat-scene.room-fill .seat-plan{bottom:12px}
 .seat-free{position:absolute;left:0;top:0;transform-origin:top left}
 /* v3.2.0 r3 — 빈 바닥을 끌어 여러 책상 고르기가 태블릿 터치에서도 되게:
    판 위에서는 브라우저가 스크롤·글자 선택으로 가로채지 않도록 (pointercancel 방지) */
@@ -5143,7 +5154,7 @@ body.app-locked{overflow:hidden}
 /* ── ② 도구 한 줄 ──────────────────────────────────────────── */
 .seat-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:36px;
   margin:0 0 9px;padding:0 1px 9px;border-bottom:1px dashed #F2E6C9}
-.stab-pane{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.stab-pane{display:flex;align-items:center;gap:3px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
 .stab-pane[hidden]{display:none}
 .tb-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:9px;
   border:1px solid transparent;background:transparent;color:#5B5347;font-family:inherit;font-size:12.5px;
@@ -5174,8 +5185,8 @@ body.app-locked{overflow:hidden}
 .seat-tools .studio-field{height:30px}
 .seat-tools .btn-generate{height:30px}
 .seat-tools .btn-generate .sub{font-size:10.5px;font-weight:700;opacity:.72}
-.seat-tools .gchips{gap:3px}
-.seat-tools .gchip{height:30px;padding:0 8px}
+.seat-tools .gchips{gap:2px}
+.seat-tools .gchip{height:30px;padding:0 4px}
 .seat-tools .btn-shuffle{height:30px;padding:0 14px;font-size:12.5px}
 
 /* ── v3.4.0 2순위 — 앞자리 배려 · 모둠 균형 ────────────────── */
@@ -5306,7 +5317,7 @@ body.app-locked{overflow:hidden}
 .seat-selbar > *{flex:0 0 auto}
 .seat-tools.has-sel .stab-pane{display:none}
 .seat-selbar .selbtn{height:30px}
-/* 선택 상태에서는 2 자리 위치의 ①~⑥ 칸이 숨어서, 묶기·풀기를 여기서 할 수 있게 남겨 둡니다 */
+/* 선택 상태에서는 2 자리 위치의 ①~⑦ 칸이 숨어서, 묶기·풀기를 여기서 할 수 있게 남겨 둡니다 */
 .seat-selbar [data-selact="group"]{color:#3E6B37;border-color:#CBDDBF;background:#F7FBF3}
 .seat-selbar [data-selact="group"]:hover{background:#EDF7E6;border-color:#B4D2A4}
 .seat-selbar .sel-hint{margin-left:auto;font-size:11px;font-weight:600;color:#B2A281;white-space:nowrap;letter-spacing:-.02em}
@@ -5340,7 +5351,7 @@ body.app-locked{overflow:hidden}
   .stab-pane{gap:1px}
   .tb-btn{padding:0 7px;font-size:11.5px;gap:4px}
   .tb-seg > button{padding:0 8px;font-size:11.5px}
-  .seat-tools .gchip{padding:0 6px}
+  .seat-tools .gchip{padding:0 3px}
   .tb-cap{padding:0 1px}
   .tb-rule{margin:0 1px}
   .seat-top .card-title{font-size:16px}
@@ -6612,7 +6623,7 @@ setTimeout(function(){
             <span class="tb-rule" aria-hidden="true"></span>
             <button class="tb-btn" data-sact="adddesk" type="button" title="빈 책상 하나를 놓아요">＋ 책상</button>
             <button class="tb-btn" data-sact="deldest" type="button" title="고른 책상을 빼요">－ 책상</button>
-            <button class="tb-btn" data-sact="selectall" type="button" title="모든 책상을 한 번에 골라요 — 끌거나 ← ↑ ↓ → 로 통째로 옮겨요">☑️ 전체 선택</button>
+            <button class="tb-btn" data-sact="selectall" type="button" title="모든 책상을 한 번에 골라요 — 끌거나 ← ↑ ↓ → 로 통째로 옮겨요">☑️ 전체</button>
             <span class="tb-rule" aria-hidden="true"></span>
             <span class="tb-cap">격자</span>
             <span class="tb-seg" id="seatSnapSeg" role="group" aria-label="격자 스냅">
@@ -6622,13 +6633,14 @@ setTimeout(function(){
             </span>
             <span class="tb-rule" aria-hidden="true"></span>
             <span class="tb-cap">모둠</span>
-            <div class="gchips" id="seatGroupChips">
-              <button class="gchip" data-sg="1" type="button" title="1모둠으로 묶기"><span style="color:#4F9463">①</span></button>
-              <button class="gchip" data-sg="2" type="button" title="2모둠으로 묶기"><span style="color:#3F72AC">②</span></button>
-              <button class="gchip" data-sg="3" type="button" title="3모둠으로 묶기"><span style="color:#C08A22">③</span></button>
-              <button class="gchip" data-sg="4" type="button" title="4모둠으로 묶기"><span style="color:#866BC0">④</span></button>
-              <button class="gchip" data-sg="5" type="button" title="5모둠으로 묶기"><span style="color:#3F948C">⑤</span></button>
-              <button class="gchip" data-sg="6" type="button" title="6모둠으로 묶기"><span style="color:#C4736B">⑥</span></button>
+            <div class="gchips" id="seatGroupChips" role="group" aria-label="모둠 고르기">
+              <button class="gchip" data-sg="1" type="button" title="1모둠으로 묶기"><span class="gmark">①</span></button>
+              <button class="gchip" data-sg="2" type="button" title="2모둠으로 묶기"><span class="gmark">②</span></button>
+              <button class="gchip" data-sg="3" type="button" title="3모둠으로 묶기"><span class="gmark">③</span></button>
+              <button class="gchip" data-sg="4" type="button" title="4모둠으로 묶기"><span class="gmark">④</span></button>
+              <button class="gchip" data-sg="5" type="button" title="5모둠으로 묶기"><span class="gmark">⑤</span></button>
+              <button class="gchip" data-sg="6" type="button" title="6모둠으로 묶기"><span class="gmark">⑥</span></button>
+              <button class="gchip" data-sg="7" type="button" title="7모둠으로 묶기"><span class="gmark">⑦</span></button>
             </div>
             <button class="tb-btn" data-selact="ungroup" type="button" title="고른 책상을 모둠에서 풀어요">✂️ 풀기</button>
             <button class="tb-btn" data-sact="number" type="button" title="모둠 안에서 1번부터 번호를 매겨요">🔢 번호</button>
@@ -7052,7 +7064,7 @@ setTimeout(function(){
         <div class="sb-switches" id="sbSwitches"></div>
       </div>
       <div class="sb-off" id="sbOffNote" hidden>2순위가 꺼져 있어요 — <b>1. 조건</b>의 <b>2순위</b> 스위치를 켜면 다음 추천부터 반영돼요.</div>
-      <div class="sb-off grp" id="sbGroupNote" hidden>지금 책상에 <b>모둠(①~⑥)</b>이 없어요 — <b>2 자리 위치</b>에서 모둠으로 묶으면 모둠 균형까지 반영돼요. (앞자리 배려는 그대로 돼요)</div>
+      <div class="sb-off grp" id="sbGroupNote" hidden>지금 책상에 <b>모둠(①~⑦)</b>이 없어요 — <b>2 자리 위치</b>에서 모둠으로 묶으면 모둠 균형까지 반영돼요. (앞자리 배려는 그대로 돼요)</div>
       <div class="sb-sum" id="sbSum"></div>
       <div class="sb-list" id="sbList">
         <div class="sb-lhead" id="sbHead"></div>
@@ -23388,7 +23400,14 @@ var CounselReportHtml = (function(){
     ".cn-rseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}" +
     ".cn-rdate input{background:#1C1F25;border-color:#2C3038;color:#D4D1C9;color-scheme:dark}" +
     ".cn-rcount b{color:#D9C48E}"+
-    ".cn-minseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}";
+    ".cn-minseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}" +
+    /* v3.5.0 r6 — 모둠 칩: 밤에는 어두운 바탕 + 모둠 파스텔 테두리·글씨,
+       고른 칩은 모둠 파스텔 바탕 + 진한 모둠 색 글씨 (밤 변환기를 거치지 않는 맨 뒤 CSS) */
+    ".gchip{background:#23261F;border-color:var(--gc,#4A4437);color:var(--gc,#CFC6B0)}" +
+    ".gchip .gmark{color:inherit}" +
+    ".gchip:hover{background:#2C2F26;border-color:var(--gc,#7E6A32)}" +
+    ".gchip.on{background:var(--gt,#EFE8D8);border-color:var(--gc,#7E6A32);color:var(--gci,#3A2F17);" +
+    "box-shadow:0 0 0 2px rgba(0,0,0,0.34),0 1px 2px rgba(0,0,0,0.3)}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
@@ -24306,10 +24325,28 @@ var CounselReportHtml = (function(){
   function seatGroupTint(g){ return SEAT_GROUP_TINTS[(Math.max(1, Number(g) || 1) - 1) % SEAT_GROUP_TINTS.length]; }
   function seatGroupInk(g){ return SEAT_GROUP_INKS[(Math.max(1, Number(g) || 1) - 1) % SEAT_GROUP_INKS.length]; }
   function seatGroupMark(g){ return SEAT_GROUP_MARKS[Number(g) - 1] || String(g); }
+  /* v3.5.0 r6 — 2 자리 위치의 모둠 칩(①~⑦)에 자리판과 똑같은 모둠 색을 넣습니다.
+     칩의 테두리(--gc)·바탕(--gt)·글씨(--gci)를 위 SEAT_GROUP_* 에서 그대로 가져오므로,
+     팔레트나 모둠 수가 바뀌면 자리판·내보내기·칩이 한꺼번에 따라갑니다. */
+  function seatPaintGroupChips(){
+    var host = $("#seatGroupChips"); if(!host) return;
+    [].slice.call(host.querySelectorAll(".gchip")).forEach(function(c){
+      var g = Number(c.getAttribute("data-sg"));
+      if(!(g >= 1)) return;
+      c.style.setProperty("--gc", seatGroupColor(g));
+      c.style.setProperty("--gt", seatGroupTint(g));
+      c.style.setProperty("--gci", seatGroupInk(g));
+      var mk = c.querySelector(".gmark");
+      if(mk) mk.textContent = seatGroupMark(g);
+      c.title = g + "모둠으로 묶기";
+      c.setAttribute("aria-label", g + "모둠으로 묶기");
+    });
+  }
 
   function renderSeating(){
     var host = $("#seatPlan");
     if(!host) return;
+    try{ seatPaintGroupChips(); }catch(e){}   /* v3.5.0 r6 — 모둠 칩 색을 자리판 팔레트로 */
     /* v2.12.0 — 명단이 늦게 들어온 기기에서도 지금 자리(사진 배치)를 한 번은 깔아 둡니다 */
     try{ seatApplyLayout(); }catch(e){}
     /* v3.1.0 r9 — 넓은 화면에서 처음 열 때 지금 자리를 넓어진 판 가운데로 한 번 옮깁니다 */
@@ -24827,6 +24864,35 @@ var CounselReportHtml = (function(){
     html += seatGuidesHtml() + seatGhostHtml(desks) + seatMarqueeHtml();
     return html + '</div>';
   }
+  /* v3.5.0 r6 — 태블릿 가로(1368×855)에서 교실 판 아래로 남던 공간을 다 씁니다.
+     · 왼쪽 세로 메뉴(레일)는 그대로 두고, 판의 아랫변이 레일 끝선에 맞도록 장면 높이를 계산해요.
+     · 세로 레일이 있는 넓은 가로 화면에서만 (폰·세로 화면은 지금 그대로).
+     · 화면 아래 12px·카드 테두리 4px은 남겨 두어 페이지가 세로로 넘치지 않습니다. */
+  function seatRoomFillH(scene){
+    if(window.innerWidth < 961 || window.innerWidth <= window.innerHeight) return 0;
+    var rail = document.getElementById("rail");
+    if(!rail || !rail.getBoundingClientRect) return 0;
+    var rr = rail.getBoundingClientRect();
+    if(!rr.height || rr.height < window.innerHeight * .55 || rr.width > 200) return 0;   /* 세로 레일일 때만 */
+    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var sr = scene.getBoundingClientRect();
+    var limit = Math.min(rr.bottom, window.innerHeight - 12) + sy;
+    return Math.max(0, Math.round(limit - (sr.top + sy) - 4));
+  }
+  /* 책상 묶음이 실제로 쓰는 위·아래(격자 한 칸 단위) — 판 가운데 정렬에 씁니다
+     · 아래 끝은 한 칸 단위로 딱 맞춰서 책상 하나가 한 줄 내려가도 판이 덜컥이지 않게. */
+  function seatBandH(free){
+    var top = Infinity, bot = 0;
+    [].forEach.call(free.querySelectorAll(".seat-desk"), function(d){
+      var t = parseFloat(d.style.top) || 0, h = d.offsetHeight || 38;
+      if(t < top) top = t;
+      if(t + h > bot) bot = t + h;
+    });
+    if(!isFinite(top) || !(bot > 0)) return {top:0, bot:SEAT_H};
+    bot = Math.min(SEAT_H, Math.ceil(bot / SEAT_CH) * SEAT_CH);
+    top = Math.max(0, Math.min(top, bot - SEAT_CH));
+    return {top:top, bot:bot};
+  }
   function seatFreeScale(){
     var plan = $("#seatPlan"), free = plan ? plan.querySelector(".seat-free") : null;
     if(!plan || !free) return 1;
@@ -24840,10 +24906,38 @@ var CounselReportHtml = (function(){
     /* v2.12.0 — 좁은 화면에서도 빈 바닥이 남지 않게 판 높이에 맞춰 장면 높이를 줄여요 */
     var scene = plan.closest ? plan.closest(".seat-scene") : null;
     if(scene){
+      var teacher = seatTeacherView();
+      /* v3.5.0 r6 — 넓은 가로 화면에서는 세로 레일 끝선까지 차게 */
+      var fillH = 0;
+      try{ fillH = seatRoomFillH(scene); }catch(e){ fillH = 0; }
+      var fill = fillH > 0;
+      if(scene.classList) scene.classList.toggle("room-fill", fill);
       /* v3.0.0 — 좁은 화면에서는 판이 위로 올라와서(top 값이 작아서) 그 값을 그대로 씁니다 */
-      var topOff = seatTeacherView() ? 20 : (plan.offsetTop || 104), botOff = seatTeacherView() ? 110 : 28;
+      var topOff = teacher ? 20 : (plan.offsetTop || 104), botOff = teacher ? 110 : (fill ? 12 : 28);
       /* v3.2.0 — 반올림으로 1px 모자라 맨 아래 책상 테두리가 걸리지 않게 올림 */
-      scene.style.height = Math.ceil(SEAT_H * sc + topOff + botOff) + 1 + "px";
+      var baseH = Math.ceil(SEAT_H * sc + topOff + botOff) + 1;
+      /* v3.5.0 r6 — 남는 공간만큼 키우되 240px까지만 (아주 큰 화면에서 허허벌판이 되지 않게) */
+      var H = baseH;
+      if(fill && fillH > baseH) H = Math.min(fillH, baseH + 240);
+      scene.style.height = H + "px";
+      /* v3.5.0 r6 — 커진 만큼 책상 묶음을 바닥 한가운데로:
+         칠판·교탁 밑 여백과 맨 뒷줄 뒤 여백이 같아지도록 (위아래 6px은 꼭 남김이요)
+         · 판을 키울 자리가 없는 좁은 화면은 예전처럼 판 맨 위에 그대로 붙입니다. */
+      if(H > baseH + 1){
+        var floorTop = teacher ? 0 : 100;
+        var floorBot = teacher ? (H - 96) : H;
+        var boxH = SEAT_H * sc;
+        var band = seatBandH(free);
+        /* 교사용은 판이 아래로 뒤집혀 책상이 판 바닥에 붙어 있어요 */
+        var cStart = teacher ? (SEAT_H - band.bot) : band.top, cEnd = teacher ? (SEAT_H - band.top) : band.bot;
+        var wantTop = (floorTop + floorBot) / 2 - (cStart + cEnd) / 2 * sc;
+        var lo = Math.max(topOff, floorTop + 6), hi = H - botOff - boxH - 2;   /* 판 밖으로 넘쳐 스크롤바가 생기지 않게 */
+        if(hi < lo) hi = lo;
+        wantTop = Math.max(lo, Math.min(wantTop, hi));
+        free.style.top = Math.round(wantTop - topOff) + "px";
+      } else {
+        free.style.top = "0px";
+      }
     }
     return sc;
   }
@@ -25014,7 +25108,7 @@ var CounselReportHtml = (function(){
       if(Dg[idx]) Dg[idx].g = seatGroupPick;
       seatSelOnly(idx);
       renderSeating(); seatDirty();
-      toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠에 넣었어요 · " + stName(Number(Dg[idx] && Dg[idx].no)) );
+      toast(seatGroupMark(seatGroupPick) + "모둠에 넣었어요 · " + stName(Number(Dg[idx] && Dg[idx].no)) );
       return;
     }
     /* 이름 카드를 집어 둔 상태 — 이 책상에 앉혀요 (앉아 있던 학생은 카드로) */
@@ -26593,11 +26687,10 @@ var CounselReportHtml = (function(){
     var idxs = seatSelIdx();
     if(idxs.length < 2){ toast("모둠으로 묶으려면 책상을 2개 이상 골라 주세요"); return; }
     var D = seatEnsurePending();
-    /* v3.1.0 r10 — ①~⑥ 칸을 골라 두었으면 그 모둠로.
+    /* v3.1.0 r10 — ①~⑦ 칸을 골라 두었으면 그 모둠로. (v3.5.0 r6 — ⑦모둠까지)
        안 골랐으면 ‘고른 책상들’이 이미 한 모둠이면 그 모둠 그대로 다시 묶고,
-       아니면 남이 안 쓰는 번호를 찾아요. (예전에는 ①모둠 책상들을 다시 모아
-        묶으려 하면 ‘모둠은 여섯 개까지’라며 아무 일도 안 했습니다.) */
-    var g = (seatGroupPick && seatGroupPick >= 1 && seatGroupPick <= 6) ? seatGroupPick : null;
+       아니면 남이 안 쓰는 번호를 찾아요. */
+    var g = (seatGroupPick && seatGroupPick >= 1 && seatGroupPick <= 7) ? seatGroupPick : null;
     if(!g){
       var used = {}, same = null, mixed = false;
       D.forEach(function(d, i){ if(d && d.g != null && idxs.indexOf(i) < 0) used[d.g] = 1; });
@@ -26607,13 +26700,13 @@ var CounselReportHtml = (function(){
         if(same == null) same = v; else if(same !== v) mixed = true;
       });
       if(!mixed && same){ g = same; }
-      else { g = 1; while(g <= 6 && used[g]) g++; }
-      if(g > 6) g = same || 1;
+      else { g = 1; while(g <= 7 && used[g]) g++; }
+      if(g > 7) g = same || 1;
     }
     seatPushUndo();
     idxs.forEach(function(i){ if(D[i]) D[i].g = g; });
     seatDirty(); renderSeating();
-    toast("🧩 " + ["①","②","③","④","⑤","⑥"][g - 1] + "모둠으로 묶었어요 · " + idxs.length + "자리");
+    toast("🧩 " + seatGroupMark(g) + "모둠으로 묶었어요 · " + idxs.length + "자리");
   }
   function seatUngroupSel(){
     var idxs = seatSelIdx();
@@ -28198,9 +28291,9 @@ var CounselReportHtml = (function(){
           var D = seatEnsurePending();
           idxs.forEach(function(i){ if(D[i]) D[i].g = seatGroupPick; });
           seatDirty(); renderSeating();
-          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠으로 " + idxs.length + "자리를 묶었어요");
+          toast(seatGroupMark(seatGroupPick) + "모둠으로 " + idxs.length + "자리를 묶었어요");
         } else if(seatGroupPick){
-          toast(["①","②","③","④","⑤","⑥"][seatGroupPick - 1] + "모둠을 골랐어요 · 책상을 누르면 그 모둠이 돼요");
+          toast(seatGroupMark(seatGroupPick) + "모둠을 골랐어요 · 책상을 누르면 그 모둠이 돼요");
         } else {
           toast("모둠 고르기를 풀었어요");
         }

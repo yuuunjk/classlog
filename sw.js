@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r5 — 📤 상담 이번 학기 = 학사일정 기준 · 🪑 모둠 색 빨주노초파남보 파스텔 */
-var CACHE = "classlog-v3.5.0-r5";
+/* v3.5.0 r6 — 🪑 2 자리 위치 모둠 칩(①~⑦) 색을 자리판 모둠 색과 통일 */
+var CACHE = "classlog-v3.5.0-r6";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
