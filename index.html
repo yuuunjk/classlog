@@ -15635,7 +15635,10 @@ var CounselReportHtml = (function(){
     save();
   }
   function evNextInput(cur, back){
-    var inputs = $$("#evRost .ev-sc").filter(function(el){ return !el.disabled; });
+    /* v3.5.0 r2 — 화면에서 안 보이거나 잠긴 칸(미실시·제외 등)은 건너뜁니다 */
+    var inputs = $$("#evRost .ev-sc").filter(function(el){
+      return !el.disabled && el.getClientRects().length;
+    });
     var i = inputs.indexOf(cur);
     if(i < 0) return;
     var t = back ? inputs[i - 1] : inputs[i + 1];
@@ -21203,6 +21206,11 @@ var CounselReportHtml = (function(){
             if(row) evPaintRow(r, row, no);
           }
           evNextInput(inp, e.shiftKey);
+        } else if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+          /* v3.5.0 r2 — ↑↓ 는 숫자를 올리고 내리는 대신 위·아래 학생의 점수 칸으로 이동합니다
+             (type=number 의 기본 증감을 막고, 커서만 옮겨요·값은 입력할 때 이미 저장됨) */
+          e.preventDefault();
+          evNextInput(inp, e.key === "ArrowUp");
         }
       });
     }
