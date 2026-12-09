@@ -1968,6 +1968,25 @@ td,td.tl{font-size:15.5px}
 .cn-exp-row input{width:17px;height:17px;margin:0;accent-color:#C8A84B;flex:0 0 auto}
 .cn-exp-row .sub{margin-left:auto;font-size:12px;font-weight:400;color:var(--ink-4)}
 .cn-exp-row.on{background:#FFF6D8;border-color:#E7D6A6;color:#7A5E14}
+/* v3.8.0 r6 — 내보내기 창 맨 위 형식 三(엑셀 통계 · PDF 보고서 · 나이스 업로드) + 나이스 상담시간 칩 */
+.cn-fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.cn-fmt button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);
+  background:#FFFDF6;border-radius:13px;padding:9px 3px 8px;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.2;
+  color:var(--ink-2);white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.cn-fmt button .ic{font-size:16px;line-height:1;font-weight:400}
+.cn-fmt button.on{background:#FFF6D8;border-color:#E7D6A6;color:#7A5E14;box-shadow:inset 0 0 0 1px #F3E2AE}
+.cn-fmt button:focus-visible{outline:2px solid #EBD070;outline-offset:1px}
+.cn-neis{border:1px solid var(--line);background:#FFFDF6;border-radius:13px;padding:10px 12px 9px}
+.cn-neis-head{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.cn-neis-head .k{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.cn-neis-head .sub{margin-left:auto;font-size:12px;font-weight:400;color:var(--ink-4)}
+.cn-minseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cn-minseg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-family:inherit;
+  font-size:13.5px;font-weight:700;color:var(--ink-3);cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.cn-minseg button.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A5309}
+.cn-minseg button:focus-visible{outline:2px solid #EBD070;outline-offset:1px}
+.cn-neis-note{margin:8px 0 0;font-size:11.5px;font-weight:400;line-height:1.5;color:var(--ink-4);word-break:keep-all}
+.cn-neis-note b{font-weight:700;color:var(--ink-3)}
 
 /* 📌 후속 확인 필요 상단 고정 박스 */
 .cn-followup{
@@ -2106,8 +2125,8 @@ td,td.tl{font-size:15.5px}
   #view-counsel .cn-toolbar{padding:8px 9px;gap:6px}
   .cn-search{flex:1 1 100%}
   .cn-acts{width:100%;display:flex;flex-wrap:wrap;gap:6px}
-  .cn-acts .cn-new{flex:1 1 0;min-width:0;width:auto;justify-content:center;padding:7px 6px;font-size:12px;white-space:nowrap}
-  .cn-acts .cn-new:last-child{flex:1 1 100%;font-size:12.5px}
+  .cn-acts .cn-new{flex:1 1 calc(50% - 3px);min-width:0;width:auto;justify-content:center;padding:7px 6px;font-size:12px;white-space:nowrap}
+  .cn-acts .cn-new:last-child{flex:1 1 calc(50% - 3px);font-size:12.5px}
   .fu-row{flex-wrap:wrap}
   .fu-open{flex:1 1 100%}
   .fu-sum{white-space:normal;word-break:keep-all}
@@ -3576,7 +3595,7 @@ table.stu-table td.td-seat{padding:0 3px !important}
   font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
 .ev-rt:hover{opacity:.85;background:#FFFCF0;border-color:#E8D3A0}
 .ev-rt.on{filter:none;opacity:1;background:#FFF0E6;border-color:#F0B68A;box-shadow:0 0 0 2px #FCE7D8}
-/* v3.9.0 — ✍️ 사인 회수: 점수 칸 바로 옆, 재시험 단추와 같은 크기·같은 자리 규칙 */
+/* v3.8.0 r5 — ✍️ 사인 회수: 점수 칸 바로 옆, 재시험 단추와 같은 크기·같은 자리 규칙 */
 .ev-ck{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid #EFE2C2;background:#fff;
   font-size:11.5px;line-height:1;padding:0;cursor:pointer;filter:grayscale(1);opacity:.4;transition:.12s}
 .ev-ck:hover{opacity:.85;background:#F5FBF6;border-color:#BFDBC7}
@@ -3792,7 +3811,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 #evAutoGrade.on{background:#FFF0BC;border-color:#E8CE7C;color:#7A4A00;box-shadow:0 2px 6px rgba(214,168,42,.14)}
 #evAutoGrade.on:hover{background:#FFE79C;border-color:#DFBE60;color:#7A4A00}
 @media (max-width:760px){
-  /* 휴대폰 — 평가 도구 단추는 두 개씩 두 줄로 가지런히 (v3.9.0 r2: 📥 나이스 엑셀 받기 제거 뒤 홀로 늘어나던 🗑️ 삭제 정리) */
+  /* 휴대폰 — 평가 도구 단추는 두 개씩 두 줄로 가지런히 (v3.8.0 r5: 📥 나이스 엑셀 받기 제거 뒤 홀로 늘어나던 🗑️ 삭제 정리) */
   .ev-dacts{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:5px}
   .ev-dacts .btn-mini{flex:1 1 calc(50% - 3px);justify-content:center}
 }
@@ -3817,7 +3836,7 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
   font-family:inherit;font-size:10.5px;font-weight:700;color:#8B7D64;letter-spacing:-.04em;
   cursor:pointer;line-height:1;white-space:nowrap;transition:.1s}
 .ev-t:hover{background:#FFFCF0;border-color:#E8D3A0;color:#8A6A15}
-/* v3.9.0 — 단원평가 기초가 미선택(흰색)과 거의 같아 보이던 것: 기초(노랑) → 기본(앰버) → 심화(고동)로 명도가 한 단계씩 확실히 진해집니다 */
+/* v3.8.0 r5 — 단원평가 기초가 미선택(흰색)과 거의 같아 보이던 것: 기초(노랑) → 기본(앰버) → 심화(고동)로 명도가 한 단계씩 확실히 진해집니다 */
 .ev-t.on[data-t="found"]{background:#FFDC72;border-color:#D9A31C;color:#5C3E00;box-shadow:0 1px 3px rgba(196,146,20,.22)}
 .ev-t.on[data-t="basic"]{background:#DE9E22;border-color:#B4790D;color:#4A2F00;box-shadow:0 1px 3px rgba(160,110,10,.22)}
 .ev-t.on[data-t="deep"]{background:#3B3324;border-color:#3B3324;color:#FFF6DC;box-shadow:0 2px 6px rgba(59,51,36,.22)}
@@ -4850,7 +4869,7 @@ body.app-locked{overflow:hidden}
   background:#fff;border:1.2px solid var(--gc,#DDB45F);color:var(--gci,#8A6004);font-size:9.5px;font-weight:800;line-height:1;
   white-space:nowrap;pointer-events:none;box-shadow:0 1px 2px rgba(160,120,40,.10);z-index:8}
 .seat-free .seat-gtag span{opacity:.65;font-weight:700}
-/* v3.9.0 — 모둠 숫자: 윗선 가운데 24×24 둥근 네모에 모둠 진한 색을 채우고 흰 숫자 */
+/* v3.8.0 r5 — 모둠 숫자: 윗선 가운데 24×24 둥근 네모에 모둠 진한 색을 채우고 흰 숫자 */
 .seat-free .seat-gtag.sq{width:24px;height:24px;padding:0;box-sizing:border-box;border-radius:7px;
   border:2px solid #FFFDF6;background:var(--gc,#8A6004);color:#fff;font-size:14px;font-weight:800;
   letter-spacing:-.02em;display:grid;place-items:center;box-shadow:0 2px 5px rgba(90,70,35,.28)}
@@ -6080,8 +6099,7 @@ setTimeout(function(){
         <button class="fchip" data-ct="follow" type="button">📌 후속필요 0</button>
       </div>
       <div class="cn-acts">
-        <button class="btn-mini cn-new cn-exp" id="counselCsv" type="button" title="증빙용 엑셀 2장 — 1. 상담 실적 요약(A4 1쪽) · 2. 상담 상세 내역">📥 엑셀 통계</button>
-        <button class="btn-mini cn-new cn-exp" id="counselPdf" type="button" title="상담 실적 보고서를 .pdf 파일로 만들어 바로 저장해요 (A4 1쪽 요약 + 2쪽부터 상세)">🖨️ PDF 보고서</button>
+        <button class="btn-mini cn-new cn-exp" id="counselExport" type="button" title="📊 엑셀 통계 · 🖨️ PDF 보고서 · 📤 나이스 업로드 중에 골라서 저장해요">📤 내보내기</button>
         <button class="btn-mini cn-new" id="counselNew" type="button">＋ 새 상담</button>
       </div>
     </div>
@@ -6273,7 +6291,7 @@ setTimeout(function(){
               <button class="btn-mini ghost" id="evFillAll" type="button">전체 ◎ 채우기</button>
               <!-- v3.7.0 r7 — ⚡ 단계 자동: 점수를 적으면 ◎○△☆를 저절로 (수행평가에서만) -->
               <button class="btn-mini ghost" id="evAutoGrade" type="button" aria-pressed="false" title="점수를 적으면 단계를 저절로 채우는 모드">⚡ 단계 자동</button>
-              <!-- v3.9.0 — ✍️ 일괄 회수: 사인을 받아 온 학생을 한 번에 (수행평가·단원평가) -->
+              <!-- v3.8.0 r5 — ✍️ 일괄 회수: 사인을 받아 온 학생을 한 번에 (수행평가·단원평가) -->
               <button class="btn-mini ghost" id="evCollectAll" type="button" aria-pressed="false" hidden title="사인을 받아 온 학생을 한 번에 회수로 표시">✍️ 일괄 회수</button>
               <button class="btn-mini ghost" id="evDelBtn" type="button" title="이 평가를 지워요">🗑️ 삭제</button>
             </div>
@@ -7132,20 +7150,36 @@ setTimeout(function(){
   </div>
 </div>
 
-<!-- ================= 📥 상담 내보내기 — 요약 포함 여부를 고르고 바로 저장 ================= -->
+<!-- ================= 📤 상담 내보내기 — 형식(엑셀 통계 · PDF 보고서 · 나이스 업로드)을 고르고 바로 저장 ================= -->
 <div class="modal" id="cnExpModal" aria-hidden="true">
-  <div class="mcard" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="cnExpTitle">
+  <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="cnExpTitle">
     <div class="mhead">
       <div class="micon" id="cnExpIcon">📥</div>
       <div><h2 id="cnExpTitle">엑셀 통계로 저장</h2><p id="cnExpSub">증빙용 2장 — 요약 1쪽 + 상세 내역</p></div>
       <button class="mx" id="cnExpClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
-      <label class="cn-exp-row on" id="cnExpRow">
-        <input type="checkbox" id="cnExpNoteOn" checked>
-        <span>상담 내용 요약 포함</span>
-        <span class="sub" id="cnExpHint">요약을 넣어요</span>
-      </label>
+      <div class="cn-fmt" id="cnExpFmt" role="group" aria-label="내보내기 형식">
+        <button type="button" data-cf="xlsx" class="on" aria-pressed="true"><span class="ic">📊</span>엑셀 통계</button>
+        <button type="button" data-cf="pdf" aria-pressed="false"><span class="ic">🖨️</span>PDF 보고서</button>
+        <button type="button" data-cf="neis" aria-pressed="false"><span class="ic">📤</span>나이스 업로드</button>
+      </div>
+      <div id="cnExpNoteBox">
+        <label class="cn-exp-row on" id="cnExpRow">
+          <input type="checkbox" id="cnExpNoteOn" checked>
+          <span>상담 내용 요약 포함</span>
+          <span class="sub" id="cnExpHint">요약을 넣어요</span>
+        </label>
+      </div>
+      <div class="cn-neis" id="cnExpNeisBox" hidden>
+        <div class="cn-neis-head"><span class="k">상담시간</span><span class="sub" id="cnExpMinHint">모든 기록에 20분</span></div>
+        <div class="cn-minseg" id="cnExpMinSeg" role="group" aria-label="상담시간(분)">
+          <button type="button" data-min="20" class="on" aria-pressed="true">20분</button>
+          <button type="button" data-min="30" aria-pressed="false">30분</button>
+          <button type="button" data-min="40" aria-pressed="false">40분</button>
+        </div>
+        <p class="cn-neis-note">제목·내용은 <b>50자</b>로 줄이고, 이름은 <b>성○○</b>로 가려요</p>
+      </div>
     </div>
     <div class="mfoot">
       <button class="btn-ghost" id="cnExpCancel" type="button">취소</button>
@@ -7515,7 +7549,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.9.0</span>
+          <span class="hd-chip blue">v3.8.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -8485,6 +8519,315 @@ setTimeout(function(){
 })(typeof window !== 'undefined' ? window : this);
 </script>
 
+<!-- v3.8.0 r6 — 나이스 상담관리 › 상담현황 일괄 업로드용 .xlsx (입력 16칸 + 참조 코드표) -->
+<script>
+/* =====================================================================
+   학급일지 · 나이스 상담관리 업로드용 .xlsx 빌더 (v3.8.0 r6)
+   - 외부 라이브러리 0 : STORE 방식 ZIP + OOXML(XML) 직접 작성
+   - 시트 2장
+       1. 입력  → 나이스 업로드 서식과 같은 1행 16칸 머리글 + 상담 기록
+       2. 참조  → 나이스 코드표(상담분류·중분류·상담구분·학년·성별·소속·매체)
+     사용: var bytes = NeisCounselXlsx.build({ rows: [[16칸…], …] });
+   ===================================================================== */
+var NeisCounselXlsx = (function (global) {
+  'use strict';
+
+  /* 나이스 업로드 서식 1행 16칸 — 순서·이름 그대로 */
+  var HDR = ['*상담분류', '*Wee클래스', '*대분류', '*중분류', '*상담구분', '*상담인원',
+             '*학년도', '*상담일자', '학년', '성별', '*상담제목', '*상담내용',
+             '*상담시간(시)', '*상담시간(분)', '*상담사소속', '*상담매체구분'];
+  /* 열 너비(글자 단위) — A4 가로 1쪽에 16칸이 모두 들어오게 */
+  var W = [10, 10, 8, 10, 12, 10, 8, 10, 6, 5, 26, 40, 11, 11, 12, 14];
+  var NUMCOL = { 6: 1, 7: 1, 13: 1, 14: 1 };      /* 1부터: 상담인원·학년도·시간(시)·시간(분) */
+
+  /* 참조 시트 — 원본 서식의 코드표(열 B · C · D) 그대로 */
+  var REF = [
+    [], ['상담분류'], ['일반상담'], ['전문상담'], ['순회상담'], [],
+    ['Wee클래스'], ['일반'], ['Wee클래스'], [],
+    ['대분류'], ['상담', '', '상담'], ['검사', '', '의뢰'], ['자문'], ['교육'], ['연구'], ['의뢰'], [],
+    ['중분류 상위 대분류', '중분류'],
+    ['상담', '학부모상담'], ['', '개인상담'], ['', '집단상담'],
+    ['검사', '심리검사'], ['자문', '교원자문'],
+    ['교육', '프로그램운영'], ['', '연수'],
+    ['연구', '자기계발'], ['', '직무계발'], ['의뢰', '교내외의뢰'], [],
+    ['상담구분 상위 중분류', '상담구분'],
+    ['학부모상담', '학생관련상담'], ['', '교사관련상담'], ['', '학습'], ['', '기타'],
+    ['개인상담', '학업'], ['', '진로'], ['', '성격'], ['', '성'], ['', '대인관계'],
+    ['', '가정 및 가족관계'], ['', '일탈 및 비행'], ['', '학교폭력 가해'], ['', '학교폭력 피해'],
+    ['', '자해 및 자살'], ['', '정신건강'], ['', '컴퓨터 및 스마트폰 과사용'], ['', '정보제공'], ['', '기타'],
+    ['집단상담', '학업'], ['', '진로'], ['', '학교폭력'], ['', '성격/대인관계'], ['', '기타'],
+    ['심리검사', '개인심리검사'], ['', '집단심리검사'], ['', '기타'],
+    ['교원자문', '학교학습'], ['', '사회성발달'], ['', '정서발달'], ['', '진로발달'], ['', '행동발달'], ['', '기타'],
+    ['프로그램운영', '사회성발달'], ['', '인성발달'], ['', '학습발달'], ['', '진로발달'], ['', '행동발달'], ['', '기타'],
+    ['연수', '교직원 상담연수'], ['', '학부모 상담연수'],
+    ['자기계발', '상담연수참석'], ['', '상담모범학교방문'], ['', '외부강연'], ['', '신문/잡지 기고'], ['', '기타'],
+    ['직무계발', '상담프로그램개발'], ['', '상담 연간계획서작성'], ['', '기타'],
+    ['교내외의뢰', '외부전문가에게 상담의뢰'], ['', '교내 교사에게 상담의뢰'], ['', '기타'], [],
+    ['학년'], ['해당없음'], ['1학년'], ['2학년'], ['3학년'], ['4학년'], ['5학년'], ['6학년'], ['혼합'], [],
+    ['성별'], ['남'], ['여'], ['혼성'], [],
+    ['상담사소속'], ['전문상담교사'], ['전문상담순회교사'], ['Wee카운슬러'], ['학생상담자원봉사자'],
+    ['교사'], ['전문상담사'], ['사회복지사'], ['교육복지사'], ['임상심리사'], ['그외'], [],
+    ['상담매체구분'], ['면담'], ['전화상담'], ['사이버상담']
+  ];
+
+  /* ---------------- ZIP (STORE) ---------------- */
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256), n, k, c;
+    for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF, i;
+    for (i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function dosDateTime(d) {
+    var t = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    return { time: t & 0xFFFF, date: dt & 0xFFFF };
+  }
+  function zip(files) {
+    var chunks = [], central = [], offset = 0, total = 0;
+    var stamp = dosDateTime(new Date());
+    files.forEach(function (f) {
+      var nameB = utf8(f.name), data = f.data, crc = crc32(data);
+      var lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true); dv.setUint16(10, stamp.time, true); dv.setUint16(12, stamp.date, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameB.length, true); dv.setUint16(28, 0, true); lh.set(nameB, 30);
+      var cd = new Uint8Array(46 + nameB.length), cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true);
+      cv.setUint16(12, stamp.time, true); cv.setUint16(14, stamp.date, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameB.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      cd.set(nameB, 46);
+      chunks.push(lh, data); central.push(cd);
+      offset += lh.length + data.length; total += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, total, true);
+    var out = new Uint8Array(total + cdSize + 22), p = 0, i;
+    for (i = 0; i < chunks.length; i++) { out.set(chunks[i], p); p += chunks[i].length; }
+    for (i = 0; i < central.length; i++) { out.set(central[i], p); p += central[i].length; }
+    out.set(eocd, p);
+    return out;
+  }
+
+  /* ---------------- XML 도우미 ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/\r/g, '');
+  }
+  function colName(n) {
+    var s = '';
+    while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function ref(r, c) { return colName(c) + r; }
+
+  /* 스타일 — 0 기본 · 1 머리글(굵게·회색 바탕·격자) · 2 본문(격자·가운데) · 3 본문(격자·왼쪽 줄바꿈) */
+  function stylesXml() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="2">' +
+      '<font><sz val="10"/><color rgb="FF1F2937"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FF1F2937"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '</fonts>' +
+      '<fills count="3">' +
+      '<fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F3F7"/><bgColor indexed="64"/></patternFill></fill>' +
+      '</fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FFD5DCE6"/></left><right style="thin"><color rgb="FFD5DCE6"/></right>' +
+      '<top style="thin"><color rgb="FFD5DCE6"/></top><bottom style="thin"><color rgb="FFD5DCE6"/></bottom><diagonal/></border>' +
+      '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="5">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
+      '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">' +
+      '<alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">' +
+      '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">' +
+      '<alignment horizontal="left" vertical="center"/></xf>' +
+      '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+      '<dxfs count="0"/><tableStyles count="0"/></styleSheet>';
+  }
+
+  /* 입력 시트 — 머리글 + 기록 */
+  function inputSheetXml(rows) {
+    var ws = [];
+    ws.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+    ws.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
+    ws.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    ws.push('<dimension ref="A1:' + ref(rows.length + 1, 16) + '"/>');
+    ws.push('<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0">' +
+      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
+      '<selection pane="bottomLeft"/></sheetView></sheetViews>');
+    ws.push('<sheetFormatPr defaultRowHeight="18"/>');
+    ws.push('<cols>');
+    for (var c = 1; c <= 16; c++) ws.push('<col min="' + c + '" max="' + c + '" width="' + W[c - 1] + '" customWidth="1"/>');
+    ws.push('</cols><sheetData>');
+    /* 머리글 */
+    ws.push('<row r="1" ht="34" customHeight="1">');
+    HDR.forEach(function (h, i) {
+      ws.push('<c r="' + ref(1, i + 1) + '" s="1" t="inlineStr"><is><t>' + esc(h) + '</t></is></c>');
+    });
+    ws.push('</row>');
+    /* 기록 */
+    rows.forEach(function (row, ri) {
+      var rn = ri + 2;
+      var lines = Math.max(
+        Math.ceil(String(row[10] || '').length / 14),
+        Math.ceil(String(row[11] || '').length / 22), 1);
+      var ht = Math.max(22, 6 + lines * 12.5);
+      ws.push('<row r="' + rn + '" ht="' + ht + '" customHeight="1">');
+      for (var i = 0; i < 16; i++) {
+        var v = row[i];
+        var isNum = !!NUMCOL[i + 1] && typeof v === 'number';
+        var st = (i === 10 || i === 11) ? 3 : 2;
+        var rf = ref(rn, i + 1);
+        if (v === '' || v == null) { ws.push('<c r="' + rf + '" s="' + st + '"/>'); continue; }
+        if (isNum) ws.push('<c r="' + rf + '" s="' + st + '"><v>' + v + '</v></c>');
+        else ws.push('<c r="' + rf + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>');
+      }
+      ws.push('</row>');
+    });
+    ws.push('</sheetData>');
+    ws.push('<printOptions gridLines="0" horizontalCentered="1"/>');
+    ws.push('<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>');
+    ws.push('<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0" horizontalDpi="300" verticalDpi="300"/>');
+    ws.push('<headerFooter><oddFooter>&amp;L&amp;8 나이스 상담관리 업로드 &amp;R&amp;8&amp;P / &amp;N</oddFooter></headerFooter>');
+    ws.push('</worksheet>');
+    return ws.join('');
+  }
+
+  /* 참조 시트 — 코드표 */
+  function refSheetXml() {
+    var ws = [];
+    ws.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+    ws.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
+    ws.push('<dimension ref="A1:D' + (REF.length + 1) + '"/>');
+    ws.push('<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>');
+    ws.push('<sheetFormatPr defaultRowHeight="16"/>');
+    ws.push('<cols><col min="2" max="2" width="26" customWidth="1"/><col min="3" max="3" width="28" customWidth="1"/>' +
+      '<col min="4" max="4" width="10" customWidth="1"/></cols>');
+    ws.push('<sheetData>');
+    REF.forEach(function (vals, ri) {
+      var rn = ri + 1, cells = [];
+      (vals || []).forEach(function (v, ci) {
+        if (v === '' || v == null) return;
+        cells.push('<c r="' + ref(rn, ci + 2) + '" s="4" t="inlineStr"><is><t>' + esc(v) + '</t></is></c>');
+      });
+      if (cells.length) ws.push('<row r="' + rn + '">' + cells.join('') + '</row>');
+    });
+    ws.push('</sheetData>');
+    ws.push('<pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>');
+    ws.push('<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>');
+    ws.push('</worksheet>');
+    return ws.join('');
+  }
+
+  function build(data) {
+    data = data || {};
+    var rows = (data.rows || []).map(function (r) {
+      var out = [];
+      for (var i = 0; i < 16; i++) out.push(r[i] == null ? '' : r[i]);
+      return out;
+    });
+    var x1 = inputSheetXml(rows), x2 = refSheetXml();
+    var S1 = '입력', S2 = '참조';
+
+    var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<fileVersion appName="xl"/><workbookPr/>' +
+      '<bookViews><workbookView activeTab="0"/></bookViews>' +
+      '<sheets>' +
+      '<sheet name="' + esc(S1) + '" sheetId="1" r:id="rId1"/>' +
+      '<sheet name="' + esc(S2) + '" sheetId="2" r:id="rId2"/>' +
+      '</sheets>' +
+      '<definedNames>' +
+      '<definedName name="_xlnm.Print_Area" localSheetId="0">' + esc("'" + S1 + "'!$A$1:$P$" + (rows.length + 1)) + '</definedName>' +
+      '<definedName name="_xlnm.Print_Titles" localSheetId="0">' + esc("'" + S1 + "'!$1:$1") + '</definedName>' +
+      '</definedNames><calcPr calcId="0"/></workbook>';
+
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+      '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+      '</Types>';
+
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+      '</Relationships>';
+
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    var nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>나이스 상담관리 업로드</dc:title><dc:creator>학급일지</dc:creator>' +
+      '<cp:lastModifiedBy>학급일지</cp:lastModifiedBy>' +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:created>' +
+      '<dcterms:modified xsi:type="dcterms:W3CDTF">' + nowIso + '</dcterms:modified>' +
+      '</cp:coreProperties>';
+
+    var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+      'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+      '<Application>학급일지</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>' +
+      '<HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>워크시트</vt:lpstr></vt:variant>' +
+      '<vt:variant><vt:i4>2</vt:i4></vt:variant></vt:vector></HeadingPairs>' +
+      '<TitlesOfParts><vt:vector size="2" baseType="lpstr"><vt:lpstr>' + esc(S1) + '</vt:lpstr>' +
+      '<vt:lpstr>' + esc(S2) + '</vt:lpstr></vt:vector></TitlesOfParts>' +
+      '</Properties>';
+
+    return zip([
+      { name: '[Content_Types].xml', data: utf8(contentTypes) },
+      { name: '_rels/.rels', data: utf8(rels) },
+      { name: 'docProps/core.xml', data: utf8(core) },
+      { name: 'docProps/app.xml', data: utf8(app) },
+      { name: 'xl/workbook.xml', data: utf8(workbook) },
+      { name: 'xl/_rels/workbook.xml.rels', data: utf8(wbRels) },
+      { name: 'xl/styles.xml', data: utf8(stylesXml()) },
+      { name: 'xl/worksheets/sheet1.xml', data: utf8(x1) },
+      { name: 'xl/worksheets/sheet2.xml', data: utf8(x2) }
+    ]);
+  }
+
+  global.NeisCounselXlsx = { build: build, HEADER: HDR };
+  return { build: build, HEADER: HDR };
+})(typeof window !== 'undefined' ? window : this);
+</script>
+
 <!-- v3.8.0 r4 — 이름 가리기: 우리 반 명단 + 다른 반 학생 이름까지 성○○ -->
 <script>
 /* =====================================================================
@@ -8563,11 +8906,15 @@ var CounselMask = (function(){
     "편지 편의 편식 " +
     "용서 용기 용돈 " +
     "김치 김밥 김장 박수 박물관 최근 최선 최대 최소 최고 윤리 임시 " +
-    "이해 이의 이자 이력 이론 이별 이자 이달 이듬"
+    "이해 이의 이자 이력 이론 이별 이자 이달 이듬 " +
+    "신청 연습 확인 안내 보충 관찰 경청 중재 격려 칭찬 준비 마무리 알림 보관 작성 접수 " +
+    "배정 활동 수업 과제 숙제 발표 응원 조율 협의 점검 회복 휴식 등교 급식 청소 정돈 " +
+    "소통 배려 심부름 이야기 나눔 " +
+    "드림"            /* '부탁드림·확인드림·감사드림'의 '드림'이 성씨 '탁·사' 뒤에서 이름으로 가려지지 않게 (v3.8.0 r6) */
   ).split(/\s+/);
 
-  /* 이름 둘째 글자로는 거의 쓰지 않는 토씨·어미 — '정했다', '하기로' 같은 말을 이름으로 보지 않습니다 */
-  var END_BAD = "다요까죠로고니며면자려데게만는을를야냐더거줄척래듯뿐밖쯤간중때쪽등";
+  /* 이름 둘째 글자로는 거의 쓰지 않는 토씨·어미 — '정했다', '하기로', '연습함' 같은 말을 이름으로 보지 않습니다 */
+  var END_BAD = "다요까죠로고니며면자려데게만는을를야냐더거줄척래듯뿐밖쯤간중때쪽등함됨";
   var ENDMAP = {};
   END_BAD.split("").forEach(function(c){ ENDMAP[c] = 1; });
 
@@ -13403,16 +13750,56 @@ var CounselReportHtml = (function(){
     var row = $("#cnExpRow");
     if(row) row.classList.toggle("on", on);
   }
-  /* v3.8.0 r4 — 엑셀·PDF 버튼을 누르면 작은 창에서 ‘상담 내용 요약 포함’을 고르고 바로 저장 */
+  /* v3.8.0 r6 — 📤 내보내기 1개 → 창 안에서 형식(엑셀 통계 · PDF 보고서 · 나이스 업로드)을 고름
+     · 나이스 업로드용 상담시간(분): 20 · 30 · 40, 고른 값을 이 기기에 기억 */
+  var CN_MIN_KEY = "classlog.counsel.minutes.v1";
+  var CN_MIN_OPTS = [20, 30, 40];
+  function counselMinutes(){
+    var v = 20;
+    try{ v = parseInt(localStorage.getItem(CN_MIN_KEY), 10) || 20; }catch(e){}
+    return CN_MIN_OPTS.indexOf(v) >= 0 ? v : 20;
+  }
+  function counselMinutesSync(){
+    var v = counselMinutes();
+    var seg = $("#cnExpMinSeg");
+    if(seg){
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+        var on = Number(b.getAttribute("data-min")) === v;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    if($("#cnExpMinHint")) $("#cnExpMinHint").textContent = "모든 기록에 " + v + "분";
+  }
+  function counselMinutesSet(v){
+    v = parseInt(v, 10);
+    if(CN_MIN_OPTS.indexOf(v) < 0) return;
+    try{ localStorage.setItem(CN_MIN_KEY, String(v)); }catch(e){}
+    counselMinutesSync();
+  }
   var cnExpKind = "xlsx";
+  function counselExportKindSet(kind){
+    cnExpKind = (kind === "pdf" || kind === "neis") ? kind : "xlsx";
+    var isPdf = cnExpKind === "pdf", isNeis = cnExpKind === "neis";
+    if($("#cnExpIcon")) $("#cnExpIcon").textContent = isPdf ? "🖨️" : (isNeis ? "📤" : "📥");
+    if($("#cnExpTitle")) $("#cnExpTitle").textContent = isPdf ? "PDF 보고서로 저장" : (isNeis ? "나이스 업로드용 엑셀로 저장" : "엑셀 통계로 저장");
+    if($("#cnExpSub")) $("#cnExpSub").textContent = isPdf ? "A4 · 1쪽 요약 + 2쪽부터 상세 내역" : (isNeis ? "상담관리 › 상담현황 일괄 업로드 · 16칸 서식" : "증빙용 2장 · 요약 1쪽 + 상세 내역");
+    if($("#cnExpOk")) $("#cnExpOk").textContent = isPdf ? "PDF 저장" : (isNeis ? "나이스 엑셀 저장" : "엑셀 저장");
+    var fmt = $("#cnExpFmt");
+    if(fmt){
+      Array.prototype.forEach.call(fmt.querySelectorAll("button"), function(b){
+        var on = b.getAttribute("data-cf") === cnExpKind;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    if($("#cnExpNoteBox")) $("#cnExpNoteBox").hidden = isNeis;
+    if($("#cnExpNeisBox")) $("#cnExpNeisBox").hidden = !isNeis;
+    counselMinutesSync();
+  }
   function openCounselExport(kind){
-    cnExpKind = (kind === "pdf") ? "pdf" : "xlsx";
-    var isPdf = cnExpKind === "pdf";
-    if($("#cnExpIcon")) $("#cnExpIcon").textContent = isPdf ? "🖨️" : "📥";
-    if($("#cnExpTitle")) $("#cnExpTitle").textContent = isPdf ? "PDF 보고서로 저장" : "엑셀 통계로 저장";
-    if($("#cnExpSub")) $("#cnExpSub").textContent = isPdf ? "A4 · 1쪽 요약 + 2쪽부터 상세 내역" : "증빙용 2장 · 요약 1쪽 + 상세 내역";
-    if($("#cnExpOk")) $("#cnExpOk").textContent = isPdf ? "PDF 저장" : "엑셀 저장";
     counselNoteSync();
+    counselExportKindSet(kind);
     openModal("#cnExpModal");
   }
   function closeCounselExport(){ closeModal("#cnExpModal"); }
@@ -13420,6 +13807,7 @@ var CounselReportHtml = (function(){
     var kind = cnExpKind;
     closeCounselExport();
     if(kind === "pdf") exportCounselPdfReport();
+    else if(kind === "neis") exportCounselNeis();
     else exportCounselXlsx();
   }
   /* 담임 이름 — 설정 › 학급에서 적으면 증빙 서류의 작성자 칸에 쓰입니다 */
@@ -13673,7 +14061,7 @@ var CounselReportHtml = (function(){
       return;
     }
 
-    var btn = $("#counselPdf");
+    var btn = $("#counselExport");
     if(btn) btn.disabled = true;
     toast("PDF 파일을 만들고 있어요...", 12000);
 
@@ -13734,6 +14122,100 @@ var CounselReportHtml = (function(){
       cleanup();
       toast("✓ PDF 파일을 저장했어요 — " + shots.length + "쪽" + (withNote ? "" : " (요약 빼고)"), 4200);
     }).catch(fallback);
+  }
+
+  /* ============================================================
+     v3.8.0 r6 — 📤 나이스 상담관리 › 상담현황 일괄 업로드용 .xlsx
+     · 지금 화면의 목록(학생 선택·대상·검색)을 16칸 서식에 그대로 맞춥니다
+     · 상담시간(분)은 내보내기 창에서 고른 20 · 30 · 40분 (기본 20분)
+     · 이름은 성○○, 제목·내용은 50자 이내, 상담일자는 YYYYMMDD 8자리
+     · 변환은 모두 이 기기 안에서만 (밖으로 나가는 상담 자료 없음)
+     ============================================================ */
+  function counselGradeLabel(){
+    var m = /(\d+)\s*학년/.exec(String(DB.className || ""));
+    return m ? m[1] + "학년" : "6학년";
+  }
+  function counselNeisClip(t, n){
+    t = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+    if(t.length <= n) return t;
+    return t.slice(0, n - 1).replace(/[\s,·]$/, "") + "…";
+  }
+  /* 요지 첫 문장 — 제목에 주제와 함께 넣습니다 */
+  function counselNeisHead(note){
+    var s = String(note || "").trim(), parts = [], cur = "", i, ch;
+    for(i = 0; i < s.length; i++){
+      ch = s.charAt(i); cur += ch;
+      if(".!?。".indexOf(ch) >= 0 && (i + 1 >= s.length || s.charAt(i + 1) === " ")){ parts.push(cur.trim()); cur = ""; }
+    }
+    if(cur.trim()) parts.push(cur.trim());
+    /* '어머님과 통화.'처럼 짧은 첫 문장은 건너뛰고, 내용이 있는 첫 문장을 씁니다 */
+    for(i = 0; i < parts.length; i++){
+      if(parts[i].replace(/\s+/g, " ").trim().length >= 12) return parts[i].trim().replace(/[.。]$/, "");
+    }
+    return parts[0] || s;
+  }
+  function counselNeisRow(r, minutes, grade){
+    var target = targetOfCounsel(r);
+    var topic = counselTopicOf(r);
+    var note = counselNoteOf(r);            /* 경위 + 지도 · 이미 성○○로 가려 둔 글 */
+    var hay = [topic, note, counselTextOf(r), (r && r.title) || ""].join(" ")
+      .replace(/체험학습|현장학습/g, " ");   /* '체험학습 신청서'를 학습 상담으로 보지 않게 */
+    var mid, sub;
+    if(target === "parent"){
+      mid = "학부모상담";
+      if(/학습|공부|성적|숙제|학업/.test(hay)) sub = "학습";
+      else if(/선생님|교사|담임/.test(hay)) sub = "교사관련상담";
+      else sub = "학생관련상담";
+    }else{
+      mid = "개인상담";
+      if(/학폭|학교폭력|따돌림|폭력/.test(hay)) sub = /피해/.test(hay) ? "학교폭력 피해" : "학교폭력 가해";
+      else if(/학습|공부|성적|숙제|학업/.test(hay)) sub = "학업";
+      else if(/친구|교우|다툼|갈등/.test(hay)) sub = "대인관계";
+      else if(/성격|감정|불안|화가|짜증|울먹/.test(hay)) sub = "성격";
+      else if(/가정|가족|부모/.test(hay)) sub = "가정 및 가족관계";
+      else if(/진로|꿈/.test(hay)) sub = "진로";
+      else sub = "기타";
+    }
+    /* 상담매체구분 — 앱의 방법(면담·전화·메시지)과 예전 종류를 함께 읽습니다 */
+    var method = counselMethodOf(r) + " " + String((r && r.type) || "");
+    var media = /전화|통화|문자|연락|메시지/.test(method) ? "전화상담"
+              : (/사이버|온라인|카톡|채팅/.test(method) ? "사이버상담" : "면담");
+    /* 성별 — 학생기초자료에 있을 때만 */
+    var st = byNo(r.no), sex = "";
+    var g = String((st && st.gender) || "").replace(/\s+/g, "");
+    if(g.indexOf("남") >= 0) sex = "남";
+    else if(g.indexOf("여") >= 0) sex = "여";
+    /* 학년도·상담일자 — 3~12월은 그 해, 1~2월은 지난해 학년도 */
+    var isoDate = counselISO(r) || TODAY_ISO;
+    var y = Number(isoDate.slice(0, 4)), mo = Number(isoDate.slice(5, 7));
+    var sy = mo >= 3 ? y : y - 1;
+    var title = topic ? (counselNeisClip(topic + (note ? " · " + counselNeisHead(note) : ""), 50))
+                      : (counselNeisClip(note || String((r && r.title) || ""), 50));
+    var body = counselNeisClip(note || title, 50);
+    return [
+      "일반상담", "일반", "상담", mid, sub, 1, sy, isoDate.replace(/-/g, ""),
+      grade, sex, title, body, 0, minutes, "교사", media
+    ];
+  }
+  function exportCounselNeis(){
+    var list = counselVisibleSet();
+    var minutes = counselMinutes();
+    var grade = counselGradeLabel();
+    var rows = list.map(function(r){ return counselNeisRow(r, minutes, grade); });
+    try{
+      var bytes = NeisCounselXlsx.build({ rows: rows });
+      var blob = new Blob([bytes], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "나이스상담업로드_" + TODAY_ISO + ".xlsx";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
+      toast(list.length
+        ? "상담 " + list.length + "건을 나이스 업로드용 엑셀(16칸 · " + minutes + "분)로 내보냈어요."
+        : "상담 기록이 0건이라 머리글만 있는 나이스 서식을 내보냈어요.");
+    }catch(e){
+      toast("이 브라우저에서는 내보내기를 지원하지 않아요.");
+    }
   }
 
   function gotoCounsel(no){
@@ -14869,7 +15351,7 @@ var CounselReportHtml = (function(){
     var ap = evAbsentMeta(r);
     var ckOff = !!ms;                                  /* 제외(❌)한 학생은 회수 단추를 잠가요 */
     var ck = evSignOf(r, st.no) && !ckOff;
-    /* v3.9.0 — 점수 칸 오른쪽에 ✍️ 사인 회수, 그 옆에 🔁 재시험(수행) / ❌ 제외(단원) */
+    /* v3.8.0 r5 — 점수 칸 오른쪽에 ✍️ 사인 회수, 그 옆에 🔁 재시험(수행) / ❌ 제외(단원) */
     var scHtml = '<input class="ev-sc" type="number" min="0" max="100" step="1" inputmode="numeric" data-no="' + st.no + '" value="' +
         (s == null ? "" : s) + '" placeholder="점"' + (ms ? " disabled" : "") + ' aria-label="' + esc(st.name) + ' 점수">';
     var ckHtml = '<button type="button" class="ev-ck' + (ck ? " on" : "") + (ckOff ? " dis" : "") + '" data-ck="' + st.no + '"' +
@@ -14894,12 +15376,12 @@ var CounselReportHtml = (function(){
           return '<button type="button" class="ev-t' + (on ? " on" : "") + '" data-t="' + T.k + '" data-no="' + st.no +
             '" aria-pressed="' + on + '" title="' + T.label + (on ? " — 누르면 해제" : " 단계로 표시") + '" aria-label="' + esc(st.name + " " + T.label) + '">' + T.label + '</button>';
         }).join("") + '</span>') +
-      /* v3.9.0 — 수행평가와 같은 순서로: 단원평가도 점수 → ✍️ 사인 회수 → ❌ 제외 */
+      /* v3.8.0 r5 — 수행평가와 같은 순서로: 단원평가도 점수 → ✍️ 사인 회수 → ❌ 제외 */
       (perf ? scHtml + ckHtml + rtHtml : scHtml + ckHtml + msHtml) +
     '</div>';
   }
 
-  /* v3.9.0 — ✍️ 사인 회수 (평가마다 따로 저장 · 제외한 학생은 잠김) */
+  /* v3.8.0 r5 — ✍️ 사인 회수 (평가마다 따로 저장 · 제외한 학생은 잠김) */
   function evSignOf(r, no){ return !!(r && r.sign && r.sign[no]); }
   /* 회수 대상 — 제외(❌)한 학생은 빼고 셉니다 */
   function evSignScope(r){
@@ -14927,7 +15409,7 @@ var CounselReportHtml = (function(){
     if(!b || !r) return;
     var total = evSignScope(r).length, ck = evSignCount(r);
     var all = total > 0 && ck >= total;
-    b.hidden = false;                    /* v3.9.0 — 단원평가에서도 보여요 */
+    b.hidden = false;                    /* v3.8.0 r5 — 단원평가에서도 보여요 */
     b.classList.toggle("on", all);
     b.setAttribute("aria-pressed", all ? "true" : "false");
     var label = all ? "✓ 전체 회수됨" : "✍️ 일괄 회수" + (ck ? ' <b class="ev-ckn">' + ck + "/" + total + "</b>" : "");
@@ -15108,7 +15590,7 @@ var CounselReportHtml = (function(){
     if(r.scores) delete r.scores[no];
     if(r.tiers) delete r.tiers[no];
     if(r.retest) delete r.retest[no];   /* 아직 안 본 학생은 재시험 대상이 아니에요 */
-    if(r.sign) delete r.sign[no];       /* v3.9.0 — 제외한 학생은 사인 회수도 풀려요 */
+    if(r.sign) delete r.sign[no];       /* v3.8.0 r5 — 제외한 학생은 사인 회수도 풀려요 */
     save(); renderEval();
     toast(ap.ic + " " + nm + " " + ap.label + " — 평균·응시·채점에서 뺐어요" +
       (had ? " · 적어 둔 점수·등급" + (perf ? "을" : "·단계를") + " 비웠어요" : "") +
@@ -20876,8 +21358,18 @@ var CounselReportHtml = (function(){
     });
 
     /* 상담 (v2.6.0) — v3.8.0 r4: 두 버튼 모두 작은 내보내기 창에서 ‘상담 내용 요약 포함’을 고르고 저장 */
-    if($("#counselCsv")) $("#counselCsv").addEventListener("click", function(){ openCounselExport("xlsx"); });
-    if($("#counselPdf")) $("#counselPdf").addEventListener("click", function(){ openCounselExport("pdf"); });
+    if($("#counselExport")) $("#counselExport").addEventListener("click", function(){ openCounselExport("xlsx"); });
+    /* v3.8.0 r6 — 창 안에서 형식(엑셀 통계·PDF 보고서·나이스 업로드)과 나이스 상담시간(20·30·40분) 고르기 */
+    if($("#cnExpFmt")) $("#cnExpFmt").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button[data-cf]") : null;
+      if(!b) return;
+      counselExportKindSet(b.getAttribute("data-cf"));
+    });
+    if($("#cnExpMinSeg")) $("#cnExpMinSeg").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button[data-min]") : null;
+      if(!b) return;
+      counselMinutesSet(b.getAttribute("data-min"));
+    });
     if($("#cnExpClose")) $("#cnExpClose").addEventListener("click", closeCounselExport);
     if($("#cnExpCancel")) $("#cnExpCancel").addEventListener("click", closeCounselExport);
     if($("#cnExpOk")) $("#cnExpOk").addEventListener("click", runCounselExport);
@@ -22601,7 +23093,10 @@ var CounselReportHtml = (function(){
     ".cn-quad .cn-fld>span{color:#B7AC92}" +
     ".c-part+.c-part{border-top-color:#2A2E36}" +
     ".c-part .k{background:#2A2823;border-color:#3A362C;color:#D9C48E}" +
-    ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}";
+    ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}" +
+    /* v3.8.0 r6 — 나이스 상담 내보내기 창의 형식·상담시간 고른 칸이 밤에도 보이게 */
+    ".cn-fmt button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4;box-shadow:none}" +
+    ".cn-minseg button.on{background:#3E4136;border-color:#7E6A32;color:#F6E3B4}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
@@ -23691,7 +24186,7 @@ var CounselReportHtml = (function(){
        그려 낸 뒤 seatFitGroupTags() 가 번호(.sno)를 피해 자리를 다시 잡아요. */
     return {x:left - padX + inset, y:top - padY - 8};   /* 윤곽 위쪽 선에 걸치게 */
   }
-  /* v3.9.0 — 모둠 숫자(B2) 자리: 모둠 맨 윗줄 가운데, 배지 아랫변이 윗선에 닿게.
+  /* v3.8.0 r5 — 모둠 숫자(B2) 자리: 모둠 맨 윗줄 가운데, 배지 아랫변이 윗선에 닿게.
      · 윗선에 반쯤 걸치면 3책상 줄 모둠에서 가운데 책상 이름을 덮어서, 위로 올려 놓습니다. */
   var SEAT_GTAG_SIZE = 24;
   function seatGroupBadgePos(rects){
@@ -26281,7 +26776,7 @@ var CounselReportHtml = (function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.8.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -26419,7 +26914,7 @@ var CounselReportHtml = (function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.8.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
