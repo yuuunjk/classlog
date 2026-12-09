@@ -1,4 +1,5 @@
 /* 우리 반 학급일지 service worker */
+/* v3.5.0 r5 — 📤 상담 이번 학기 = 학사일정 기준 · 🪑 모둠 색 빨주노초파남보 파스텔 */
 var CACHE = "classlog-v3.5.0-r5";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
