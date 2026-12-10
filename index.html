@@ -5688,7 +5688,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ev-st-bdg{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 6px;border-radius:999px;border:1px solid;
   font-size:11px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ev-st-bdg b{font-weight:800}
-.ev-st-bdg.done{color:#37744B;background:#EDF7EF;border-color:#CDE6D3}
+.ev-st-bdg.done{color:#FFFFFF;background:#1D6FD6;border-color:#1D6FD6;box-shadow:0 1px 2px rgba(29,111,214,.22)}   /* v3.5.0 r8 — 완료 배지: 선명한 블루 채움 + 흰 글씨 */
 .ev-st-bdg.miss{color:#A4483F;background:#FBEDEA;border-color:#E3BDB8}
 .ev-st-bdg.pend{color:#8A6100;background:#FFF4D2;border-color:#EDDCA8}
 .ev-st-bdg.ret{color:#B84200;background:#FFF0E6;border-color:#F0B68A}
@@ -5774,6 +5774,37 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .ev-form input[type="text"],.ev-form input[type="date"],.ev-form select,.ev-subj-add input{font-size:13.5px}
   .ev-sts{gap:2px}
   .ev-st-bdg{height:17px;padding:0 5px;font-size:10.5px}
+}
+
+/* =====================================================================
+   v3.5.0 r8 — 📊 평가: 화면에 보이는 파란 부분(도구 줄 · 평가 목록)은 그 자리에 두고
+                학생 채점표만 그 안에서 스크롤 (2026-12-10 요청)
+   · 태블릿 가로(1368×855 · 1400×876 · 1280×800 …)에서만 — 세로·폰은 지금처럼 자연스럽게
+   · 다른 탭(오늘·주간/월간·출결·상담 …)은 건드리지 않도록 #view-eval 안에서만
+   · 높이는 스크립트(fitEvalView)가 화면에 맞춰 --ev-fit 으로 넣어 줍니다
+   ===================================================================== */
+@media (min-width:961px) and (orientation:landscape){
+  /* ① 평가 탭 전체가 화면 높이에 딱 맞습니다 — 페이지가 세로로 밀려 올라가지 않아요 */
+  #view-eval.active{display:flex;flex-direction:column;height:var(--ev-fit,auto);min-height:0}
+  #view-eval .ev-toolbar{flex:0 0 auto}
+  #view-eval .ev-grid{flex:1 1 auto;min-height:0;align-items:stretch}
+
+  /* ② 왼쪽 평가 목록 — 카드는 화면 높이에 맞춰 서 있고, 평가가 많으면 목록만 안에서 스크롤 */
+  #view-eval .ev-list{display:flex;flex-direction:column;min-height:0}
+  #view-eval .ev-list-head{flex:0 0 auto}
+  #view-eval .ev-cards{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+
+  /* ③ 오른쪽 채점표 — 제목·실시일·통계·필터 줄은 그대로 서 있고, 학생 줄만 안에서 스크롤 */
+  #view-eval .ev-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  #view-eval .ev-empty{margin:auto}
+  #view-eval #evDetail{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  #view-eval .ev-dhead,#view-eval .ev-dinfo,#view-eval .ev-analysis{flex:0 0 auto}
+  #view-eval .ev-rostwrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  #view-eval .ev-filters,#view-eval .ev-rost-head{flex:0 0 auto}
+  #view-eval .ev-rost{flex:1 1 auto;min-height:0;align-content:start;overflow-y:auto;overscroll-behavior:contain;
+    padding-right:3px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+  #view-eval .ev-rost::-webkit-scrollbar{width:7px}
+  #view-eval .ev-rost::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 }
 
 </style>
@@ -10943,7 +10974,7 @@ var CounselReportHtml = (function(){
     }
     if(name === "counsel") renderCounsel();
     if(name === "record") renderRecord();
-    if(name === "eval") renderEval();
+    if(name === "eval"){ renderEval(); scheduleFitEval(); }   /* v3.5.0 r8 — 태블릿 가로: 평가 화면을 한 화면에 맞춤 */
     if(name === "today"){ updateScrollHints(); requestAnimationFrame(updateScrollHints); }
     window.scrollTo({top:0, behavior:"auto"});
   }
@@ -15689,6 +15720,7 @@ var CounselReportHtml = (function(){
             : evMissFilter === "absent" ? apLbl.ic + " " + apLbl.label + "로 표시한 학생이 없어요."
             : "학생 명단이 비어 있어요 · 학생기초자료에 학생을 먼저 넣어 주세요.") + '</div>';
     }
+    scheduleFitEval();   /* v3.5.0 r8 — 평가를 골라 채점표가 열린 뒤에도 화면 높이를 다시 맞춤 */
   }
 
   /* 채점표 위 거르기 — 전체 / 미실시 N / 재시험 N(수행) / 미응시 N(수행) · 제외 N(단원) */
@@ -22946,6 +22978,35 @@ var CounselReportHtml = (function(){
      데스크톱은 헤더 왼쪽 끝도 본문 카드와 같은 시작선에 서고, 레일은 그 카드 윗줄에서 시작합니다.
      v3.0.0 — 왼쪽 세로 메뉴는 가로 화면(landscape) 전용. 세로 화면(폰·세로 태블릿)은 아래 가로 바라서
      인라인 top 을 비우고 그대로 돌아갑니다(남아 있으면 바가 화면 가운데로 떠요). */
+  /* v3.5.0 r8 — 📊 평가 탭: 태블릿 가로에서 도구 줄·평가 목록을 화면에 그대로 두고
+     학생 채점표(번호~재시험)만 안에서 스크롤되도록 화면 높이를 재어 --ev-fit 에 넣습니다.
+     세로 화면·폰에서는 값을 지워 지금처럼 자연스럽게 내려가게 두요. */
+  var evFitTimer = null;
+  function fitEvalView(){
+    var v = document.getElementById("view-eval");
+    if(!v) return;
+    if(window.innerWidth <= 960 || window.innerHeight >= window.innerWidth){
+      v.style.removeProperty("--ev-fit");
+      return;
+    }
+    if(!v.classList.contains("active")) return;
+    var sc = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var top = v.getBoundingClientRect().top + sc;          /* 문서 기준 평가 탭 시작선 */
+    var avail = Math.round(window.innerHeight - top - 28);  /* .wrap 아래 여백 28px */
+    if(!(avail > 0)) return;
+    if(avail < 300) avail = 300;
+    v.style.setProperty("--ev-fit", avail + "px");
+    /* 화면이 아주 낮아(예: 가로 1024×768) 학생 줄이 한 줄도 안 남으면, 답답하게 가두지 말고
+       원래처럼 페이지가 내려가게 둔다 */
+    var det = document.getElementById("evDetail");
+    var rost = document.getElementById("evRost");
+    if(det && rost && !det.hidden && rost.clientHeight < 160) v.style.removeProperty("--ev-fit");
+  }
+  function scheduleFitEval(){
+    clearTimeout(evFitTimer);
+    evFitTimer = setTimeout(fitEvalView, 60);
+  }
+
   function layoutRail(){
     var rail = $("#rail");
     if(!rail) return;
@@ -23066,6 +23127,9 @@ var CounselReportHtml = (function(){
     renderSettingsSummary();
     renderDemoBar();
     layoutRail();   /* v2.9.2 — 본문이 다 그려진 뒤 레일 시작선·헤더 왼쪽선을 다시 맞춥니다 */
+    fitEvalView();  /* v3.5.0 r8 — 평가 탭으로 열렸다면 화면 높이에 맞춰 채점표만 스크롤되게 */
+    window.addEventListener("resize", scheduleFitEval);
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(scheduleFitEval);
     updateClockLabel();
     /* v2.6.4 → v3.7.0 r5 — 새로고침(당겨서 새로고침) 뒤에도 보던 탭·서브탭 그대로:
        자료는 새로 받고 화면만 유지해요. 저장값이 이상하면 ‘오늘’로 돌아갑니다. */
@@ -23570,7 +23634,7 @@ var CounselReportHtml = (function(){
     ".gchip.on{background:var(--gt,#EFE8D8);border-color:var(--gc,#7E6A32);color:var(--gci,#3A2F17);" +
     "box-shadow:0 0 0 2px rgba(0,0,0,0.34),0 1px 2px rgba(0,0,0,0.3)}" +
     /* v3.5.0 r7 — 평가 목록 상태 배지(미응시·미실시·재시험·✓ 완료)도 밤에는 어두운 바탕에 잘 읽히게 */
-    ".ev-st-bdg.done{background:#1F2A24;border-color:#2F4A38;color:#9FD3B0}" +
+    ".ev-st-bdg.done{background:#1D6FD6;border-color:#3B8BEF;color:#FFFFFF}" +   /* v3.5.0 r8 — 밤에도 선명한 블루 채움 + 흰 글씨 */
     ".ev-st-bdg.miss{background:#2C2020;border-color:#4A3230;color:#E2A9A2}" +
     ".ev-st-bdg.pend{background:#2E2A20;border-color:#4A4230;color:#E0C88C}" +
     ".ev-st-bdg.ret{background:#2E241C;border-color:#4A3828;color:#E8B183}";
