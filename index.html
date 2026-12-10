@@ -5693,6 +5693,21 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ev-st-bdg.pend{color:#8A6100;background:#FFF4D2;border-color:#EDDCA8}
 .ev-st-bdg.ret{color:#B84200;background:#FFF0E6;border-color:#F0B68A}
 
+/* v3.5.0 r10 — 📊 평가 목록: 지금 고른 평가가 한눈에 (2026-12-10 “지금 선택된 평가는 좀 더 눈에 띄게”)
+   · 진한 다크 앰버 테두리 2px + 왼쪽 4px 포인트 바 + 따뜻한 하이라이트 바탕 + 은은한 그림자
+   · 테두리가 두꺼워져도 글자 줄이 1px도 밀리지 않게 안쪽 여백을 그만큼 줄였습니다
+   · 밤 모드용 색은 맨 뒤 NIGHT_EXTRA_350 에 따로 적었습니다 */
+.ev-srow.on,.ev-srow.ev-3l.on{border:2px solid #9A6B2F;border-left:4px solid #9A6B2F;
+  padding:6px 8px 7px 6px;background:#FFF1CC;
+  box-shadow:0 3px 12px rgba(154,107,47,.22),inset 0 0 0 1px rgba(255,255,255,.55)}
+.ev-srow.on:hover,.ev-srow.ev-3l.on:hover{background:#FFEBB8;border-color:#845A20;border-left-color:#845A20;
+  box-shadow:0 4px 14px rgba(154,107,47,.26),inset 0 0 0 1px rgba(255,255,255,.6)}
+.ev-srow.on .st,.ev-srow.ev-3l.on .st{color:#4A2F0C;font-weight:800}
+.ev-srow.on .l2 .k,.ev-srow.on .l3 .k,.ev-srow.on .l4 .k{color:#9A6B2F}
+.ev-srow.on .l2 b,.ev-srow.on .l3 b,.ev-srow.on .l4 b{color:#7A4E12}
+.ev-srow.on .sm{color:#7A4E12}
+.ev-srow.on .sb{background:#E9D3A2}
+
 /* ── ④ 채점표 (번호 · 이름 · 단계 · 점수 · 회수 · 제외) ── */
 .ev-rost-head{font-size:12.5px}
 .ev-legend{font-size:12.5px;gap:8px}
@@ -5777,8 +5792,11 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 }
 
 /* =====================================================================
-   v3.5.0 r8 — 📊 평가: 화면에 보이는 파란 부분(도구 줄 · 평가 목록)은 그 자리에 두고
-                학생 채점표만 그 안에서 스크롤 (2026-12-10 요청)
+   v3.5.0 r10 — 📊 평가: 화면에 보이는 파란 부분(도구 줄 · 왼쪽 평가 목록)은 그 자리에 두고
+                 오른쪽 평가 상세 구역(제목·통계·필터·학생 리스트)은 통째로 스크롤 (2026-12-10 요청)
+   · r8에서는 상세 카드 위쪽(제목·실시일·통계·필터·머리 줄)을 고정해 두어 학생 리스트가
+     스크롤되는 높이가 좁았어요. 이제 오른쪽 카드 전체 높이를 상세 구역이 다 쓰고,
+     카드 안을 통째로 내리면 제목·통계가 위로 올라가며 1번~마지막 번호까지 시원하게 보입니다.
    · 태블릿 가로(1368×855 · 1400×876 · 1280×800 …)에서만 — 세로·폰은 지금처럼 자연스럽게
    · 다른 탭(오늘·주간/월간·출결·상담 …)은 건드리지 않도록 #view-eval 안에서만
    · 높이는 스크립트(fitEvalView)가 화면에 맞춰 --ev-fit 으로 넣어 줍니다
@@ -5794,17 +5812,19 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   #view-eval .ev-list-head{flex:0 0 auto}
   #view-eval .ev-cards{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
 
-  /* ③ 오른쪽 채점표 — 제목·실시일·통계·필터 줄은 그대로 서 있고, 학생 줄만 안에서 스크롤 */
-  #view-eval .ev-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* ③ 오른쪽 상세 — 카드 안쪽(제목·실시일·통계·필터·머리 줄·학생 리스트)을 한 덩어리로 스크롤 */
+  #view-eval .ev-main{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+  #view-eval .ev-main::-webkit-scrollbar{width:7px}
+  #view-eval .ev-main::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
   #view-eval .ev-empty{margin:auto}
-  #view-eval #evDetail{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  /* 상세는 내용만큼 그대로 늘어나고(줄이지 않음) 카드가 대신 스크롤합니다 */
+  #view-eval #evDetail{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
   #view-eval .ev-dhead,#view-eval .ev-dinfo,#view-eval .ev-analysis{flex:0 0 auto}
-  #view-eval .ev-rostwrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  /* 안쪽에는 스크롤을 두지 않아요 — 학생 리스트도 이 큰 흐름에 그대로 이어집니다 */
+  #view-eval .ev-rostwrap{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
   #view-eval .ev-filters,#view-eval .ev-rost-head{flex:0 0 auto}
-  #view-eval .ev-rost{flex:1 1 auto;min-height:0;align-content:start;overflow-y:auto;overscroll-behavior:contain;
-    padding-right:3px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
-  #view-eval .ev-rost::-webkit-scrollbar{width:7px}
-  #view-eval .ev-rost::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+  #view-eval .ev-rost{flex:0 0 auto;min-height:0;align-content:start;overflow:visible}
 }
 
 </style>
@@ -23223,8 +23243,8 @@ var CounselReportHtml = (function(){
      데스크톱은 헤더 왼쪽 끝도 본문 카드와 같은 시작선에 서고, 레일은 그 카드 윗줄에서 시작합니다.
      v3.0.0 — 왼쪽 세로 메뉴는 가로 화면(landscape) 전용. 세로 화면(폰·세로 태블릿)은 아래 가로 바라서
      인라인 top 을 비우고 그대로 돌아갑니다(남아 있으면 바가 화면 가운데로 떠요). */
-  /* v3.5.0 r8 — 📊 평가 탭: 태블릿 가로에서 도구 줄·평가 목록을 화면에 그대로 두고
-     학생 채점표(번호~재시험)만 안에서 스크롤되도록 화면 높이를 재어 --ev-fit 에 넣습니다.
+  /* v3.5.0 r10 — 📊 평가 탭: 태블릿 가로에서 도구 줄·왼쪽 평가 목록을 화면에 그대로 두고
+     오른쪽 상세 구역(제목~학생 리스트)이 통째로 스크롤되도록 화면 높이를 재어 --ev-fit 에 넣습니다.
      세로 화면·폰에서는 값을 지워 지금처럼 자연스럽게 내려가게 두요. */
   var evFitTimer = null;
   function fitEvalView(){
@@ -23241,11 +23261,11 @@ var CounselReportHtml = (function(){
     if(!(avail > 0)) return;
     if(avail < 300) avail = 300;
     v.style.setProperty("--ev-fit", avail + "px");
-    /* 화면이 아주 낮아(예: 가로 1024×768) 학생 줄이 한 줄도 안 남으면, 답답하게 가두지 말고
+    /* 화면이 아주 낮아(예: 가로 1024×768) 상세 카드에 학생 줄이 한 줄도 안 남으면, 답답하게 가두지 말고
        원래처럼 페이지가 내려가게 둔다 */
     var det = document.getElementById("evDetail");
-    var rost = document.getElementById("evRost");
-    if(det && rost && !det.hidden && rost.clientHeight < 160) v.style.removeProperty("--ev-fit");
+    var main = v.querySelector(".ev-main");
+    if(det && !det.hidden && main && main.clientHeight < 200) v.style.removeProperty("--ev-fit");
   }
   function scheduleFitEval(){
     clearTimeout(evFitTimer);
@@ -23882,7 +23902,17 @@ var CounselReportHtml = (function(){
     ".ev-st-bdg.done{background:#3B68A4;border-color:#5A89C7;color:#FFFFFF}" +   /* v3.5.0 r9 — 밤에도 차분한 데님 블루 채움 + 흰 글씨 */
     ".ev-st-bdg.miss{background:#2C2020;border-color:#4A3230;color:#E2A9A2}" +
     ".ev-st-bdg.pend{background:#2E2A20;border-color:#4A4230;color:#E0C88C}" +
-    ".ev-st-bdg.ret{background:#2E241C;border-color:#4A3828;color:#E8B183}";
+    ".ev-st-bdg.ret{background:#2E241C;border-color:#4A3828;color:#E8B183}" +
+    /* v3.5.0 r10 — 평가 목록에서 고른 평가: 밤에도 진한 앰버 테두리·왼쪽 바·따뜻한 바탕으로 또렷하게 */
+    ".ev-srow.on,.ev-srow.ev-3l.on{background:#3A2D18;border-color:#C08C36;border-left-color:#E6AE50;" +
+    "box-shadow:0 4px 16px rgba(0,0,0,.48),inset 0 0 0 1px rgba(230,174,80,.18)}" +
+    ".ev-srow.on:hover,.ev-srow.ev-3l.on:hover{background:#46351B;border-color:#DDA646;border-left-color:#F3C368;" +
+    "box-shadow:0 5px 18px rgba(0,0,0,.52),inset 0 0 0 1px rgba(243,195,104,.22)}" +
+    ".ev-srow.on .st,.ev-srow.ev-3l.on .st{color:#FBEDCA}" +
+    ".ev-srow.on .l2 .k,.ev-srow.on .l3 .k,.ev-srow.on .l4 .k{color:#CBAA6C}" +
+    ".ev-srow.on .l2 b,.ev-srow.on .l3 b,.ev-srow.on .l4 b{color:#F3D89F}" +
+    ".ev-srow.on .sm{color:#F0D9A2}" +
+    ".ev-srow.on .sb{background:#4A3C20}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
