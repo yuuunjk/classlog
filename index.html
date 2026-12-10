@@ -6853,7 +6853,7 @@ setTimeout(function(){
                   aria-label="한 번씩 짝 가능 횟수" title="지금 책상 배치와 이전 짝 기록으로 모두가 한 번씩 앉는 자리를 몇 번 더 겹치지 않고 짤 수 있는지 계산해요">한 번씩 짝 …</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
             <span class="seat-numchip" id="seatNumModeBtn" role="button" tabindex="0" aria-pressed="true"
-                  title="책상의 작은 번호를 모둠 안 번호 ↔ 출석번호(반 번호)로 바꿔 봐요 · 모둠 안 번호는 지워지지 않아요">🔢 <b id="seatNumModeLb">모둠 안</b> 번호</span>
+                  title="책상의 작은 번호를 모둠 안 번호 ↔ 출석번호(반 번호)로 바꿔 봐요 · 모둠 안 번호는 지워지지 않아요">🔢 <b id="seatNumModeLb">모둠 안 번호</b></span>
             <button class="seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
             <button id="seatWhoBtn" type="button" hidden aria-hidden="true" tabindex="-1"></button>
@@ -25430,7 +25430,7 @@ var CounselStudentHtml = (function(){
     var b = $("#seatNumModeBtn"), lb = $("#seatNumModeLb");
     if(!b) return;
     var has = seatHasGroupNo(), cls = seatNumModeIsClass();
-    if(lb) lb.textContent = cls ? "출석번호" : "모둠 안";
+    if(lb) lb.textContent = cls ? "출석번호" : "모둠 안 번호";
     b.classList.toggle("cls", cls);
     b.setAttribute("aria-pressed", cls ? "false" : "true");
     b.title = !has
