@@ -7519,7 +7519,7 @@ setTimeout(function(){
           <button type="button" data-spr="term" aria-pressed="false">이번 학기</button>
           <button type="button" data-spr="month" aria-pressed="false">이번 달</button>
         </div>
-        <label class="cn-check sm" title="다른 선생님이나 제출할 때 성○○로 가려요"><input type="checkbox" id="cnSpMask"><span>이름 가리기(성○○)</span></label>
+        <label class="cn-check sm" title="출력하는 학생은 실명 그대로 두고, 본문에 나오는 다른 학생 이름만 성○○로 가려요"><input type="checkbox" id="cnSpMask"><span>다른 학생 이름 가리기(성○○)</span></label>
         <span class="cn-sp-cnt" id="cnSpCnt">0건</span>
       </div>
       <div class="cn-sp-wrap" id="cnSpWrap">
@@ -9294,6 +9294,11 @@ var CounselMask = (function(){
   /* 이름 뒤에 올 수 있는 것 — 띄어쓰기 · 괄호 · 문장부호 · 끝 · 조사 · 호칭 */
   var AFTER = "\\s\\(\\)\\[\\]{}<>,.;:!?/·'\"“”‘’…~\\-–—";
   var RE_NAME = new RegExp("([" + SURNAME + "])([가-힣]{2})(?=[" + AFTER + "]|$|" + HUMAN_ALT + "|" + PART_ALT + ")", "g");
+  /* v3.5.0 r13 — 다른 반 학생 이름: 앞에 반·친구 말이 붙은 경우 / 뒤에 사람 말·(N반)이 붙은 경우만 */
+  var OTHER_PRE = "(?:\\d+\\s*(?:학년|반)|옆\\s*반|다른\\s*반|옆반|친구|학생)\\s*";
+  var OTHER_POST = "\\s?(?:학생|친구|어머니|어머님|아버지|아버님|엄마|아빠|부모님|학부모|보호자|측|네|등|씨|군|님)|\\s?\\(\\s*\\d+\\s*반";
+  var RE_OTHER_PRE = new RegExp("(" + OTHER_PRE + ")([" + SURNAME + "])([가-힣]{2})", "g");
+  var RE_OTHER_POST = new RegExp("([" + SURNAME + "])([가-힣]{2})(?=" + OTHER_POST + ")", "g");
   /* 이름이 한 자인 경우 — '김 군', '박양', '이 학생' 처럼 호칭이 붙을 때만
      (호칭까지 한 토큰으로 보고 불용어와 대조합니다 — '어머님'·'친구'를 이름으로 보지 않게) */
   var RE_HONOR = new RegExp("([" + SURNAME + "])([가-힣])(\\s?(?:씨|군|양|학생|친구|측|네|등|님))", "g");
@@ -9364,7 +9369,49 @@ var CounselMask = (function(){
     return s;
   }
 
-  return { maskNames: maskNames, maskOne: maskOne, STOP: STOP };
+  /* v3.5.0 r13 — 본문에 나오는 ‘다른 학생’ 이름만 가리고, keep(출력 대상 학생) 이름은 그대로 둡니다.
+     ① 우리 반 명단(keep 빼고) — 긴 이름부터 그대로 치환 (한국어 낱말과 겹쳐도 명단이 기준)
+     ② 다른 반 학생 — 사람임이 드러날 때만: ‘3반 박서연’ · ‘박서연 학생’ · ‘박서연(3반)’
+        (‘표시하도록’ · ‘주까지’ 같은 보통 낱말을 이름으로 보지 않도록, 규칙을 좁혔습니다)
+     keep 이 더 긴 다른 학생 이름의 앞부분일 때(‘김민’ · ‘김민준’)는 긴 이름을 먼저 가립니다. */
+  function maskOthers(text, keep, known){
+    var s = String(text == null ? "" : text);
+    var kp = String(keep == null ? "" : keep).trim();
+    if(!kp || kp.length < 2) return maskNames(s, known);
+    var PHD = "\uE000";   /* 가릴 규칙에 걸리지 않는 글자 — 마지막에 이름으로 되돌립니다 */
+    var longer = (known || []).map(function(n){ return String(n == null ? "" : n).trim(); })
+      .filter(function(n){ return n.length > kp.length && n.indexOf(kp) === 0; })
+      .sort(function(a, b){ return b.length - a.length; });
+    var out = "", i = 0, guard = 0;
+    while(i < s.length && guard++ < 5000){
+      var j = s.indexOf(kp, i);
+      if(j < 0) break;
+      var hit = "", k;
+      for(k = 0; k < longer.length; k++){
+        if(s.substr(j, longer[k].length) === longer[k]){ hit = longer[k]; break; }
+      }
+      if(hit){ out += s.slice(i, j + hit.length); i = j + hit.length; }
+      else { out += s.slice(i, j) + PHD; i = j + kp.length; }
+    }
+    out += s.slice(i);
+    /* ① 우리 반 명단 — 출력하는 학생(keep)만 빼고 */
+    (known || []).map(function(n){ return String(n == null ? "" : n).trim(); })
+      .filter(function(n){ return n.length > 1 && n !== kp; })
+      .sort(function(a, b){ return b.length - a.length; })
+      .forEach(function(n){ if(out.indexOf(n) >= 0) out = out.split(n).join(maskOne(n)); });
+    /* ② 다른 반 — 앞에 반·친구 같은 말이 붙거나, 뒤에 사람을 가리키는 말·(N반)이 붙을 때만 */
+    out = out.replace(RE_OTHER_PRE, function(all, pre, sur, giv, off, whole){
+      if(insideWord(whole, off + String(pre || "").length)) return all;
+      return blocked(sur + giv, sur, giv, true) ? all : pre + sur + "○○";
+    });
+    out = out.replace(RE_OTHER_POST, function(all, sur, giv, off, whole){
+      if(insideWord(whole, off)) return all;
+      return blocked(sur + giv, sur, giv, true) ? all : sur + "○○";
+    });
+    return out.split(PHD).join(kp);
+  }
+
+  return { maskNames: maskNames, maskOthers: maskOthers, maskOne: maskOne, STOP: STOP };
 })();
 </script>
 
@@ -9766,7 +9813,8 @@ var CounselReportHtml = (function(){
 /* =====================================================================
    학급일지 · 개인 상담 기록 (A4 인쇄 / PDF 저장용 HTML) — v3.5.0 r12
    - 상담 탭에서 고른 학생 한 명의 기록만 담는 문서입니다
-   - 기본은 번호·실명, 미리보기에서 ‘이름 가리기’를 고르면 성○○
+   - 기본은 번호·실명, 미리보기에서 ‘다른 학생 이름 가리기’를 고르면 본문의 다른 학생만 성○○
+     (출력하는 학생은 머리말·본문 어디에 나와도 실명 그대로 — v3.5.0 r13)
    - 일시 · 대상 · 방법 · 주제 · 네 칸(경위·의견·지도·추후)을 그대로 담고
      카드 하나가 쪽 경계에서 잘리지 않게 합니다
    - 외부 라이브러리 0 · 글꼴은 앱과 같은 부산단디고딕(눈누 CDN), 없으면 맑은 고딕
@@ -14303,6 +14351,11 @@ var CounselStudentHtml = (function(){
     /* 우리 반 명단 + 다른 반 학생 이름(성씨+이름+조사·호칭) 모두 성○○ */
     return CounselMask.maskNames(t, names);
   }
+  /* v3.5.0 r13 — 개인 상담 출력: 출력 대상 학생(keep)은 실명 그대로, 본문의 다른 학생만 */
+  function counselMaskOthers(t, keep){
+    var names = (DB.students || []).map(function(st){ return st && st.name; });
+    return CounselMask.maskOthers(t, keep, names);
+  }
   function counselFilterLabel(){
     var parts = [];
     /* r3 — 번호를 붙이지 않습니다(번호로 학생을 유추할 수 있어서) */
@@ -14854,7 +14907,8 @@ var CounselStudentHtml = (function(){
      v3.5.0 r12 — 🖨️ 개인별 상담 기록 출력 (인쇄 / PDF 저장)
      · 상담 탭에서 학생을 고르면 그 학생 머리말에 ‘🖨️ 개인 상담 출력’ 단추
      · 그 학생의 기록만 A4 문서로 만들어 미리보기 → 인쇄 창(대상=PDF로 저장)
-     · 기간(전체 · 이번 학기 · 이번 달)과 이름 가리기(성○○)를 고를 수 있어요
+     · 기간(전체 · 이번 학기 · 이번 달)과 ‘다른 학생 이름 가리기(성○○)’를 고를 수 있어요
+     · 가리기: 출력하는 학생은 실명 그대로, 본문에 나오는 다른 학생 이름만 성○○ (r13)
      · 기존 전체 상담 보고서(📤 내보내기 › PDF 보고서)는 그대로 둡니다
      · 인쇄·문서 만들기는 모두 이 기기 안에서만 (외부 전송 없음)
      ============================================================ */
@@ -14903,20 +14957,23 @@ var CounselStudentHtml = (function(){
     var to   = b ? b.to   : (max || TODAY_ISO);
     var cnt = {student:0, parent:0};
     list.forEach(function(r){ cnt[targetOfCounsel(r)]++; });
+    /* v3.5.0 r13 — 이름 가리기는 ‘다른 학생만’: 출력 대상 학생(이 머리말·본문에 나온 경우까지)은 실명 그대로 */
+    var selfName = st ? String(st.name || "").trim() : "";
+    function maybe(t){ return cnSp.mask ? counselMaskOthers(t, selfName) : t; }
     var records = list.map(function(r){
       return {
         dateLabel: cnSpDateLabel(r),
         target: targetOfCounsel(r),
         method: counselMethodOf(r),
-        topic: counselTopicOf(r),
+        topic: maybe(counselTopicOf(r)),
         followup: isFollow(r),
-        parts: counselPartRows(r).map(function(x){ return {k:x.k, v:x.v}; })
+        parts: counselPartRows(r).map(function(x){ return {k:x.k, v:maybe(x.v)}; })
       };
     });
     return CounselStudentHtml.build({
       classLabel: y + "학년도 " + (DB.className || ""),
       studentNo: st ? st.no : no,
-      studentName: cnSp.mask ? CounselMask.maskOne(st ? st.name : "") : (st ? st.name : ""),
+      studentName: st ? st.name : "",   /* r13 — 출력하는 학생은 늘 실명 */
       teacher: counselTeacherName(),
       printedOn: TODAY_ISO,
       from: from, to: to,
@@ -14932,7 +14989,7 @@ var CounselStudentHtml = (function(){
     cnSp.html = cnSpBuild();
     var f = $("#cnSpFrame");
     if(f){ f.srcdoc = cnSp.html; }
-    if($("#cnSpSub")) $("#cnSpSub").textContent = (cnSp.mask ? CounselMask.maskOne(name) : name) + " · " + (list.length ? list.length + "건" : "기록 없음");
+    if($("#cnSpSub")) $("#cnSpSub").textContent = name + " · " + (list.length ? list.length + "건" : "기록 없음") + (cnSp.mask ? " · 다른 학생 이름 가림" : "");
     if($("#cnSpCnt")) $("#cnSpCnt").textContent = list.length + "건";
     $$("#cnSpRange [data-spr]").forEach(function(btn){
       var on = btn.getAttribute("data-spr") === cnSp.range;
