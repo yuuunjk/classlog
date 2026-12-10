@@ -6853,7 +6853,7 @@ setTimeout(function(){
                   aria-label="한 번씩 짝 가능 횟수" title="지금 책상 배치와 이전 짝 기록으로 모두가 한 번씩 앉는 자리를 몇 번 더 겹치지 않고 짤 수 있는지 계산해요">한 번씩 짝 …</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
             <span class="seat-numchip" id="seatNumModeBtn" role="button" tabindex="0" aria-pressed="true"
-                  title="책상의 작은 번호를 모둠 안 번호 ↔ 출석번호(반 번호)로 바꿔 봐요 · 모둠 안 번호는 지워지지 않아요">🔢 <b id="seatNumModeLb">모둠 안 번호</b></span>
+                  title="책상의 작은 번호를 모둠원 번호 ↔ 출석번호(반 번호)로 바꿔 봐요 · 모둠원 번호는 지워지지 않아요">🔢 <b id="seatNumModeLb">모둠원 번호</b></span>
             <button class="seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
             <button id="seatWhoBtn" type="button" hidden aria-hidden="true" tabindex="-1"></button>
@@ -24998,7 +24998,7 @@ var CounselStudentHtml = (function(){
   }
 
   /* v2.12.0 — 2026 현재 자리 (사진으로 받은 1~6모둠 27명 배치)
-     칠판이 위(row 0) · 모둠 번호와 모둠 안 번호(n)를 그대로 살렸습니다.
+     칠판이 위(row 0) · 모둠 번호와 모둠원 번호(n)를 그대로 살렸습니다.
      좌표는 640×420 자유배치 판에 맞춘 값 (칸 89px · 줄 80px). */
   var SEAT_LAYOUT = [
     {g:1, n:1, name:"채율",  row:0, col:0}, {g:1, n:4, name:"하빈",  row:0, col:1},
@@ -25403,8 +25403,8 @@ var CounselStudentHtml = (function(){
     return seatPending ? seatPending : seating().cur.desks;
   }
   /* ============================================================
-     v3.5.0 r12 — 🔢 모둠 안 번호 ↔ 출석번호(반 번호) 전환
-     · 2 자리 위치 › 🔢 번호 로 매긴 ‘모둠 안 번호’(desk.n)는 그대로 두고,
+     v3.5.0 r12 — 🔢 모둠원 번호 ↔ 출석번호(반 번호) 전환
+     · 2 자리 위치 › 🔢 번호 로 매긴 ‘모둠원 번호’(desk.n)는 그대로 두고,
       책상의 작은 번호로 무엇을 보여 줄지만 바꿉니다 (데이터는 안 지워져요)
      · 화면 · 화면을 그대로 구는 🖼️ HTML 내보내기 · 브라우저 인쇄가 모두
        지금 모드를 따라갑니다 · 고른 모드는 이 기기에만 기억 (localStorage)
@@ -25423,28 +25423,28 @@ var CounselStudentHtml = (function(){
     seatNumModeSync();
     renderSeating();
     toast(seatNumModeIsClass()
-      ? "🔢 출석번호(반 번호)로 보여 드려요 · 모둠 안 번호는 그대로 남아 있어요"
-      : "🔢 모둠 안 번호로 보여 드려요");
+      ? "🔢 출석번호(반 번호)로 보여 드려요 · 모둠원 번호는 그대로 남아 있어요"
+      : "🔢 모둠원 번호로 보여 드려요");
   }
   function seatNumModeSync(){
     var b = $("#seatNumModeBtn"), lb = $("#seatNumModeLb");
     if(!b) return;
     var has = seatHasGroupNo(), cls = seatNumModeIsClass();
-    if(lb) lb.textContent = cls ? "출석번호" : "모둠 안 번호";
+    if(lb) lb.textContent = cls ? "출석번호" : "모둠원 번호";
     b.classList.toggle("cls", cls);
     b.setAttribute("aria-pressed", cls ? "false" : "true");
     b.title = !has
-      ? "아직 모둠 안 번호가 없어요 · 같은 줄의 🔢 번호 로 먼저 매기면 여기서 출석번호와 바꿔 볼 수 있어요"
-      : cls ? "지금은 출석번호(반 번호)로 보여 줘요 · 누르면 모둠 안 번호로 (모둠 번호는 지워지지 않아요)"
-            : "지금은 모둠 안 번호로 보여 줘요 · 누르면 출석번호(반 번호)로 (모둠 번호는 지워지지 않아요)";
+      ? "아직 모둠원 번호가 없어요 · 같은 줄의 🔢 번호 로 먼저 매기면 여기서 출석번호와 바꿔 볼 수 있어요"
+      : cls ? "지금은 출석번호(반 번호)로 보여 줘요 · 누르면 모둠원 번호로 (모둠 번호는 지워지지 않아요)"
+            : "지금은 모둠원 번호로 보여 줘요 · 누르면 출석번호(반 번호)로 (모둠 번호는 지워지지 않아요)";
   }
   function seatDeskLabel(d, S){
     if(!d || d.no == null) return {nm:"빈 책상", no:""};
     var st = byNo(Number(d.no));
     var nm = st ? st.name : "?";
     /* v2.12.0 — 교사용·학생용 모두 이름을 보여 줍니다 (시점만 바뀌어요)
-       v3.5.0 r12 — 작은 번호는 모둠 안 번호(1~5)가 있으면 그것을, 없으면 반 번호.
-       🔢 전환으로 ‘출석번호’를 고르면 모둠 안 번호가 있어도 반 번호를 씁니다. */
+       v3.5.0 r12 — 작은 번호는 모둠원 번호(1~5)가 있으면 그것을, 없으면 반 번호.
+       🔢 전환으로 ‘출석번호’를 고르면 모둠원 번호가 있어도 반 번호를 씁니다. */
     var no = (d.n != null && !seatNumModeIsClass()) ? d.n : (d.no != null ? d.no : "");
     return {nm:nm, no:no};
   }
@@ -27801,7 +27801,7 @@ var CounselStudentHtml = (function(){
       (order || list).forEach(function(d, i){ d.n = i + 1; });
     });
     renderSeating(); seatDirty();
-    toast("🔢 모둠 안 번호를 다시 매겼어요 · 4명은 왼쪽 위부터 반시계, 5명은 Z 순서");
+    toast("🔢 모둠원 번호를 다시 매겼어요 · 4명은 왼쪽 위부터 반시계, 5명은 Z 순서");
   }
   function seatUndo(){
     if(seatUndoStack.length){
@@ -29379,7 +29379,7 @@ var CounselStudentHtml = (function(){
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
       seatSetView(seatTeacherView() ? false : true);
     });
-    /* v3.5.0 r12 — 🔢 모둠 안 번호 ↔ 출석번호 전환 (모둠 번호는 지우지 않아요) */
+    /* v3.5.0 r12 — 🔢 모둠원 번호 ↔ 출석번호 전환 (모둠 번호는 지우지 않아요) */
     if($("#seatNumModeBtn")) $("#seatNumModeBtn").addEventListener("click", function(){
       seatNumModeSet(seatNumModeIsClass() ? "group" : "class");
     });
