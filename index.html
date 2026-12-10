@@ -5681,6 +5681,18 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ev-dchip{font-size:11px;padding:1px 7px}
 .ev-dchip em{font-size:10.5px}
 
+/* ── ③-2 평가 목록 상태 배지 — 미응시 / 재시험 / 미실시 / ✓ 완료 ── */
+.ev-srow.ev-3l .l1{flex-wrap:wrap;row-gap:3px}
+.ev-srow.ev-3l .st{min-width:64px}
+.ev-sts{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;margin-left:auto}
+.ev-st-bdg{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 6px;border-radius:999px;border:1px solid;
+  font-size:11px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ev-st-bdg b{font-weight:800}
+.ev-st-bdg.done{color:#37744B;background:#EDF7EF;border-color:#CDE6D3}
+.ev-st-bdg.miss{color:#A4483F;background:#FBEDEA;border-color:#E3BDB8}
+.ev-st-bdg.pend{color:#8A6100;background:#FFF4D2;border-color:#EDDCA8}
+.ev-st-bdg.ret{color:#B84200;background:#FFF0E6;border-color:#F0B68A}
+
 /* ── ④ 채점표 (번호 · 이름 · 단계 · 점수 · 회수 · 제외) ── */
 .ev-rost-head{font-size:12.5px}
 .ev-legend{font-size:12.5px;gap:8px}
@@ -5691,9 +5703,14 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ev-g{font-size:14px}
 .ev-rt,.ev-ck{font-size:13px}
 .ev-sc{font-size:14.5px;width:60px;padding:7px 7px}
-.ev-row.unit-only .ev-sc{width:52px}
-@media (min-width:1100px){
+@media (min-width:1260px){
   .ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 52px 28px 28px !important}
+  .ev-row.unit-only .ev-sc{width:52px}
+}
+/* 1100~1259: 채점표가 2열이라 줄이 좁어요 — 점수 칸은 원래 폭(48px) 그대로 */
+@media (min-width:1100px) and (max-width:1259px){
+  .ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 48px 28px 28px !important}
+  .ev-row.unit-only .ev-sc{width:48px;padding:7px 4px}
 }
 @media (min-width:761px) and (max-width:1099px){
   .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto 50px 26px 26px !important}
@@ -5755,6 +5772,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .ev-row.unit-only .ev-sc{width:44px}
   .ev-row .ev-t{font-size:10.5px;height:22px;padding:0 4px}
   .ev-form input[type="text"],.ev-form input[type="date"],.ev-form select,.ev-subj-add input{font-size:13.5px}
+  .ev-sts{gap:2px}
+  .ev-st-bdg{height:17px;padding:0 5px;font-size:10.5px}
 }
 
 </style>
@@ -15560,11 +15579,34 @@ var CounselReportHtml = (function(){
     }).join("");
   }
 
+  /* v3.5.0 r7 — 평가 목록 상태 배지 (2026-12-10 요청)
+     · 미실시(아직 채점 안 한 학생) · 미응시(수행 🚫) · 재시험(🔁) 중 있는 것만 보이고,
+       하나도 없으면 ✓ 완료.
+     · 단원평가의 ❌ 제외는 “보지 않고 넘어간 학생”이라 완료로 봅니다. */
+  function evListStatus(r){
+    var t = evTotals(r), perf = evIsPerf(r), retest = 0;
+    DB.students.forEach(function(st){
+      if(evMissOf(r, st.no)) return;
+      if(evRetestOf(r, st.no)) retest++;
+    });
+    var pend = Math.max(0, t.applied - t.graded);
+    var absent = perf ? t.absent : 0;
+    return {pend:pend, absent:absent, retest:retest, done:(!pend && !absent && !retest)};
+  }
+  function evStatusHtml(r){
+    var s = evListStatus(r), out = [];
+    if(s.absent) out.push('<span class="ev-st-bdg miss" title="미응시로 표시한 학생 ' + s.absent + '명"><span class="i">🚫</span>미응시 <b>' + s.absent + '</b></span>');
+    if(s.pend) out.push('<span class="ev-st-bdg pend" title="아직 채점하지 않은 학생 ' + s.pend + '명"><span class="i">⏳</span>미실시 <b>' + s.pend + '</b></span>');
+    if(s.retest) out.push('<span class="ev-st-bdg ret" title="재시험 대상 ' + s.retest + '명"><span class="i">🔁</span>재시험 <b>' + s.retest + '</b></span>');
+    if(!out.length) out.push('<span class="ev-st-bdg done" title="미실시·미응시·재시험 없이 모두 마쳤어요">✓ 완료</span>');
+    return '<span class="ev-sts">' + out.join("") + '</span>';
+  }
+
   function evCardHtml(r){
     var t = evTotals(r), perf = evIsPerf(r);
     var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? evDateLabel(r.date) : "날짜 없음";
     var l1 = '<span class="l1"><span class="ev-bdg ' + (perf ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
-      '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span></span>';
+      '<span class="st" title="' + esc(r.title || "") + '">' + esc(r.title || "") + '</span>' + evStatusHtml(r) + '</span>';
     /* v3.0.0 ③ — 마지막 줄은 단원·수행평가 둘 다 ‘실시일 · 응시율 · 채점현황’ */
     var fullInfo = "응시 " + t.applied + "/" + t.total + "명" + (t.absent ? " · " + evAbsentMeta(r).label + " " + t.absent + "명" : "") + " · 채점 " + t.graded + "/" + t.applied + "명";
     var status = '<span class="l3" title="' + esc(fullInfo) + '"><span class="k">' + esc(date) + '</span> <span class="k">·</span> 응시율 <b>' + evPctTxt(t.attPct) + '</b>' +
@@ -23526,7 +23568,12 @@ var CounselReportHtml = (function(){
     ".gchip .gmark{color:inherit}" +
     ".gchip:hover{background:#2C2F26;border-color:var(--gc,#7E6A32)}" +
     ".gchip.on{background:var(--gt,#EFE8D8);border-color:var(--gc,#7E6A32);color:var(--gci,#3A2F17);" +
-    "box-shadow:0 0 0 2px rgba(0,0,0,0.34),0 1px 2px rgba(0,0,0,0.3)}";
+    "box-shadow:0 0 0 2px rgba(0,0,0,0.34),0 1px 2px rgba(0,0,0,0.3)}" +
+    /* v3.5.0 r7 — 평가 목록 상태 배지(미응시·미실시·재시험·✓ 완료)도 밤에는 어두운 바탕에 잘 읽히게 */
+    ".ev-st-bdg.done{background:#1F2A24;border-color:#2F4A38;color:#9FD3B0}" +
+    ".ev-st-bdg.miss{background:#2C2020;border-color:#4A3230;color:#E2A9A2}" +
+    ".ev-st-bdg.pend{background:#2E2A20;border-color:#4A4230;color:#E0C88C}" +
+    ".ev-st-bdg.ret{background:#2E241C;border-color:#4A3828;color:#E8B183}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
