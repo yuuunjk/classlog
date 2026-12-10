@@ -3086,8 +3086,8 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-card.on{border-color:#EBCB63;background:#FFF6DC;box-shadow:0 3px 10px rgba(214,168,42,.12)}
 .ev-card-top{display:flex;align-items:center;gap:5px;margin-bottom:3px}
 .ev-bdg{font-size:11px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid;white-space:nowrap}
-.ev-bdg.unit{color:#2C5C8F;background:#E9F2FC;border-color:#C9DDF3}
-.ev-bdg.perf{color:#37744B;background:#E9F6EE;border-color:#C9E6D3}
+.ev-bdg.unit{color:#FBF7EE;background:#37424F;border-color:#2B3440;border-radius:6px}   /* v3.5.0 r11 — 단원: 진한 슬레이트 채움 (12-10 2안 확정) */
+.ev-bdg.perf{color:#54400E;background:#EFC75E;border-color:#DBB045}                    /* v3.5.0 r11 — 수행: 따뜻한 머스타드 채움(알약) */
 .ev-card-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
 .ev-card-date{margin-left:auto;font-size:11px;color:var(--ink-4);font-weight:600;white-space:nowrap}
 .ev-card-title{display:block;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;word-break:keep-all}
@@ -19916,7 +19916,47 @@ var CounselReportHtml = (function(){
     '.card,.rrow,table.g tr,.bcard{page-break-inside:avoid}',
     '.mhead{page-break-after:avoid}',
     'table.g{font-size:10.5px}table.g th,table.g td{padding:3px 5px}',
-    '.card{padding:7px 9px;margin:0 0 7px}.tt{font-size:10.5px}}'
+    '.card{padding:7px 9px;margin:0 0 7px}.tt{font-size:10.5px}}',
+    /* ── v3.5.0 r11 — 영구 보관본 인쇄: 지금 보고 있는 탭을 파스텔 카드 그대로, 한 줄 머리띠·바닥글과 함께 (12-10 고른 1안) ── */
+    '.pband,.pfoot{display:none}',
+    '@media print{',
+    '.pband{display:flex;align-items:baseline;gap:7px;border-bottom:1.6px solid #EBCB6B;padding:0 0 5px;margin:0 0 9px;font-size:11.5px;color:#8A6A15}',
+    '.pband b{font-size:14.5px;color:#2E2718;letter-spacing:-.03em}',
+    '.pband .pw{font-weight:700}',
+    '.pband .ps{flex:1}',
+    '.pband .pd{font-size:10px;color:#8B7E66}',
+    '.pfoot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #E9DFC6;padding-top:5px;margin-top:13px;font-size:9px;color:#8B7E66}',
+    '.pfoot b{color:#8A6A15}',
+    'body{padding:0!important}',
+    '.cov{display:none!important}',
+    '.tabbar,.toolbar,.search,.pbtns,.mchips{display:none!important}',
+    '.wrap{max-width:none;padding:0}',
+    'footer{display:none!important}',
+    '.ph{font-size:13px;margin:0 0 7px;padding-bottom:3px;border-bottom:1px solid #F0E4C4;gap:6px;page-break-after:avoid}',
+    '.ph small{font-size:9.5px;font-weight:700;color:var(--gold)}',
+    '.card{background:#FFFDF7;border-color:#EFE2BF;border-radius:9px;padding:7px 9px;margin:0 0 7px;box-shadow:none;page-break-inside:avoid;break-inside:avoid}',
+    '.card h3{font-size:11.5px;margin:0 0 3px;color:#4B4030}',
+    '.mhead{page-break-after:avoid;break-after:avoid}',
+    '.ev-h{font-size:11px;margin:0 0 3px;gap:3px 8px}',
+    '.ev-h b{color:#2E2718}',
+    '.badge{font-size:9px;padding:0 5px}',
+    '.ev-tavg{font-style:normal;color:#8B7E66;font-size:8.6px}',
+    '.ln{font-size:10px;margin:1px 0;line-height:1.5}',
+    'table.g{font-size:9px;line-height:1.22;margin:2px 0 0}',
+    'table.g th{font-size:9px;padding:2px 4px}',
+    'table.g td{padding:1.1px 4px}',
+    'table.g tr{page-break-inside:avoid;break-inside:avoid}',
+    'table.g.ev th:first-child,table.g.ev td:first-child{width:26px}',
+    'table.g.ev th:last-child,table.g.ev td:last-child{width:36px}',
+    '.ev2{gap:6px}',
+    /* 출결 요약 칩은 인쇄에서 알약 모양을 벗고 한 줄 숫자로 (인쇄물에 안 눌리는 단추처럼 보이지 않게) */
+    '.stats{gap:0;margin:0 0 8px;align-items:baseline}',
+    '.stat{border:0;background:none;padding:0;font-size:10px;font-weight:700;color:#6B5B39}',
+    '.stat:not(:last-child)::after{content:"·";margin:0 7px;color:#C9B98F;font-weight:400}',
+    '.stat.on,.stat.pin{background:none;border:0;color:#5A4410}',
+    '.stat b{color:#8A6A15;margin-left:2px}',
+    '.rrow,.bcard{page-break-inside:avoid;break-inside:avoid}',
+    '}'
   ].join("\n");
 
   /* 보관본(.html) 안에서 움직이는 부분 — 탭 · 검색 · 인쇄 (바깥 파일 없이) */
@@ -19925,6 +19965,25 @@ var CounselReportHtml = (function(){
   var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
   var q = document.getElementById("q"), hit = document.getElementById("hit");
   var active = "diary", month = "all", store = {};
+  /* v3.5.0 r11 — 인쇄 머리띠·바닥글: 인쇄하는 날짜와 지금 탭 이름을 적습니다 */
+  var pTabName = document.getElementById("pTabName"), pfTabName = document.getElementById("pfTabName"),
+      pWhen = document.getElementById("pWhen");
+  function stampPrintDate(){
+    if(!pWhen) return;
+    var d = new Date();
+    pWhen.textContent = d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() + ". 인쇄 · 영구 보관본(.html)";
+  }
+  function setBand(id){
+    var n = "", i;
+    if(document.body.classList.contains("printall")) n = "전체 " + panels.length + "탭";
+    else for(i = 0; i < tabs.length; i++){
+      if(tabs[i].getAttribute("data-tab") === id){ n = tabs[i].getAttribute("data-name") || ""; break; }
+    }
+    if(pTabName) pTabName.textContent = n;
+    if(pfTabName) pfTabName.textContent = n;
+  }
+  window.addEventListener("beforeprint", function(){ stampPrintDate(); setBand(active); });
+  stampPrintDate();
   /* 하위 탭 상태 — af 출결 구분 · am 출결 달 · av 출결 보기 · es/et/ej 평가 학기·종류·과목 */
   var af = "all", am = "all", av = "date", es = "all", et = "all", ej = "all";
   var attPack = (function(){
@@ -20100,6 +20159,7 @@ var CounselReportHtml = (function(){
     if(!ok) id = "diary";
     if(q) store[active] = q.value;
     active = id;
+    setBand(id);
     for(i = 0; i < tabs.length; i++){
       var t = tabs[i], on = t.getAttribute("data-tab") === id;
       t.classList.toggle("on", on);
@@ -20148,10 +20208,12 @@ var CounselReportHtml = (function(){
     var panes = document.querySelectorAll("[data-attpane]");
     for(var i = 0; i < panes.length; i++) panes[i].style.display = "";
     document.body.classList.add("printall");
+    setBand(active);
     window.setTimeout(function(){ window.print(); }, 40);
   });
   window.addEventListener("afterprint", function(){
     document.body.classList.remove("printall");
+    setBand(active);
     var panes = document.querySelectorAll("[data-attpane]");
     for(var i = 0; i < panes.length; i++) panes[i].style.display = "";
     if(saved){
@@ -20218,6 +20280,12 @@ var CounselReportHtml = (function(){
       "<title>" + E(sy + "학년도 " + (DB.className || "우리 반") + " 학급일지 최종본") + "</title>" +
       "<style>" + ARCHIVE_CSS + "</style></head><body>";
 
+    /* v3.5.0 r11 — 인쇄 한 줄 머리띠 · 바닥글 (화면에서는 숨고 인쇄에서만 보입니다) */
+    var clsN = DB.className || "우리 반";
+    h += "<div class=\"pband\" aria-hidden=\"true\"><b>" + E(clsN + " 학급일지") + "</b>" +
+      "<span class=\"pw\">· " + E(sy) + "학년도 · <span id=\"pTabName\">일지·시간표</span></span>" +
+      "<span class=\"ps\"></span><span class=\"pd\" id=\"pWhen\">영구 보관본(.html)</span></div>";
+
     /* 표지 */
     h += "<header class=\"cov\"><div class=\"daisy\">📒</div><h1>" + E((DB.className || "우리 반") + " 학급일지") + "</h1>" +
       "<p class=\"sub\">" + E(sy) + "학년도 마감 · 영구 보관본</p>" +
@@ -20227,19 +20295,19 @@ var CounselReportHtml = (function(){
 
     /* 탭 */
     var TABS = [
-      {id:"diary", label:"📅 일지·시간표", n:days.length},
-      {id:"att",   label:"📋 출결", n:att.length},
-      {id:"stu",   label:"🤠 학생기초자료", n:stuList.length},
-      {id:"rec",   label:"✏️ 누가기록", n:recs.length},
-      {id:"coun",  label:"💬 상담", n:cs.length},
-      {id:"eval",  label:"📊 평가", n:ev.length},
-      {id:"work",  label:"📒 회의·예산", n:mtAllList.length + BD.items.length},
-      {id:"check", label:"✅ 체크리스트", n:checks.length}
+      {id:"diary", label:"📅 일지·시간표", name:"일지·시간표", n:days.length},
+      {id:"att",   label:"📋 출결", name:"출결", n:att.length},
+      {id:"stu",   label:"🤠 학생기초자료", name:"학생기초자료", n:stuList.length},
+      {id:"rec",   label:"✏️ 누가기록", name:"누가기록", n:recs.length},
+      {id:"coun",  label:"💬 상담", name:"상담", n:cs.length},
+      {id:"eval",  label:"📊 평가", name:"평가", n:ev.length},
+      {id:"work",  label:"📒 회의·예산", name:"회의·예산", n:mtAllList.length + BD.items.length},
+      {id:"check", label:"✅ 체크리스트", name:"체크리스트", n:checks.length}
     ];
     h += "<nav class=\"tabbar\" role=\"tablist\" aria-label=\"보관본 탭\"><div class=\"tabbar-in\">" +
       TABS.map(function(t, i){
         return "<button class=\"tab" + (i === 0 ? " on" : "") + "\" type=\"button\" role=\"tab\" data-tab=\"" + t.id +
-          "\" aria-selected=\"" + (i === 0 ? "true" : "false") + "\">" + t.label + "<span class=\"n\">" + t.n + "</span></button>";
+          "\" data-name=\"" + t.name + "\" aria-selected=\"" + (i === 0 ? "true" : "false") + "\">" + t.label + "<span class=\"n\">" + t.n + "</span></button>";
       }).join("") + "</div></nav>";
 
     /* 검색 · 인쇄 */
@@ -20518,6 +20586,8 @@ var CounselReportHtml = (function(){
     h += "<section class=\"panel" + (checks.length ? "" : " empty") + "\" id=\"p-check\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"체크리스트\">" + ck +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 체크리스트가 없어요.</p></section>";
 
+    h += "<div class=\"pfoot\" aria-hidden=\"true\"><span>※ 이 자료에는 학생 개인정보가 담겨 있습니다. 대외 유출에 주의하세요.</span>" +
+      "<span>" + E(sy) + "학년도 학급일지 · <b><span id=\"pfTabName\">일지·시간표</span> 탭</b> · 영구 보관본(.html)</span></div>";
     h += "</main>";
 
     h += "<footer>📒 " + E((DB.className || "우리 반")) + " · " + E(sy) + "학년도 학급일지 최종본 · " + E(made) + "<br>" +
@@ -23921,7 +23991,12 @@ var CounselReportHtml = (function(){
     ".ev-srow.on .l2 .k,.ev-srow.on .l3 .k,.ev-srow.on .l4 .k{color:#CBAA6C}" +
     ".ev-srow.on .l2 b,.ev-srow.on .l3 b,.ev-srow.on .l4 b{color:#F3D89F}" +
     ".ev-srow.on .sm{color:#F0D9A2}" +
-    ".ev-srow.on .sb{background:#4A3C20}";
+    ".ev-srow.on .sb{background:#4A3C20}"+
+    /* v3.5.0 r11 — 단원·수행 배지 2안(진한 슬레이트 · 머스타드)은 밤 변환에서 채움이 뒤집혀
+       단원이 밝은 회색 칩이 되므로, 밤에는 두 타입이 또렷하게 갈리도록 색을 직접 고정합니다.
+       (밤 바탕에서 눈부시지 않게 밝기를 조금 꺼 둔 톤) */
+    ".ev-bdg.unit{background:#39434F;border-color:#505C6A;color:#EAEEF3;border-radius:6px}" +
+    ".ev-bdg.perf{background:#C7A24C;border-color:#A8893D;color:#2A2208}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
