@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r8 — 📊 평가: 도구 줄·평가 목록 고정, 학생 채점표만 안에서 스크롤 · ✓ 완료 배지 파란 채움 */
-var CACHE = "classlog-v3.5.0-r8";
+/* v3.5.0 r9 — 📦 보관본(.html): 출결 하위 탭·평가 학기/종류/과목 탭이 눌리게 · ✓ 완료 배지를 차분한 데님 블루로 */
+var CACHE = "classlog-v3.5.0-r9";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
