@@ -2060,6 +2060,35 @@ td,td.tl{font-size:15.5px}
 .cn-stu-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
 .cn-stu-chips .reason{font-size:12px}
 .cn-stu-chips .reason.tag{background:#FFF1C8;border-color:#EFD67A;color:#7A5309}
+/* v3.5.0 r12 — 고른 학생 머리말의 단추 두 개(통합 보기 · 🖨️ 개인 상담 출력) */
+.cn-stu-acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.btn-mini.cn-sp{background:#EEF4FC;border-color:#C9DDF3;color:#2E6296}
+.btn-mini.cn-sp:hover{background:#E3EEFB;border-color:#AECEEC;color:#245380}
+
+/* =====================================================================
+   v3.5.0 r12 — 🖨️ 개인 상담 기록 출력 미리보기 (A4 한 장을 그대로 보여 줍니다)
+   ===================================================================== */
+#cnStuPrintModal{padding:10px}
+#cnStuPrintModal .mcard.cn-sp-card{width:min(920px,100%);max-height:min(950px,95vh);display:flex;flex-direction:column;overflow:hidden}
+#cnStuPrintModal .mhead{padding:13px 16px 10px}
+.cn-sp-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;padding:10px 14px 4px}
+.cn-sp-opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cn-sp-cnt{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cn-check.sm{font-size:12px;font-weight:700;padding:3px 9px;gap:5px}
+.cn-check.sm input{width:14px;height:14px}
+.cn-sp-wrap{flex:1 1 auto;min-height:200px;overflow:auto;background:#EDE5D3;border:1px solid #E7D8B2;border-radius:12px;padding:10px;
+  scrollbar-width:thin;scrollbar-color:#DCCBA2 transparent}
+.cn-sp-wrap::-webkit-scrollbar{width:8px}
+.cn-sp-wrap::-webkit-scrollbar-thumb{background:#DCCBA2;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.cn-sp-wrap iframe{display:block;width:794px;height:1123px;border:0;background:#fff;transform-origin:top left;
+  box-shadow:0 6px 18px rgba(120,95,45,.18)}
+.cn-sp-hint{margin:0;font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.5}
+@media (max-width:520px){
+  #cnStuPrintModal{padding:6px}
+  #cnStuPrintModal .mcard.cn-sp-card{border-radius:16px;max-height:96vh}
+  .cn-sp-body{padding:8px 10px 2px}
+  .cn-sp-wrap{padding:6px;min-height:160px}
+}
 
 /* 입력·수정 폼 */
 .cn-form{display:flex;flex-direction:column;gap:7px;padding:11px;margin-bottom:10px}
@@ -3086,8 +3115,8 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .ev-card.on{border-color:#EBCB63;background:#FFF6DC;box-shadow:0 3px 10px rgba(214,168,42,.12)}
 .ev-card-top{display:flex;align-items:center;gap:5px;margin-bottom:3px}
 .ev-bdg{font-size:11px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid;white-space:nowrap}
-.ev-bdg.unit{color:#FBF7EE;background:#37424F;border-color:#2B3440;border-radius:6px}   /* v3.5.0 r11 — 단원: 진한 슬레이트 채움 (12-10 2안 확정) */
-.ev-bdg.perf{color:#54400E;background:#EFC75E;border-color:#DBB045}                    /* v3.5.0 r11 — 수행: 따뜻한 머스타드 채움(알약) */
+.ev-bdg.unit{color:#54400E;background:#EFC75E;border-color:#DBB045;border-radius:6px}   /* v3.5.0 r12 — 단원: 머스타드 채움 (수행과 색을 맞바꿈) */
+.ev-bdg.perf{color:#FBF7EE;background:#37424F;border-color:#2B3440}                    /* v3.5.0 r12 — 수행: 진한 슬레이트 채움(알약) — 단원보다 눈에 띄게 */
 .ev-card-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
 .ev-card-date{margin-left:auto;font-size:11px;color:var(--ink-4);font-weight:600;white-space:nowrap}
 .ev-card-title{display:block;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;word-break:keep-all}
@@ -3680,6 +3709,41 @@ table.stu-table td.td-seat{padding:0 3px !important}
 #evMissModal .ev-miss-list{margin-top:0}
 #evMissModal .ev-miss-list{flex:1 1 auto;max-height:none;min-height:96px}
 #evMissModal .ev-miss-list:has(.ev-miss-none){min-height:0}
+
+/* =====================================================================
+   v3.5.0 r12 — 팝업을 ‘평가별 명단’으로: 평가 카드마다 ⏳ 미실시 · 🔁 재시험 학생 칩
+   ===================================================================== */
+.ev-pcard{border:1px solid var(--line-soft);background:#FFFDF8;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+.ev-pcard-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ev-pcard-top .subj{font-size:12.5px;font-weight:800;color:#6B5B39;letter-spacing:-.02em;white-space:nowrap}
+.ev-pcard-top .ttl{font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.35;
+  min-width:0;flex:1 1 110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-pcard-top .cnt{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev-prow{display:flex;gap:8px;align-items:flex-start}
+.ev-prow>.k{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:999px;padding:0 8px;line-height:1.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev-prow.miss>.k{background:#FFF0E6;color:#B84200;border:1px solid #F3D3BE}
+.ev-prow.ret>.k{background:#FDECEA;color:#99352E;border:1px solid #EFC9C4}
+.ev-prow .stus{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0}
+.ev-pstu{display:inline-flex;align-items:baseline;gap:3px;border:1px solid #EFE3C4;background:#fff;border-radius:7px;
+  padding:0 7px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.75}
+.ev-pstu .n{font-size:11px;font-weight:700;color:var(--ink-4);font-variant-numeric:tabular-nums}
+.ev-pstu:hover{background:#FFF6DC;border-color:#EBD070}
+.ev-prow.ret .ev-pstu{border-color:#F0D2CD;background:#FFF9F8}
+.ev-prow.ret .ev-pstu:hover{background:#FFEFEC;border-color:#E4B4AC}
+.ev-pfoot{display:none}
+.ev-pgo{flex:0 0 auto;border:1px solid #E2D5B0;background:#fff;border-radius:8px;padding:2px 10px;font-family:inherit;font-size:12px;
+  font-weight:800;color:#8A6100;cursor:pointer;line-height:1.7;white-space:nowrap}
+.ev-pgo:hover{background:#FFF6DC;border-color:#EBD070}
+.ev-pcard-top .cnt{margin-left:auto}
+/* 휴대폰 — 평가 이름은 둘째 줄에 통째로 (제목이 …로 잘리지 않게) */
+@media (max-width:520px){
+  .ev-pcard-top{row-gap:5px}
+  .ev-pcard-top .ev-bdg{order:1}
+  .ev-pcard-top .subj{order:2}
+  .ev-pcard-top .cnt{order:3}
+  .ev-pcard-top .ev-pgo{order:4}
+  .ev-pcard-top .ttl{order:5;flex:1 1 100%;white-space:normal;overflow:visible}
+}
 
 /* =====================================================================
    v2.8.4 — ① 단원평가는 등급 비율 배지 없이 점수 통계만
@@ -4521,6 +4585,16 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .eb-btn.on{background:#FFF3D2;border-color:#E4C87C;color:#7A5A08}
 .eb-sep{width:1px;height:18px;background:#EFE2C4;margin:0 2px;flex:0 0 auto}
 /* v3.1.0 r9 — 📂 저장함 · 자리 저장 창 */
+/* v3.5.0 r12 — 🔢 모둠 안 ↔ 출석번호 전환 칩 (제목 줄 · 늘 같은 자리) */
+.seat-numchip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:11px;
+  background:#FFFCF1;border:1px solid #EFE1BE;color:#7A5A08;font-size:12px;font-weight:800;white-space:nowrap;
+  cursor:pointer;user-select:none;-webkit-user-select:none}
+.seat-numchip b{color:#8A6004;font-weight:800}
+.seat-numchip:hover{background:#FFF6DC;border-color:#E4C87C}
+.seat-numchip:focus-visible{outline:2px solid #E9C257;outline-offset:2px}
+.seat-numchip.cls{background:#EEF4FC;border-color:#C9DDF3;color:#2E6296}
+.seat-numchip.cls b{color:#245380}
+.seat-numchip.cls:hover{background:#E3EEFB;border-color:#AECEEC}
 .seat-saves-btn{background:#FFFCF1;border:1px solid #EFE1BE;color:#7A5A08;height:32px;padding:0 11px;border-radius:11px;
   font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
 .seat-saves-btn b{font-variant-numeric:tabular-nums;color:#8A6004}
@@ -6778,6 +6852,8 @@ setTimeout(function(){
             <span class="badge-soft seat-fresh-chip" id="seatCycleChip" role="button" tabindex="0"
                   aria-label="한 번씩 짝 가능 횟수" title="지금 책상 배치와 이전 짝 기록으로 모두가 한 번씩 앉는 자리를 몇 번 더 겹치지 않고 짤 수 있는지 계산해요">한 번씩 짝 …</span>
             <span class="edit-chip" id="seatEditChip" hidden>✏️ 편집 중 · 저장 전</span>
+            <span class="seat-numchip" id="seatNumModeBtn" role="button" tabindex="0" aria-pressed="true"
+                  title="책상의 작은 번호를 모둠 안 번호 ↔ 출석번호(반 번호)로 바꿔 봐요 · 모둠 안 번호는 지워지지 않아요">🔢 <b id="seatNumModeLb">모둠 안</b> 번호</span>
             <button class="seat-saves-btn" id="seatSavesBtn" type="button" title="저장한 자리와 앉는 기간을 보고 불러와요">📂 저장함 <b id="seatSavesN">0</b></button>
             <button class="btn-seat-save" id="seatSave" type="button">💾 저장</button>
             <button id="seatWhoBtn" type="button" hidden aria-hidden="true" tabindex="-1"></button>
@@ -7428,6 +7504,36 @@ setTimeout(function(){
   </div>
 </div>
 
+<!-- ================= 🖨️ 개인 상담 기록 출력 — 한 학생의 기록만 A4로 인쇄·PDF 저장 (v3.5.0 r12) ================= -->
+<div class="modal" id="cnStuPrintModal" aria-hidden="true">
+  <div class="mcard cn-sp-card" role="dialog" aria-modal="true" aria-labelledby="cnSpTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#EEF3FB,#D3E1F5)">🖨️</div>
+      <div><h2 id="cnSpTitle">개인 상담 기록 출력</h2><p id="cnSpSub">A4 문서로 인쇄하거나 PDF로 저장해요</p></div>
+      <button class="mx" id="cnSpClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody cn-sp-body">
+      <div class="cn-sp-opts">
+        <div class="cn-rseg" id="cnSpRange" role="group" aria-label="출력 기간">
+          <button type="button" data-spr="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-spr="term" aria-pressed="false">이번 학기</button>
+          <button type="button" data-spr="month" aria-pressed="false">이번 달</button>
+        </div>
+        <label class="cn-check sm" title="다른 선생님이나 제출할 때 성○○로 가려요"><input type="checkbox" id="cnSpMask"><span>이름 가리기(성○○)</span></label>
+        <span class="cn-sp-cnt" id="cnSpCnt">0건</span>
+      </div>
+      <div class="cn-sp-wrap" id="cnSpWrap">
+        <iframe id="cnSpFrame" title="개인 상담 기록 미리보기" scrolling="no"></iframe>
+      </div>
+      <p class="cn-sp-hint">아래 <b>🖨️ 인쇄 / PDF로 저장</b> 을 누르면 인쇄 창이 열립니다 · 인쇄 창의 대상에서 <b>PDF로 저장</b> 을 고르면 PDF가 돼요(용지 A4 · 여백 기본 · 배경 그래픽 켜기).</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="cnSpCancel" type="button">닫기</button>
+      <button class="btn-primary" id="cnSpGo" type="button">🖨️ 인쇄 / PDF로 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= ☁️ 드라이브 백업 골라서 복원 ================= -->
 <div class="modal" id="bkPickModal" aria-hidden="true">
   <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="bkPickTitle">
@@ -7986,14 +8092,15 @@ setTimeout(function(){
   <div class="mcard" style="width:min(680px,100%)" role="dialog" aria-modal="true" aria-labelledby="evmissTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#FFEEDC,#F8D9B8)">⏳</div>
-      <div><h2 id="evmissTitle">미실시 · 재시험 모아보기</h2><p id="evMissSub">1학기 · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요</p></div>
+      <div><h2 id="evmissTitle">평가별 미실시 · 재시험 명단</h2><p id="evMissSub">1학기 · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요</p></div>
       <button class="mx" id="evMissClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="mbody">
       <div class="ev-miss-segrow">
         <div class="ev-miss-seg" id="evMissSeg" role="group" aria-label="모아보기 상태">
-          <button type="button" data-emv="miss" class="on" aria-pressed="true">⏳ 미실시<b id="evMissSegN">0</b></button>
-          <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험 대상<b id="evRetSegN">0</b></button>
+          <button type="button" data-emv="all" class="on" aria-pressed="true">전체<b id="evAllSegN">0</b></button>
+          <button type="button" data-emv="miss" aria-pressed="false">⏳ 미실시<b id="evMissSegN">0</b></button>
+          <button type="button" data-emv="retest" aria-pressed="false">🔁 재시험<b id="evRetSegN">0</b></button>
         </div>
         <div class="ev-miss-seg ev-miss-typeseg" id="evMissTypeSeg" role="group" aria-label="평가 유형">
           <button type="button" data-emt="all" class="on" aria-pressed="true">전체</button>
@@ -8003,7 +8110,7 @@ setTimeout(function(){
       </div>
       <div class="ev-miss-search"><span aria-hidden="true">🔍</span><input id="evMissSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="미실시·재시험 학생 이름·번호 검색" autocomplete="off"></div>
       <div class="ev-miss-list" id="evMissList"></div>
-      <p class="ev-miss-hint">평가를 누르면 그 평가의 채점표로 넘어가고, 고른 묶음(미실시·재시험) 학생만 보이게 걸러 줍니다.</p>
+      <p class="ev-miss-hint">학생 이름을 누르면 그 평가의 채점표로 넘어가고, 그 묶음(미실시·재시험) 학생만 보이게 걸러 줍니다.</p>
     </div>
     <div class="mfoot"><button class="btn-primary" id="evMissDone" type="button">확인</button></div>
   </div>
@@ -9651,6 +9758,171 @@ var CounselReportHtml = (function(){
   }
 
   return { build: build, stats: stats, maskName: mask };
+})();
+</script>
+
+<!-- v3.5.0 r12 — 개인 상담 기록(A4 인쇄·PDF 저장용 HTML) 빌더 — 외부 라이브러리 0 -->
+<script>
+/* =====================================================================
+   학급일지 · 개인 상담 기록 (A4 인쇄 / PDF 저장용 HTML) — v3.5.0 r12
+   - 상담 탭에서 고른 학생 한 명의 기록만 담는 문서입니다
+   - 기본은 번호·실명, 미리보기에서 ‘이름 가리기’를 고르면 성○○
+   - 일시 · 대상 · 방법 · 주제 · 네 칸(경위·의견·지도·추후)을 그대로 담고
+     카드 하나가 쪽 경계에서 잘리지 않게 합니다
+   - 외부 라이브러리 0 · 글꼴은 앱과 같은 부산단디고딕(눈누 CDN), 없으면 맑은 고딕
+   - 집계·가리기는 모두 이 기기 안에서만 (외부 전송 없음)
+   사용:
+     var html = CounselStudentHtml.build({
+       classLabel:"2026학년도 6학년 2반", studentNo:12, studentName:"김하준",
+       teacher:"", printedOn:"2026-12-10", from:"2026-03-20", to:"2026-12-03",
+       counts:{all:7, student:5, parent:2},
+       records:[{ dateLabel:"2026. 10. 14. (수)", target:"student", method:"면담",
+                  topic:"교우관계", followup:false, parts:[{k:"경위", v:"…"}] }] });
+   ===================================================================== */
+var CounselStudentHtml = (function(){
+  'use strict';
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  var CSS = [
+    '@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:300;font-display:block;',
+    'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95L.woff2") format("woff2")}',
+    '@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:500;font-display:block;',
+    'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95M.woff2") format("woff2")}',
+    '@font-face{font-family:"BusanDandiGothic";font-style:normal;font-weight:700;font-display:block;',
+    'src:url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95B.woff2") format("woff2")}',
+    '@page{size:A4;margin:13mm 14mm}',
+    '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    'html,body{margin:0;padding:0}',
+    'body{background:#EEE7D8;color:#23282F;font-family:"BusanDandiGothic","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;',
+    'font-weight:500;font-size:9.6pt;line-height:1.5;-webkit-font-smoothing:antialiased}',
+    '.doc{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:13mm 14mm 12mm}',
+    /* 머리말 */
+    '.head{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding:0 0 3.2mm;border-bottom:1.6pt solid #37424F}',
+    '.head .pre{margin:0 0 1.2mm;font-size:8.2pt;font-weight:700;letter-spacing:.02em;color:#6B5B39}',
+    '.head h1{margin:0;font-size:19pt;font-weight:700;letter-spacing:-.035em;line-height:1.12;color:#1F252C}',
+    '.head-r{text-align:right;flex:0 0 auto}',
+    '.head-r .nm{margin:0;font-size:15pt;font-weight:700;letter-spacing:-.03em;line-height:1.2}',
+    '.head-r .nm .no{font-size:9.5pt;font-weight:700;color:#8A7650;margin-right:1.6mm;font-variant-numeric:tabular-nums}',
+    '.head-r .cn{margin:1mm 0 0;font-size:8.4pt;font-weight:600;color:#6E6553}',
+    /* 요약 */
+    '.meta{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;margin:3.4mm 0 4mm;border:1px solid #E7D8B2;',
+    'border-radius:2mm;background:#FBF7EC;overflow:hidden}',
+    '.meta>div{padding:2mm 3mm;border-left:1px solid #EDE1C6;min-width:0}',
+    '.meta>div:first-child{border-left:0}',
+    '.meta .k{display:block;font-size:7.4pt;font-weight:700;color:#9A8A6A;letter-spacing:.02em}',
+    '.meta .v{display:block;font-size:8.9pt;font-weight:700;color:#3B3324;margin-top:.5mm;line-height:1.35}',
+    /* 기록 카드 */
+    '.recs{display:flex;flex-direction:column;gap:3mm}',
+    '.rec{border:1px solid #E7D8B2;border-radius:2.4mm;padding:2.8mm 3.2mm 3mm;background:#FFFDF8;',
+    'break-inside:avoid;page-break-inside:avoid}',
+    '.rh{display:flex;align-items:center;gap:1.8mm;flex-wrap:wrap;padding:0 0 1.8mm;border-bottom:1px dashed #EBDCB8;margin-bottom:2mm}',
+    '.rh .d{font-size:10.2pt;font-weight:700;letter-spacing:-.02em;color:#1F252C}',
+    '.rh .tg{font-size:7.5pt;font-weight:700;border-radius:99px;padding:.25mm 2mm;border:1px solid #E7D8B2;color:#6B5B39;background:#FFFCF3;line-height:1.6}',
+    '.rh .tg.stu{background:#EEF4FC;border-color:#CFE0F3;color:#2C5C8F}',
+    '.rh .tg.par{background:#F2F0FB;border-color:#DAD5F0;color:#5A4C93}',
+    '.rh .tg.tp{background:#FBF3DE;border-color:#EDDFBE;color:#7A5A08}',
+    '.rh .fu{margin-left:auto;font-size:7.4pt;font-weight:800;color:#9A5A00;background:#FFF0D2;border:1px solid #EFD08A;border-radius:99px;padding:.25mm 2mm}',
+    '.parts{display:flex;flex-direction:column;gap:1.5mm;margin:0}',
+    '.pt{display:grid;grid-template-columns:24mm minmax(0,1fr);gap:2.6mm;align-items:start}',
+    '.pt dt{margin:0;font-size:7.2pt;font-weight:700;color:#8A6A15;background:#FBF3DE;border:1px solid #EDDFBE;',
+    'border-radius:1.2mm;padding:.7mm 0;text-align:center;line-height:1.35}',
+    '.pt dd{margin:0;font-size:9.4pt;line-height:1.62;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#262B33}',
+    '.rec .none{margin:0;font-size:9pt;font-weight:600;color:#8A8272}',
+    /* 빈 기록 · 바당글 */
+    '.empty{margin:8mm 0 0;padding:12mm 6mm;border:1px dashed #E0D2AE;border-radius:2.4mm;',
+    'text-align:center;font-size:10pt;font-weight:700;color:#9A8A6A;background:#FFFDF6}',
+    '.pbtn{position:fixed;right:14px;bottom:14px;z-index:9;border:1px solid #E9C257;background:linear-gradient(180deg,#FFE9A3,#FBDA76);',
+    'color:#5C4406;border-radius:12px;padding:11px 16px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;',
+    'box-shadow:0 6px 18px rgba(120,90,20,.22)}',
+    '.pbtn:hover{filter:brightness(1.03)}',
+    '.phint{position:fixed;left:14px;bottom:18px;font-size:11.5px;font-weight:600;color:#8A8272}',
+    '.foot{margin-top:4mm;padding-top:2.4mm;border-top:1px solid #E7D8B2;display:flex;justify-content:space-between;',
+    'gap:4mm;font-size:7.3pt;color:#8A8272;font-weight:600;line-height:1.5}',
+    '@media print{body{background:#fff}.doc{width:auto;min-height:0;margin:0;padding:0}.head{break-after:avoid}.pbtn,.phint{display:none}}'
+  ].join('\n');
+
+  function tag(t){
+    var s = String(t || "").toLowerCase();
+    return s === "parent" ? "par" : "stu";
+  }
+
+  function build(data){
+    data = data || {};
+    var recs = data.records || [];
+    var counts = data.counts || {all:recs.length, student:0, parent:0};
+    var h = [];
+    h.push('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">');
+    h.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    h.push('<title>' + esc("개인 상담 기록 · " + (data.studentName || "") + " (" + (data.studentNo || "") + "번)") + ' · 미리보기</title>');
+    h.push('<style>' + CSS + '</style></head><body>');
+    h.push('<div class="doc">');
+
+    /* 머리말 */
+    h.push('<header class="head"><div class="hl">');
+    h.push('<p class="pre">' + esc(data.classLabel || "") + '</p>');
+    h.push('<h1>개인 상담 기록</h1>');
+    h.push('</div><div class="head-r">');
+    h.push('<p class="nm">' + (data.studentNo != null ? '<span class="no">' + esc(data.studentNo) + '번</span>' : '') + esc(data.studentName || "") + '</p>');
+    h.push('<p class="cn">' + (counts.all ? "상담 " + counts.all + "건 · 학생 " + counts.student + " · 학부모 " + counts.parent : "상담 기록 없음") + '</p>');
+    h.push('</div></header>');
+
+    /* 요약 */
+    h.push('<div class="meta">');
+    h.push('<div><span class="k">기간</span><span class="v">' + esc((data.from || "—") + " ~ " + (data.to || "—")) + '</span></div>');
+    h.push('<div><span class="k">상담 건수</span><span class="v">' + counts.all + '건</span></div>');
+    h.push('<div><span class="k">담임</span><span class="v">' + esc(data.teacher || "—") + '</span></div>');
+    h.push('<div><span class="k">출력일</span><span class="v">' + esc(data.printedOn || "") + '</span></div>');
+    h.push('</div>');
+
+    /* 기록 */
+    if(!recs.length){
+      h.push('<div class="empty">이 기간에 이 학생의 상담 기록이 없어요.</div>');
+    } else {
+      h.push('<section class="recs">');
+      recs.forEach(function(r){
+        var par = (r.target === "parent");
+        h.push('<article class="rec">');
+        h.push('<div class="rh"><span class="d">' + esc(r.dateLabel || "") + '</span>');
+        h.push('<span class="tg ' + (par ? "par" : "stu") + '">' + (par ? "학부모" : "학생") + '</span>');
+        if(r.method) h.push('<span class="tg">' + esc(r.method) + '</span>');
+        if(r.topic) h.push('<span class="tg tp">' + esc(r.topic) + '</span>');
+        if(r.followup) h.push('<span class="fu">📌 후속 확인</span>');
+        h.push('</div>');
+        if(r.parts && r.parts.length){
+          h.push('<dl class="parts">');
+          r.parts.forEach(function(p){
+            h.push('<div class="pt"><dt>' + esc(p.k) + '</dt><dd>' + esc(p.v) + '</dd></div>');
+          });
+          h.push('</dl>');
+        } else {
+          h.push('<p class="none">적힌 내용이 없어요.</p>');
+        }
+        h.push('</article>');
+      });
+      h.push('</section>');
+    }
+
+    /* 바당글 */
+    h.push('<footer class="foot"><span>※ 학생 개인정보가 담긴 자료입니다. 대외 유출에 주의하세요.</span>');
+    h.push('<span>' + esc(data.classLabel || "") + ' · 개인 상담 기록</span></footer>');
+    h.push('</div></body></html>');
+    h.push('');
+    var out = h.join('');
+    if(data.printButton){
+      out = out.replace('</body></html>',
+        '<button class="pbtn no-print" type="button" onclick="window.print()">🖨️ 인쇄 / PDF로 저장</button>' +
+        '<span class="phint no-print">인쇄 창의 대상에서 PDF로 저장을 고르세요 (A4 · 여백 기본 · 배경 그래픽)</span>' +
+        '</body></html>');
+    }
+    return out;
+  }
+
+  return { build: build };
 })();
 </script>
 
@@ -13953,7 +14225,10 @@ var CounselReportHtml = (function(){
           '<div class="avatar">' + esc(String(nameOf(cFilter)).slice(0, 1)) + '</div>' +
           '<div class="cn-stu-info">' +
             '<div class="nm">' + esc(nameOf(cFilter)) + ' <small>' + cFilter + '번 · 이번 달 출석률 ' + (isNaN(rate) ? "—" : rate.toFixed(1)) + '%</small></div>' +
-            '<button class="btn-mini ghost" type="button" data-ssm="' + cFilter + '" style="margin-top:3px">📋 통합 보기</button>' +
+            '<div class="cn-stu-acts">' +
+              '<button class="btn-mini ghost" type="button" data-ssm="' + cFilter + '">📋 통합 보기</button>' +
+              '<button class="btn-mini cn-sp" type="button" data-cnsp="' + cFilter + '" title="이 학생의 상담 기록만 A4 문서로 인쇄하거나 PDF로 저장해요">🖨️ 개인 상담 출력</button>' +
+            '</div>' +
             '<div class="cn-stu-chips">' +
               (recent.length ? recent.map(function(x){ return '<span class="reason">' + esc(x) + '</span>'; }).join("")
                              : '<span class="reason">이번 달 특이 출결 없음 🌿</span>') +
@@ -14573,6 +14848,151 @@ var CounselReportHtml = (function(){
       cleanup();
       toast("✓ PDF 파일을 저장했어요 — " + shots.length + "쪽" + (withNote ? "" : " (요약 빼고)"), 4200);
     }).catch(fallback);
+  }
+
+  /* ============================================================
+     v3.5.0 r12 — 🖨️ 개인별 상담 기록 출력 (인쇄 / PDF 저장)
+     · 상담 탭에서 학생을 고르면 그 학생 머리말에 ‘🖨️ 개인 상담 출력’ 단추
+     · 그 학생의 기록만 A4 문서로 만들어 미리보기 → 인쇄 창(대상=PDF로 저장)
+     · 기간(전체 · 이번 학기 · 이번 달)과 이름 가리기(성○○)를 고를 수 있어요
+     · 기존 전체 상담 보고서(📤 내보내기 › PDF 보고서)는 그대로 둡니다
+     · 인쇄·문서 만들기는 모두 이 기기 안에서만 (외부 전송 없음)
+     ============================================================ */
+  var CN_SP_KEY = "classlog.counsel.stuprint.v1";
+  var cnSp = { no:null, range:"all", mask:false, html:"" };
+  function cnSpLoadState(){
+    try{
+      var o = JSON.parse(localStorage.getItem(CN_SP_KEY) || "null");
+      if(o && typeof o === "object"){
+        if(["all", "term", "month"].indexOf(o.range) >= 0) cnSp.range = o.range;
+        cnSp.mask = !!o.mask;
+      }
+    }catch(e){}
+  }
+  function cnSpSaveState(){
+    try{ localStorage.setItem(CN_SP_KEY, JSON.stringify({range:cnSp.range, mask:cnSp.mask})); }catch(e){}
+  }
+  function cnSpBounds(){
+    if(cnSp.range === "month") return counselMonthBounds();
+    if(cnSp.range === "term") return counselTermBounds();
+    return null;
+  }
+  function cnSpList(no){
+    var all = counselSorted().filter(function(r){ return Number(r.no) === Number(no); });
+    var b = cnSpBounds();
+    if(!b) return all;
+    return all.filter(function(r){ var k = counselISO(r); return !!k && k >= b.from && k <= b.to; });
+  }
+  function cnSpDateLabel(r){
+    var k = counselISO(r);
+    if(!k) return counselDateLabel(r);
+    var d = parseISO(k);
+    return d.getFullYear() + ". " + pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + ". (" + DOW[d.getDay()] + ")";
+  }
+  function cnSpBuild(withBtn){
+    var no = cnSp.no, st = byNo(no), list = cnSpList(no), b = cnSpBounds();
+    var min = "", max = "";
+    list.forEach(function(r){
+      var k = counselISO(r);
+      if(!k) return;
+      if(!min || k < min) min = k;
+      if(!max || k > max) max = k;
+    });
+    var y = acadYearBase();
+    var from = b ? b.from : (min || (y + "-03-01"));
+    var to   = b ? b.to   : (max || TODAY_ISO);
+    var cnt = {student:0, parent:0};
+    list.forEach(function(r){ cnt[targetOfCounsel(r)]++; });
+    var records = list.map(function(r){
+      return {
+        dateLabel: cnSpDateLabel(r),
+        target: targetOfCounsel(r),
+        method: counselMethodOf(r),
+        topic: counselTopicOf(r),
+        followup: isFollow(r),
+        parts: counselPartRows(r).map(function(x){ return {k:x.k, v:x.v}; })
+      };
+    });
+    return CounselStudentHtml.build({
+      classLabel: y + "학년도 " + (DB.className || ""),
+      studentNo: st ? st.no : no,
+      studentName: cnSp.mask ? CounselMask.maskOne(st ? st.name : "") : (st ? st.name : ""),
+      teacher: counselTeacherName(),
+      printedOn: TODAY_ISO,
+      from: from, to: to,
+      counts: {all:list.length, student:cnt.student, parent:cnt.parent},
+      records: records,
+      printButton: !!withBtn
+    });
+  }
+  function cnSpRender(){
+    if(cnSp.no == null) return;
+    var st = byNo(cnSp.no), list = cnSpList(cnSp.no);
+    var name = st ? st.name : (cnSp.no + "번");
+    cnSp.html = cnSpBuild();
+    var f = $("#cnSpFrame");
+    if(f){ f.srcdoc = cnSp.html; }
+    if($("#cnSpSub")) $("#cnSpSub").textContent = (cnSp.mask ? CounselMask.maskOne(name) : name) + " · " + (list.length ? list.length + "건" : "기록 없음");
+    if($("#cnSpCnt")) $("#cnSpCnt").textContent = list.length + "건";
+    $$("#cnSpRange [data-spr]").forEach(function(btn){
+      var on = btn.getAttribute("data-spr") === cnSp.range;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if($("#cnSpMask")) $("#cnSpMask").checked = !!cnSp.mask;
+  }
+  /* 미리보기 — A4 폭(794px)으로 그린 문서를 팝업 폭에 맞춰 줄여 보여 줌 */
+  function cnSpFit(){
+    var f = $("#cnSpFrame"), wrap = $("#cnSpWrap");
+    if(!f || !wrap) return;
+    var d = null;
+    try{ d = f.contentDocument; }catch(e){ d = null; }
+    if(!d || !d.documentElement) return;
+    var h = Math.max(d.documentElement.scrollHeight || 0, d.body ? d.body.scrollHeight : 0);
+    if(!h) return;
+    var W = 794;
+    var k = Math.min(1, Math.max(.3, (wrap.clientWidth - 24) / W));
+    f.style.width = W + "px";
+    f.style.height = h + "px";
+    f.style.transform = "scale(" + k + ")";
+    f.style.marginRight = (-(W - W * k)).toFixed(1) + "px";
+    f.style.marginBottom = (-(h - h * k)).toFixed(1) + "px";
+  }
+  function openCounselStudentPrint(no){
+    no = Number(no);
+    if(!no || !byNo(no)) return;
+    cnSpLoadState();
+    cnSp.no = no;
+    cnSp.html = "";
+    openModal("#cnStuPrintModal");
+    cnSpRender();
+    setTimeout(cnSpFit, 60);
+  }
+  /* 인쇄 — 컴퓨터는 숨은 프레임에서 바로 인쇄 창을, 휴대폰·태블릿은 새 창으로
+     (브라우저의 ‘대상 › PDF로 저장’을 고르면 그대로 PDF가 돼요) */
+  function cnSpPrintDoc(){
+    var html = cnSpBuild(true);   /* 인쇄용 — 새 창으로 열렸을 때 바로 누를 단추를 함께 */
+    var ua = navigator.userAgent || "";
+    if(/Android|iPhone|iPad|iPod/i.test(ua)){
+      if(openCounselPrintReport(html)) toast("새 창에서 ‘🖨️ 인쇄 / PDF로 저장’을 눌러 주세요.", 6000);
+      return;
+    }
+    var frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.setAttribute("tabindex", "-1");
+    frame.style.cssText = "position:fixed;left:-20000px;top:0;width:794px;height:1123px;border:0;pointer-events:none";
+    document.body.appendChild(frame);
+    try{
+      var d = frame.contentDocument || frame.contentWindow.document;
+      d.open(); d.write(html); d.close();
+    }catch(e){ openCounselPrintReport(html); return; }
+    toast("🖨️ 인쇄 창을 여는 중…", 5000);
+    setTimeout(function(){
+      var ok = false;
+      try{ frame.contentWindow.focus(); frame.contentWindow.print(); ok = true; }catch(e){ ok = false; }
+      if(!ok) openCounselPrintReport(html);
+      setTimeout(function(){ if(frame.parentNode) frame.parentNode.removeChild(frame); }, 2500);
+    }, 700);
   }
 
   /* ============================================================
@@ -15415,7 +15835,7 @@ var CounselReportHtml = (function(){
     return (m >= 3 && m <= 8) ? "1" : "2";
   }
   /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
-  var evMissFilter = "all", evMissKind = "miss";
+  var evMissFilter = "all", evMissKind = "all";   /* v3.5.0 r12 — 팝업은 all | miss | retest */
   /* v3.5.0 r10 — 상세 구역이 어떤 평가·거르기를 보여 주고 있었는지 (바뀌면 스크롤을 맨 위로) */
   var evScrollKey = null;
   var evMissType = "all";   /* v3.8.0 r5 — 팝업 안 평가 유형 거르기: all | unit | perf */
@@ -16224,25 +16644,90 @@ var CounselReportHtml = (function(){
     return out;
   }
   var evMissQ = "";   /* v3.1.0 ⑩ — 미실시자 모아보기 이름·번호 검색 */
+  /* ============================================================
+     v3.5.0 r12 — ‘학생별 평가 목록’ → ‘평가별 대상 학생 명단’
+     · 평가 하나마다 ⏳ 미실시 명단 · 🔁 재시험 명단을 번호·이름 칩으로 나란히
+     · 세는 기준은 채점표·도구 줄과 같습니다
+       ⏳ 미실시 = ❌ 제외·🚫 미응시로 빼지 않았는데 등급·점수가 없는 학생
+       🔁 재시험 = 수행평가에서 🔁 를 켜 둔 학생(❌ 제외·🚫 미응시는 빠짐)
+     ============================================================ */
+  function evPendingByEval(kind, type){
+    type = (type === "unit" || type === "perf") ? type : "all";
+    kind = (kind === "retest" || kind === "miss") ? kind : "all";
+    var order = evalSubjects(), out = [];
+    evSemesterEvals().forEach(function(r, i){
+      var perf = evIsPerf(r);
+      if(type === "unit" && perf) return;
+      if(type === "perf" && !perf) return;
+      var miss = [], ret = [];
+      DB.students.slice().sort(function(a, b){ return a.no - b.no; }).forEach(function(st){
+        if(evMissOf(r, st.no)) return;
+        if(!evDone(r, st.no)) miss.push(st);
+        if(perf && evRetestOf(r, st.no)) ret.push(st);
+      });
+      if(!miss.length && !ret.length) return;
+      if(kind === "miss" && !miss.length) return;
+      if(kind === "retest" && !ret.length) return;
+      var oi = order.indexOf(r.subject || "과목 없음");
+      out.push({r:r, miss:miss, ret:ret, i:i, ord:(oi < 0 ? 999 : oi)});
+    });
+    /* 평가 탭 목록과 같은 순서(과목 순서 → 등록 순서) */
+    out.sort(function(a, b){ return a.ord !== b.ord ? a.ord - b.ord : a.i - b.i; });
+    return out;
+  }
   function openEvMissing(kind){
-    evMissKind = (kind === "retest") ? kind : "miss";
+    evMissKind = (kind === "miss" || kind === "retest") ? kind : "all";
     evMissType = "all";     /* v3.8.0 r5 — 열 때는 단원·수행 모두 보여 주고, 필요하면 팝업에서 고릅니다 */
     evMissQ = "";
     if($("#evMissSearch")) $("#evMissSearch").value = "";
     renderEvMissing();
     openModal("#evMissModal");
   }
+  function evPendingChips(list, r, kind){
+    return list.map(function(st){
+      return '<button type="button" class="ev-pstu" data-evjump="' + esc(String(r.id)) + '" data-evjk="' + kind + '"' +
+        ' title="' + esc(st.no + "번 " + st.name + " · 채점표로") + '"><span class="n">' + st.no + '</span>' + esc(st.name) + '</button>';
+    }).join("");
+  }
+  function evPendingCardHtml(g, kind, q){
+    var r = g.r, t = evTotals(r);
+    function match(st){ return !q || String(st.no) === q || String(st.name).indexOf(q) >= 0; }
+    var miss = g.miss.filter(match), ret = g.ret.filter(match);
+    var showMiss = (kind !== "retest") && miss.length;
+    var showRet = (kind !== "miss") && ret.length;
+    if(!showMiss && !showRet) return "";
+    return '<article class="ev-pcard" data-pcid="' + esc(String(r.id)) + '">' +
+      '<div class="ev-pcard-top">' +
+        '<span class="ev-bdg ' + (evIsPerf(r) ? "perf" : "unit") + '">' + evTypeLabel(r.type) + '</span>' +
+        '<span class="subj">' + esc(r.subject || "과목 없음") + '</span>' +
+        '<span class="ttl" title="' + esc(r.title || "") + '">' + esc(r.title || "이름 없는 평가") + '</span>' +
+        '<span class="cnt">채점 ' + t.graded + '/' + t.applied + '</span>' +
+        '<button type="button" class="ev-pgo" data-evjump="' + esc(String(r.id)) + '" data-evjk="' +
+          (showMiss ? "miss" : "retest") + '">채점표 →</button>' +
+      '</div>' +
+      (showMiss ? '<div class="ev-prow miss"><span class="k">⏳ 미실시 ' + miss.length + '명</span>' +
+        '<div class="stus">' + evPendingChips(miss, r, "miss") + '</div></div>' : '') +
+      (showRet ? '<div class="ev-prow ret"><span class="k">🔁 재시험 ' + ret.length + '명</span>' +
+        '<div class="stus">' + evPendingChips(ret, r, "retest") + '</div></div>' : '') +
+    '</article>';
+  }
   function renderEvMissing(){
-    if(evMissKind === "absent") evMissKind = "miss";
-    var groups = evMissingGroups(evMissKind, evMissType);
+    if(evMissKind === "absent") evMissKind = "all";
     var q = String(evMissQ || "").trim();
-    if(q) groups = groups.filter(function(g){
-      return String(g.st.no) === q || String(g.st.name).indexOf(q) >= 0;
-    });
-    /* v3.8.0 r5 — 숫자도 지금 고른 유형(전체·단원·수행) 기준으로 */
-    if($("#evMissSegN")) $("#evMissSegN").textContent = evMissingGroups("miss", evMissType).length;
-    if($("#evRetSegN")) $("#evRetSegN").textContent = evMissingGroups("retest", evMissType).length;
-    if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · 아직 채점하지 않았거나 재시험 대상인 평가를 학생별로 모았어요";
+    var cards = evPendingByEval(evMissKind, evMissType).map(function(g){
+      return evPendingCardHtml(g, evMissKind, q);
+    }).filter(Boolean);
+    /* 분류 숫자 — 지금 고른 유형(전체·단원·수행) 기준 ‘평가 개수’ */
+    var cntAll = evPendingByEval("all", evMissType).length;
+    if($("#evAllSegN")) $("#evAllSegN").textContent = cntAll;
+    if($("#evMissSegN")) $("#evMissSegN").textContent = evPendingByEval("miss", evMissType).length;
+    if($("#evRetSegN")) $("#evRetSegN").textContent = evPendingByEval("retest", evMissType).length;
+    /* 머리 줄 — 도구 줄의 ⏳·🔁 와 같은 셈법(사람 수)도 함께 */
+    var stuMiss = evMissingGroups("miss", evMissType).length;
+    var stuRet = evMissingGroups("retest", evMissType).length;
+    if($("#evMissSub")) $("#evMissSub").textContent = evSemLabel(evSem) + " · " +
+      (cntAll ? "평가 " + cntAll + "개 · ⏳ 미실시 학생 " + stuMiss + "명 · 🔁 재시험 " + stuRet + "명"
+              : "이 학기에는 아직 미실시·재시험 대상이 없어요");
     $$("#evMissSeg [data-emv]").forEach(function(b){
       var on = b.dataset.emv === evMissKind;
       b.classList.toggle("on", on);
@@ -16254,31 +16739,19 @@ var CounselReportHtml = (function(){
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     if(!$("#evMissList")) return;
-    if(!groups.length){
-      var tname = evMissType === "unit" ? "단원평가" : evMissType === "perf" ? "수행평가" : "평가";
-      var noneTxt = q
-        ? "‘" + esc(q) + "’ 와 맞는 학생이 없어요."
-        : evMissKind === "retest"
-        ? (evMissType === "all" ? "🔁 재시험 대상으로 표시한 학생이 없어요."
-          : evMissType === "unit" ? "🔁 재시험 대상은 수행평가에서만 표시해요 — 단원평가에는 없어요."
-          : "🔁 수행평가 재시험 대상으로 표시한 학생이 없어요.")
-        : "🎉 이 학기 " + tname + "를 모두 채점했어요 — 미실시한 학생이 없어요.";
+    if(!cards.length){
+      var noneTxt;
+      if(q) noneTxt = "‘" + esc(q) + "’ 와 맞는 학생이 없어요.";
+      else if(evMissKind === "retest")
+        noneTxt = evMissType === "unit" ? "🔁 재시험 대상은 수행평가에서만 표시해요 — 단원평가에는 없어요."
+          : "🔁 재시험 대상으로 표시한 학생이 없어요.";
+      else if(evMissKind === "miss")
+        noneTxt = "🎉 고른 유형의 평가를 모두 채점했어요 — 미실시한 학생이 없어요.";
+      else noneTxt = "🎉 이 학기에는 미실시·재시험 대상이 없어요 — 모두 마쳤어요.";
       $("#evMissList").innerHTML = '<div class="ev-miss-none">' + noneTxt + '</div>';
       return;
     }
-    var goLbl = evMissKind === "miss" ? "입력 →" : "채점 →";
-    $("#evMissList").innerHTML = groups.map(function(g){
-      return '<div class="ev-miss-row">' +
-        '<div class="ev-miss-stu"><span class="n">' + g.st.no + '</span>' + esc(g.st.name) +
-          '<span class="ev-miss-cnt">' + g.items.length + (evMissKind === "retest" ? "건 재시험" : "건 미실시") + '</span></div>' +
-        '<div class="ev-miss-tests">' + g.items.map(function(r){
-          var t = evIsPerf(r);
-          return '<button type="button" class="ev-miss-chip" data-evjump="' + esc(String(r.id)) + '">' +
-            '<span class="tp ' + (t ? "perf" : "unit") + '">' + (t ? "수행" : "단원") + '</span>' +
-            esc(r.subject || "") + ' · ' + esc(r.title || "") +
-            '<span class="go">' + goLbl + '</span></button>';
-        }).join("") + '</div></div>';
-    }).join("");
+    $("#evMissList").innerHTML = cards.join("");
   }
   function evJumpToEval(id, kind){
     var r = evalById(id);
@@ -22040,7 +22513,7 @@ var CounselReportHtml = (function(){
       evMissFilter = b.dataset.emf;
       renderEvalDetail();
     });
-    if($("#evMissBtn")) $("#evMissBtn").addEventListener("click", function(){ openEvMissing("miss"); });
+    if($("#evMissBtn")) $("#evMissBtn").addEventListener("click", function(){ openEvMissing("all"); });
     if($("#evMissSearch")) $("#evMissSearch").addEventListener("input", function(){
       evMissQ = String(this.value || "").trim();
       renderEvMissing();
@@ -22057,7 +22530,7 @@ var CounselReportHtml = (function(){
     });
     if($("#evMissList")) $("#evMissList").addEventListener("click", function(e){
       var b = e.target.closest("[data-evjump]"); if(!b) return;
-      evJumpToEval(b.dataset.evjump, evMissKind);
+      evJumpToEval(b.dataset.evjump, b.dataset.evjk || evMissKind);
     });
     if($("#evMissClose")) $("#evMissClose").addEventListener("click", function(){ closeModal("#evMissModal"); });
     if($("#evMissDone")) $("#evMissDone").addEventListener("click", function(){ closeModal("#evMissModal"); });
@@ -22174,6 +22647,26 @@ var CounselReportHtml = (function(){
 
     /* 상담 (v2.6.0) — v3.8.0 r4: 두 버튼 모두 작은 내보내기 창에서 ‘상담 내용 요약 포함’을 고르고 저장 */
     if($("#counselExport")) $("#counselExport").addEventListener("click", function(){ openCounselExport("xlsx"); });
+    /* v3.5.0 r12 — 🖨️ 개인 상담 출력 (미리보기 · 기간 · 이름 가리기) */
+    if($("#cnSpClose")) $("#cnSpClose").addEventListener("click", function(){ closeModal("#cnStuPrintModal"); });
+    if($("#cnSpCancel")) $("#cnSpCancel").addEventListener("click", function(){ closeModal("#cnStuPrintModal"); });
+    if($("#cnSpGo")) $("#cnSpGo").addEventListener("click", cnSpPrintDoc);
+    if($("#cnSpFrame")) $("#cnSpFrame").addEventListener("load", function(){ setTimeout(cnSpFit, 40); });
+    if($("#cnSpRange")) $("#cnSpRange").addEventListener("click", function(e){
+      var b = e.target.closest("button[data-spr]"); if(!b) return;
+      cnSp.range = b.getAttribute("data-spr");
+      cnSpSaveState();
+      cnSpRender();
+    });
+    if($("#cnSpMask")) $("#cnSpMask").addEventListener("change", function(){
+      cnSp.mask = !!this.checked;
+      cnSpSaveState();
+      cnSpRender();
+    });
+    window.addEventListener("resize", function(){
+      var m = $("#cnStuPrintModal");
+      if(m && m.classList && m.classList.contains("open")) cnSpFit();
+    });
     /* v3.8.0 r6 — 창 안에서 형식(엑셀 통계·PDF 보고서·나이스 업로드)과 나이스 상담시간(20·30·40분) 고르기 */
     if($("#cnExpFmt")) $("#cnExpFmt").addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button[data-cf]") : null;
@@ -23995,8 +24488,33 @@ var CounselReportHtml = (function(){
     /* v3.5.0 r11 — 단원·수행 배지 2안(진한 슬레이트 · 머스타드)은 밤 변환에서 채움이 뒤집혀
        단원이 밝은 회색 칩이 되므로, 밤에는 두 타입이 또렷하게 갈리도록 색을 직접 고정합니다.
        (밤 바탕에서 눈부시지 않게 밝기를 조금 꺼 둔 톤) */
-    ".ev-bdg.unit{background:#39434F;border-color:#505C6A;color:#EAEEF3;border-radius:6px}" +
-    ".ev-bdg.perf{background:#C7A24C;border-color:#A8893D;color:#2A2208}";
+    /* v3.5.0 r12 — 밤에도 수행(네이비)이 단원(머스타드)보다 또렷하게, 낮과 같은 짝으로 */
+    ".ev-bdg.unit{background:#C7A24C;border-color:#A8893D;color:#2A2208;border-radius:6px}" +
+    ".ev-bdg.perf{background:#39434F;border-color:#505C6A;color:#EAEEF3}" +
+    /* v3.5.0 r12 — 평가별 명단 카드도 밤에는 어두운 바탕 + 은은한 테두리 */
+    ".ev-pcard{background:#1E2128;border-color:#2C3038}" +
+    ".ev-pcard-top .subj{color:#C9BD9F}" +
+    ".ev-prow.miss>.k{background:#2E2A20;border-color:#4A4230;color:#E0C88C}" +
+    ".ev-prow.ret>.k{background:#2E241C;border-color:#4A3828;color:#E8B183}" +
+    ".ev-pstu{background:#24272E;border-color:#343842;color:#E7E3D8}" +
+    ".ev-pstu .n{color:#9A9484}" +
+    ".ev-pstu:hover{background:#2E323A;border-color:#4A4E58}" +
+    ".ev-prow.ret .ev-pstu{background:#2A2523;border-color:#43332E}" +
+    ".ev-prow.ret .ev-pstu:hover{background:#332B28;border-color:#5C443C}" +
+    ".ev-pgo{background:#24272E;border-color:#3E3A2E;color:#E0C88C}" +
+    ".ev-pgo:hover{background:#2E323A;border-color:#5A5340}" +
+    /* v3.5.0 r12 — 개인 상담 출력 미리보기·단추도 밤에 어둡게 (A4 종이는 흰 바탕 그대로) */
+    ".cn-sp-wrap{background:#1B1E24;border-color:#2C3038}" +
+    ".cn-sp-wrap iframe{box-shadow:0 6px 18px rgba(0,0,0,.5);background:#FFFFFF}" +
+    ".btn-mini.cn-sp{background:#1F2937;border-color:#31425A;color:#A9C7E8}" +
+    ".btn-mini.cn-sp:hover{background:#253345;border-color:#3D5372;color:#C3DAF2}" +
+    /* v3.5.0 r12 — 🔢 번호 전환 칩 */
+    ".seat-numchip{background:#23261F;border-color:#3E3A2E;color:#D9C48E}" +
+    ".seat-numchip b{color:#E6CF9B}" +
+    ".seat-numchip:hover{background:#2C2F26;border-color:#5A5340}" +
+    ".seat-numchip.cls{background:#1F2937;border-color:#31425A;color:#A9C7E8}" +
+    ".seat-numchip.cls b{color:#C3DAF2}" +
+    ".seat-numchip.cls:hover{background:#253345;border-color:#3D5372}";
 
   /* ─────────────────────────────────────────────────────────────
      v3.6.0 r6 — 🪑 자리배치 책상은 늘 같은 나무 책상 색
@@ -24884,13 +25402,51 @@ var CounselReportHtml = (function(){
   function seatCurrentDesks(){
     return seatPending ? seatPending : seating().cur.desks;
   }
+  /* ============================================================
+     v3.5.0 r12 — 🔢 모둠 안 번호 ↔ 출석번호(반 번호) 전환
+     · 2 자리 위치 › 🔢 번호 로 매긴 ‘모둠 안 번호’(desk.n)는 그대로 두고,
+      책상의 작은 번호로 무엇을 보여 줄지만 바꿉니다 (데이터는 안 지워져요)
+     · 화면 · 화면을 그대로 구는 🖼️ HTML 내보내기 · 브라우저 인쇄가 모두
+       지금 모드를 따라갑니다 · 고른 모드는 이 기기에만 기억 (localStorage)
+     ============================================================ */
+  var SEAT_NUM_MODE_KEY = "classlog.seat.nummode.v1";
+  var seatNumMode = (function(){
+    try{ return localStorage.getItem(SEAT_NUM_MODE_KEY) === "class" ? "class" : "group"; }catch(e){ return "group"; }
+  })();
+  function seatNumModeIsClass(){ return seatNumMode === "class"; }
+  function seatHasGroupNo(){
+    return (seatCurrentDesks() || []).some(function(d){ return d && d.no != null && d.no !== "" && d.n != null; });
+  }
+  function seatNumModeSet(m){
+    seatNumMode = (m === "class") ? "class" : "group";
+    try{ localStorage.setItem(SEAT_NUM_MODE_KEY, seatNumMode); }catch(e){}
+    seatNumModeSync();
+    renderSeating();
+    toast(seatNumModeIsClass()
+      ? "🔢 출석번호(반 번호)로 보여 드려요 · 모둠 안 번호는 그대로 남아 있어요"
+      : "🔢 모둠 안 번호로 보여 드려요");
+  }
+  function seatNumModeSync(){
+    var b = $("#seatNumModeBtn"), lb = $("#seatNumModeLb");
+    if(!b) return;
+    var has = seatHasGroupNo(), cls = seatNumModeIsClass();
+    if(lb) lb.textContent = cls ? "출석번호" : "모둠 안";
+    b.classList.toggle("cls", cls);
+    b.setAttribute("aria-pressed", cls ? "false" : "true");
+    b.title = !has
+      ? "아직 모둠 안 번호가 없어요 · 같은 줄의 🔢 번호 로 먼저 매기면 여기서 출석번호와 바꿔 볼 수 있어요"
+      : cls ? "지금은 출석번호(반 번호)로 보여 줘요 · 누르면 모둠 안 번호로 (모둠 번호는 지워지지 않아요)"
+            : "지금은 모둠 안 번호로 보여 줘요 · 누르면 출석번호(반 번호)로 (모둠 번호는 지워지지 않아요)";
+  }
   function seatDeskLabel(d, S){
     if(!d || d.no == null) return {nm:"빈 책상", no:""};
     var st = byNo(Number(d.no));
     var nm = st ? st.name : "?";
     /* v2.12.0 — 교사용·학생용 모두 이름을 보여 줍니다 (시점만 바뀌어요)
-       작은 번호는 모둠 안 번호(1~5)가 있으면 그것을, 없으면 반 번호를 씁니다 */
-    return {nm:nm, no:(d.n != null ? d.n : (d.no != null ? d.no : ""))};
+       v3.5.0 r12 — 작은 번호는 모둠 안 번호(1~5)가 있으면 그것을, 없으면 반 번호.
+       🔢 전환으로 ‘출석번호’를 고르면 모둠 안 번호가 있어도 반 번호를 씁니다. */
+    var no = (d.n != null && !seatNumModeIsClass()) ? d.n : (d.no != null ? d.no : "");
+    return {nm:nm, no:no};
   }
   function seatDeskHtml(d, idx, S){
     var L = seatDeskLabel(d, S);
@@ -24959,6 +25515,7 @@ var CounselReportHtml = (function(){
       $("#seatWhoBtn").setAttribute("aria-pressed", seatStudentView ? "false" : "true");
     }
     renderSeatView();
+    seatNumModeSync();                                  /* v3.5.0 r12 — 🔢 모둠 안 ↔ 출석번호 단추 상태 */
     if($("#seatCycleChip")) seatFreshChip(S);          /* v3.2.0 r5 — 이전 짝 n쌍 → 한 번씩 짝 n회 가능 */
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
@@ -28822,6 +29379,13 @@ var CounselReportHtml = (function(){
     if($("#seatWhoBtn")) $("#seatWhoBtn").addEventListener("click", function(){
       seatSetView(seatTeacherView() ? false : true);
     });
+    /* v3.5.0 r12 — 🔢 모둠 안 번호 ↔ 출석번호 전환 (모둠 번호는 지우지 않아요) */
+    if($("#seatNumModeBtn")) $("#seatNumModeBtn").addEventListener("click", function(){
+      seatNumModeSet(seatNumModeIsClass() ? "group" : "class");
+    });
+    if($("#seatNumModeBtn")) $("#seatNumModeBtn").addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); this.click(); }
+    });
     /* v3.2.0 — 4단계 탭 · 보는 시점 토글 */
     if($("#seatTabs")) $("#seatTabs").addEventListener("click", function(e){
       var b = e.target.closest(".stab");
@@ -28840,8 +29404,7 @@ var CounselReportHtml = (function(){
     if($("#seatViewSeg")) $("#seatViewSeg").addEventListener("click", function(e){
       var b = e.target.closest("button[data-view]");
       if(!b) return;
-      seatSetView(b.getAttribute("data-view") === "teacher");
-    });
+      seatSetView(b.getAttribute("data-view") === "teacher");    });
     if($("#seatAvoidGBtn")) $("#seatAvoidGBtn").addEventListener("click", openSeatRules);
     /* v3.2.0 r5 — 한 번씩 짝 n회 배지: 누르면(또는 Enter·Space) 설명 카드가 열려요 */
     if($("#seatCycleChip")){
@@ -29108,6 +29671,8 @@ var CounselReportHtml = (function(){
       openStudentSummary(Number(row.dataset.cno));
     }, true);
     if($("#counselStuBanner")) $("#counselStuBanner").addEventListener("click", function(e){
+      var sp = e.target.closest("[data-cnsp]");
+      if(sp){ openCounselStudentPrint(Number(sp.dataset.cnsp)); return; }
       var b = e.target.closest("[data-ssm]");
       if(b) openStudentSummary(Number(b.dataset.ssm));
     });

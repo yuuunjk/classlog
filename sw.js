@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r11 — 🖨️ 영구 보관본(.html) 인쇄: 표지·탭바·단추 걷고 한 줄 머리띠·바닥글과 파스텔 카드 · 🏷️ 단원(슬레이트)·수행(머스타드) 배지 */
-var CACHE = "classlog-v3.5.0-r11";
+/* v3.5.0 r12 — 🖨️ 개인 상담 기록 출력(A4) · ⏳ 평가별 미실시·재시험 명단 · 🔢 자리배치 모둠 번호↔출석번호 · 🏷️ 수행(네이비)·단원(머스타드) 배지 */
+var CACHE = "classlog-v3.5.0-r12";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
