@@ -5638,6 +5638,125 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .wt-top .seg-butter button{padding:0 7px;font-size:12px;gap:4px}
 }
 
+/* =====================================================================
+   v3.5.0 r7 — 📊 평가 탭 글씨를 한 단계만 크게 (2026-12-10 "평가 부분도 글씨 크기 조금씩만 키워줘")
+   · 크기가 작은 글씨(10~11px)부터 +1px씩, 큰 글씨도 +1px — 크기 차례와 명도 4단계 구분은 그대로
+   · 글씨가 커진 만큼 칸 높이·점수 칸 폭만 아주 조금 넓혀 줄바꿈·가로 넘침이 생기지 않게
+   · 왼쪽 세로 레일·파스텔 톤·부산단디고딕은 손대지 않습니다
+   ===================================================================== */
+
+/* ── ① 평가 탭 위 도구 줄 ── */
+.ev-seg button{font-size:14px}
+#evTypeChips .fchip{font-size:14px}
+#evTypeChips .fchip b{font-size:12.5px}
+.ev-toolright .btn-mini{font-size:14px;padding:0 13px}
+.ev-schip{font-size:13.5px}
+.ev-schip b{font-size:12px}
+
+/* ── ② 왼쪽 평가 목록 ── */
+.ev-list-head{font-size:15px}
+.ev-list-head .muted{font-size:13px}
+.ev-acc-head{font-size:13.5px;height:36px}
+.ev-acc-head .acnt,.ev-acc-head .apct{font-size:11.5px}
+.ev-srow .st,.ev-srow.ev-3l .st{font-size:13.5px}
+.ev-srow .sm{font-size:11.5px}
+.ev-srow.ev-3l .l2,.ev-srow.ev-3l .l3,.ev-srow.ev-3l .l4{font-size:11.5px}
+.ev-srow .ev-bdg{font-size:11.5px;padding:0 6px}
+.ev-empty-cards{font-size:13.5px}
+
+/* ── ③ 고른 평가 머리 · 현황 줄 ── */
+.ev-dtitle h3{font-size:18px}
+.ev-dsub{font-size:13px}
+.ev-dacts .btn-mini{font-size:14.5px}
+.ev-bdg{font-size:12px;padding:1px 7px}
+.ev-dinfo,.ev-dinfo span.v{font-size:12.5px}
+.ev-dinfo span.k{font-size:11px}
+.ev-analysis{gap:5px 10px}
+.ev-prog-top b{font-size:17px}
+.ev-prog-top span{font-size:12px}
+.ev-prog-top em{font-size:11.5px}
+.ev-stats{gap:8px}
+.ev-stat{font-size:12px}
+.ev-stat b{font-size:13px}
+.ev-dchip{font-size:11px;padding:1px 7px}
+.ev-dchip em{font-size:10.5px}
+
+/* ── ④ 채점표 (번호 · 이름 · 단계 · 점수 · 회수 · 제외) ── */
+.ev-rost-head{font-size:12.5px}
+.ev-legend{font-size:12.5px;gap:8px}
+#evFilters .fchip{font-size:14px}
+.ev-no{font-size:13px}
+.ev-nm{font-size:15px}
+.ev-row.unit-only .ev-nm{font-size:15.5px}
+.ev-g{font-size:14px}
+.ev-rt,.ev-ck{font-size:13px}
+.ev-sc{font-size:14.5px;width:60px;padding:7px 7px}
+.ev-row.unit-only .ev-sc{width:52px}
+@media (min-width:1100px){
+  .ev-row.unit-only{grid-template-columns:20px minmax(44px,88px) auto 52px 28px 28px !important}
+}
+@media (min-width:761px) and (max-width:1099px){
+  .ev-row.unit-only{grid-template-columns:18px minmax(38px,72px) auto 50px 26px 26px !important}
+  .ev-row.unit-only .ev-sc{width:50px;padding:7px 4px}
+}
+.ev-t{font-size:11.5px;height:24px;padding:0 7px}
+.ev-empty{font-size:14px}
+.ev-miss-none{font-size:14px}
+.ev-row.ms .ev-nm{font-size:15px}
+
+/* ── ⑤ 평가 등록·수정 · 과목 수정 · .hwpx 가져오기 창 ── */
+.ev-form .field>label{font-size:13px}
+.ev-form input[type="text"],.ev-form input[type="date"],.ev-form select{font-size:14px}
+.ev-subj-del{font-size:13.5px}
+.ev-subj-add input{font-size:14px}
+.ev-note{font-size:12.5px}
+.ev-hx-f{font-size:13px}
+.ev-hx-f select{font-size:13.5px}
+.ev-hx-status{font-size:12.5px}
+.ev-hx-file{font-size:12.5px}
+.ev-hx-row .t1{font-size:13.5px}
+.ev-hx-row .t2,.ev-hx-row .t3{font-size:12px}
+.ev-hx-none{font-size:12.5px}
+
+/* ── ⑥ 휴대폰·좁은 화면 — 칸이 모자라지 않게 높이·폭을 함께 조금만 ── */
+@media (max-width:900px){
+  /* 현황 줄이 두 줄로 접히지 않게 글자 사이만 아주 조금 좁혀요 (여백 미세 조정) */
+  .ev-analysis{gap:4px 8px;padding:6px 8px}
+  .ev-prog{gap:6px}
+  .ev-stats{gap:6px}
+  .ev-score{gap:7px}
+}
+@media (max-width:760px){
+  .ev-toolbar .ev-seg button,#evTypeChips .fchip{font-size:13.5px;height:30px}
+  #evTypeChips .fchip b{font-size:12px}
+  .ev-toolright .btn-mini{font-size:13.5px;height:36px}
+  .ev-schip{font-size:13px;height:32px}
+  .ev-schip b{font-size:11.5px}
+  .ev-acc-head{font-size:13px}
+  .ev-srow .st,.ev-srow.ev-3l .st{font-size:13px}
+  .ev-srow.ev-3l .l2,.ev-srow.ev-3l .l3,.ev-srow.ev-3l .l4{font-size:11px}
+  .ev-dtitle h3{font-size:17px}
+  .ev-dsub{font-size:12.5px}
+  .ev-dacts .btn-mini{font-size:13.5px}
+  .ev-prog-top b{font-size:16px}
+  .ev-prog-top span{font-size:11.5px}
+  .ev-stat{font-size:11.5px}
+  .ev-stat b{font-size:12.5px}
+  .ev-dchip{font-size:10.5px}
+  .ev-dchip em{font-size:10px}
+  .ev-rost-head,.ev-legend{font-size:12px}
+  #evFilters .fchip{font-size:13.5px}
+  .ev-no{font-size:12.5px}
+  .ev-nm,.ev-row.unit-only .ev-nm{font-size:15px}
+  .ev-g{font-size:13.5px}
+  .ev-rt,.ev-ck{font-size:12.5px}
+  .ev-rost .ev-sc{font-size:13px;width:44px;padding:6px 4px}
+  .ev-row.unit-only{grid-template-columns:16px minmax(30px,60px) auto minmax(0,1fr) 26px 26px !important}
+  .ev-row.unit-only .ev-sc{width:44px}
+  .ev-row .ev-t{font-size:10.5px;height:22px;padding:0 4px}
+  .ev-form input[type="text"],.ev-form input[type="date"],.ev-form select,.ev-subj-add input{font-size:13.5px}
+}
+
 </style>
 <script>
 /* v3.2.0 · v3.3.0 — 밤 모드로 저장해 둔 기기는 첫 그림부터 어둡게 그립니다.

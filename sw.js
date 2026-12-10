@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r6 — 🪑 2 자리 위치 모둠 칩(①~⑦) 색을 자리판 모둠 색과 통일 */
-var CACHE = "classlog-v3.5.0-r6";
+/* v3.5.0 r7 — 📊 평가 탭 글씨를 한 단계씩 크게(작은 글씨부터 +1px) */
+var CACHE = "classlog-v3.5.0-r7";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
