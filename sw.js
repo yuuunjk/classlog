@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r10 — 📊 평가: 도구 줄·왼쪽 평가 목록은 화면에 고정, 오른쪽 상세 구역(제목~학생 리스트)은 통째로 스크롤 */
-var CACHE = "classlog-v3.5.0-r10";
+/* v3.5.0 r11 — 🖨️ 영구 보관본(.html) 인쇄: 표지·탭바·단추 걷고 한 줄 머리띠·바닥글과 파스텔 카드 · 🏷️ 단원(슬레이트)·수행(머스타드) 배지 */
+var CACHE = "classlog-v3.5.0-r11";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
