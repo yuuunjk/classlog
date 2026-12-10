@@ -15416,6 +15416,8 @@ var CounselReportHtml = (function(){
   }
   /* v2.8.2 — 채점표 안 거르기(전체/미실시/재시험) · 미실시자 모아보기(미실시/재시험) */
   var evMissFilter = "all", evMissKind = "miss";
+  /* v3.5.0 r10 — 상세 구역이 어떤 평가·거르기를 보여 주고 있었는지 (바뀌면 스크롤을 맨 위로) */
+  var evScrollKey = null;
   var evMissType = "all";   /* v3.8.0 r5 — 팝업 안 평가 유형 거르기: all | unit | perf */
   /* v3.7.0 r7 — ⚡ 단계 자동 켜 둔 상태 (이 기기에만 · 백업 JSON 에는 안 실려요) */
   var EV_AUTO_KEY = "classlog.evAutoGrade.v1";
@@ -15584,13 +15586,20 @@ var CounselReportHtml = (function(){
     var prevSel = evSelId;
     if(!keep) evSelId = list.length ? list[0].id : null;
     /* 다른 평가로 넘어가면 채점표 거르기를 ‘전체’로 돌려둡니다 */
-    if(String(prevSel) !== String(evSelId)) evMissFilter = "all";
+    var evSelChanged = String(prevSel) !== String(evSelId);
+    if(evSelChanged) evMissFilter = "all";
     evSyncMissToolbar();
     if($("#evCards")){
       $("#evCards").innerHTML = list.length ? evAccordionHtml(list)
         : '<div class="ev-empty-cards">이 학기에 등록한 평가가 없어요.<br>＋ 새 평가 등록으로 더해 보세요.</div>';
     }
     renderEvalDetail();
+    /* v3.5.0 r10 — 다른 평가를 고르면 상세 구역은 늘 맨 위(제목·통계)부터 보이게
+       (점수를 적거나 거르기만 바꿔 다시 그릴 때는 보던 자리를 그대로 둡니다) */
+    var evMainEl = document.querySelector("#view-eval .ev-main");
+    var evKeyNow = String(evSelId || "") + "|" + evMissFilter;
+    if(evMainEl && evScrollKey !== null && evScrollKey !== evKeyNow) evMainEl.scrollTop = 0;
+    evScrollKey = evKeyNow;
   }
 
   /* v2.8.3 — 과목별로 묶고, 고른 평가가 있는 과목만 펼친 목록 */
