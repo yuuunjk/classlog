@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r14 — 📊 평가 정보 줄에 ‘평가 영역’(실시일 · 단원 · 평가 영역 · 방법 · 내용) · 새 평가 등록에 평가 영역 칸 */
-var CACHE = "classlog-v3.5.0-r14";
+/* v3.5.0 r15 — 📊 평가 정보 줄 2줄 배치(1줄 실시일·단원 / 2줄 평가 영역·평가 방법·평가 내용) */
+var CACHE = "classlog-v3.5.0-r15";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
