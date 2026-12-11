@@ -5035,9 +5035,10 @@ body.app-locked{overflow:hidden}
 .ev-dinfo .di-row{display:contents}
 .ev-dinfo .di{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;gap:7px;min-width:0}
 /* 넓은 화면(태블릿 가로) — 한 격자에 1줄(실시일·단원)과 2줄(영역·방법·내용)을 함께 놓는다.
-   첫 열은 내용에 맞춰 늘되 180px까지만 → 1줄 단원과 2줄 평가 방법이 같은 열에서 시작한다. */
+   첫 열은 화면 폭에 맞춰 132~180px(22%) → 평가를 바꿔도 칸이 흔들리지 않고,
+   1줄 단원과 2줄 평가 방법이 같은 열에서 시작한다. */
 @media (min-width:901px){
-  .ev-dinfo{grid-template-columns:fit-content(180px) minmax(0,.75fr) minmax(0,1.65fr);column-gap:18px;row-gap:3px;align-items:baseline}
+  .ev-dinfo{grid-template-columns:clamp(132px,22%,180px) minmax(0,.75fr) minmax(0,1.65fr);column-gap:18px;row-gap:3px;align-items:baseline}
   .ev-dinfo .di-row.r1 .di:nth-child(1){grid-area:1/1}
   .ev-dinfo .di-row.r1 .di:nth-child(2){grid-area:1/2/1/-1}
   .ev-dinfo .di-row.r2 .di:nth-child(1){grid-area:2/1}
