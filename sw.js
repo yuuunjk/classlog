@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r12 — 🖨️ 개인 상담 기록 출력(A4) · ⏳ 평가별 미실시·재시험 명단 · 🔢 자리배치 모둠 번호↔출석번호 · 🏷️ 수행(네이비)·단원(머스타드) 배지 */
-var CACHE = "classlog-v3.5.0-r13";
+/* v3.5.0 r14 — 📊 평가 정보 줄에 ‘평가 영역’(실시일 · 단원 · 평가 영역 · 방법 · 내용) · 새 평가 등록에 평가 영역 칸 */
+var CACHE = "classlog-v3.5.0-r14";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

@@ -8031,6 +8031,8 @@ setTimeout(function(){
       </div>
       <div class="field"><label>과목</label><select id="evmSubject" aria-label="평가 과목"></select></div>
       <div class="field"><label>평가명</label><input id="evmName" type="text" maxlength="40" placeholder="예: 5단원 평면도형의 넓이" aria-label="평가명"></div>
+      <!-- v3.5.0 r14 — 평가 영역: .hwpx 수행평가 계획의 ‘평가 영역’ 칸과 같은 값 -->
+      <div class="field"><label>평가 영역 <small style="font-weight:600;color:#B0A288">수행평가 계획의 영역 칸</small></label><input id="evmArea" type="text" maxlength="40" placeholder="예: 자료와 가능성" aria-label="평가 영역"></div>
       <div class="field" id="evmContentF" hidden><label>평가 내용 <small style="font-weight:600;color:#B0A288">수행평가 카드 2줄째</small></label><input id="evmContent" type="text" maxlength="90" placeholder="예: 추정에 맞는 근거를 들어 토의하기" aria-label="평가 내용"></div>
       <div class="field" id="evmMethodF" hidden><label>평가 방법 <small style="font-weight:600;color:#B0A288">수행평가 카드 3줄째</small></label><input id="evmMethod" type="text" maxlength="40" placeholder="예: 토의 관찰" aria-label="평가 방법"></div>
       <div class="field"><label>날짜</label><input id="evmDate" type="date" aria-label="평가 날짜"></div>
@@ -16199,12 +16201,15 @@ var CounselStudentHtml = (function(){
     if($("#evMeta")) $("#evMeta").textContent = (r.subject || "과목 없음") + " · " + evSemLabel(r.sem) + " · " + evDateLabel(r.date);
     if($("#evTitle")) $("#evTitle").textContent = r.title || "이름 없는 평가";
     /* v3.1.0 r7 — 평가 방법(왼쪽 좁은 열) → 평가 내용(오른쪽 넓은 열) 순서로 */
+    /* v3.5.0 r14 — 실시일 · 단원 · 평가 영역 · 평가 방법 · 평가 내용 (영역은 .hwpx 수행평가 계획에서) */
     if($("#evDInfo")){
+      var hasArea = !!String(r.area || "").trim();
       var hasMethod = !!String(r.method || "").trim(), hasContent = !!String(r.content || "").trim();
       var bits = [["실시일", evDateLabel(r.date), ""], ["단원", r.title || "—", ""]];
+      if(hasArea) bits.push(["평가 영역", r.area, ""]);
       if(hasMethod) bits.push(["평가 방법", r.method, ""]);
-      /* 평가 내용은 넓은 오른쪽 열 — 방법 칸이 비어 있으면 두 열을 다 써요 */
-      if(hasContent) bits.push(["평가 내용", r.content, hasMethod ? "" : "sp2"]);
+      /* 평가 내용은 넓은 오른쪽 열 — 방법과 나란히 설 때(영역 없음)만 오른쪽, 나머지는 두 열 */
+      if(hasContent) bits.push(["평가 내용", r.content, (hasMethod && !hasArea) ? "" : "sp2"]);
       $("#evDInfo").innerHTML = bits.map(function(p){
         return '<span class="di' + (p[2] ? " " + p[2] : "") + '"><span class="k">' + p[0] + '</span><span class="v">' + esc(p[1]) + '</span></span>';
       }).join("");
@@ -16635,6 +16640,7 @@ var CounselStudentHtml = (function(){
     evModal.type = (evType === "all" ? "unit" : evType);
     evModal.subject = (evSubjFilter !== "all" ? evSubjFilter : (subs[0] || ""));
     if($("#evmName")) $("#evmName").value = "";
+    if($("#evmArea")) $("#evmArea").value = "";
     if($("#evmContent")) $("#evmContent").value = "";
     if($("#evmMethod")) $("#evmMethod").value = "";
     if($("#evmDate")) $("#evmDate").value = TODAY_ISO;
@@ -16658,6 +16664,7 @@ var CounselStudentHtml = (function(){
       type:(evModal.type || "unit"),
       subject:subj,
       title:name,
+      area:($("#evmArea") ? String($("#evmArea").value || "").trim() : ""),
       content:(evModal.type === "perf" && $("#evmContent") ? String($("#evmContent").value || "").trim() : ""),
       method:(evModal.type === "perf" && $("#evmMethod") ? String($("#evmMethod").value || "").trim() : ""),
       date:(($("#evmDate") && $("#evmDate").value) || TODAY_ISO),
@@ -21028,14 +21035,15 @@ var CounselStudentHtml = (function(){
       var semL = evSemLabel(r.sem);
       var head = "<article class=\"card\" data-sem=\"" + E(String(r.sem || "1")) + "\" data-type=\"" + (perf ? "perf" : "unit") +
         "\" data-subj=\"" + E(r.subject || "") + "\"" +
-        dS(r.subject + " " + semL + " " + (r.title || "") + " " + (perf ? ((r.content || "") + " " + (r.method || "")) : "단원평가")) + ">" +
+        dS(r.subject + " " + semL + " " + (r.title || "") + " " + (r.area || "") + " " + (perf ? ((r.content || "") + " " + (r.method || "")) : "단원평가")) + ">" +
         "<div class=\"ev-h\"><span class=\"badge" + (perf ? " perf" : "") + "\">" + (perf ? "수행" : "단원") + "</span>" +
         "<b>" + E(r.subject || "") + "</b><span>" + E(semL) + " · " + E(r.title || "") + "</span></div>";
-      var sub = perf
+      /* v3.5.0 r14 — 보관본 평가 카드에도 평가 영역(.hwpx 수행평가 계획)을 함께 */
+      var sub = (r.area ? "<p class=\"ln\"><b>영역</b> " + E(r.area) + "</p>" : "") + (perf
         ? (r.content ? "<p class=\"ln\"><b>내용</b> " + E(r.content) + "</p>" : "") + (r.method ? "<p class=\"ln\"><b>방법</b> " + E(r.method) + "</p>" : "")
         : "<p class=\"ln\"><b>통계</b> 평균 " + (t.avg == null ? "—" : (Math.round(t.avg*10)/10)) + "점 · 최고 " + (t.hi == null ? "—" : t.hi) +
           "점 · 최저 " + (t.lo == null ? "—" : t.lo) + "점" + (t.mode ? " · 최다 구간 " + E(t.mode.label) + "(" + t.mode.n + "명)" : "") + "</p>" +
-          (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : "");
+          (evTierStats(r).any ? "<p class=\"ln\"><b>단계</b> " + evTierLine(r) + "</p>" : ""));
       /* v3.0.0 ③④ — 응시율·채점현황을 적고, 보지 않은 학생(수행 🚫 미응시 · 단원 ❌ 제외)이 있으면 칸을 하나 더 둡니다 */
       var apArc = evAbsentMeta(r);
       sub += "<p class=\"ln\"><b>응시</b> 응시율 " + evPctTxt(t.attPct) + " · 채점 " + t.graded + "/" + t.applied + "명" +
