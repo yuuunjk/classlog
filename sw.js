@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
 /* v3.5.0 r17 — ✏️ 이미 적은 상담을 고치면서 관련 학생을 더 골라 함께 남기기 */
-var CACHE = "classlog-v3.5.0-r17";
+var CACHE = "classlog-v3.5.0-r18";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
