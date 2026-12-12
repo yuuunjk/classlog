@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r16 — 📊 평가 정보 줄: 1줄 단원 ↔ 2줄 평가 방법 시작선 0px 정렬 */
-var CACHE = "classlog-v3.5.0-r16";
+/* v3.5.0 r17 — ✏️ 이미 적은 상담을 고치면서 관련 학생을 더 골라 함께 남기기 */
+var CACHE = "classlog-v3.5.0-r17";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
