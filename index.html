@@ -10663,9 +10663,15 @@ var CounselStudentHtml = (function(){
     return {content:(m[1] || "").trim(), pages:m[2].replace(/\s*[-~]\s*/g, "-")};
   }
   function cleanPages(v){
-    var s = String(v == null ? "" : v).trim();
-    if(/^[-–－]$/.test(s)) return "";
-    return s.replace(/^p\.?\s*/i, "").replace(/\s*[-~]\s*/g, "-");
+    var s = String(v == null ? "" : v).replace(/\u00a0/g, " ").trim();
+    if(!s) return "";
+    var n = s.replace(/\s/g, "");
+    /* v3.5.0 r19 — 쪽수가 아닌 값(‘-’ ‘없음’ ‘X’ …)과 숫자가 없는 값은 빈칸으로 둡니다 */
+    if(/^[-–－—~∼\/\\.·]+$/.test(n)) return "";
+    if(/^(없음|해당없음|미정|미배정|x|×|n\/a|none)$/i.test(n)) return "";
+    s = s.replace(/^p\.?\s*/i, "").replace(/(\d)\s*쪽/g, "$1")
+         .replace(/\s*[-~～]\s*/g, "-").replace(/\s*쪽\s*$/, "").trim();
+    return /\d/.test(s) ? s : "";
   }
   function normPeriod(p, i){
     p = p || {};
@@ -19947,11 +19953,11 @@ var CounselStudentHtml = (function(){
     return s.replace(/\s{2,}/g, " ").trim();
   }
 
-  /* ‘월 (30일)’ · ‘월(30일)’ · ‘월’ 같은 요일 칸 */
+  /* ‘월 (30일)’ · ‘월(30일)’ · ‘월’ · ‘월요일’ 같은 요일 칸 */
   function dayOfCell(v){
     var s = String(v || "").replace(/\s/g, "");
     if(!s || s.length > 8) return "";
-    var m = s.match(/^([월화수목금토일])(\((\d{1,2})일?\))?$/);
+    var m = s.match(/^([월화수목금토일])(요일)?(\((\d{1,2})일?\))?$/);
     return m ? m[1] : "";
   }
 
@@ -19960,25 +19966,75 @@ var CounselStudentHtml = (function(){
     return j.indexOf("요일") >= 0 && (j.indexOf("과목") >= 0 || j.indexOf("학습내용") >= 0);
   }
 
-  /* 세로형 주간학습안내 — 요일 칸이 그 요일 첫 교시에만 나오고 아래 교시들은 이어짐 */
+  /* 머리글 칸 이름으로 열 번호 찾기 — 정확히 같은 이름 먼저, 없으면 그 이름을 품은 칸 */
+  function colByName(header, names, avoid){
+    var norm = (header || []).map(function(v){ return String(v == null ? "" : v).replace(/\s/g, ""); });
+    var k, c;
+    for(k = 0; k < names.length; k++){
+      for(c = 0; c < norm.length; c++){
+        if(c === avoid || !norm[c]) continue;
+        if(norm[c] === names[k]) return c;
+      }
+    }
+    for(k = 0; k < names.length; k++){
+      for(c = 0; c < norm.length; c++){
+        if(c === avoid || !norm[c]) continue;
+        if(norm[c].indexOf(names[k]) >= 0) return c;
+      }
+    }
+    return -1;
+  }
+
+  /* 세로형 주간학습안내 — 요일 칸이 그 요일 첫 교시에만 나오고 아래 교시들은 이어짐.
+     v3.5.0 r19 — 표의 머리글(요일·과목·쪽수·학습내용·준비물)을 읽어 열을 맞춥니다.
+     쪽수 열이 없는 표에서 학습내용이 쪽수 칸으로 밀리던 문제와, 쪽수 칸에 학습내용이
+     들어오거나 ‘-·없음’이 적힌 줄은 쪽수를 빈칸으로 두고 학습내용을 채웁니다. */
   function parseVertical(rows, hIdx){
     var out = {}, cur = "";
+    var header = rows[hIdx] || [];
+    var hw = header.length;
+    var dayCol = colByName(header, ["요일", "날짜"]);
+    if(dayCol < 0) dayCol = 0;
+    var pagesCol = colByName(header, ["쪽수", "페이지", "교과서쪽수", "쪽"]);
+    var subCol = colByName(header, ["과목", "교과", "교과목"], pagesCol);
+    if(subCol < 0) subCol = dayCol + 1;
+    var contentCol = colByName(header, ["학습내용", "학습주제", "학습활동", "주제", "활동", "내용", "단원"], pagesCol);
+    var noteCol = colByName(header, ["준비물", "안내", "유의", "비고", "과제"], pagesCol);
+    /* 학습내용 열 이름을 못 찾으면 쪽수 다음 칸 → 없으면 과목 다음 칸 */
+    var contentFrom = contentCol >= 0 ? contentCol : (pagesCol >= 0 ? pagesCol + 1 : subCol + 1);
     for(var i = hIdx + 1; i < rows.length; i++){
       var row = rows[i] || [];
       var c0 = cleanCell(row[0]);
       var d = dayOfCell(row[0]);
-      var offset = 0;
-      if(d){ cur = d; offset = 1; }
-      else if(!c0 && row.length >= 4){ offset = 1; }
+      if(d) cur = d;
+      /* 앞 요일 칸이 빠진 짧은 줄(같은 요일의 교시가 이어짐)은 한 칸 앞으로 당겨 읽습니다 */
+      var shift = (!d && dayCol === 0 && c0 && row.length < hw) ? 1 : 0;
+      var at = function(col){
+        if(col < 0 || col - shift < 0) return "";
+        var v = row[col - shift];
+        return v == null ? "" : cleanCell(v);
+      };
       if(!cur) continue;
-      if(!d && /^(가정\s*통신|안내사항|비고)$/.test(c0.replace(/\s/g, "")) ) continue;
-      var cells = row.slice(offset).map(cleanCell);
-      var sub = cells[0] || "", pages = cells[1] || "", content = cells[2] || "", note = cells[3] || "";
+      if(!d && /^(가정\s*통신(문)?|안내사항|비고|유의사항)$/.test(c0.replace(/\s/g, "")) ) continue;
+      var sub = at(subCol), content = at(contentFrom), note = at(noteCol), pages = "";
+      if(pagesCol >= 0){
+        pages = at(pagesCol);
+        var pn = pages.replace(/\s/g, "");
+        /* ‘-’ ‘없음’ ‘해당없음’ 처럼 쪽수가 아닌 값은 빈칸 */
+        if(/^[-–－—~∼\/\\.·]+$/.test(pn) || /^(없음|해당없음|미정|미배정|x|×|n\/a|none)$/i.test(pn)){
+          pages = "";
+        } else if(pages && !/\d/.test(pages)){
+          /* 쪽수 칸에 학습내용이 들어온 줄(쪽수·학습내용 칸이 합쳐짐) → 학습내용으로 옮김 */
+          if(!content) content = pages;
+          pages = "";
+        }
+        pages = cleanPages(pages);
+      }
       sub = sub.replace(/\s+/g, " ");
       /* ‘수 학’ · ‘과 학’ 처럼 글자 사이를 띄운 과목명은 붙여 씁니다 */
       if(sub.length <= 5 && /^[가-힣 ]+$/.test(sub) && sub.indexOf(" ") > 0) sub = sub.replace(/ /g, "");
       if(!sub || /^(과목|교시|구분)$/.test(sub)) continue;
-      if(/^(가정\s*통신|안내사항|비고)$/.test(sub)) continue;
+      if(/^(가정\s*통신(문)?|안내사항|비고|유의사항)$/.test(sub)) continue;
       if(!out[cur]) out[cur] = [];
       out[cur].push({sub:sub, pages:pages, content:content, note:note});
     }

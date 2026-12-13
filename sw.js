@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r17 — ✏️ 이미 적은 상담을 고치면서 관련 학생을 더 골라 함께 남기기 */
-var CACHE = "classlog-v3.5.0-r18";
+/* v3.5.0 r19 — 📅 주간학습안내: 표 머리글(쪽수 열)을 읽어 열을 맞추고, 쪽수가 없거나 ‘-·없음’이면 빈칸으로 두고 학습내용을 채움 */
+var CACHE = "classlog-v3.5.0-r19";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
