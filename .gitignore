@@ -1,0 +1,25 @@
+# ── 공개 저장소에 절대 올리지 않는 것 ─────────────────────────────
+# 이 저장소는 공개(GitHub Pages)라, 아래 파일이 들어가면 학생 개인정보가
+# 그대로 노출된다. 로컬 검증물은 반드시 저장소 밖에서 만든다.
+work/
+work-*/
+tmp/
+.tmp/
+
+# 학생 실명·상담·누가기록이 담긴 테스트 데이터
+**/testdb*.json
+**/students*.json
+**/*student*.csv
+
+# 상담 내보내기·미리보기(PDF·캡처)
+**/consult_student*
+**/consult_preview.png
+**/consult*.pdf
+**/*상담*.pdf
+
+# 화면 검증 스크린샷
+**/shot_*.png
+
+# 기기 전용 개인정보 파일
+*.csv
+*.xlsx
