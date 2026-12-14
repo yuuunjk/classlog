@@ -3036,8 +3036,14 @@ table.stu-table th{width:auto !important;padding:8px 10px !important;white-space
 /* v2.9.2 다듬기 — 학생기초자료 ‘이름’ 칸이 옆 칸보다 아주 살짝 더 숨 쉬게 (한 줄 유지·가로 스크롤 그대로) */
 .stu-table td.nm-cell{padding:7px 12px !important}
 /* v3.1.0 ⑧ — 이름은 왼쪽, 모아보기 단추는 오른쪽 끝 (세로줄 일자) */
-.stu-table td.nm-cell{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.stu-table td.nm-cell .ro-nm{margin-right:auto}
+/* v3.5.0 r20 — 칸(td) 자체를 flex 로 만들면 table-cell 이 아니게 되어 줄 높이·아래 테두리가
+   옆 칸과 어긋나고, 줄을 고를 때(tr.sel) 노란 음영이 계단처럼 이그러졌습니다.
+   td 는 일반 칸으로 두고, 안쪽 .nm-wrap 만 flex 로 배치합니다. */
+.stu-table td.nm-cell{display:table-cell}
+.stu-table td.nm-cell > .nm-wrap{display:flex;justify-content:space-between;align-items:center;gap:6px;
+  width:100%;min-width:0}
+.stu-table td.nm-cell .nm-wrap > .ro-nm{margin-right:auto}
+.stu-table td.nm-cell .nm-wrap > .ssm-btn{flex:0 0 auto}
 .stu-table th:nth-child(2){padding-left:12px !important;padding-right:12px !important}
 .stu-table td.hl-health input{min-width:132px}
 .table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
@@ -13960,8 +13966,9 @@ var CounselStudentHtml = (function(){
       var on = (stuSelNo === st.no);
       return '<tr data-no="' + st.no + '"' + (on ? ' class="sel"' : '') + '>' +
         '<td class="ro">' + st.no + '</td>' +
-        '<td class="tl nm-cell" title="이름을 누르면 학생 한 명 통합 보기"><span class="ro-nm">' + esc(st.name) + '</span>' +
-          '<button class="icon-btn ssm-btn" type="button" data-ssm="' + st.no + '" title="학생 한 명 통합 보기" aria-label="' + esc(st.name) + ' 통합 보기">📋</button></td>' +
+        '<td class="tl nm-cell" title="이름을 누르면 학생 한 명 통합 보기"><div class="nm-wrap">' +
+          '<span class="ro-nm">' + esc(st.name) + '</span>' +
+          '<button class="icon-btn ssm-btn" type="button" data-ssm="' + st.no + '" title="학생 한 명 통합 보기" aria-label="' + esc(st.name) + ' 통합 보기">📋</button></div></td>' +
         STU_COLS.slice(1).map(function(c){
           var v = String(st[c.k] || "");
           if(c.k === "health"){
