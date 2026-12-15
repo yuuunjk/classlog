@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r21 — 🗓️ 출결 등록: 체험학습 누적 일수를 ‘저장되는 날(기간 시작일)’ 기준으로 세어 팝업에 보이는 누적과 저장되는 누적이 늘 같게 */
-var CACHE = "classlog-v3.5.0-r21";
+/* v3.6.0 r1 — 📎 교무수첩 › 회의: PDF·사진 자료 위에 S펜 필기 (원본은 IndexedDB · 획·썸네일은 회의록) */
+var CACHE = "classlog-v3.6.0-r1";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

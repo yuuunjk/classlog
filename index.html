@@ -5727,6 +5727,136 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .mm-sk-stage{height:250px}
   .mm-addbtn{height:32px}
 }
+
+/* =====================================================================
+   v3.6.0 — 📎 회의 자료(PDF · 사진) + ✏️ S펜 필기 (ma- · ann-)
+   ① 회의록 쓰기·수정 카드의 첨부 칸 · ② 자료 위에 그리는 필기 화면
+   ===================================================================== */
+/* ① 📎 회의 자료 — 자료 카드 */
+.ma-box{margin-top:9px;border:1px solid #F0E2BE;background:#FFFCF1;border-radius:15px;padding:9px 11px 10px}
+.ma-hd{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.ma-hd .ic{font-size:13px;flex:0 0 auto}
+.ma-hd b{font-size:12.5px;font-weight:800;color:#4A3818;letter-spacing:-.02em}
+.ma-hd .cap{font-size:10.5px;font-weight:800;color:#A08F6C;background:#F6EEE2;border:1px solid #EBDCC6;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ma-hd .add{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ma-btn{height:29px;padding:0 10px;border:1px solid #E7D6A8;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;font-weight:800;color:#7A6244;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap;line-height:1}
+.ma-btn:hover{background:#FFF6DC;border-color:#E0C57A}
+.ma-btn.pen{background:#FFF6DC;border-color:#E7D6A8;color:#8A6004;box-shadow:0 1px 0 rgba(120,95,65,.10)}
+.ma-btn.pen:hover{background:#FFEFC2;border-color:#E0C57A}
+.ma-list{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ma-empty{grid-column:1 / -1;border:1px dashed #EFE1BC;border-radius:11px;background:#FFFDF7;padding:9px 11px;font-size:11px;font-weight:600;color:#A8977F;line-height:1.5}
+.ma-file{position:relative;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #F0E4C6;border-radius:12px;padding:7px 34px 7px 8px;min-width:0}
+.ma-prev{position:relative;flex:0 0 auto;width:42px;height:56px;border:1px solid #EFE1BC;border-radius:5px;background:#fff;overflow:hidden;display:grid;place-items:center}
+.ma-prev img{display:block;width:100%;height:100%;object-fit:cover}
+.ma-prev svg{display:block;width:100%;height:100%}
+.ma-meta{flex:1 1 auto;min-width:0}
+.ma-name{font-size:12px;font-weight:800;color:#3D3025;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.ma-sub{margin-top:2px;font-size:10.5px;font-weight:700;color:#A08F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ma-tags{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ma-tag{display:inline-flex;align-items:center;gap:2px;font-family:inherit;font-size:10.5px;font-weight:800;color:#8A7256;background:#F7EFE2;border:1px solid #EBDCC6;border-radius:999px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.35;cursor:pointer}
+.ma-tag:hover{border-color:#DCC39A;background:#FBF2E2}
+.ma-tag.ink{color:#5E4308;background:#F7DE9C;border-color:#E4BF63;box-shadow:0 1px 0 rgba(150,110,40,.10) inset}
+.ma-tag.ink:hover{background:#F3D68B;border-color:#DDB44F}
+.ma-x{position:absolute;top:6px;right:6px;width:18px;height:18px;border:1px solid #EFE1BC;background:#fff;border-radius:6px;color:#B7A48E;font-family:inherit;font-size:9.5px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.ma-x:hover{color:#99352E;border-color:#E4C4BE;background:#FDF3F2}
+.ma-file .ma-pen-btn{flex:0 0 auto;height:30px;padding:0 9px;font-size:11px}
+.ma-hint{margin-top:7px;font-size:10.5px;font-weight:600;color:#A8977F;display:flex;align-items:center;gap:5px}
+/* 저장된 회의록 카드의 📎 회의 자료 */
+.mm-files{margin-top:8px;border:1px solid #EFE1BC;border-radius:12px;background:#FFFCF1;padding:7px 10px 9px}
+.mm-files-h{display:flex;align-items:center;gap:6px;min-width:0}
+.mm-files-h b{font-size:11.5px;font-weight:800;color:#4A3818}
+.mm-files-h .n{font-size:10.5px;font-weight:800;color:#8A6A15;background:#FFF3CE;border:1px solid #F0DFA8;border-radius:999px;padding:0 6px;white-space:nowrap}
+.mm-files-h .hint{margin-left:auto;font-size:10.5px;font-weight:600;color:#A8977F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-files .ma-list{margin-top:7px}
+.mm-files .ma-file{padding-right:8px}
+
+/* ② ✏️ 필기 화면 — 자료 위에 바로 그리기 */
+.ann{position:fixed;inset:0;z-index:920;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:14px 16px}
+.ann[hidden]{display:none}
+.ann-sheet{width:100%;max-width:1252px;height:100%;max-height:800px;background:#FBF6EE;border:1px solid #E2D3BF;border-radius:18px;box-shadow:0 26px 64px rgba(48,33,20,.38);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ann-bar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 11px;background:#fff;border-bottom:1px solid #EADDCA;min-width:0;flex-wrap:wrap}
+.ann-br{display:none}
+.ann-file{flex:1 1 170px;display:flex;align-items:center;gap:6px;min-width:0}
+.ann-file .ic{flex:0 0 auto;font-size:13px}
+.ann-file b{font-size:12.5px;font-weight:800;color:#3D3025;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.ann-file .sz{flex:0 0 auto;font-size:10px;font-weight:800;color:#A08F6C;background:#F7EFE2;border:1px solid #EBDCC6;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.ann-grp{flex:0 0 auto;display:flex;align-items:center;border:1px solid #E8DAC6;background:#FFFDF9;border-radius:9px;overflow:hidden;height:32px}
+.ann-grp>button{border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:800;color:#6B5842;height:100%;padding:0 9px;cursor:pointer;display:grid;place-items:center;line-height:1}
+.ann-grp>button:hover{background:#F7EEE0}
+.ann-grp>button+button{border-left:1px solid #EFE3D2}
+.ann-grp>button:disabled{color:#CFC0A6;cursor:default;background:transparent}
+.ann-grp>span{font-size:11.5px;font-weight:800;color:#4A3826;padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+.ann-grp.pg>span{min-width:44px}
+.ann-grp.zoom>span{min-width:46px}
+.ann-dots{display:flex;align-items:center;gap:5px;padding:0 7px;height:100%}
+.ann-dot{width:17px;height:17px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #DFD1BC;cursor:pointer;padding:0;background:#2B2B2B}
+.ann-dot.on{box-shadow:0 0 0 2px #A2855F;transform:scale(1.12)}
+.ann-tool{flex:0 0 auto;height:32px;padding:0 10px;border:1px solid #E8DAC6;background:#FFFDF9;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#6B5842;display:inline-flex;align-items:center;gap:4px;cursor:pointer;line-height:1;white-space:nowrap}
+.ann-tool:hover{background:#F7EEE0}
+.ann-tool.on{background:#F3E7D3;border-color:#DCC39A;color:#4A3826}
+.ann-tool.hi.on{background:#FDF0C4;border-color:#EBD070;color:#7A5300}
+.ann-tool>svg{display:block}
+.ann-save{flex:0 0 auto;height:32px;padding:0 13px;border:1px solid #C9A87A;background:linear-gradient(180deg,#F6EAD6,#EBD9BC);border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#4A3826;cursor:pointer;box-shadow:0 1px 0 rgba(120,95,65,.14);white-space:nowrap}
+.ann-save:hover{background:linear-gradient(180deg,#F8F1E2,#F0E2CA)}
+.ann-stage{position:relative;flex:1 1 auto;min-height:0;background:#EFE6DA;display:flex;align-items:flex-start;justify-content:center;padding:11px;overflow:auto;overscroll-behavior:contain}
+.ann-wrap{position:relative;flex:0 0 auto;margin:auto;background:#fff;box-shadow:0 8px 22px rgba(62,44,26,.22),0 1px 2px rgba(62,44,26,.14);border-radius:2px}
+.ann-wrap canvas{display:block}
+#annBase{position:relative;z-index:1}
+#annInk{position:absolute;top:0;left:0;z-index:2;touch-action:none;cursor:crosshair}
+.ann-load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(251,246,238,.86);font-size:12.5px;font-weight:800;color:#8A7A5E;z-index:6;text-align:center;padding:20px;line-height:1.6;white-space:pre-line;pointer-events:none}
+.ann-load[hidden]{display:none}
+.ann-foot{flex:0 0 auto;padding:6px 12px 7px;font-size:10.5px;font-weight:600;color:#A8977F;background:#fff;border-top:1px solid #EADDCA;display:flex;align-items:center;gap:6px;min-width:0}
+.ann-foot b{color:#8A7256;font-weight:800;white-space:nowrap;flex:0 0 auto}
+.ann-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 다른 기기 — 원본 없이 필기한 모습만 보기 */
+.mfv-list{flex:1 1 auto;min-height:0;overflow:auto;background:#EFE6DA;padding:11px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mfv-list img{display:block;max-width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 8px 22px rgba(62,44,26,.22)}
+.mfv-none{font-size:12px;font-weight:700;color:#8A7A5E;padding:20px}
+@media (max-width:900px){
+  .ma-list{grid-template-columns:1fr}
+  .mm-files .ma-list{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .ma-hd .add{margin-left:0;width:100%;justify-content:flex-start}
+  .ma-file{padding:6px 30px 6px 7px}
+  .ma-prev{width:38px;height:51px}
+  .ma-btn{height:27px;font-size:11px}
+  .ma-file .ma-pen-btn{height:27px}
+  /* 폰은 카드가 좁아 요약을 두 줄로 (잘리지 않게) */
+  .ma-sub{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+  .mm-files .ma-file{padding-right:7px}
+  .mm-files-h .hint{display:none}
+  /* 폰은 필기 화면을 꽉 채워 — 캔버스를 넓게 쓰려고 */
+  .ann{padding:0;align-items:stretch;background:rgba(0,0,0,.5)}
+  .ann-sheet{max-height:none;height:100%;border-radius:0;border:0}
+  .ann-bar{gap:5px;padding:8px 9px 9px}
+  .ann-file{order:1;flex:1 1 0;min-width:0}
+  .ann-file b{font-size:12px}
+  .ann-save{order:2;margin-left:auto;height:30px;padding:0 10px;font-size:11.5px}
+  .ann-br{display:block;order:3;flex:0 0 100%;height:0;margin:0}
+  .ann-grp.pg{order:4}
+  .ann-grp.zoom{order:5}
+  .ann-grp.color{order:6}
+  .ann-tool.hi{order:7}
+  .ann-grp.size{order:8}
+  .ann-tool.er{order:9}
+  .ann-tool.un{order:10}
+  .ann-grp,.ann-tool{height:30px;border-radius:8px}
+  .ann-grp>button{padding:0 6px;font-size:11.5px}
+  .ann-grp>span{font-size:11px;padding:0 2px;min-width:36px}
+  .ann-grp.pg>span,.ann-grp.zoom>span{min-width:40px}
+  .ann-dot{width:15px;height:15px;border-width:1.5px}
+  .ann-dot.on{transform:none}
+  .ann-tool{padding:0 8px;font-size:11.5px}
+  .ann-stage{padding:8px}
+  /* 폰은 쪽을 위쪽에 붙여 — 쓰는 자리가 늘 같은 높이에 오게 */
+  .ann-wrap{margin:0 auto auto}
+  .ann-foot{padding:5px 10px 6px}
+  .ann-foot span{white-space:normal;line-height:1.4}
+}
+@media (max-width:430px){
+  .ma-hd .cap{display:none}
+}
 @media (max-width:480px){ .mm-card .mm-todo .lk{display:none} .mm-sk-prev>summary .thumb{width:120px;height:48px} }
 @media (max-width:430px){
   .wt-top .seg-butter{width:100%;justify-content:space-between}
@@ -6770,6 +6900,20 @@ setTimeout(function(){
               <div class="mm-addrow"><input id="mtPlanIn" type="text" maxlength="50" placeholder="다음 회의 · 추진 일정 (예: 12/18(금) 15:30 다음 협의회)" aria-label="향후 일정"><button class="mm-addbtn" id="mtPlanAdd" type="button">추가</button><span class="mm-enter">Enter</span></div>
             </div>
           </div>
+        </div>
+        <!-- v3.6.0 — 📎 회의 자료(PDF·사진) + ✏️ S펜 필기 -->
+        <div class="ma-box" id="mtFilesBox">
+          <div class="ma-hd">
+            <span class="ic" aria-hidden="true">📎</span><b>회의 자료</b><span class="cap">PDF · 사진</span>
+            <span class="add">
+              <input type="file" id="mtPdfIn" accept="application/pdf,.pdf" hidden aria-label="PDF 올리기">
+              <input type="file" id="mtPhotoIn" accept="image/*" hidden aria-label="사진 올리기">
+              <button class="ma-btn" id="mtPdfPick" type="button">＋ PDF 올리기</button>
+              <button class="ma-btn" id="mtPhotoPick" type="button">＋ 사진 올리기</button>
+            </span>
+          </div>
+          <div class="ma-list" id="mtFilesList"></div>
+          <div class="ma-hint"><span aria-hidden="true">✍️</span>그린 필기는 이 회의록과 함께 저장돼요.</div>
         </div>
         <div class="mm-sk" id="mtSketchBox">
           <button class="mm-sk-bar" id="mtSketchBar" type="button" aria-expanded="false" aria-controls="mtSketchBody">
@@ -7916,7 +8060,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.5.0</span>
+          <span class="hd-chip blue">v3.6.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -17286,6 +17430,15 @@ var CounselStudentHtml = (function(){
     (m.todos || []).forEach(function(t){ f.push("🔔 " + t.t + " (" + mmNoDate(t.due) + ")" + (mmTodoState(m, t) ? " ✓" : "")); });
     (m.plans || []).forEach(function(pl){ f.push("🗓️ " + pl); });
     if(f.length) out.push("④ 후속 조치\n" + f.join("\n"));
+    var fl = (m && Array.isArray(m.files)) ? m.files : [];
+    if(fl.length){
+      out.push("📎 회의 자료\n" + fl.map(function(f){
+        var inkN = 0;
+        (f.ink || []).forEach(function(pg){ if(pg && Array.isArray(pg.strokes) && pg.strokes.length) inkN++; });
+        return "- " + (f.name || "자료") + " (" + (f.kind === "pdf" ? "PDF · " + Math.max(1, f.pages || 1) + "쪽" : "사진") +
+          (inkN ? " · 필기 " + inkN + "쪽" : "") + ")";
+      }).join("\n"));
+    }
     if(mmInk(m)) out.push("✏️ 손메모 (배치도·도식) 있음");
     return out.join("\n\n");
   }
@@ -17322,6 +17475,15 @@ var CounselStudentHtml = (function(){
     return '<details class="mm-sk-prev" data-mtskprev="' + esc(key) + '"><summary><span>✏️ 손메모</span><span class="hint">눌러서 펼쳐 보기</span>' +
       '<img class="thumb" src="' + thumb + '" alt=""></summary>' +
       '<img class="full" alt="' + esc((m.title || "회의") + " 손메모") + '"></details>';
+  }
+  /* 저장된 회의록 카드의 📎 회의 자료 — 썸네일·필기 표시, 누르면 그 자리에서 필기 */
+  function mmFilesPrev(m){
+    var fs = (m && Array.isArray(m.files)) ? m.files : [];
+    if(!fs.length) return "";
+    return '<div class="mm-files"><div class="mm-files-h"><span aria-hidden="true">📎</span><b>회의 자료</b>' +
+      '<span class="n">' + fs.length + '개</span>' +
+      '<span class="hint">✏️ 를 누르면 그 위에 바로 필기할 수 있어요</span></div>' +
+      '<div class="ma-list">' + fs.map(function(f){ return mfCard(f, { del:false, mid:m.id }); }).join("") + '</div></div>';
   }
   function mmMeetCard(x){
     var m = x.item;
@@ -17377,6 +17539,7 @@ var CounselStudentHtml = (function(){
       }
       h += '</div>';
     }
+    h += mmFilesPrev(m);
     h += mmSketchPrev(x.key, m);
     return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head + h + '</article>';
   }
@@ -17394,7 +17557,8 @@ var CounselStudentHtml = (function(){
       [m.agenda, m.discuss, m.decision].join(" ") + " " +
       (Array.isArray(m.roles) ? m.roles.map(function(r){ return (r.who || "") + " " + (r.task || ""); }).join(" ") : "") + " " +
       (Array.isArray(m.todos) ? m.todos.map(function(t){ return t.t; }).join(" ") : "") + " " +
-      (Array.isArray(m.plans) ? m.plans.join(" ") : "");
+      (Array.isArray(m.plans) ? m.plans.join(" ") : "") + " " +
+      (Array.isArray(m.files) ? m.files.map(function(f){ return f.name || ""; }).join(" ") : "");
   }
   function renderMeetings(){
     var host = $("#mtList");
@@ -17439,7 +17603,7 @@ var CounselStudentHtml = (function(){
     if(mmEditId) return true;                     /* 고치는 중이면 늘 지킬 것이 있어요 */
     if(String(($("#mtTitle") || {}).value || "").trim()) return true;
     if(["#mtAgenda", "#mtDiscuss", "#mtDecision"].some(function(s){ return String(($(s) || {}).value || "").trim(); })) return true;
-    return !!(mmRoles.length || mmTodos.length || mmPlans.length || mskVisible());
+    return !!(mmRoles.length || mmTodos.length || mmPlans.length || mmFiles.length || mskVisible());
   }
   function mmRenderDraft(){
     var r = $("#mtRoles"), t = $("#mtTodos"), p = $("#mtPlans");
@@ -17485,6 +17649,7 @@ var CounselStudentHtml = (function(){
     if($("#mtDate")) $("#mtDate").value = TODAY_ISO;
     if($("#mtTodoDue")) $("#mtTodoDue").value = TODAY_ISO;
     mskLoad([]);
+    mfLoad([]);
     mmRenderDraft();
     mmGrowAll();
   }
@@ -17535,6 +17700,7 @@ var CounselStudentHtml = (function(){
     mmRenderDraft();
     mmGrowAll();
     mskLoad(m.sketch || []);
+    mfLoad(m.files || []);
     mmBadge();
     if($("#mtEditor") && $("#mtEditor").scrollIntoView) $("#mtEditor").scrollIntoView({block:"start", behavior:"smooth"});
   }
@@ -17563,7 +17729,7 @@ var CounselStudentHtml = (function(){
     var agenda = String(($("#mtAgenda") && $("#mtAgenda").value) || "").trim();
     var discuss = String(($("#mtDiscuss") && $("#mtDiscuss").value) || "").trim();
     var decision = String(($("#mtDecision") && $("#mtDecision").value) || "").trim();
-    if(!title && !agenda && !discuss && !decision && !mmTodos.length && !mskVisible()){
+    if(!title && !agenda && !discuss && !decision && !mmTodos.length && !mmFiles.length && !mskVisible()){
       toast("회의 이름이나 내용을 적어 주세요."); return;
     }
     if(!Array.isArray(DB.meetings)) DB.meetings = [];
@@ -17578,6 +17744,7 @@ var CounselStudentHtml = (function(){
     });
     m.plans = mmPlans.slice();
     m.sketch = mskVisible() ? clone(MSK.strokes) : [];
+    m.files = clone(mmFiles);
     mmSyncTodos(m);
     save();
     var sent = m.todos.filter(function(t){ return mmDueOK(t.due); });
@@ -17826,6 +17993,777 @@ var CounselStudentHtml = (function(){
     });
   }
 
+
+  /* ============================================================
+     v3.6.0 — 📎 회의 자료(PDF · 사진) + ✏️ S펜 필기
+     · 원본 PDF·사진은 IndexedDB(classlog.files)에 두어 localStorage 한도를 넘지 않게
+     · 필기 획(쪽마다)과 작은 썸네일은 회의록(DB.meetings[].files)에 담아
+       구글 드라이브 백업과 다른 기기 열람에 함께 따라갑니다
+     · PDF 는 올리거나 열 때만 pdf.js 를 불러옵니다 (vendor/pdf.min.js · sw 가 자동 캐시)
+     ============================================================ */
+  var MF_MAX = 6;                                  /* 한 회의록에 붙일 수 있는 자료 수 */
+  var MF_MAX_PAGES = 40;                           /* PDF 쪽 수 상한 */
+  var MF_MAX_BYTES = 40 * 1024 * 1024;             /* 자료 하나의 크기 상한 */
+  var MF_THUMB_W = 330;                            /* 카드·다른 기기 열람용 썸네일 폭 */
+  var MF_DB_SOFT = 3400000;                        /* 이만큼 차면 그림 대신 획만 남깁니다 */
+  var MFC = ["#2B2B2B", "#2F6BB5", "#C0392B"];     /* 펜 색 — 검정 · 파랑 · 빨강 */
+  var MF_HI = "rgba(253,224,71,.45)";              /* 형광펜 — 반투명 노랑 */
+  var MF_SVG_PDF = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#FFFFFF"/><rect x="5" y="5.5" width="18" height="2.4" rx=".4" fill="#A79C8A"/><rect x="27" y="4.5" width="10" height="7" fill="#F7F2E8" stroke="#BFB2A0" stroke-width=".5"/><rect x="5" y="11.5" width="32" height="1.2" fill="#DDD3C3"/><rect x="5" y="16" width="22" height="2.2" rx=".3" fill="#8E8474"/><rect x="5" y="21.5" width="26" height="1.3" fill="#DCD2C2"/><rect x="5" y="25" width="30" height="1.3" fill="#DCD2C2"/><rect x="3.6" y="28.4" width="28" height="4.2" rx="1" fill="#F5D264" opacity=".7"/><rect x="5" y="29.4" width="24" height="1.3" fill="#A99D8B"/><rect x="5" y="35.5" width="20" height="1.3" fill="#DCD2C2"/><path d="M5 40.2 C12 38.6 20 41 31 39.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
+  var MF_SVG_IMG = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#E9DFD1"/><g transform="rotate(-4 21 28)"><rect x="5" y="4" width="32" height="48" fill="#FFFFFF" stroke="#D9CBB6" stroke-width=".6"/><rect x="8" y="8" width="17" height="2" fill="#BFB4A2"/><rect x="8" y="13" width="26" height="1.3" fill="#DFD6C7"/><rect x="8" y="16.5" width="24" height="1.3" fill="#DFD6C7"/><rect x="8" y="20" width="26" height="1.3" fill="#DFD6C7"/><path d="M8 30.5 C13 29 19 31.6 26 30" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M9 36 C14 34.6 21 37 28 35.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>';
+
+  var mmFiles = [];                                /* 쓰기·수정 중인 회의록에 붙인 자료 */
+  var MF = { on:false, rec:null, mid:"", pages:1, page:0, zoom:1,
+             tool:"pen", color:MFC[0], size:"thin", dirty:false,
+             pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
+             cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0,
+             lib:null, db:null, seq:0, overFlow:"" };
+
+  function mfId(){ return "mf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function mfBytes(n){
+    n = Number(n) || 0;
+    if(n >= 1048576) return (n / 1048576).toFixed(1).replace(/\.0$/, "") + "MB";
+    if(n >= 1024) return Math.round(n / 1024) + "KB";
+    return Math.max(0, n) + "B";
+  }
+  function mfHasInk(strokes, W, H){
+    try{ return hasVisibleStrokes(strokes, W || 420, H || 560); }catch(e){ return false; }
+  }
+  function mfInkPages(f){
+    var n = 0;
+    (f && Array.isArray(f.ink) ? f.ink : []).forEach(function(pg){ if(pg && mfHasInk(pg.strokes)) n++; });
+    return n;
+  }
+  function mfSub(f){
+    var kind = (f.kind === "pdf") ? ("PDF · " + Math.max(1, f.pages || 1) + "쪽") : "사진 · 1장";
+    var ink = mfInkPages(f);
+    return kind + (ink ? " · 필기 " + ink + "쪽" : "") + " · " + mfBytes(f.size);
+  }
+  function mfThumbOf(f, i){
+    var pg = (f && Array.isArray(f.ink)) ? f.ink[i] : null;
+    if(pg && pg.thumb) return pg.thumb;
+    if(i === 0 && f && f.prev) return f.prev;
+    return "";
+  }
+  function mfCard(f, opt){
+    opt = opt || {};
+    var tags = "";
+    var n = (f.kind === "pdf") ? Math.max(1, f.pages || 1) : 1;
+    var bits = [];
+    for(var i = 0; i < n; i++){
+      var pg = (Array.isArray(f.ink) ? f.ink[i] : null);
+      var ink = !!(pg && mfHasInk(pg.strokes));
+      var lab = (f.kind === "pdf") ? (ink ? "✏️ " + (i + 1) + "쪽" : (i + 1) + "쪽") : (ink ? "✏️ 1쪽" : "1쪽");
+      bits.push('<button class="ma-tag' + (ink ? " ink" : "") + '" type="button" data-mfopen="' + esc(f.id) + '"' +
+        (opt.mid ? ' data-mfmid="' + esc(opt.mid) + '"' : '') + ' data-mfpage="' + i + '"' +
+        ' title="' + esc((i + 1) + "쪽 " + (ink ? "필기한 쪽 열기" : "열기")) + '"' +
+        ' aria-label="' + esc((i + 1) + "쪽 " + (ink ? "필기한 쪽 열기" : "열기")) + '">' + lab + '</button>');
+    }
+    tags = bits.join("");
+    var th = mfThumbOf(f, 0);
+    var prev = th ? '<img src="' + th + '" alt="">' : (f.kind === "pdf" ? MF_SVG_PDF : MF_SVG_IMG);
+    var penLabel = mfInkPages(f) ? "✏️ 이어서 필기" : "✏️ 필기하기";
+    return '<div class="ma-file" data-mffile="' + esc(f.id) + '">' +
+      (opt.del ? '<button class="ma-x" type="button" data-mfdel="' + esc(f.id) + '" aria-label="' + esc((f.name || "자료") + " 빼기") + '" title="빼기">✕</button>' : '') +
+      '<div class="ma-prev">' + prev + '</div>' +
+      '<div class="ma-meta">' +
+        '<div class="ma-name" title="' + esc(f.name || "") + '">' + esc(f.name || "회의 자료") + '</div>' +
+        '<div class="ma-sub">' + esc(mfSub(f)) + '</div>' +
+        '<div class="ma-tags">' + tags + '</div>' +
+      '</div>' +
+      '<button class="ma-btn pen ma-pen-btn" type="button" data-mfopen="' + esc(f.id) + '"' +
+        (opt.mid ? ' data-mfmid="' + esc(opt.mid) + '"' : '') + ' data-mfpage="0">' + penLabel + '</button>' +
+    '</div>';
+  }
+  function mfRender(){
+    var host = $("#mtFilesList");
+    if(!host) return;
+    host.innerHTML = mmFiles.length
+      ? mmFiles.map(function(f){ return mfCard(f, { del:true }); }).join("")
+      : '<div class="ma-empty">아직 붙인 자료가 없어요 · PDF 교안이나 사진을 올리면 그 위에 바로 필기할 수 있어요</div>';
+  }
+
+  /* ---------- IndexedDB — 원본 파일(classlog.files) ---------- */
+  function mfOpen(){
+    if(MF.db) return Promise.resolve(MF.db);
+    if(!window.indexedDB) return Promise.reject(new Error("no-idb"));
+    return new Promise(function(res, rej){
+      var rq = window.indexedDB.open("classlog.files", 1);
+      rq.onupgradeneeded = function(){
+        var db = rq.result;
+        if(!db.objectStoreNames.contains("files")) db.createObjectStore("files", { keyPath:"id" });
+      };
+      rq.onsuccess = function(){ MF.db = rq.result; res(MF.db); };
+      rq.onerror = function(){ rej(rq.error || new Error("idb")); };
+      rq.onblocked = function(){ rej(new Error("idb blocked")); };
+    });
+  }
+  function mfTx(mode, fn){
+    return mfOpen().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction("files", mode), st = tx.objectStore("files");
+        var rq = fn(st);
+        tx.oncomplete = function(){ res(rq ? rq.result : null); };
+        tx.onerror = function(){ rej(tx.error); };
+        tx.onabort = function(){ rej(tx.error); };
+      });
+    });
+  }
+  function mfPut(id, blob, name){
+    return mfTx("readwrite", function(st){ return st.put({ id:id, name:name || "", blob:blob, at:Date.now() }); })
+      .catch(function(){ return null; });
+  }
+  function mfGet(id){
+    return mfTx("readonly", function(st){ return st.get(id); }).catch(function(){ return null; });
+  }
+  function mfDel(id){
+    return mfTx("readwrite", function(st){ return st.delete(id); }).catch(function(){});
+  }
+  /* 저장한 회의록·쓰던 회의록 어디에도 없는 원본은 정리 */
+  function mfGc(){
+    var keep = {};
+    mmFiles.forEach(function(f){ if(f && f.id) keep[String(f.id)] = 1; });
+    (DB.meetings || []).forEach(function(m){ (m.files || []).forEach(function(f){ if(f && f.id) keep[String(f.id)] = 1; }); });
+    return mfOpen().then(function(db){
+      return new Promise(function(res){
+        var tx = db.transaction("files", "readwrite"), st = tx.objectStore("files");
+        var rq = st.getAllKeys();
+        rq.onsuccess = function(){
+          (rq.result || []).forEach(function(k){ if(!keep[String(k)]){ try{ st.delete(k); }catch(e){} } });
+        };
+        tx.oncomplete = function(){ res(true); };
+        tx.onerror = function(){ res(false); };
+      });
+    }).catch(function(){});
+  }
+  function mfDbLen(){ try{ return JSON.stringify(DB).length; }catch(e){ return 0; } }
+
+  /* ---------- pdf.js — 필요할 때만 불러오기 ---------- */
+  function mfPdfjs(){
+    if(MF.lib) return Promise.resolve(MF.lib);
+    return new Promise(function(res, rej){
+      function ready(){
+        if(!window.pdfjsLib){ rej(new Error("pdfjs")); return; }
+        try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("vendor/pdf.worker.min.js", document.baseURI).href; }catch(e){}
+        MF.lib = window.pdfjsLib;
+        res(MF.lib);
+      }
+      if(window.pdfjsLib){ ready(); return; }
+      var s = document.createElement("script");
+      s.src = new URL("vendor/pdf.min.js", document.baseURI).href;
+      s.async = true;
+      s.onload = ready;
+      s.onerror = function(){ rej(new Error("pdfjs load")); };
+      document.head.appendChild(s);
+    });
+  }
+  function mfReadBuf(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = function(){ rej(fr.error || new Error("read")); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+  function mfCanvasData(cv){
+    try{
+      var u = cv.toDataURL("image/webp", 0.62);
+      if(u && u.indexOf("data:image/webp") === 0) return u;
+    }catch(e){}
+    try{ return cv.toDataURL("image/jpeg", 0.72); }catch(e){ return ""; }
+  }
+  /* 자료 그림과 필기를 겹쳐 그립니다 (paintStrokes 는 캔버스를 먼저 지우므로 따로 그려 합칩니다) */
+  function mfCompose(cv, strokes){
+    if(!strokes || !strokes.length) return cv;
+    if(!mfHasInk(strokes)) return cv;
+    try{
+      var lay = document.createElement("canvas");
+      lay.width = cv.width; lay.height = cv.height;
+      paintStrokes(lay.getContext("2d"), strokes, cv.width, cv.height);
+      cv.getContext("2d").drawImage(lay, 0, 0);
+    }catch(e){}
+    return cv;
+  }
+  function mfPdfPageThumb(pdf, idx, strokes){
+    return pdf.getPage(idx + 1).then(function(pg){
+      var vp1 = pg.getViewport({ scale:1 });
+      var vp = pg.getViewport({ scale: MF_THUMB_W / (vp1.width || MF_THUMB_W) });
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(vp.width));
+      cv.height = Math.max(1, Math.round(vp.height));
+      var g = cv.getContext("2d");
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, cv.width, cv.height);
+      return pg.render({ canvasContext:g, viewport:vp, background:"#FFFFFF" }).promise.then(function(){
+        return mfCanvasData(mfCompose(cv, strokes));
+      });
+    }).catch(function(){ return ""; });
+  }
+
+  /* ---------- 자료 담기 ---------- */
+  function mfAddPdf(file){
+    if(!file) return Promise.resolve(null);
+    if(!/pdf$/i.test(String(file.name || "")) && file.type !== "application/pdf"){
+      /* PDF 가 아니면 사진으로 시도 */
+      return mfAddPhoto(file);
+    }
+    if(file.size > MF_MAX_BYTES){
+      toast("PDF가 너무 커요 · 40MB 아래 파일만 올릴 수 있어요");
+      return Promise.resolve(null);
+    }
+    return mfReadBuf(file).then(function(buf){
+      var data = new Uint8Array(buf);
+      return mfPdfjs().then(function(lib){
+        return lib.getDocument({ data:data.slice(0) }).promise;
+      }).then(function(pdf){
+        var n = pdf.numPages || 1;
+        if(n > MF_MAX_PAGES){
+          toast("PDF가 " + n + "쪽이에요 · " + MF_MAX_PAGES + "쪽까지 올릴 수 있어요");
+          try{ pdf.destroy(); }catch(e){}
+          return null;
+        }
+        var id = mfId();
+        var rec = { id:id, kind:"pdf", name:String(file.name || "회의 자료.pdf").slice(0, 80),
+                    size:file.size, pages:n, ink:[], at:Date.now(), type:"application/pdf" };
+        var blob = null;
+        try{ blob = new Blob([data.slice(0)], { type:"application/pdf" }); }catch(e){ blob = null; }
+        return mfPut(id, blob || file, rec.name).then(function(){
+          return mfPdfPageThumb(pdf, 0, null);
+        }).then(function(t){
+          if(t) rec.prev = t;
+          try{ pdf.destroy(); }catch(e){}
+          return rec;
+        });
+      });
+    }).catch(function(){
+      toast("PDF를 여는 데 실패했어요 · 다른 PDF로 해보시거나 사진으로 올려 주세요.");
+      return null;
+    });
+  }
+  function mfAddPhoto(file){
+    if(!file) return Promise.resolve(null);
+    if(file.size > MF_MAX_BYTES){
+      toast("사진이 너무 커요 · 40MB 아래 파일만 올릴 수 있어요");
+      return Promise.resolve(null);
+    }
+    return new Promise(function(res){
+      var url = null;
+      try{ url = URL.createObjectURL(file); }catch(e){ res(null); return; }
+      var img = new Image();
+      img.onload = function(){ res({ img:img, url:url }); };
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} res(null); };
+      img.src = url;
+    }).then(function(o){
+      if(!o) return null;
+      var W = o.img.naturalWidth || o.img.width, H = o.img.naturalHeight || o.img.height;
+      if(!W || !H){ try{ URL.revokeObjectURL(o.url); }catch(e){} return null; }
+      var sc = Math.min(1, 2200 / Math.max(W, H));
+      var w = Math.max(1, Math.round(W * sc)), h = Math.max(1, Math.round(H * sc));
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
+      try{ g.drawImage(o.img, 0, 0, w, h); }catch(e){}
+      try{ URL.revokeObjectURL(o.url); }catch(e){}
+      var id = mfId();
+      var rec = { id:id, kind:"photo", name:String(file.name || "사진").slice(0, 80),
+                  size:file.size, pages:1, ink:[], at:Date.now(), type:"image/jpeg" };
+      var tw = MF_THUMB_W, th = Math.max(1, Math.round(h * tw / w));
+      var tc = document.createElement("canvas");
+      tc.width = tw; tc.height = th;
+      tc.getContext("2d").drawImage(cv, 0, 0, tw, th);
+      rec.prev = mfCanvasData(tc);
+      return new Promise(function(res){
+        try{
+          cv.toBlob(function(bl){
+            if(bl){ res(bl); return; }
+            var bin = atob(String(cv.toDataURL("image/jpeg", 0.85).split(",")[1] || ""));
+            var u8 = new Uint8Array(bin.length);
+            for(var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            res(new Blob([u8], { type:"image/jpeg" }));
+          }, "image/jpeg", 0.85);
+        }catch(e){ res(null); }
+      }).then(function(bl){
+        return mfPut(id, bl || file, rec.name).then(function(){ return rec; });
+      });
+    }).catch(function(){ return null; });
+  }
+  function mfAdd(list, kind){
+    var arr = [].slice.call(list || []);
+    if(!arr.length) return;
+    var room = MF_MAX - mmFiles.length;
+    if(room <= 0){ toast("회의 자료는 한 회의록에 " + MF_MAX + "개까지 붙일 수 있어요"); return; }
+    if(arr.length > room){ toast(MF_MAX + "개까지만 담아요 · 앞의 " + room + "개만 담을게요"); arr = arr.slice(0, room); }
+    if(kind === "pdf") toast("📄 PDF를 여는 중…");
+    var added = 0;
+    var chain = Promise.resolve();
+    arr.forEach(function(f){
+      chain = chain.then(function(){
+        return (kind === "pdf" ? mfAddPdf(f) : mfAddPhoto(f)).then(function(rec){
+          if(!rec) return null;
+          if(!Array.isArray(rec.ink)) rec.ink = [];
+          mmFiles.push(rec);
+          added++;
+          mfRender(); mmMarkDirty();
+        });
+      });
+    });
+    chain.then(function(){
+      if(added) toast("📎 자료 " + added + "개를 담았어요 · ✏️ 필기하기를 눌러 그 위에 써 보세요");
+      else if(arr.length) toast("자료를 담지 못했어요.");
+    });
+  }
+  function mfRemove(id){
+    var f = mmFiles.filter(function(x){ return String(x.id) === String(id); })[0];
+    if(!f) return;
+    askConfirm("자료 빼기", "‘" + (f.name || "회의 자료") + "’를 이 회의록에서 뺄까요?" +
+      (mfInkPages(f) ? " 그 위에 그린 필기도 함께 빠져요." : ""), function(){
+      mmFiles = mmFiles.filter(function(x){ return String(x.id) !== String(id); });
+      mfRender(); mmMarkDirty();
+      var used = false;
+      (DB.meetings || []).forEach(function(m){ (m.files || []).forEach(function(x){ if(x && String(x.id) === String(id)) used = true; }); });
+      if(!used) mfDel(id);
+      toast("📎 자료를 뺐어요.");
+    }, "빼기");
+  }
+  function mfLoad(list){
+    mmFiles = Array.isArray(list) ? clone(list) : [];
+    mfRender();
+  }
+
+  /* ---------- 필기 화면 ---------- */
+  function mfShowLoad(on, msg){
+    var el = $("#annLoad");
+    if(!el) return;
+    if(msg != null) el.textContent = msg;
+    el.hidden = !on;
+  }
+  function mfPageSize(i){
+    if(MF.rec && MF.rec.kind === "photo"){
+      var w = MF.img ? (MF.img.naturalWidth || MF.img.width) : 1000;
+      var h = MF.img ? (MF.img.naturalHeight || MF.img.height) : 1400;
+      return Promise.resolve({ w:w || 1000, h:h || 1400 });
+    }
+    return MF.pdf.getPage(i + 1).then(function(pg){
+      var vp = pg.getViewport({ scale:1 });
+      return { w:vp.width, h:vp.height };
+    });
+  }
+  function mfStrokes(){
+    var f = MF.rec;
+    if(!f) return [];
+    if(!Array.isArray(f.ink)) f.ink = [];
+    var n = Math.max(1, f.pages || 1);
+    for(var i = f.ink.length; i < n; i++) f.ink.push({ strokes:[], thumb:"" });
+    var pg = f.ink[MF.page];
+    if(!pg || typeof pg !== "object"){ pg = f.ink[MF.page] = { strokes:[], thumb:"" }; }
+    if(!Array.isArray(pg.strokes)) pg.strokes = [];
+    return pg.strokes;
+  }
+  function mfPaintInk(){
+    if(!MF.ctx) return;
+    try{
+      MF.ctx.save();
+      MF.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      MF.ctx.clearRect(0, 0, MF.ctx.canvas.width, MF.ctx.canvas.height);
+      MF.ctx.restore();
+      paintStrokes(MF.ctx, mfStrokes(), MF.cssW, MF.cssH);
+    }catch(e){}
+  }
+  function mfSyncTools(){
+    var host = $("#annColors");
+    if(host){
+      host.innerHTML = MFC.map(function(c){
+        return '<button class="ann-dot' + (MF.tool !== "hi" && MF.color === c ? " on" : "") + '" type="button" data-ancol="' + c +
+          '" style="background:' + c + '" title="펜 색" aria-label="펜 색 ' + (c === MFC[0] ? "검정" : c === MFC[1] ? "파랑" : "빨강") + '"></button>';
+      }).join("");
+    }
+    if($("#annHi")){
+      $("#annHi").classList.toggle("on", MF.tool === "hi");
+      $("#annHi").setAttribute("aria-pressed", MF.tool === "hi" ? "true" : "false");
+    }
+    if($("#annEraser")){
+      $("#annEraser").classList.toggle("on", MF.tool === "eraser");
+      $("#annEraser").setAttribute("aria-pressed", MF.tool === "eraser" ? "true" : "false");
+    }
+    $$("#annSizes .psz").forEach(function(b){ b.classList.toggle("on", b.dataset.asz === MF.size); });
+    var n = MF.pages || (MF.rec && MF.rec.pages) || 1;
+    if($("#annPg")) $("#annPg").textContent = (MF.page + 1) + " / " + n;
+    if($("#annZoom")) $("#annZoom").textContent = Math.round(MF.zoom * 100) + "%";
+    if($("#annPrev")) $("#annPrev").disabled = MF.page <= 0;
+    if($("#annNext")) $("#annNext").disabled = MF.page >= n - 1;
+    if($("#annPgChip") && MF.rec) $("#annPgChip").textContent = (MF.rec.kind === "pdf") ? ((MF.pages || 1) + "쪽") : "사진";
+  }
+  function mfRenderPage(){
+    if(!MF.on || !MF.rec) return;
+    var stage = $("#annStage"), base = $("#annBase"), inkc = $("#annInk");
+    if(!stage || !base || !inkc) return;
+    var seq = ++MF.seq;
+    MF.page = Math.max(0, Math.min(MF.page, (MF.pages || 1) - 1));
+    mfShowLoad(true, MF.rec.kind === "pdf" ? "쪽을 그리는 중…" : "사진을 그리는 중…");
+    mfPageSize(MF.page).then(function(sz){
+      if(seq !== MF.seq || !MF.on) return;
+      var sw = Math.max(60, stage.clientWidth - 24), sh = Math.max(60, stage.clientHeight - 24);
+      var fit = Math.min(sw / (sz.w || 1), sh / (sz.h || 1));
+      var cw = Math.max(80, Math.round((sz.w || 600) * fit * MF.zoom));
+      var ch = Math.max(80, Math.round((sz.h || 840) * fit * MF.zoom));
+      MF.cssW = cw; MF.cssH = ch;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      MF.dpr = dpr;
+      base.style.width = cw + "px"; base.style.height = ch + "px";
+      base.width = Math.max(1, Math.round(cw * dpr)); base.height = Math.max(1, Math.round(ch * dpr));
+      inkc.style.width = cw + "px"; inkc.style.height = ch + "px";
+      inkc.width = base.width; inkc.height = base.height;
+      MF.inkc = inkc;
+      MF.ctx = inkc.getContext("2d");
+      if(MF.ctx){ MF.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MF.ctx.lineCap = "round"; MF.ctx.lineJoin = "round"; }
+      var g = base.getContext("2d");
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, base.width, base.height);
+      if(MF.rec.kind === "photo"){
+        if(MF.img){ try{ g.drawImage(MF.img, 0, 0, base.width, base.height); }catch(e){} }
+        mfPaintInk(); mfShowLoad(false); mfSyncTools();
+        return;
+      }
+      MF.pdf.getPage(MF.page + 1).then(function(pg){
+        if(seq !== MF.seq || !MF.on) return null;
+        var vp1 = pg.getViewport({ scale:1 });
+        var vp = pg.getViewport({ scale:(cw * dpr) / (vp1.width || cw) });
+        return pg.render({ canvasContext:g, viewport:vp, background:"#FFFFFF" }).promise.then(function(){
+          if(seq !== MF.seq) return;
+          mfPaintInk(); mfShowLoad(false); mfSyncTools();
+        });
+      }).catch(function(){
+        if(seq === MF.seq) mfShowLoad(false, "이 쪽을 그리지 못했어요.");
+      });
+    }).catch(function(){
+      if(seq === MF.seq) mfShowLoad(false, "쪽을 그리지 못했어요.");
+    });
+  }
+  function mfPt(e){
+    var r = MF.inkc.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    return { x:x, y:y, nx:r.width ? x / r.width : 0, ny:r.height ? y / r.height : 0 };
+  }
+  function mfWidthPx(e){
+    var base = (MF.size === "bold") ? 4.4 : 2.0;
+    if(e && e.pointerType === "pen" && e.pressure) return Math.max(1, base * (0.65 + 0.7 * e.pressure));
+    return base;
+  }
+  function mfHiWidth(){ return (MF.size === "bold") ? 22 : 15; }
+  function mfDown(e){
+    if(!MF.on || !MF.ctx || !MF.inkc) return;
+    if(e.pointerType === "pen") MF.penAt = Date.now();
+    else if(e.pointerType === "touch" && (Date.now() - MF.penAt) < 3000) return;   /* S펜을 쓰는 동안 손바닥·손가락은 무시 */
+    var penErase = false;
+    try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : (e.button === 5); }catch(err){ penErase = false; }
+    if(!penErase && e.button != null && e.button > 0) return;
+    MF.drawing = true;
+    var p = mfPt(e);
+    MF.last = p;
+    var W = MF.cssW || 1;
+    var erase = (MF.tool === "eraser") || penErase;
+    var hi = !erase && (MF.tool === "hi");
+    var wPx = erase ? 18 : (hi ? mfHiWidth() : mfWidthPx(e));
+    MF.cur = { pts:[[p.nx, p.ny, wPx / W]], color: erase ? "#000000" : (hi ? MF_HI : MF.color),
+               w: wPx / W, erase: erase, hi: hi };
+    mfStrokes().push(MF.cur);
+    try{ MF.inkc.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  }
+  function mfMove(e){
+    if(!MF.on || !MF.ctx || !MF.inkc) return;
+    if(!MF.drawing) return;
+    var penErase = false;
+    try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : false; }catch(err){ penErase = false; }
+    if(penErase && MF.cur && !MF.cur.erase){ MF.cur.erase = true; MF.cur.color = "#000000"; MF.cur.hi = false; }
+    var p = mfPt(e), a = MF.last || p, b = p;
+    var W = MF.cssW || 1;
+    var erase = (MF.tool === "eraser") || (MF.cur && MF.cur.erase);
+    var hi = !erase && (MF.cur && MF.cur.hi);
+    var wPx = erase ? 18 : (hi ? mfHiWidth() : mfWidthPx(e));
+    MF.ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
+    MF.ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? MF_HI : MF.color);
+    MF.ctx.lineWidth = Math.max(1, wPx);
+    MF.ctx.beginPath(); MF.ctx.moveTo(a.x, a.y); MF.ctx.lineTo(b.x, b.y); MF.ctx.stroke();
+    MF.ctx.globalCompositeOperation = "source-over";
+    if(MF.cur){ MF.cur.pts.push([b.nx, b.ny, wPx / W]); MF.cur.w = wPx / W; }
+    MF.last = p;
+    e.preventDefault();
+  }
+  function mfUp(){
+    if(MF.drawing && MF.cur){
+      var st = MF.cur;
+      MF.cur = null;
+      if(!st.pts.length){
+        var arr = mfStrokes();
+        var i = arr.indexOf(st);
+        if(i >= 0) arr.splice(i, 1);
+      } else {
+        MF.dirty = true;
+        if(!MF.mid) mmMarkDirty();
+      }
+    }
+    MF.drawing = false; MF.last = null;
+    mfSyncTools();
+  }
+  function mfUndo(){
+    var st = mfStrokes();
+    if(!st.length){ toast("되돌릴 필기가 없어요."); return; }
+    st.pop();
+    MF.dirty = true;
+    if(!MF.mid) mmMarkDirty();
+    mfPaintInk(); mfSyncTools();
+  }
+  function mfGo(d){
+    if(!MF.on) return;
+    var n = MF.pages || 1;
+    var p = MF.page + d;
+    if(p < 0 || p >= n) return;
+    MF.page = p;
+    mfRenderPage();
+  }
+  function mfZoom(d){
+    if(!MF.on) return;
+    var z = MF.zoom * (d > 0 ? 1.25 : 0.8);
+    z = Math.round(Math.max(0.6, Math.min(3, z)) * 100) / 100;
+    if(z === MF.zoom) return;
+    MF.zoom = z;
+    mfRenderPage();
+  }
+
+  /* ---------- 썸네일 만들기 · 저장 ---------- */
+  function mfThumbPage(f, i, strokes){
+    if(f.kind === "photo"){
+      return new Promise(function(res){
+        var iw = MF.img ? (MF.img.naturalWidth || MF.img.width) : 1000;
+        var ih = MF.img ? (MF.img.naturalHeight || MF.img.height) : 1400;
+        var w = MF_THUMB_W, h = Math.max(1, Math.round(w * (ih || 1) / (iw || 1)));
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var g = cv.getContext("2d");
+        g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
+        if(MF.img){ try{ g.drawImage(MF.img, 0, 0, w, h); }catch(e){} }
+        res(mfCanvasData(mfCompose(cv, strokes)));
+      });
+    }
+    if(!MF.pdf) return Promise.resolve("");
+    return mfPdfPageThumb(MF.pdf, i, strokes);
+  }
+  function mfThumbAll(f){
+    var n = Math.max(1, f.pages || 1);
+    if(!Array.isArray(f.ink)) f.ink = [];
+    var jobs = [];
+    for(var i = 0; i < n; i++){
+      var pg = f.ink[i];
+      var strokes = (pg && Array.isArray(pg.strokes)) ? pg.strokes : null;
+      if(!strokes || !mfHasInk(strokes)){ if(pg) pg.thumb = ""; continue; }
+      if(!pg){ pg = f.ink[i] = { strokes:strokes, thumb:"" }; }
+      if(mfDbLen() > MF_DB_SOFT) continue;     /* 저장 공간이 빠듯하면 그림 대신 획만 */
+      (function(pg, i){
+        jobs.push(mfThumbPage(f, i, pg.strokes).then(function(t){ if(t) pg.thumb = t; }).catch(function(){}));
+      })(pg, i);
+    }
+    return Promise.all(jobs);
+  }
+  function mfSaveClose(){
+    var f = MF.rec;
+    if(!f){ mfClose(); return; }
+    var mid = MF.mid || "";
+    mfShowLoad(true, "필기를 담는 중…");
+    mfThumbAll(f).then(function(){
+      mfClose();
+      if(mid){
+        save(); renderMeetings(); mfSyncDraftFromMeeting(mid);
+        toast("✏️ 필기를 회의록에 저장했어요.");
+      } else {
+        mmMarkDirty(); mfRender();
+        toast("✏️ 필기를 담았어요 · 회의록의 저장을 눌러 주세요.");
+      }
+    }, function(){
+      mfClose();
+      toast("필기를 담지 못했어요.");
+    });
+  }
+  /* 고치던 중인 회의록을, 그 카드에서 그린 필기와 같은 상태로 맞춥니다 */
+  function mfSyncDraftFromMeeting(mid){
+    if(!mmEditId || String(mmEditId) !== String(mid)) return;
+    var m = mmFindMeeting(mid);
+    if(!m) return;
+    var by = {};
+    (m.files || []).forEach(function(f){ if(f && f.id) by[String(f.id)] = f; });
+    mmFiles.forEach(function(f){
+      var src = by[String(f.id)];
+      if(!src) return;
+      f.ink = clone(src.ink || []);
+      f.prev = src.prev || "";
+    });
+    mfRender();
+  }
+  function mfAskClose(){
+    if(!MF.on) return;
+    if(MF.dirty){
+      askConfirm("필기 화면 닫기", "저장하지 않고 닫으면 이번에 그린 필기가 사라져요.", function(){ mfClose(); }, "닫기");
+      return;
+    }
+    mfClose();
+  }
+  function mfClose(){
+    MF.on = false;
+    MF.seq++;
+    if(MF.pdf){ try{ MF.pdf.destroy(); }catch(e){} }
+    MF.pdf = null; MF.img = null; MF.ctx = null; MF.inkc = null; MF.rec = null; MF.mid = "";
+    MF.drawing = false; MF.cur = null; MF.last = null; MF.dirty = false;
+    if(MF.objUrl){ try{ URL.revokeObjectURL(MF.objUrl); }catch(e){} MF.objUrl = null; }
+    var sheet = $("#annSheet");
+    if(sheet) sheet.hidden = true;
+    var st = $("#annStage");
+    if(st) st.scrollTop = 0;
+    try{ document.documentElement.style.overflow = MF.overFlow || ""; }catch(e){}
+  }
+  function mfLoadDoc(rec, blob){
+    return new Promise(function(res){
+      if(rec.kind === "pdf"){
+        blob.arrayBuffer().then(function(buf){
+          return mfPdfjs().then(function(lib){
+            return lib.getDocument({ data:new Uint8Array(buf) }).promise;
+          });
+        }).then(function(pdf){
+          MF.pdf = pdf;
+          MF.pages = pdf.numPages || 1;
+          res(true);
+        }).catch(function(){
+          mfShowLoad(false, "이 PDF를 이 기기에서 열지 못했어요.\n사진으로 다시 올리면 그 위에 필기할 수 있어요.");
+          res(false);
+        });
+        return;
+      }
+      MF.objUrl = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){ MF.img = img; MF.pages = 1; res(true); };
+      img.onerror = function(){ mfShowLoad(false, "이 사진을 열지 못했어요."); res(false); };
+      img.src = MF.objUrl;
+    });
+  }
+  function mfOpen2(id, mid, page){
+    var rec = null;
+    if(!mid){
+      rec = mmFiles.filter(function(f){ return String(f.id) === String(id); })[0] || null;
+    } else {
+      var m = mmFindMeeting(mid);
+      if(m) rec = (m.files || []).filter(function(f){ return String(f.id) === String(id); })[0] || null;
+    }
+    if(!rec){ toast("회의 자료를 찾지 못했어요."); return; }
+    if(!Array.isArray(rec.ink)) rec.ink = [];
+    MF.rec = rec;
+    MF.mid = mid ? String(mid) : "";
+    MF.page = Math.max(0, Number(page) || 0);
+    MF.zoom = 1; MF.tool = "pen"; MF.color = MFC[0]; MF.size = "thin"; MF.dirty = false;
+    MF.pages = Math.max(1, rec.pages || 1);
+    mfShowLoad(true, rec.kind === "pdf" ? "PDF를 여는 중…" : "사진을 여는 중…");
+    mfGet(rec.id).then(function(row){
+      if(!row || !row.blob){ mfShowLoad(false); mfViewOnly(rec); return; }
+      var sheet = $("#annSheet");
+      if(!sheet) return;
+      if($("#annName")) $("#annName").textContent = rec.name || "회의 자료";
+      if($("#annPgChip")) $("#annPgChip").textContent = (rec.kind === "pdf") ? ((rec.pages || 1) + "쪽") : "사진";
+      MF.overFlow = document.documentElement.style.overflow || "";
+      try{ document.documentElement.style.overflow = "hidden"; }catch(e){}
+      MF.on = true;
+      sheet.hidden = false;
+      mfSyncTools();
+      mfLoadDoc(rec, row.blob).then(function(ok){
+        if(!ok) return;
+        MF.page = Math.max(0, Math.min(MF.page, (MF.pages || 1) - 1));
+        mfSyncTools();
+        mfRenderPage();
+      });
+    });
+  }
+  /* 원본이 없는 다른 기기 — 필기한 모습만 열람 */
+  function mfViewOnly(rec){
+    var box = $("#annViewSheet");
+    if(!box){ toast("이 기기에는 원본 파일이 없어요 · 원본을 올린 기기에서 열어 주세요."); return; }
+    var n = Math.max(1, rec.pages || 1), imgs = [];
+    for(var i = 0; i < n; i++){
+      var t = mfThumbOf(rec, i);
+      if(t) imgs.push(t);
+    }
+    if($("#annViewName")) $("#annViewName").textContent = rec.name || "회의 자료";
+    if($("#annViewNote")){
+      $("#annViewNote").textContent = imgs.length
+        ? "이 기기에는 원본 파일이 없어서 필기한 모습만 볼 수 있어요 · 원본을 올린 기기에서 열면 이어서 필기할 수 있어요."
+        : "이 기기에는 원본 파일도, 필기한 그림도 없어요 · 원본을 올린 기기에서 열어 주세요.";
+    }
+    if($("#annViewList")){
+      $("#annViewList").innerHTML = imgs.length
+        ? imgs.map(function(t, i){ return '<img src="' + t + '" alt="' + esc((rec.name || "회의 자료") + " " + (i + 1) + "쪽") + '">'; }).join("")
+        : '<div class="mfv-none">볼 수 있는 그림이 없어요.</div>';
+    }
+    box.hidden = false;
+  }
+  function mfInit(){
+    if($("#mtPdfPick")) $("#mtPdfPick").addEventListener("click", function(){
+      var i = $("#mtPdfIn"); if(i){ i.value = ""; i.click(); }
+    });
+    if($("#mtPhotoPick")) $("#mtPhotoPick").addEventListener("click", function(){
+      var i = $("#mtPhotoIn"); if(i){ i.value = ""; i.click(); }
+    });
+    if($("#mtPdfIn")) $("#mtPdfIn").addEventListener("change", function(){ mfAdd(this.files, "pdf"); });
+    if($("#mtPhotoIn")) $("#mtPhotoIn").addEventListener("change", function(){ mfAdd(this.files, "photo"); });
+    if($("#mtFilesList")) $("#mtFilesList").addEventListener("click", function(e){
+      var del = e.target.closest("[data-mfdel]");
+      if(del){ mfRemove(del.dataset.mfdel); return; }
+      var op = e.target.closest("[data-mfopen]");
+      if(op){ mfOpen2(op.dataset.mfopen, op.dataset.mfmid || "", op.dataset.mfpage); return; }
+    });
+    if($("#mtList")) $("#mtList").addEventListener("click", function(e){
+      var op = e.target.closest("[data-mfopen]");
+      if(!op || !op.dataset.mfmid) return;
+      mfOpen2(op.dataset.mfopen, op.dataset.mfmid, op.dataset.mfpage);
+    });
+    var sheet = $("#annSheet");
+    if(sheet){
+      sheet.addEventListener("click", function(e){
+        if(e.target === sheet){ mfAskClose(); return; }
+        var col = e.target.closest("[data-ancol]");
+        if(col){ MF.color = col.dataset.ancol; MF.tool = "pen"; mfSyncTools(); return; }
+        var sz = e.target.closest("[data-asz]");
+        if(sz){ MF.size = sz.dataset.asz; mfSyncTools(); return; }
+        if(e.target.closest("#annHi")){ MF.tool = (MF.tool === "hi") ? "pen" : "hi"; mfSyncTools(); return; }
+        if(e.target.closest("#annEraser")){ MF.tool = (MF.tool === "eraser") ? "pen" : "eraser"; mfSyncTools(); return; }
+        if(e.target.closest("#annUndo")){ mfUndo(); return; }
+        if(e.target.closest("#annPrev")){ mfGo(-1); return; }
+        if(e.target.closest("#annNext")){ mfGo(1); return; }
+        if(e.target.closest("#annZoomIn")){ mfZoom(1); return; }
+        if(e.target.closest("#annZoomOut")){ mfZoom(-1); return; }
+        if(e.target.closest("#annSave")){ mfSaveClose(); return; }
+      });
+    }
+    var inkc = $("#annInk");
+    if(inkc){
+      inkc.addEventListener("pointerdown", mfDown);
+      inkc.addEventListener("pointermove", mfMove);
+      inkc.addEventListener("pointerup", mfUp);
+      inkc.addEventListener("pointercancel", function(e){
+        try{ if(e && e.pointerId != null && inkc.hasPointerCapture && inkc.hasPointerCapture(e.pointerId)) inkc.releasePointerCapture(e.pointerId); }catch(err){}
+        mfUp();
+      });
+      inkc.addEventListener("pointerleave", function(){ if(MF.drawing) mfUp(); });
+      inkc.addEventListener("contextmenu", function(e){ e.preventDefault(); }, { passive:false });
+    }
+    var vs = $("#annViewSheet");
+    if(vs) vs.addEventListener("click", function(e){
+      if(e.target === vs || e.target.closest("[data-mfvclose]")) vs.hidden = true;
+    });
+    window.addEventListener("resize", function(){ if(MF.on) setTimeout(mfRenderPage, 120); });
+    document.addEventListener("keydown", function(e){
+      if(!MF.on) return;
+      if(e.key === "Escape"){ e.preventDefault(); mfAskClose(); return; }
+      if(e.key === "ArrowLeft"){ e.preventDefault(); mfGo(-1); return; }
+      if(e.key === "ArrowRight"){ e.preventDefault(); mfGo(1); return; }
+    });
+    mfRender();
+  }
+
   /* ---------- 💰 예산 ---------- */
   var budEditCat = null;
   /* v3.7.0 r6 — 지출 내역 줄도 고칠 수 있게: 지금 수정 중인 지출 id */
@@ -18056,6 +18994,26 @@ var CounselStudentHtml = (function(){
       });
       if(!local.title && m.title) local.title = m.title;
       if(!local.date && m.date) local.date = m.date;
+      /* v3.6.0 — 📎 회의 자료와 쪽마다의 필기 — 빈 쪽만 백업 값으로 채웁니다 */
+      if(Array.isArray(m.files)){
+        if(!Array.isArray(local.files)) local.files = [];
+        m.files.forEach(function(rf){
+          if(!rf || !rf.id) return;
+          var lf = local.files.filter(function(y){ return y && String(y.id) === String(rf.id); })[0];
+          if(!lf){ local.files.push(rf); return; }
+          if(!lf.prev && rf.prev) lf.prev = rf.prev;
+          if(Array.isArray(rf.ink)){
+            if(!Array.isArray(lf.ink)) lf.ink = [];
+            rf.ink.forEach(function(pg, i){
+              if(!pg) return;
+              var lp = lf.ink[i];
+              if(!lp){ lf.ink[i] = pg; return; }
+              if(!mfHasInk(lp.strokes) && mfHasInk(pg.strokes)){ lp.strokes = pg.strokes; lp.thumb = pg.thumb || ""; }
+              else if(!lp.thumb && pg.thumb) lp.thumb = pg.thumb;
+            });
+          }
+        });
+      }
     });
   }
   function mergeCloudBudget(rem){
@@ -23269,12 +24227,14 @@ var CounselStudentHtml = (function(){
           DB.meetings = (DB.meetings || []).filter(function(m){ return String(m.id) !== String(dit.item.id); });
           if(mmEditId && String(mmEditId) === String(dit.item.id)) mmDraftReset();
           save(); renderMeetings(); renderTasks(); renderWeek();
+          try{ mfGc(); }catch(e){}
           toast("회의 기록을 지웠어요.");
         });
       }
     });
     mmInitDraft();
     mskInit();
+    mfInit();
     /* 💰 예산 */
     if($("#budCatAdd")) $("#budCatAdd").addEventListener("click", function(){ budEditCat = "new"; renderBudget(); });
     if($("#budCats")) $("#budCats").addEventListener("click", function(e){
@@ -28619,7 +29579,7 @@ var CounselStudentHtml = (function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -28757,7 +29717,7 @@ var CounselStudentHtml = (function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.5.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.6.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -29940,6 +30900,59 @@ var CounselStudentHtml = (function(){
 
 })();
 </script>
+
+<!-- v3.6.0 — ✏️ 회의 자료 필기 화면 (PDF · 사진 위에 S펜으로) -->
+<div class="ann" id="annSheet" hidden>
+  <div class="ann-sheet" role="dialog" aria-modal="true" aria-labelledby="annName">
+    <div class="ann-bar">
+      <div class="ann-file">
+        <span class="ic" aria-hidden="true">📄</span>
+        <b id="annName">회의 자료</b>
+        <span class="sz" id="annPgChip">1쪽</span>
+      </div>
+      <span class="ann-br" aria-hidden="true"></span>
+      <div class="ann-grp pg">
+        <button id="annPrev" type="button" aria-label="이전 쪽" title="이전 쪽">◀</button>
+        <span id="annPg">1 / 1</span>
+        <button id="annNext" type="button" aria-label="다음 쪽" title="다음 쪽">▶</button>
+      </div>
+      <div class="ann-grp zoom">
+        <button id="annZoomOut" type="button" aria-label="축소" title="축소">−</button>
+        <span id="annZoom">100%</span>
+        <button id="annZoomIn" type="button" aria-label="확대" title="확대">＋</button>
+      </div>
+      <div class="ann-grp color" role="group" aria-label="펜 색"><span class="ann-dots" id="annColors"></span></div>
+      <button class="ann-tool hi" id="annHi" type="button" aria-pressed="false" title="형광펜 — 반투명 노랑으로 칠해 아래 글씨가 비쳐 보여요">🖍️ 형광펜</button>
+      <div class="ann-grp size" id="annSizes" role="group" aria-label="펜 굵기">
+        <button class="psz on" type="button" data-asz="thin" aria-label="가는 선" title="가는 선"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+        <button class="psz" type="button" data-asz="bold" aria-label="굵은 선" title="굵은 선"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button>
+      </div>
+      <button class="ann-tool er" id="annEraser" type="button" aria-pressed="false" title="지우개 — 그린 것만 지우고 문서는 그대로">🧽 지우개</button>
+      <button class="ann-tool un" id="annUndo" type="button" title="실행취소 — 마지막 획 하나">↩ 실행취소</button>
+      <button class="ann-save" id="annSave" type="button">저장 후 닫기</button>
+    </div>
+    <div class="ann-stage" id="annStage">
+      <div class="ann-wrap" id="annWrap">
+        <canvas id="annBase" aria-hidden="true"></canvas>
+        <canvas id="annInk" aria-label="회의 자료 위에 그리는 필기 캔버스"></canvas>
+      </div>
+      <div class="ann-load" id="annLoad">자료를 여는 중…</div>
+    </div>
+    <div class="ann-foot"><b>🖊️ S펜</b><span>S펜으로 쓰면 손바닥이 닿아도 괜찮아요 · 형광펜은 반투명이라 아래 글씨가 비쳐 보여요</span></div>
+  </div>
+</div>
+
+<!-- 다른 기기에서 — 원본 없이 필기한 모습만 보기 -->
+<div class="ann" id="annViewSheet" hidden>
+  <div class="ann-sheet" role="dialog" aria-modal="true" aria-labelledby="annViewName">
+    <div class="ann-bar">
+      <div class="ann-file"><span class="ic" aria-hidden="true">🖼️</span><b id="annViewName">회의 자료</b></div>
+      <button class="ann-save" type="button" data-mfvclose="1">닫기</button>
+    </div>
+    <div class="mfv-list" id="annViewList"></div>
+    <div class="ann-foot"><b>ℹ️</b><span id="annViewNote">이 기기에는 원본 파일이 없어서 필기한 모습만 볼 수 있어요.</span></div>
+  </div>
+</div>
 
 </body>
 </html>
