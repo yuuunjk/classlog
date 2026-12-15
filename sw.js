@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r6 — 🗣️ 회의록 목록 중심(쓰기 칸 접기·카드 자리 수정) · 📐 필기 300% 확대 왼쪽 끝까지 · 🖍️ 형광펜 0.25 */
-var CACHE = "classlog-v3.6.0-r6";
+/* v3.6.0 r7 — 🗣️ 회의록 날짜·제목 위주 간결 목록(눌러서 펼침) · 🖍️ 형광펜 0.34 · 📐 확대 500% · ↩ 이전/↪ 복원 · 🧽 획 단위 지우개 · 🖊️ S펜 버튼 지우개 */
+var CACHE = "classlog-v3.6.0-r7";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

@@ -4224,15 +4224,38 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .mt-add textarea{grid-column:1/-1;resize:vertical;line-height:1.55}
 .mt-add .mt-add-foot{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px}
 .mt-add input:focus,.mt-add textarea:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
-.mt-item{border:1px solid #EFE4C8;border-radius:14px;background:#fff;padding:10px 12px;margin-bottom:8px}
+/* v3.6.0 r7 — 회의 목록은 날짜·제목 위주의 간결한 목록. 누르면 그 자리에서 펼쳐요 */
+.mt-item{border:1px solid #EFE4C8;border-radius:12px;background:#fff;padding:0;margin-bottom:6px;overflow:hidden;
+  transition:border-color .14s ease,box-shadow .14s ease}
 .mt-item.work{background:#FFFCF1;border-color:#F1E2B8}
-.mt-itop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.mt-badge{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid}
+.mt-item.open{border-color:#E4D3A4;box-shadow:0 2px 9px rgba(170,140,60,.09)}
+.mt-itop{display:flex;align-items:center;gap:8px;padding:7px 10px;min-height:38px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.mt-itop:hover{background:#FFFDF5}
+.mt-itop:focus-visible{outline:2px solid #EBCB63;outline-offset:-2px}
+.mt-badge{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid;white-space:nowrap}
+.mt-badge .ic{margin-right:3px}
 .mt-badge.work{color:#7A5300;background:#FFF0BF;border-color:#EFD88C}
 .mt-badge.meet{color:#3F5C46;background:#EDF7EF;border-color:#CDE6D3}
-.mt-date{font-size:12.5px;font-weight:800;color:#5B4E37;font-variant-numeric:tabular-nums}
-.mt-title{font-size:14px;font-weight:800;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mt-acts{margin-left:auto;display:flex;gap:4px}
+.mt-date{flex:0 0 auto;font-size:12.5px;font-weight:800;color:#5B4E37;font-variant-numeric:tabular-nums}
+.mt-title{flex:1 1 auto;font-size:14px;font-weight:800;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-title.none{color:var(--ink-3);font-weight:700}
+.mt-meta{flex:0 0 auto;display:flex;gap:4px}
+.mt-meta span{font-size:11px;font-weight:800;color:#7A6A4A;background:#FBF3DC;border:1px solid #F0E2BE;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.mt-acts{flex:0 0 auto;display:flex;gap:2px}
+.mt-chev{flex:0 0 auto;width:16px;text-align:center;color:#B0A183;font-size:12px;line-height:1;transition:transform .18s ease}
+.mt-item.open .mt-chev{transform:rotate(180deg)}
+.mt-item>.mm-cbody{padding:0 10px 10px}
+.mt-item.mt-editing .mt-chev{visibility:hidden}
+.mt-item.mt-editing>.mt-itop{cursor:default;background:transparent}
+@media (max-width:520px){
+  .mt-itop{gap:6px;padding:6px 8px}
+  .mt-title{font-size:13.5px}
+  .mt-badge{padding:2px 6px}
+  .mt-badge .tx{display:none}          /* 폰은 아이콘만 — 날짜·제목에 자리를 내줍니다 */
+  .mt-meta{display:none}
+  .mt-acts .icon-btn{width:26px;height:26px;font-size:13px}
+}
 .mt-body{margin:7px 0 0;font-size:13.5px;font-weight:500;color:var(--ink-2);line-height:1.62;white-space:pre-wrap;word-break:break-word}
 .mt-empty{padding:24px 12px;text-align:center;color:var(--ink-3);font-size:13.5px;font-weight:600}
 .mt-edit{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -5875,6 +5898,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-tool.on{background:#F3E7D3;border-color:#DCC39A;color:#4A3826}
 .ann-tool.hi.on{background:#FDF0C4;border-color:#EBD070;color:#7A5300}
 .ann-tool>svg{display:block}
+.ann-tool:disabled{color:#CFC0A6;cursor:default;background:#FFFDF9;opacity:.8}
 .ann-save{flex:0 0 auto;height:32px;padding:0 13px;border:1px solid #C9A87A;background:linear-gradient(180deg,#F6EAD6,#EBD9BC);border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#4A3826;cursor:pointer;box-shadow:0 1px 0 rgba(120,95,65,.14);white-space:nowrap;margin-left:auto}
 .ann-save:hover{background:linear-gradient(180deg,#F8F1E2,#F0E2CA)}
 /* v3.6.0 r6 — 확대해도 왼쪽 끝까지 스크롤되도록: flex 의 justify-content:center 는 넘치는 쪽을 음수 영역으로 밀어 왼쪽이 잘렸습니다 → block + 가운데 정렬(margin:auto) */
@@ -5933,6 +5957,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .ann-grp.size{order:8}
   .ann-tool.er{order:9}
   .ann-tool.un{order:10}
+  .ann-tool.rd{order:11}
   .ann-grp,.ann-tool{height:30px;border-radius:8px}
   .ann-grp>button{padding:0 6px;font-size:11.5px}
   .ann-grp>span{font-size:11px;padding:0 2px;min-width:36px}
@@ -12710,8 +12735,8 @@ var CounselStudentHtml = (function(){
       if(!pts.length) return;
       g.globalCompositeOperation = st.erase ? "destination-out" : "source-over";
       var col = st.color || memo.color;
-      /* v3.6.0 r6 — 예전에 그은 형광펜(.45)도 저장된 그림·썸네일에서 더 옅게 그립니다 */
-      if(col === "rgba(253,224,71,.45)" || col === "rgba(253, 224, 71, 0.45)" || col === "rgba(253,224,71,0.45)") col = "rgba(253,224,71,.25)";
+      /* v3.6.0 r6 — 예전에 그은 형광펜(.45)도 저장된 그림·썸네일에서 지금 형광펜 색으로 그립니다 (r7: .34) */
+      if(col === "rgba(253,224,71,.45)" || col === "rgba(253, 224, 71, 0.45)" || col === "rgba(253,224,71,0.45)") col = "rgba(255,225,30,.34)";
       g.strokeStyle = st.erase ? "rgba(0,0,0,1)" : col;
       if(pts.length === 1){
         var p0 = pts[0];
@@ -17493,6 +17518,7 @@ var CounselStudentHtml = (function(){
 
   /* ---------- 🗣️ 회의 — 오늘 탭 💼 업무 메모 + 회의록 4칸(안건·논의·결정·후속 조치) ---------- */
   var mtQ = "";
+  var mtOpen = Object.create(null);     /* v3.6.0 r7 — 목록에서 펼쳐 둔 회의록(키별) */
   function mtDateLabel(k){
     var d = parseISO(k);
     return k.slice(0,4) + "." + pad(d.getMonth()+1) + "." + pad(d.getDate()) + " (" + DOW[d.getDay()] + ")";
@@ -17594,21 +17620,58 @@ var CounselStudentHtml = (function(){
     if(!fs.length) return "";
     return '<div class="mm-files"><div class="mm-files-h"><span aria-hidden="true">📎</span><b>회의 자료</b>' +
       '<span class="n">' + fs.length + '개</span>' +
-      '<span class="hint">✏️ 를 누르면 그 위에 바로 필기할 수 있어요</span></div>' +
+      '</div>' +
       '<div class="ma-list">' + fs.map(function(f){ return mfCard(f, { del:false, mid:m.id }); }).join("") + '</div></div>';
+  }
+  /* v3.6.0 r7 — 목록 행의 제목: 제목이 없으면 안건·결정·논의·본문 첫 줄로 대신합니다 */
+  function mtSumTitle(x){
+    if(!x) return "";
+    if(String(x.title || "").trim()) return String(x.title).trim();
+    var m = x.item || {};
+    var cand = [m.agenda, m.decision, m.discuss, x.text, m.body];
+    for(var i = 0; i < cand.length; i++){
+      var s = String(cand[i] || "").trim();
+      if(s) return s.split(/\r?\n/)[0].trim().slice(0, 60);
+    }
+    return "";
+  }
+  /* 목록 행 오른쪽의 아주 작은 메타 — 자료 개수 · 할 일 완료/전체 */
+  function mtMetaHTML(x){
+    var m = (x && x.item) || {};
+    var out = [];
+    var fl = Array.isArray(m.files) ? m.files.length : 0;
+    if(fl) out.push('<span title="회의 자료 ' + fl + '개">📎 ' + fl + '</span>');
+    var td = Array.isArray(m.todos) ? m.todos : [];
+    if(td.length){
+      var done = 0;
+      td.forEach(function(t){ if(mmTodoState(m, t)) done++; });
+      out.push('<span title="할 일 ' + done + '/' + td.length + ' 완료">🔔 ' + done + '/' + td.length + '</span>');
+    }
+    return out.length ? '<span class="mt-meta">' + out.join("") + '</span>' : '';
+  }
+  /* 목록 행 — 날짜 · 제목 위주, 누르면 그 자리에서 펼침 */
+  function mtRowHTML(x, badge, acts, extra){
+    var key = String(x.key), open = !!mtOpen[key];
+    var ttl = mtSumTitle(x);
+    return '<div class="mt-itop" data-mtrow="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="mt-badge ' + badge + '"><span class="ic" aria-hidden="true">' + (badge === "meet" ? "🗣️" : "💼") + '</span><span class="tx">' + (badge === "meet" ? "회의 기록" : "업무 메모") + '</span></span>' +
+      '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span>' +
+      '<span class="mt-title' + (ttl ? '' : ' none') + '">' + esc(ttl || (badge === "meet" ? "제목 없는 회의록" : "업무 메모")) + '</span>' +
+      mtMetaHTML(x) + (extra || '') + (acts || '<span class="mt-acts"></span>') +
+      '<span class="mt-chev" aria-hidden="true">⌄</span></div>';
   }
   function mmMeetCard(x){
     var m = x.item;
     var acts = '<span class="mt-acts">' +
       '<button class="icon-btn" data-mtedit="' + esc(x.key) + '" type="button" title="불러와 고치기" aria-label="수정">✏️</button>' +
       '<button class="icon-btn" data-mtdel="' + esc(x.key) + '" type="button" title="삭제" aria-label="삭제">✕</button></span>';
-    var head = '<div class="mt-itop"><span class="mt-badge meet">🗣️ 회의 기록</span>' +
-      '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span>' +
-      (x.title ? '<span class="mt-title">' + esc(x.title) + '</span>' : '') + acts + '</div>';
+    var open = !!mtOpen[String(x.key)];
+    var head = mtRowHTML(x, "meet", acts);
+    var op = '<article class="mt-item mm-card' + (open ? ' open' : '') + '" data-mtkey="' + esc(x.key) + '">';
     if(!mmIsStructured(m)){
       /* v3.6.0 r6 — 글 없이 📎 자료만 붙인 회의록도 카드에서 자료가 보이게 */
       var lbody = String(m.body || "").trim();
-      return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head + '<div class="mm-cbody">' +
+      return op + head + '<div class="mm-cbody"' + (open ? '' : ' hidden') + '>' +
         (lbody ? '<div class="mt-body-wrap"><p class="mt-body">' + esc(m.body) + '</p></div>' +
           '<div class="mm-legacy">자유 기록 · 4칸으로 나누기 전에 적은 회의록이에요</div>' : '') +
         mmFilesPrev(m) + '</div></article>';
@@ -17656,16 +17719,17 @@ var CounselStudentHtml = (function(){
     }
     h += mmFilesPrev(m);
     h += mmSketchPrev(x.key, m);
-    return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head +
-      '<div class="mm-cbody">' + h + '</div></article>';
+    return op + head + '<div class="mm-cbody"' + (open ? '' : ' hidden') + '>' + h + '</div></article>';
   }
   function mmWorkCard(x){
-    return '<article class="mt-item work" data-mtkey="' + esc(x.key) + '">' +
-      '<div class="mt-itop"><span class="mt-badge work">💼 업무 메모</span>' +
-      '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span><span class="mt-acts"></span></div>' +
-      '<div class="mt-body-wrap">' + (String(x.text || "").trim() ? '<p class="mt-body">' + esc(x.text) + '</p>' : '') +
-      (x.strokes && x.strokes.length ? '<img class="mt-ink" src="' + strokesThumb(x.strokes, 520, 190) + '" alt="' + esc(mtDateLabel(x.date)) + ' 손글씨 메모">' : '') +
-      '</div></article>';
+    var open = !!mtOpen[String(x.key)];
+    var ink = !!(x.strokes && x.strokes.length);
+    return '<article class="mt-item work' + (open ? ' open' : '') + '" data-mtkey="' + esc(x.key) + '">' +
+      mtRowHTML(x, "work", '', (x.ink || ink) ? '<span class="mt-meta"><span title="손글씨 메모 있음">✏️</span></span>' : '') +
+      '<div class="mm-cbody"' + (open ? '' : ' hidden') + '><div class="mt-body-wrap">' +
+      (String(x.text || "").trim() ? '<p class="mt-body">' + esc(x.text) + '</p>' : '') +
+      (ink ? '<img class="mt-ink" src="' + strokesThumb(x.strokes, 520, 190) + '" alt="' + esc(mtDateLabel(x.date)) + ' 손글씨 메모">' : '') +
+      '</div></div></article>';
   }
   function mmSearchHay(x){
     var m = x.item || {};
@@ -17732,6 +17796,29 @@ var CounselStudentHtml = (function(){
     setTimeout(function(){
       el.style.transition = ""; el.style.maxHeight = ""; el.style.overflow = ""; el.style.opacity = "";
     }, 320);
+  }
+  /* v3.6.0 r7 — 목록 행을 누르면 그 자리에서 상세를 펼치고, 다시 누르면 접습니다 */
+  function mtRowToggle(key){
+    var host = $("#mtList");
+    if(!host) return;
+    var card = null;
+    try{ card = host.querySelector('[data-mtkey="' + String(key) + '"]'); }catch(e){ card = null; }
+    if(!card) return;
+    if(card.classList.contains("mt-editing")) return;      /* 고치는 중에는 접지 않아요 */
+    var open = !card.classList.contains("open");
+    card.classList.toggle("open", open);
+    mtOpen[String(key)] = open;
+    var top = card.querySelector(".mt-itop");
+    if(top) top.setAttribute("aria-expanded", open ? "true" : "false");
+    var body = card.querySelector(".mm-cbody");
+    if(!body) return;
+    if(open){
+      body.hidden = false;
+      mtAnimOpen(body);
+    } else {
+      body.hidden = true;
+      body.style.transition = ""; body.style.maxHeight = ""; body.style.overflow = ""; body.style.opacity = "";
+    }
   }
   function mtReveal(){
     var ed = mtEditorEl(); if(!ed) return;
@@ -17967,6 +18054,7 @@ var CounselStudentHtml = (function(){
     });
   }
   function mmSaveMeeting(){
+    var wasEdit = !!mmEditId;                       /* v3.6.0 r7 — 고친 회의록은 저장 뒤 펼친 채로 */
     var d = ($("#mtDate") && $("#mtDate").value) || TODAY_ISO;
     var title = String(($("#mtTitle") && $("#mtTitle").value) || "").trim();
     var agenda = String(($("#mtAgenda") && $("#mtAgenda").value) || "").trim();
@@ -17994,6 +18082,7 @@ var CounselStudentHtml = (function(){
     var dues = [];
     sent.forEach(function(t){ if(dues.indexOf(t.due) < 0) dues.push(t.due); });
     dues.sort();
+    if(wasEdit) mtOpen[String("m:" + m.id)] = true;
     mmDraftReset();
     mtHideEditor();                       /* 저장하면 쓰기 칸은 접혀 깔끔한 목록으로 돌아갑니다 */
     renderMeetings(); renderTasks(); renderWeek();
@@ -18252,18 +18341,20 @@ var CounselStudentHtml = (function(){
   var MF_THUMB_W = 330;                            /* 카드·다른 기기 열람용 썸네일 폭 */
   var MF_DB_SOFT = 3400000;                        /* 이만큼 차면 그림 대신 획만 남깁니다 */
   var MFC = ["#2B2B2B", "#2F6BB5", "#C0392B"];     /* 펜 색 — 검정 · 파랑 · 빨강 */
-  var MF_HI = "rgba(253,224,71,.25)";              /* v3.6.0 r6 — 형광펜을 더 옅게(0.45 → 0.25): 아래 글씨가 또렷이 비쳐요 */
+  var MF_HI = "rgba(255,225,30,.34)";              /* v3.6.0 r7 — 형광펜 발색 .25 → .34(더 선명한 노랑): 글씨는 비치면서 형광펜 티가 나게 */
   var MF_SVG_PDF = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#FFFFFF"/><rect x="5" y="5.5" width="18" height="2.4" rx=".4" fill="#A79C8A"/><rect x="27" y="4.5" width="10" height="7" fill="#F7F2E8" stroke="#BFB2A0" stroke-width=".5"/><rect x="5" y="11.5" width="32" height="1.2" fill="#DDD3C3"/><rect x="5" y="16" width="22" height="2.2" rx=".3" fill="#8E8474"/><rect x="5" y="21.5" width="26" height="1.3" fill="#DCD2C2"/><rect x="5" y="25" width="30" height="1.3" fill="#DCD2C2"/><rect x="3.6" y="28.4" width="28" height="4.2" rx="1" fill="#F5D264" opacity=".7"/><rect x="5" y="29.4" width="24" height="1.3" fill="#A99D8B"/><rect x="5" y="35.5" width="20" height="1.3" fill="#DCD2C2"/><path d="M5 40.2 C12 38.6 20 41 31 39.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
   var MF_SVG_IMG = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#E9DFD1"/><g transform="rotate(-4 21 28)"><rect x="5" y="4" width="32" height="48" fill="#FFFFFF" stroke="#D9CBB6" stroke-width=".6"/><rect x="8" y="8" width="17" height="2" fill="#BFB4A2"/><rect x="8" y="13" width="26" height="1.3" fill="#DFD6C7"/><rect x="8" y="16.5" width="24" height="1.3" fill="#DFD6C7"/><rect x="8" y="20" width="26" height="1.3" fill="#DFD6C7"/><path d="M8 30.5 C13 29 19 31.6 26 30" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M9 36 C14 34.6 21 37 28 35.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>';
 
   var mmFiles = [];                                /* 쓰기·수정 중인 회의록에 붙인 자료 */
   var mfPending = {};                              /* 아직 목록에 못 들어간(만드는 중인) 자료 id */
-  var MF_ZMIN = 0.5, MF_ZMAX = 3;                  /* v3.6.0 r5 — 확대 범위 50%~300% (버튼·두 손가락 공통) */
+  var MF_ZMIN = 0.5, MF_ZMAX = 5;                  /* v3.6.0 r7 — 확대 범위 50%~500% (버튼·두 손가락 공통) */
+  var MF_CV_MAXDIM = 4096, MF_CV_MAXPX = 8388608;  /* v3.6.0 r7 — 캔버스 물리 해상도 안전 한도(최대 변 4096px · 약 8M 픽셀) */
   var MF = { on:false, rec:null, mid:"", pages:1, page:0, zoom:1,
              tool:"pen", color:MFC[0], size:"thin", dirty:false,
              pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
              cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0, penDown:false, focus:null, ink0:null, inkSig0:null,
-             lib:null, db:null, seq:0, overFlow:"", busy:0 };
+             lib:null, db:null, seq:0, overFlow:"", busy:0, redo:[], undo:[], tempErase:false,
+             erasing:false, erBefore:null, penBefore:null };
 
   function mfId(){ return "mf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mfBytes(n){
@@ -18651,7 +18742,16 @@ var CounselStudentHtml = (function(){
     if($("#annZoom")) $("#annZoom").textContent = Math.round(MF.zoom * 100) + "%";
     if($("#annPrev")) $("#annPrev").disabled = MF.page <= 0;
     if($("#annNext")) $("#annNext").disabled = MF.page >= n - 1;
+    /* v3.6.0 r7 — 이전/복원: 할 것이 없으면 흐리게 */
+    if($("#annUndo")) $("#annUndo").disabled = !(MF.undo && MF.undo.length);
+    if($("#annRedo")) $("#annRedo").disabled = !(MF.redo && MF.redo.length);
     if($("#annPgChip") && MF.rec) $("#annPgChip").textContent = (MF.rec.kind === "pdf") ? ((MF.pages || 1) + "쪽") : "사진";
+  }
+  /* v3.6.0 r7 — 500%까지 확대해도 캔버스 물리 픽셀은 안전 한도 안에서 (태블릿이 멈추거나 하얗게 날아가지 않게) */
+  function mfResScale(cw, ch, dpr){
+    var w = Math.max(1, cw) * dpr, h = Math.max(1, ch) * dpr;
+    var k = Math.min(1, MF_CV_MAXDIM / w, MF_CV_MAXDIM / h, Math.sqrt(MF_CV_MAXPX / (w * h)));
+    return Math.max(0.2, Math.min(2, dpr * k));
   }
   function mfRenderPage(){
     if(!MF.on || !MF.rec) return;
@@ -18667,7 +18767,7 @@ var CounselStudentHtml = (function(){
       var cw = Math.max(80, Math.round((sz.w || 600) * fit * MF.zoom));
       var ch = Math.max(80, Math.round((sz.h || 840) * fit * MF.zoom));
       MF.cssW = cw; MF.cssH = ch;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = mfResScale(cw, ch, Math.min(window.devicePixelRatio || 1, 2));
       MF.dpr = dpr;
       base.style.width = cw + "px"; base.style.height = ch + "px";
       base.width = Math.max(1, Math.round(cw * dpr)); base.height = Math.max(1, Math.round(ch * dpr));
@@ -18711,6 +18811,75 @@ var CounselStudentHtml = (function(){
     return base;
   }
   function mfHiWidth(){ return (MF.size === "bold") ? 22 : 15; }
+  /* v3.6.0 r7 — S펜 배럴(사이드) 버튼도 지우개:
+     삼성 S펜은 button 2 · buttons 2, 스테들러 호환펜 지우개 끝은 button 5 · buttons 32 로 들어옵니다 */
+  function mfEraseInput(e){
+    if(!e) return false;
+    var pt = e.pointerType || "";
+    if(pt === "eraser") return true;
+    if(pt !== "pen") return false;
+    var b = e.button | 0, bs = e.buttons | 0;
+    return b === 2 || b === 5 || (bs & 2) === 2 || (bs & 32) === 32;
+  }
+  /* v3.6.0 r7 — 확대해도 펜·형광펜 굵기가 문서 안에서 같게 (500%에서도 종이 위에 그은 것처럼) */
+  function mfZoomK(){ return Math.max(MF_ZMIN, Math.min(MF_ZMAX, MF.zoom || 1)); }
+  /* ---------- v3.6.0 r7 — 이전/복원은 ‘동작 한 번’ 단위(획 긋기 · 획 지우기) ---------- */
+  function mfSame(a, b){
+    if(!a || !b || a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++){ if(a[i] !== b[i]) return false; }
+    return true;
+  }
+  function mfSetStrokes(list){
+    var a = mfStrokes();
+    a.length = 0;
+    (list || []).forEach(function(s){ a.push(s); });
+  }
+  function mfCommit(before){
+    var after = mfStrokes().slice();
+    if(mfSame(before, after)) return;
+    MF.undo.push({ before:before, after:after });
+    MF.redo = [];
+    MF.dirty = true;
+    if(!MF.mid) mmMarkDirty();
+  }
+  /* ---------- v3.6.0 r7 — 획 단위 지우개(삼성노트처럼): 스친 획을 통째로 지웁니다 ---------- */
+  function mfStrokeDist(st, cx, cy){
+    var W = MF.cssW || 1, H = MF.cssH || 1, pts = st.pts || [];
+    if(!pts.length) return 1e9;
+    function px(p){ return [p[0] * W, p[1] * H]; }
+    if(pts.length === 1){ var q = px(pts[0]); return Math.sqrt(Math.pow(q[0]-cx,2) + Math.pow(q[1]-cy,2)); }
+    var best = 1e9;
+    for(var i = 1; i < pts.length; i++){
+      var a = px(pts[i-1]), b = px(pts[i]);
+      var vx = b[0]-a[0], vy = b[1]-a[1];
+      var L2 = vx*vx + vy*vy;
+      var t = L2 ? ((cx-a[0])*vx + (cy-a[1])*vy) / L2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      var dx = a[0] + t*vx - cx, dy = a[1] + t*vy - cy;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if(d < best) best = d;
+    }
+    return best;
+  }
+  function mfEraseAt(cx, cy){
+    var arr = mfStrokes(), W = MF.cssW || 1;
+    var rad = 14 * mfZoomK();
+    var kill = [];
+    for(var i = 0; i < arr.length; i++){
+      var st = arr[i];
+      if(!st || st.erase) continue;                 /* 옛 지우개 획은 그대로 둡니다(하위 호환) */
+      var w = Math.max(2, (st.w || .005) * W);
+      if(mfStrokeDist(st, cx, cy) <= rad + w / 2) kill.push(i);
+    }
+    if(!kill.length) return 0;
+    for(var k = kill.length - 1; k >= 0; k--) arr.splice(kill[k], 1);
+    return kill.length;
+  }
+  function mfEraseBegin(p){
+    MF.erasing = true;
+    MF.erBefore = mfStrokes().slice();
+    if(mfEraseAt(p.x, p.y)) mfPaintInk();
+  }
   function mfDown(e){
     if(!MF.on || !MF.ctx || !MF.inkc) return;
     if(e.pointerType === "pen"){
@@ -18721,68 +18890,97 @@ var CounselStudentHtml = (function(){
     }
     /* v3.6.0 r5 — 손가락은 절대 그리지 않습니다. 이동·확대/축소만 (아래 mfG* 제스처) */
     if(e.pointerType === "touch") return;
-    if(e.pointerType && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
-    var penErase = false;
-    try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : (e.button === 5); }catch(err){ penErase = false; }
+    if(e.pointerType && e.pointerType !== "pen" && e.pointerType !== "mouse" && e.pointerType !== "eraser") return;
+    var penErase = mfEraseInput(e);
+    MF.tempErase = penErase;
     if(!penErase && e.button != null && e.button > 0) return;
     MF.drawing = true;
     var p = mfPt(e);
     MF.last = p;
-    var W = MF.cssW || 1;
-    var erase = (MF.tool === "eraser") || penErase;
-    var hi = !erase && (MF.tool === "hi");
-    var wPx = erase ? 18 : (hi ? mfHiWidth() : mfWidthPx(e));
-    MF.cur = { pts:[[p.nx, p.ny, wPx / W]], color: erase ? "#000000" : (hi ? MF_HI : MF.color),
-               w: wPx / W, erase: erase, hi: hi };
-    mfStrokes().push(MF.cur);
     try{ MF.inkc.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
+    /* 지우개(툴바 · S펜 버튼 · 스테들러 지우개 끝)는 획을 통째로 지웁니다 */
+    if((MF.tool === "eraser") || penErase){ mfEraseBegin(p); return; }
+    var W = MF.cssW || 1;
+    var hi = (MF.tool === "hi");
+    var wPx = (hi ? mfHiWidth() : mfWidthPx(e)) * mfZoomK();
+    MF.penBefore = mfStrokes().slice();
+    MF.cur = { pts:[[p.nx, p.ny, wPx / W]], color: hi ? MF_HI : MF.color, w: wPx / W, erase:false, hi: hi };
+    mfStrokes().push(MF.cur);
   }
   function mfMove(e){
     if(!MF.on || !MF.ctx || !MF.inkc) return;
     if(e.pointerType === "pen"){ MF.penAt = Date.now(); MF.penDown = true; }
     if(e.pointerType === "touch") return;                 /* r5 — 손가락으로는 그리지 않음 */
     if(!MF.drawing) return;
-    var penErase = false;
-    try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : false; }catch(err){ penErase = false; }
-    if(penErase && MF.cur && !MF.cur.erase){ MF.cur.erase = true; MF.cur.color = "#000000"; MF.cur.hi = false; }
-    var p = mfPt(e), a = MF.last || p, b = p;
+    var p = mfPt(e);
+    if(MF.erasing){                                        /* 획 지우개 — 스치는 획을 통째로 */
+      if(mfEraseAt(p.x, p.y)) mfPaintInk();
+      MF.last = p;
+      e.preventDefault();
+      return;
+    }
+    if(mfEraseInput(e)){                                   /* 그리는 중 펜 버튼을 누르면 지우개로 */
+      mfUp(e);
+      mfEraseBegin(p);
+      MF.drawing = true; MF.last = p;
+      return;
+    }
+    var a = MF.last || p, b = p;
     var W = MF.cssW || 1;
-    var erase = (MF.tool === "eraser") || (MF.cur && MF.cur.erase);
-    var hi = !erase && (MF.cur && MF.cur.hi);
-    var wPx = erase ? 18 : (hi ? mfHiWidth() : mfWidthPx(e));
-    MF.ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
-    MF.ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? MF_HI : MF.color);
+    var hi = !!(MF.cur && MF.cur.hi);
+    var wPx = (hi ? mfHiWidth() : mfWidthPx(e)) * mfZoomK();
+    MF.ctx.globalCompositeOperation = "source-over";
+    MF.ctx.strokeStyle = hi ? MF_HI : MF.color;
     MF.ctx.lineWidth = Math.max(1, wPx);
     MF.ctx.lineCap = hi ? "butt" : "round";   /* v3.6.0 r6 — 형광펜이 겹쳐 진해지지 않게 */
     MF.ctx.beginPath(); MF.ctx.moveTo(a.x, a.y); MF.ctx.lineTo(b.x, b.y); MF.ctx.stroke();
     MF.ctx.lineCap = "round";
-    MF.ctx.globalCompositeOperation = "source-over";
     if(MF.cur){ MF.cur.pts.push([b.nx, b.ny, wPx / W]); MF.cur.w = wPx / W; }
     MF.last = p;
     e.preventDefault();
   }
   function mfUp(e){
     if(!(e && e.pointerType === "mouse")) MF.penDown = false;
+    if(MF.erasing){
+      MF.erasing = false;
+      var eb = MF.erBefore || [];
+      MF.erBefore = null;
+      mfCommit(eb);                  /* 한 번 문지른 것을 한 번의 이전으로 */
+      MF.drawing = false; MF.last = null; mfSyncTools();
+      return;
+    }
     if(MF.drawing && MF.cur){
       var st = MF.cur;
       MF.cur = null;
+      var before = MF.penBefore || [];
+      MF.penBefore = null;
       if(!st.pts.length){
         var arr = mfStrokes();
         var i = arr.indexOf(st);
         if(i >= 0) arr.splice(i, 1);
       } else {
-        MF.dirty = true;
-        if(!MF.mid) mmMarkDirty();
+        mfCommit(before);
       }
     }
-    MF.drawing = false; MF.last = null;
+    MF.drawing = false; MF.last = null; MF.tempErase = false;
     mfSyncTools();
   }
   function mfUndo(){
-    var st = mfStrokes();
-    if(!st.length){ toast("되돌릴 필기가 없어요."); return; }
-    st.pop();
+    if(!MF.undo.length){ mfSyncTools(); return; }
+    var op = MF.undo.pop();
+    mfSetStrokes(op.before);
+    MF.redo.push(op);
+    MF.dirty = true;
+    if(!MF.mid) mmMarkDirty();
+    mfPaintInk(); mfSyncTools();
+  }
+  /* v3.6.0 r7 — ↪ 복원: 방금 취소(이전)한 획·지우기를 다시 적용합니다 */
+  function mfRedo(){
+    if(!MF.redo.length){ mfSyncTools(); return; }
+    var op = MF.redo.pop();
+    mfSetStrokes(op.after);
+    MF.undo.push(op);
     MF.dirty = true;
     if(!MF.mid) mmMarkDirty();
     mfPaintInk(); mfSyncTools();
@@ -18793,6 +18991,7 @@ var CounselStudentHtml = (function(){
     var p = MF.page + d;
     if(p < 0 || p >= n) return;
     MF.page = p;
+    MF.undo = []; MF.redo = [];       /* v3.6.0 r7 — 이전/복원 기억은 쪽마다 따로 */
     mfRenderPage();
   }
   function mfZoom(d){
@@ -19100,6 +19299,7 @@ var CounselStudentHtml = (function(){
     MF.mid = mid ? String(mid) : "";
     MF.page = Math.max(0, Number(page) || 0);
     MF.zoom = 1; MF.tool = "pen"; MF.color = MFC[0]; MF.size = "thin"; MF.dirty = false;
+    MF.redo = []; MF.undo = []; MF.tempErase = false; MF.erasing = false; MF.erBefore = null; MF.penBefore = null;
     MF.pages = Math.max(1, rec.pages || 1);
     mfShowLoad(true, rec.kind === "pdf" ? "PDF를 여는 중…" : "사진을 여는 중…");
     mfGet(rec.id).then(function(row){
@@ -19178,6 +19378,7 @@ var CounselStudentHtml = (function(){
         if(e.target.closest("#annHi")){ MF.tool = (MF.tool === "hi") ? "pen" : "hi"; mfSyncTools(); return; }
         if(e.target.closest("#annEraser")){ MF.tool = (MF.tool === "eraser") ? "pen" : "eraser"; mfSyncTools(); return; }
         if(e.target.closest("#annUndo")){ mfUndo(); return; }
+        if(e.target.closest("#annRedo")){ mfRedo(); return; }
         if(e.target.closest("#annPrev")){ mfGo(-1); return; }
         if(e.target.closest("#annNext")){ mfGo(1); return; }
         if(e.target.closest("#annZoomIn")){ mfZoom(1); return; }
@@ -19196,6 +19397,8 @@ var CounselStudentHtml = (function(){
       });
       inkc.addEventListener("pointerleave", function(){ if(MF.drawing) mfUp(); });
       inkc.addEventListener("contextmenu", function(e){ e.preventDefault(); }, { passive:false });
+      var mfStage0 = $("#annStage");
+      if(mfStage0) mfStage0.addEventListener("contextmenu", function(e){ e.preventDefault(); }, { passive:false });
     }
     /* v3.6.0 r5 — 무대 전체에서 손가락 한 개는 이동, 두 개는 확대/축소 */
     var mfStage = $("#annStage");
@@ -24654,7 +24857,19 @@ var CounselStudentHtml = (function(){
       var url = strokesThumb(it.item.sketch, 1040, 470);
       if(url) img.src = url;
     }, true);
+    if($("#mtList")) $("#mtList").addEventListener("keydown", function(e){
+      if(e.key !== "Enter" && e.key !== " ") return;
+      var row = e.target.closest && e.target.closest("[data-mtrow]");
+      if(!row || (e.target.closest && e.target.closest(".mt-acts"))) return;
+      e.preventDefault();
+      mtRowToggle(row.getAttribute("data-mtrow"));
+    });
     if($("#mtList")) $("#mtList").addEventListener("click", function(e){
+      var row = e.target.closest("[data-mtrow]");
+      if(row && !(e.target.closest(".mt-acts"))){
+        mtRowToggle(row.getAttribute("data-mtrow"));
+        return;
+      }
       var tg = e.target.closest("[data-mmtoggle]");
       if(tg){
         var ids = String(tg.dataset.mmtoggle).split("|");
@@ -31469,7 +31684,8 @@ var CounselStudentHtml = (function(){
         <button class="psz" type="button" data-asz="bold" aria-label="굵은 선" title="굵은 선"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button>
       </div>
       <button class="ann-tool er" id="annEraser" type="button" aria-pressed="false" title="지우개 — 그린 것만 지우고 문서는 그대로">🧽 지우개</button>
-      <button class="ann-tool un" id="annUndo" type="button" title="실행취소 — 마지막 획 하나">↩ 실행취소</button>
+      <button class="ann-tool un" id="annUndo" type="button" title="이전 — 마지막 획을 하나 취소" aria-label="이전(실행취소)">↩ 이전</button>
+      <button class="ann-tool rd" id="annRedo" type="button" title="복원 — 취소한 마지막 획을 되살림" aria-label="복원(다시 실행)" disabled>↪ 복원</button>
       <button class="ann-save" id="annSave" type="button">닫기</button>
     </div>
     <div class="ann-stage" id="annStage">
