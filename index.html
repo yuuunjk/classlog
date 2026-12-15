@@ -5842,7 +5842,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 /* ② ✏️ 필기 화면 — 자료 위에 바로 그리기 */
 .ann{position:fixed;inset:0;z-index:920;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:14px 16px}
 .ann[hidden]{display:none}
-.ann-sheet{width:100%;max-width:1252px;height:100%;max-height:800px;background:#FBF6EE;border:1px solid #E2D3BF;border-radius:18px;box-shadow:0 26px 64px rgba(48,33,20,.38);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ann-sheet{width:100%;max-width:1252px;height:100%;max-height:800px;background:#FBF6EE;border:1px solid #E2D3BF;border-radius:18px;box-shadow:0 26px 64px rgba(48,33,20,.38);display:flex;flex-direction:column;overflow:hidden;min-width:0;position:relative}
 .ann-bar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 11px;background:#fff;border-bottom:1px solid #EADDCA;min-width:0;flex-wrap:wrap}
 .ann-br{display:none}
 .ann-file{flex:1 1 170px;display:flex;align-items:center;gap:6px;min-width:0}
@@ -5867,7 +5867,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-tool>svg{display:block}
 .ann-save{flex:0 0 auto;height:32px;padding:0 13px;border:1px solid #C9A87A;background:linear-gradient(180deg,#F6EAD6,#EBD9BC);border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#4A3826;cursor:pointer;box-shadow:0 1px 0 rgba(120,95,65,.14);white-space:nowrap;margin-left:auto}
 .ann-save:hover{background:linear-gradient(180deg,#F8F1E2,#F0E2CA)}
-.ann-stage{position:relative;flex:1 1 auto;min-height:0;background:#EFE6DA;display:flex;align-items:flex-start;justify-content:center;padding:11px;overflow:auto;overscroll-behavior:contain}
+.ann-stage{position:relative;flex:1 1 auto;min-height:0;background:#EFE6DA;display:flex;align-items:flex-start;justify-content:center;padding:11px;overflow:auto;overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
 .ann-wrap{position:relative;flex:0 0 auto;margin:auto;background:#fff;box-shadow:0 8px 22px rgba(62,44,26,.22),0 1px 2px rgba(62,44,26,.14);border-radius:2px}
 .ann-wrap canvas{display:block}
 #annBase{position:relative;z-index:1}
@@ -5877,6 +5877,18 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-foot{flex:0 0 auto;padding:6px 12px 7px;font-size:10.5px;font-weight:600;color:#A8977F;background:#fff;border-top:1px solid #EADDCA;display:flex;align-items:center;gap:6px;min-width:0}
 .ann-foot b{color:#8A7256;font-weight:800;white-space:nowrap;flex:0 0 auto}
 .ann-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v3.6.0 r5 — 닫기 누를 때 저장할지 물어보는 작은 창 */
+.ann-ask{position:absolute;inset:0;z-index:9;background:rgba(48,33,20,.34);display:flex;align-items:center;justify-content:center;padding:18px}
+.ann-ask[hidden]{display:none}
+.ann-ask-card{width:100%;max-width:360px;background:#FBF6EE;border:1px solid #E2D3BF;border-radius:14px;box-shadow:0 18px 44px rgba(48,33,20,.3);padding:16px 15px 13px}
+.ann-ask-card b{display:block;font-size:13.5px;font-weight:800;color:#3D3025;letter-spacing:-.02em}
+.ann-ask-card p{margin:6px 0 0;font-size:11.5px;font-weight:600;color:#8A7A5E;line-height:1.5}
+.ann-ask-btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.ann-ask-btns button{font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:0 10px;height:32px;cursor:pointer;white-space:nowrap;line-height:1}
+.ann-ask-btns .a-ghost{border:1px solid #E8DAC6;background:#FFFDF9;color:#6B5842}
+.ann-ask-btns .a-ghost:hover{background:#F7EEE0}
+.ann-ask-btns .a-main{border:1px solid #C9A87A;background:linear-gradient(180deg,#F6EAD6,#EBD9BC);color:#4A3826;box-shadow:0 1px 0 rgba(120,95,65,.14)}
+.ann-ask-btns .a-main:hover{background:linear-gradient(180deg,#F8F1E2,#F0E2CA)}
 /* 다른 기기 — 원본 없이 필기한 모습만 보기 */
 .mfv-list{flex:1 1 auto;min-height:0;overflow:auto;background:#EFE6DA;padding:11px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .mfv-list img{display:block;max-width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 8px 22px rgba(62,44,26,.22)}
@@ -18093,10 +18105,11 @@ var CounselStudentHtml = (function(){
 
   var mmFiles = [];                                /* 쓰기·수정 중인 회의록에 붙인 자료 */
   var mfPending = {};                              /* 아직 목록에 못 들어간(만드는 중인) 자료 id */
+  var MF_ZMIN = 0.5, MF_ZMAX = 3;                  /* v3.6.0 r5 — 확대 범위 50%~300% (버튼·두 손가락 공통) */
   var MF = { on:false, rec:null, mid:"", pages:1, page:0, zoom:1,
              tool:"pen", color:MFC[0], size:"thin", dirty:false,
              pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
-             cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0,
+             cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0, penDown:false, focus:null, ink0:null, inkSig0:null,
              lib:null, db:null, seq:0, overFlow:"", busy:0 };
 
   function mfId(){ return "mf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -18508,6 +18521,7 @@ var CounselStudentHtml = (function(){
       inkc.style.width = cw + "px"; inkc.style.height = ch + "px";
       inkc.width = base.width; inkc.height = base.height;
       MF.inkc = inkc;
+      mfFocusWrap();          /* 확대·축소 전에 보던 문서 지점을 같은 자리에 (r5) */
       MF.ctx = inkc.getContext("2d");
       if(MF.ctx){ MF.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MF.ctx.lineCap = "round"; MF.ctx.lineJoin = "round"; }
       var g = base.getContext("2d");
@@ -18546,8 +18560,15 @@ var CounselStudentHtml = (function(){
   function mfHiWidth(){ return (MF.size === "bold") ? 22 : 15; }
   function mfDown(e){
     if(!MF.on || !MF.ctx || !MF.inkc) return;
-    if(e.pointerType === "pen") MF.penAt = Date.now();
-    else if(e.pointerType === "touch" && (Date.now() - MF.penAt) < 3000) return;   /* S펜을 쓰는 동안 손바닥·손가락은 무시 */
+    if(e.pointerType === "pen"){
+      MF.penAt = Date.now(); MF.penDown = true;
+      /* 손바닥이 먼저 닿아 화면이 따라 움직이기 시작했어도, 펜이 닿는 순간 멈춥니다 */
+      if(MFG.pinch) mfGPinchEnd();
+      MFG.map = {}; MFG.pan = null;
+    }
+    /* v3.6.0 r5 — 손가락은 절대 그리지 않습니다. 이동·확대/축소만 (아래 mfG* 제스처) */
+    if(e.pointerType === "touch") return;
+    if(e.pointerType && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
     var penErase = false;
     try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : (e.button === 5); }catch(err){ penErase = false; }
     if(!penErase && e.button != null && e.button > 0) return;
@@ -18566,6 +18587,8 @@ var CounselStudentHtml = (function(){
   }
   function mfMove(e){
     if(!MF.on || !MF.ctx || !MF.inkc) return;
+    if(e.pointerType === "pen"){ MF.penAt = Date.now(); MF.penDown = true; }
+    if(e.pointerType === "touch") return;                 /* r5 — 손가락으로는 그리지 않음 */
     if(!MF.drawing) return;
     var penErase = false;
     try{ penErase = (typeof isEraseInput === "function") ? !!isEraseInput(e) : false; }catch(err){ penErase = false; }
@@ -18584,7 +18607,8 @@ var CounselStudentHtml = (function(){
     MF.last = p;
     e.preventDefault();
   }
-  function mfUp(){
+  function mfUp(e){
+    if(!(e && e.pointerType === "mouse")) MF.penDown = false;
     if(MF.drawing && MF.cur){
       var st = MF.cur;
       MF.cur = null;
@@ -18619,10 +18643,137 @@ var CounselStudentHtml = (function(){
   function mfZoom(d){
     if(!MF.on) return;
     var z = MF.zoom * (d > 0 ? 1.25 : 0.8);
-    z = Math.round(Math.max(0.6, Math.min(3, z)) * 100) / 100;
+    z = Math.round(Math.max(MF_ZMIN, Math.min(MF_ZMAX, z)) * 100) / 100;
     if(z === MF.zoom) return;
+    mfZoomAnchorToCenter();
     MF.zoom = z;
     mfRenderPage();
+  }
+  /* 확대·축소해도 보던 자리(무대 한가운데)가 그대로 있게 */
+  function mfZoomAnchorToCenter(){
+    var stage = $("#annStage"), wrap = $("#annWrap");
+    MF.focus = null;
+    if(!stage || !wrap) return;
+    var sr = stage.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    if(!wr.width || !wr.height) return;
+    var cx = sr.left + stage.clientWidth / 2, cy = sr.top + stage.clientHeight / 2;
+    var fx = (cx - wr.left) / wr.width, fy = (cy - wr.top) / wr.height;
+    if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return;      /* 문서 밖을 보고 있으면 그대로 */
+    MF.focus = { fx:fx, fy:fy, cx:cx, cy:cy };
+  }
+  /* 다시 그린 뒤, 확대 전에 보던 문서 지점을 같은 화면 좌표로 되돌립니다 */
+  function mfFocusWrap(){
+    var f = MF.focus;
+    if(!f) return;
+    MF.focus = null;
+    var stage = $("#annStage"), wrap = $("#annWrap");
+    if(!stage || !wrap) return;
+    var wr = wrap.getBoundingClientRect();
+    if(!wr.width || !wr.height) return;
+    stage.scrollLeft += (wr.left + f.fx * wr.width) - f.cx;
+    stage.scrollTop += (wr.top + f.fy * wr.height) - f.cy;
+  }
+
+  /* ---------- v3.6.0 r5 — 손가락 제스처 (한 손가락 이동 · 두 손가락 확대/축소) ---------- */
+  var MFG = { map:{}, pan:null, pinch:null, lastZ:0 };
+  function mfGTouchIds(){
+    var a = [];
+    for(var k in MFG.map){ if(Object.prototype.hasOwnProperty.call(MFG.map, k)) a.push(MFG.map[k]); }
+    return a;
+  }
+  function mfGPenBusy(){ return !!MF.penDown || (Date.now() - (MF.penAt || 0) < 300); }
+  function mfGSetSize(p, k){
+    if(!p) return;
+    var base = $("#annBase"), inkc = $("#annInk");
+    var w = Math.max(40, Math.round(p.w0 * k)), h = Math.max(40, Math.round((p.h0 || p.w0) * k));
+    if(base){ base.style.width = w + "px"; base.style.height = h + "px"; }
+    if(inkc){ inkc.style.width = w + "px"; inkc.style.height = h + "px"; }
+  }
+  function mfGAnchor(){
+    /* 손가락 아래에 있던 문서 지점이 지금 두 손가락 한가운데 오도록 스크롤을 맞춥니다 */
+    var p = MFG.pinch, stage = $("#annStage"), wrap = $("#annWrap");
+    if(!p || !stage || !wrap) return;
+    var wr = wrap.getBoundingClientRect();
+    stage.scrollLeft += (wr.left + p.fx * wr.width) - p.mx;
+    stage.scrollTop += (wr.top + p.fy * wr.height) - p.my;
+  }
+  function mfGPinchStart(){
+    var a = mfGTouchIds();
+    if(a.length < 2) return;
+    var wrap = $("#annWrap");
+    if(!wrap) return;
+    var r = wrap.getBoundingClientRect();
+    var mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+    MFG.pan = null;
+    MFG.lastZ = MF.zoom;
+    MFG.pinch = {
+      d0: Math.max(1, Math.sqrt(Math.pow(a[1].x - a[0].x, 2) + Math.pow(a[1].y - a[0].y, 2))),
+      z0: MF.zoom,
+      w0: r.width || MF.cssW || 1,
+      h0: r.height || MF.cssH || 1,
+      fx: r.width ? Math.min(1, Math.max(0, (mx - r.left) / r.width)) : 0.5,
+      fy: r.height ? Math.min(1, Math.max(0, (my - r.top) / r.height)) : 0.5,
+      mx: mx, my: my
+    };
+  }
+  function mfGPinchMove(){
+    var p = MFG.pinch;
+    if(!p) return;
+    var a = mfGTouchIds();
+    if(a.length < 2) return;
+    var d = Math.max(1, Math.sqrt(Math.pow(a[1].x - a[0].x, 2) + Math.pow(a[1].y - a[0].y, 2)));
+    var z = Math.max(MF_ZMIN, Math.min(MF_ZMAX, p.z0 * d / p.d0));
+    MFG.lastZ = Math.round(z * 100) / 100;
+    p.mx = (a[0].x + a[1].x) / 2; p.my = (a[0].y + a[1].y) / 2;
+    mfGSetSize(p, z / p.z0);       /* 다시 그리지 않고 크기만 늘려 부드럽게 */
+    mfGAnchor();
+    if($("#annZoom")) $("#annZoom").textContent = Math.round(z * 100) + "%";
+  }
+  function mfGPinchEnd(){
+    var p = MFG.pinch;
+    if(!p) return;
+    MFG.pinch = null;
+    var z = MFG.lastZ || p.z0;
+    MFG.lastZ = 0;
+    if(Math.abs(z - p.z0) < 0.02){
+      mfGSetSize(p, 1);
+      if($("#annZoom")) $("#annZoom").textContent = Math.round(p.z0 * 100) + "%";
+      return;
+    }
+    MF.zoom = z;
+    MF.focus = { fx:p.fx, fy:p.fy, cx:p.mx, cy:p.my };
+    mfRenderPage();                /* 그 배율로 또렷하게 다시 그립니다 */
+  }
+  function mfGDown(e){
+    if(!MF.on || e.pointerType !== "touch") return;
+    if(mfGPenBusy()) return;                     /* 펜을 쓰는 동안 손바닥·손가락은 그대로 무시 */
+    if(mfGTouchIds().length >= 2) return;
+    MFG.map[e.pointerId] = { x:e.clientX, y:e.clientY };
+    var n = mfGTouchIds().length;
+    if(n >= 2) mfGPinchStart();
+    else MFG.pan = { x:e.clientX, y:e.clientY };
+  }
+  function mfGMove(e){
+    if(e.pointerType !== "touch") return;
+    var t = MFG.map[e.pointerId];
+    if(!t) return;
+    t.x = e.clientX; t.y = e.clientY;
+    if(MFG.pinch){ mfGPinchMove(); return; }
+    var stage = $("#annStage");
+    if(MFG.pan && stage){
+      stage.scrollLeft -= (e.clientX - MFG.pan.x);
+      stage.scrollTop -= (e.clientY - MFG.pan.y);
+      MFG.pan = { x:e.clientX, y:e.clientY };
+    }
+  }
+  function mfGUp(e){
+    if(e.pointerType !== "touch") return;
+    if(!MFG.map[e.pointerId]) return;
+    delete MFG.map[e.pointerId];
+    var n = mfGTouchIds().length;
+    if(n < 2 && MFG.pinch) mfGPinchEnd();
+    if(n === 1){ var a = mfGTouchIds()[0]; MFG.pan = { x:a.x, y:a.y }; }
+    else if(n === 0) MFG.pan = null;
   }
 
   /* ---------- 썸네일 만들기 · 저장 ---------- */
@@ -18662,6 +18813,7 @@ var CounselStudentHtml = (function(){
   function mfSaveClose(){
     var f = MF.rec;
     if(!f){ mfClose(); return; }
+    mfAskHide();
     var mid = MF.mid || "";
     mfShowLoad(true, "필기를 담는 중…");
     mfThumbAll(f).then(function(){
@@ -18694,12 +18846,48 @@ var CounselStudentHtml = (function(){
     mfRender();
   }
   function mfAskClose(){
+    /* v3.6.0 r5 — 닫기 버튼·바깥 누름·Esc: 바뀐 게 있으면 저장할지 물어보고, 없으면 그냥 닫아요 */
     if(!MF.on) return;
-    if(MF.dirty){
-      askConfirm("필기 화면 닫기", "저장하지 않고 닫으면 이번에 그린 필기가 사라져요.", function(){ mfClose(); }, "닫기");
-      return;
+    if(!mfInkChanged()){ mfClose(); return; }
+    var box = $("#annAsk");
+    if(!box){ mfClose(); return; }
+    if($("#annAskMsg")) $("#annAskMsg").textContent = MF.mid
+      ? "저장하면 이 필기가 회의록에 담겨요. 저장하지 않고 닫으면 방금 그린 필기는 사라져요."
+      : "저장하면 회의록에 담기고, 회의록의 저장을 눌러야 남아요. 저장하지 않고 닫으면 방금 그린 필기는 사라져요.";
+    box.hidden = false;
+  }
+  function mfAskHide(){
+    var box = $("#annAsk");
+    if(box) box.hidden = true;
+  }
+  function mfAskAction(kind){
+    if(kind === "save"){ mfSaveClose(); return; }
+    if(kind === "discard"){ mfDiscardClose(); return; }
+    mfAskHide();          /* 계속 필기 */
+  }
+  /* 열었을 때와 필기가 달라졌는지 — 쪽마다 그린 획만 골라 비교합니다(번 빈 쪽칸은 보지 않아요) */
+  function mfInkSig(ink){
+    var out = [];
+    (ink || []).forEach(function(pg){
+      var st = (pg && pg.strokes) ? pg.strokes : null;
+      if(st && st.length) out.push(st);
+    });
+    try{ return JSON.stringify(out); }catch(e){ return "[]"; }
+  }
+  function mfInkChanged(){
+    return mfInkSig(MF.rec ? MF.rec.ink : null) !== (MF.inkSig0 == null ? "[]" : MF.inkSig0);
+  }
+  /* 저장하지 않고 닫기 — 열었을 때의 획으로 되돌리고 닫습니다 */
+  function mfDiscardClose(){
+    mfAskHide();
+    if(MF.rec && MF.ink0 != null){
+      try{ MF.rec.ink = JSON.parse(JSON.stringify(MF.ink0)); }catch(e){}
     }
+    if(MF.mid) mfSyncDraftFromMeeting(MF.mid);     /* 열린 회의록 카드·작성 칸도 열었을 때 모습으로 */
+    mfRender();
+    MF.dirty = false;
     mfClose();
+    toast("필기를 저장하지 않고 닫았어요");
   }
   function mfClose(){
     MF.on = false;
@@ -18707,6 +18895,9 @@ var CounselStudentHtml = (function(){
     if(MF.pdf){ try{ MF.pdf.destroy(); }catch(e){} }
     MF.pdf = null; MF.img = null; MF.ctx = null; MF.inkc = null; MF.rec = null; MF.mid = "";
     MF.drawing = false; MF.cur = null; MF.last = null; MF.dirty = false;
+    MF.penDown = false; MF.focus = null; MF.ink0 = null; MF.inkSig0 = null;
+    MFG.map = {}; MFG.pan = null; MFG.pinch = null; MFG.lastZ = 0;
+    mfAskHide();
     if(MF.objUrl){ try{ URL.revokeObjectURL(MF.objUrl); }catch(e){} MF.objUrl = null; }
     var sheet = $("#annSheet");
     if(sheet) sheet.hidden = true;
@@ -18748,6 +18939,8 @@ var CounselStudentHtml = (function(){
     }
     if(!rec){ toast("회의 자료를 찾지 못했어요."); return; }
     if(!Array.isArray(rec.ink)) rec.ink = [];
+    MF.ink0 = null; MF.inkSig0 = "[]";
+    try{ MF.ink0 = JSON.parse(JSON.stringify(rec.ink || [])); MF.inkSig0 = mfInkSig(rec.ink); }catch(e){ MF.ink0 = null; }   /* 닫을 때 비교·되돌리기용 */
     MF.rec = rec;
     MF.mid = mid ? String(mid) : "";
     MF.page = Math.max(0, Number(page) || 0);
@@ -18818,6 +19011,10 @@ var CounselStudentHtml = (function(){
     var sheet = $("#annSheet");
     if(sheet){
       sheet.addEventListener("click", function(e){
+        var askBtn = e.target.closest ? e.target.closest("[data-annask]") : null;
+        if(askBtn){ mfAskAction(askBtn.getAttribute("data-annask")); return; }
+        if(e.target.id === "annAsk"){ mfAskHide(); return; }        /* 창 바깥을 누르면 계속 필기 */
+        if(e.target.closest && e.target.closest("#annAsk")) return;
         if(e.target === sheet){ mfAskClose(); return; }
         var col = e.target.closest("[data-ancol]");
         if(col){ MF.color = col.dataset.ancol; MF.tool = "pen"; mfSyncTools(); return; }
@@ -18830,7 +19027,7 @@ var CounselStudentHtml = (function(){
         if(e.target.closest("#annNext")){ mfGo(1); return; }
         if(e.target.closest("#annZoomIn")){ mfZoom(1); return; }
         if(e.target.closest("#annZoomOut")){ mfZoom(-1); return; }
-        if(e.target.closest("#annSave")){ mfSaveClose(); return; }
+        if(e.target.closest("#annSave")){ mfAskClose(); return; }
       });
     }
     var inkc = $("#annInk");
@@ -18845,6 +19042,14 @@ var CounselStudentHtml = (function(){
       inkc.addEventListener("pointerleave", function(){ if(MF.drawing) mfUp(); });
       inkc.addEventListener("contextmenu", function(e){ e.preventDefault(); }, { passive:false });
     }
+    /* v3.6.0 r5 — 무대 전체에서 손가락 한 개는 이동, 두 개는 확대/축소 */
+    var mfStage = $("#annStage");
+    if(mfStage){
+      mfStage.addEventListener("pointerdown", mfGDown);
+      mfStage.addEventListener("pointermove", mfGMove);
+      mfStage.addEventListener("pointerup", mfGUp);
+      mfStage.addEventListener("pointercancel", mfGUp);
+    }
     var vs = $("#annViewSheet");
     if(vs) vs.addEventListener("click", function(e){
       if(e.target === vs || e.target.closest("[data-mfvclose]")) vs.hidden = true;
@@ -18852,7 +19057,12 @@ var CounselStudentHtml = (function(){
     window.addEventListener("resize", function(){ if(MF.on) setTimeout(mfRenderPage, 120); });
     document.addEventListener("keydown", function(e){
       if(!MF.on) return;
-      if(e.key === "Escape"){ e.preventDefault(); mfAskClose(); return; }
+      if(e.key === "Escape"){
+        e.preventDefault();
+        var ask = $("#annAsk");
+        if(ask && !ask.hidden){ mfAskHide(); return; }      /* 창이 열려 있으면 창만 단기 */
+        mfAskClose(); return;
+      }
       if(e.key === "ArrowLeft"){ e.preventDefault(); mfGo(-1); return; }
       if(e.key === "ArrowRight"){ e.preventDefault(); mfGo(1); return; }
     });
@@ -31103,7 +31313,7 @@ var CounselStudentHtml = (function(){
       </div>
       <button class="ann-tool er" id="annEraser" type="button" aria-pressed="false" title="지우개 — 그린 것만 지우고 문서는 그대로">🧽 지우개</button>
       <button class="ann-tool un" id="annUndo" type="button" title="실행취소 — 마지막 획 하나">↩ 실행취소</button>
-      <button class="ann-save" id="annSave" type="button">저장 후 닫기</button>
+      <button class="ann-save" id="annSave" type="button">닫기</button>
     </div>
     <div class="ann-stage" id="annStage">
       <div class="ann-wrap" id="annWrap">
@@ -31112,7 +31322,18 @@ var CounselStudentHtml = (function(){
       </div>
       <div class="ann-load" id="annLoad">자료를 여는 중…</div>
     </div>
-    <div class="ann-foot"><b>🖊️ S펜</b><span>S펜으로 쓰면 손바닥이 닿아도 괜찮아요 · 형광펜은 반투명이라 아래 글씨가 비쳐 보여요</span></div>
+    <div class="ann-foot"><b>🖊️ S펜</b><span>S펜으로 필기하고, 손가락으로는 화면 이동·두 손가락 확대/축소할 수 있어요</span></div>
+    <div class="ann-ask" id="annAsk" hidden>
+      <div class="ann-ask-card" role="alertdialog" aria-modal="true" aria-labelledby="annAskTitle">
+        <b id="annAskTitle">필기를 닫을까요?</b>
+        <p id="annAskMsg">저장하지 않고 닫으면 방금 그린 필기는 사라져요.</p>
+        <div class="ann-ask-btns">
+          <button class="a-ghost" type="button" data-annask="cancel">계속 필기</button>
+          <button class="a-ghost" type="button" data-annask="discard">저장 안 하고 닫기</button>
+          <button class="a-main" type="button" data-annask="save">저장하고 닫기</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 

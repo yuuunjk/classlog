@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r4 — 🗂️ 학생 한 명 통합 보기: 출결 현황 · 📅 출결 기록 모아보기를 나란히(2×2) + isDocMissing 지각·조퇴 버그 수정 */
-var CACHE = "classlog-v3.6.0-r4";
+/* v3.6.0 r5 — ✏️ 회의 자료 필기: 손가락은 이동·두 손가락 확대/축소만, 펜·마우스만 필기 + 닫기 누르면 저장/저장 안 함 선택 */
+var CACHE = "classlog-v3.6.0-r5";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
