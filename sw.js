@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r7 — 🗣️ 회의록 날짜·제목 위주 간결 목록(눌러서 펼침) · 🖍️ 형광펜 0.34 · 📐 확대 500% · ↩ 이전/↪ 복원 · 🧽 획 단위 지우개 · 🖊️ S펜 버튼 지우개 */
-var CACHE = "classlog-v3.6.0-r7";
+/* v3.6.0 r8 — ✏️ 필기 펜 굵기를 ‘가는 선/굵은 선’ 두 단추 대신 슬라이더로(펜 1~10px · 형광펜 10~40px, 고른 굵기 기억) */
+var CACHE = "classlog-v3.6.0-r8";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

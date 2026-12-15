@@ -5890,6 +5890,19 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-grp>span{font-size:11.5px;font-weight:800;color:#4A3826;padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
 .ann-grp.pg>span{min-width:44px}
 .ann-grp.zoom>span{min-width:46px}
+/* v3.6.0 r8 — 펜 굵기는 두 단추 대신 슬라이더로: 미리보기 막대 + 실제 굵기(px) */
+.ann-grp.size{padding:0 8px 0 7px;gap:7px}
+.ann-grp.size>span.ann-pv{flex:0 0 auto;width:20px;height:20px;min-width:0;padding:0;display:grid;place-items:center;border-radius:6px;background:#FFF8E9;border:1px solid #EFE1C9}
+.ann-grp.size>span.ann-pv i{display:block;width:14px;height:2.5px;border-radius:999px;background:#2B2B2B}
+.ann-grp.size>span.ann-num{min-width:40px;padding:0;font-size:11px;font-weight:800;color:#6B5842;text-align:right}
+.ann-grp.size input[type=range]{-webkit-appearance:none;appearance:none;width:104px;height:20px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.ann-grp.size input[type=range]:focus{outline:none}
+.ann-grp.size input[type=range]:focus-visible{outline:2px solid #E5B742;outline-offset:2px;border-radius:6px}
+.ann-grp.size input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#EBDCC6,#CDB795);border:1px solid #E2D3BB}
+.ann-grp.size input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin-top:-6px;border-radius:50%;background:#FFFDF6;border:2px solid #C9A87A;box-shadow:0 1px 3px rgba(90,70,40,.24)}
+.ann-grp.size input[type=range]:active::-webkit-slider-thumb{background:#FFF4D8;border-color:#A2855F}
+.ann-grp.size input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,#EBDCC6,#CDB795);border:1px solid #E2D3BB}
+.ann-grp.size input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#FFFDF6;border:2px solid #C9A87A}
 .ann-dots{display:flex;align-items:center;gap:5px;padding:0 7px;height:100%}
 .ann-dot{width:17px;height:17px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #DFD1BC;cursor:pointer;padding:0;background:#2B2B2B}
 .ann-dot.on{box-shadow:0 0 0 2px #A2855F;transform:scale(1.12)}
@@ -5964,6 +5977,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .ann-grp.pg>span,.ann-grp.zoom>span{min-width:40px}
   .ann-dot{width:15px;height:15px;border-width:1.5px}
   .ann-dot.on{transform:none}
+  /* v3.6.0 r8 — 폰은 굵기 슬라이더를 한결 짧게 */
+  .ann-grp.size{padding:0 7px 0 6px;gap:6px}
+  .ann-grp.size>span.ann-pv{width:18px;height:18px;border-radius:5px}
+  .ann-grp.size>span.ann-pv i{width:12px}
+  .ann-grp.size>span.ann-num{min-width:34px;padding:0;font-size:10.5px}
+  .ann-grp.size input[type=range]{width:88px}
   .ann-tool{padding:0 8px;font-size:11.5px}
   .ann-stage{padding:8px}
   /* 폰은 쪽을 위쪽에 붙여 — 쓰는 자리가 늘 같은 높이에 오게 */
@@ -18349,8 +18368,29 @@ var CounselStudentHtml = (function(){
   var mfPending = {};                              /* 아직 목록에 못 들어간(만드는 중인) 자료 id */
   var MF_ZMIN = 0.5, MF_ZMAX = 5;                  /* v3.6.0 r7 — 확대 범위 50%~500% (버튼·두 손가락 공통) */
   var MF_CV_MAXDIM = 4096, MF_CV_MAXPX = 8388608;  /* v3.6.0 r7 — 캔버스 물리 해상도 안전 한도(최대 변 4096px · 약 8M 픽셀) */
+  /* v3.6.0 r8 — 펜 굵기는 ‘가는 선/굵은 선’ 두 단추 대신 슬라이더로: 펜 1~10px(0.5px 단위) · 형광펜 10~40px(2px 단위)
+     도구마다 마지막 굵기를 따로 기억하고, 앱을 다시 열어도 그대로 (localStorage classlog.annW.v1) */
+  var MF_PEN_W = { min:1, max:10, step:0.5, def:2.5 };
+  var MF_HI_W  = { min:10, max:40, step:2, def:16 };
+  var MF_WKEY = "classlog.annW.v1";
+  function mfWLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(MF_WKEY) || "null");
+      return (o && typeof o === "object") ? o : null;
+    }catch(e){ return null; }
+  }
+  function mfWSave(){
+    try{ localStorage.setItem(MF_WKEY, JSON.stringify({ pen:MF.penW, hi:MF.hiW })); }catch(e){}
+  }
+  function mfClampW(v, spec){
+    v = Number(v);
+    if(!isFinite(v) || v <= 0) return spec.def;
+    v = Math.round(v / spec.step) * spec.step;
+    return Math.max(spec.min, Math.min(spec.max, v));
+  }
+  var MF_W0 = mfWLoad() || {};
   var MF = { on:false, rec:null, mid:"", pages:1, page:0, zoom:1,
-             tool:"pen", color:MFC[0], size:"thin", dirty:false,
+             tool:"pen", color:MFC[0], penW:mfClampW(MF_W0.pen, MF_PEN_W), hiW:mfClampW(MF_W0.hi, MF_HI_W), dirty:false,
              pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
              cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0, penDown:false, focus:null, ink0:null, inkSig0:null,
              lib:null, db:null, seq:0, overFlow:"", busy:0, redo:[], undo:[], tempErase:false,
@@ -18720,6 +18760,26 @@ var CounselStudentHtml = (function(){
       paintStrokes(MF.ctx, mfStrokes(), MF.cssW, MF.cssH);
     }catch(e){}
   }
+  /* v3.6.0 r8 — 지금 도구(펜·형광펜)에 맞는 굵기 슬라이더 범위·미리보기 막대·숫자를 함께 맞춥니다 */
+  function mfSyncSize(){
+    var hi = (MF.tool === "hi");
+    var spec = hi ? MF_HI_W : MF_PEN_W;
+    var w = hi ? mfHiWidth() : (MF.penW || MF_PEN_W.def);
+    var r = $("#annRange");
+    if(r){
+      if(String(r.min) !== String(spec.min)){ r.min = spec.min; r.max = spec.max; r.step = spec.step; }
+      if(String(r.value) !== String(w)) r.value = w;
+      r.setAttribute("aria-valuetext", (Math.round(w * 10) / 10) + "픽셀 " + (hi ? "형광펜" : "펜"));
+    }
+    var bar = $("#annPvBar");
+    if(bar){
+      bar.style.height = Math.max(1, Math.min(12, w)).toFixed(1) + "px";
+      bar.style.background = hi ? "#E8C21F" : (MF.color || MFC[0]);
+      bar.style.opacity = hi ? ".8" : "1";
+    }
+    var num = $("#annNum");
+    if(num) num.textContent = (Math.round(w * 10) / 10) + "px";
+  }
   function mfSyncTools(){
     var host = $("#annColors");
     if(host){
@@ -18736,7 +18796,7 @@ var CounselStudentHtml = (function(){
       $("#annEraser").classList.toggle("on", MF.tool === "eraser");
       $("#annEraser").setAttribute("aria-pressed", MF.tool === "eraser" ? "true" : "false");
     }
-    $$("#annSizes .psz").forEach(function(b){ b.classList.toggle("on", b.dataset.asz === MF.size); });
+    mfSyncSize();                                    /* v3.6.0 r8 — 굵기 슬라이더·미리보기·숫자 */
     var n = MF.pages || (MF.rec && MF.rec.pages) || 1;
     if($("#annPg")) $("#annPg").textContent = (MF.page + 1) + " / " + n;
     if($("#annZoom")) $("#annZoom").textContent = Math.round(MF.zoom * 100) + "%";
@@ -18806,11 +18866,11 @@ var CounselStudentHtml = (function(){
     return { x:x, y:y, nx:r.width ? x / r.width : 0, ny:r.height ? y / r.height : 0 };
   }
   function mfWidthPx(e){
-    var base = (MF.size === "bold") ? 4.4 : 2.0;
+    var base = MF.penW || MF_PEN_W.def;          /* v3.6.0 r8 — 슬라이더로 고른 펜 굵기(px) */
     if(e && e.pointerType === "pen" && e.pressure) return Math.max(1, base * (0.65 + 0.7 * e.pressure));
     return base;
   }
-  function mfHiWidth(){ return (MF.size === "bold") ? 22 : 15; }
+  function mfHiWidth(){ return MF.hiW || MF_HI_W.def; }   /* v3.6.0 r8 — 형광펜은 자기 굵기(10~40px) */
   /* v3.6.0 r7 — S펜 배럴(사이드) 버튼도 지우개:
      삼성 S펜은 button 2 · buttons 2, 스테들러 호환펜 지우개 끝은 button 5 · buttons 32 로 들어옵니다 */
   function mfEraseInput(e){
@@ -19298,7 +19358,7 @@ var CounselStudentHtml = (function(){
     MF.rec = rec;
     MF.mid = mid ? String(mid) : "";
     MF.page = Math.max(0, Number(page) || 0);
-    MF.zoom = 1; MF.tool = "pen"; MF.color = MFC[0]; MF.size = "thin"; MF.dirty = false;
+    MF.zoom = 1; MF.tool = "pen"; MF.color = MFC[0]; MF.penW = mfClampW(MF.penW, MF_PEN_W); MF.hiW = mfClampW(MF.hiW, MF_HI_W); MF.dirty = false;
     MF.redo = []; MF.undo = []; MF.tempErase = false; MF.erasing = false; MF.erBefore = null; MF.penBefore = null;
     MF.pages = Math.max(1, rec.pages || 1);
     mfShowLoad(true, rec.kind === "pdf" ? "PDF를 여는 중…" : "사진을 여는 중…");
@@ -19344,6 +19404,19 @@ var CounselStudentHtml = (function(){
     box.hidden = false;
   }
   function mfInit(){
+    /* v3.6.0 r8 — 굵기 슬라이더: 미는 동안 바로 반영하고, 고른 굵기는 이 기기에 남깁니다 */
+    var annRng = $("#annRange");
+    if(annRng){
+      var mfOnSize = function(){
+        var hi = (MF.tool === "hi");
+        var v = mfClampW(annRng.value, hi ? MF_HI_W : MF_PEN_W);
+        if(hi) MF.hiW = v; else MF.penW = v;
+        mfWSave();
+        mfSyncSize();
+      };
+      annRng.addEventListener("input", mfOnSize);
+      annRng.addEventListener("change", mfOnSize);
+    }
     if($("#mtPdfPick")) $("#mtPdfPick").addEventListener("click", function(){
       var i = $("#mtPdfIn"); if(i){ i.value = ""; i.click(); }
     });
@@ -19373,8 +19446,6 @@ var CounselStudentHtml = (function(){
         if(e.target === sheet){ mfAskClose(); return; }
         var col = e.target.closest("[data-ancol]");
         if(col){ MF.color = col.dataset.ancol; MF.tool = "pen"; mfSyncTools(); return; }
-        var sz = e.target.closest("[data-asz]");
-        if(sz){ MF.size = sz.dataset.asz; mfSyncTools(); return; }
         if(e.target.closest("#annHi")){ MF.tool = (MF.tool === "hi") ? "pen" : "hi"; mfSyncTools(); return; }
         if(e.target.closest("#annEraser")){ MF.tool = (MF.tool === "eraser") ? "pen" : "eraser"; mfSyncTools(); return; }
         if(e.target.closest("#annUndo")){ mfUndo(); return; }
@@ -19421,6 +19492,8 @@ var CounselStudentHtml = (function(){
         if(ask && !ask.hidden){ mfAskHide(); return; }      /* 창이 열려 있으면 창만 단기 */
         mfAskClose(); return;
       }
+      /* v3.6.0 r8 — 굵기 슬라이더에 포커스가 있을 때 화살표는 슬라이더 몫(쪽 넘김 금지) */
+      if(e.target && e.target.id === "annRange") return;
       if(e.key === "ArrowLeft"){ e.preventDefault(); mfGo(-1); return; }
       if(e.key === "ArrowRight"){ e.preventDefault(); mfGo(1); return; }
     });
@@ -31680,8 +31753,9 @@ var CounselStudentHtml = (function(){
       <div class="ann-grp color" role="group" aria-label="펜 색"><span class="ann-dots" id="annColors"></span></div>
       <button class="ann-tool hi" id="annHi" type="button" aria-pressed="false" title="형광펜 — 반투명 노랑으로 칠해 아래 글씨가 비쳐 보여요">🖍️ 형광펜</button>
       <div class="ann-grp size" id="annSizes" role="group" aria-label="펜 굵기">
-        <button class="psz on" type="button" data-asz="thin" aria-label="가는 선" title="가는 선"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
-        <button class="psz" type="button" data-asz="bold" aria-label="굵은 선" title="굵은 선"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button>
+        <span class="ann-pv" aria-hidden="true"><i id="annPvBar"></i></span>
+        <input class="ann-rng" id="annRange" type="range" min="1" max="10" step="0.5" value="2.5" aria-label="펜 굵기" title="굵기를 좌우로 밀어 고르세요">
+        <span class="ann-num" id="annNum">2.5px</span>
       </div>
       <button class="ann-tool er" id="annEraser" type="button" aria-pressed="false" title="지우개 — 그린 것만 지우고 문서는 그대로">🧽 지우개</button>
       <button class="ann-tool un" id="annUndo" type="button" title="이전 — 마지막 획을 하나 취소" aria-label="이전(실행취소)">↩ 이전</button>
