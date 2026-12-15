@@ -17753,6 +17753,7 @@ var CounselStudentHtml = (function(){
     dues.sort();
     mmDraftReset();
     renderMeetings(); renderTasks(); renderWeek();
+    try{ mfGc(); }catch(e){}
     toast("🗣️ 회의록을 저장했어요" + (sent.length ? " · 할 일 " + sent.length + "개를 " + dues.map(mmNoDate).join(" · ") + " 일지로 보냈어요" : "."));
   }
   function mmInitDraft(){
@@ -18012,11 +18013,12 @@ var CounselStudentHtml = (function(){
   var MF_SVG_IMG = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#E9DFD1"/><g transform="rotate(-4 21 28)"><rect x="5" y="4" width="32" height="48" fill="#FFFFFF" stroke="#D9CBB6" stroke-width=".6"/><rect x="8" y="8" width="17" height="2" fill="#BFB4A2"/><rect x="8" y="13" width="26" height="1.3" fill="#DFD6C7"/><rect x="8" y="16.5" width="24" height="1.3" fill="#DFD6C7"/><rect x="8" y="20" width="26" height="1.3" fill="#DFD6C7"/><path d="M8 30.5 C13 29 19 31.6 26 30" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M9 36 C14 34.6 21 37 28 35.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>';
 
   var mmFiles = [];                                /* 쓰기·수정 중인 회의록에 붙인 자료 */
+  var mfPending = {};                              /* 아직 목록에 못 들어간(만드는 중인) 자료 id */
   var MF = { on:false, rec:null, mid:"", pages:1, page:0, zoom:1,
              tool:"pen", color:MFC[0], size:"thin", dirty:false,
              pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
              cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0,
-             lib:null, db:null, seq:0, overFlow:"" };
+             lib:null, db:null, seq:0, overFlow:"", busy:0 };
 
   function mfId(){ return "mf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mfBytes(n){
@@ -18119,15 +18121,24 @@ var CounselStudentHtml = (function(){
     return mfTx("readwrite", function(st){ return st.delete(id); }).catch(function(){});
   }
   /* 저장한 회의록·쓰던 회의록 어디에도 없는 원본은 정리 */
-  function mfGc(){
+  function mfKeepIds(){
     var keep = {};
     mmFiles.forEach(function(f){ if(f && f.id) keep[String(f.id)] = 1; });
+    Object.keys(mfPending).forEach(function(k){
+      if(Date.now() - (mfPending[k] || 0) < 120000) keep[k] = 1;   /* 만드는 중인 자료는 2분만 지켜 줌 */
+      else delete mfPending[k];
+    });
     (DB.meetings || []).forEach(function(m){ (m.files || []).forEach(function(f){ if(f && f.id) keep[String(f.id)] = 1; }); });
+    return keep;
+  }
+  function mfGc(){
+    if(MF.busy > 0) return Promise.resolve(false);     /* 올리는 중인 자료를 지우지 않게 */
     return mfOpen().then(function(db){
       return new Promise(function(res){
         var tx = db.transaction("files", "readwrite"), st = tx.objectStore("files");
         var rq = st.getAllKeys();
         rq.onsuccess = function(){
+          var keep = mfKeepIds();                        /* 지우는 순간의 목록으로 다시 셈 */
           (rq.result || []).forEach(function(k){ if(!keep[String(k)]){ try{ st.delete(k); }catch(e){} } });
         };
         tx.oncomplete = function(){ res(true); };
@@ -18220,7 +18231,7 @@ var CounselStudentHtml = (function(){
           try{ pdf.destroy(); }catch(e){}
           return null;
         }
-        var id = mfId();
+        var id = mfId(); mfPending[id] = Date.now();
         var rec = { id:id, kind:"pdf", name:String(file.name || "회의 자료.pdf").slice(0, 80),
                     size:file.size, pages:n, ink:[], at:Date.now(), type:"application/pdf" };
         var blob = null;
@@ -18263,7 +18274,7 @@ var CounselStudentHtml = (function(){
       g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
       try{ g.drawImage(o.img, 0, 0, w, h); }catch(e){}
       try{ URL.revokeObjectURL(o.url); }catch(e){}
-      var id = mfId();
+      var id = mfId(); mfPending[id] = Date.now();
       var rec = { id:id, kind:"photo", name:String(file.name || "사진").slice(0, 80),
                   size:file.size, pages:1, ink:[], at:Date.now(), type:"image/jpeg" };
       var tw = MF_THUMB_W, th = Math.max(1, Math.round(h * tw / w));
@@ -18293,6 +18304,9 @@ var CounselStudentHtml = (function(){
     if(room <= 0){ toast("회의 자료는 한 회의록에 " + MF_MAX + "개까지 붙일 수 있어요"); return; }
     if(arr.length > room){ toast(MF_MAX + "개까지만 담아요 · 앞의 " + room + "개만 담을게요"); arr = arr.slice(0, room); }
     if(kind === "pdf") toast("📄 PDF를 여는 중…");
+    /* 한 번 부탁해 두면 브라우저가 저장 공간을 정리할 때 원본을 지우지 않아요 */
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+    MF.busy++;
     var added = 0;
     var chain = Promise.resolve();
     arr.forEach(function(f){
@@ -18301,15 +18315,17 @@ var CounselStudentHtml = (function(){
           if(!rec) return null;
           if(!Array.isArray(rec.ink)) rec.ink = [];
           mmFiles.push(rec);
+          try{ delete mfPending[rec.id]; }catch(e){}
           added++;
           mfRender(); mmMarkDirty();
         });
       });
     });
     chain.then(function(){
+      MF.busy = Math.max(0, MF.busy - 1);
       if(added) toast("📎 자료 " + added + "개를 담았어요 · ✏️ 필기하기를 눌러 그 위에 써 보세요");
       else if(arr.length) toast("자료를 담지 못했어요.");
-    });
+    }, function(){ MF.busy = Math.max(0, MF.busy - 1); });
   }
   function mfRemove(id){
     var f = mmFiles.filter(function(x){ return String(x.id) === String(id); })[0];
