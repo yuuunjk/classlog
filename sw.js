@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.5.0 r20 — 🧒 학생기초자료: 학생 줄을 고를 때(tr.sel) 이름 칸이 아래로 튀어나와 노란 음영이 계단처럼 이그러지던 문제 — 이름 칸은 일반 칸으로 두고 그 안쪽 .nm-wrap 만 flex 로 */
-var CACHE = "classlog-v3.5.0-r20";
+/* v3.5.0 r21 — 🗓️ 출결 등록: 체험학습 누적 일수를 ‘저장되는 날(기간 시작일)’ 기준으로 세어 팝업에 보이는 누적과 저장되는 누적이 늘 같게 */
+var CACHE = "classlog-v3.5.0-r21";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

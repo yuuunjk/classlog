@@ -19443,12 +19443,32 @@ var CounselStudentHtml = (function(){
     if(document.activeElement !== $("#wzFieldDest")) $("#wzFieldDest").value = wz.fieldDest || "";
     wzFieldAccText();
   }
+  /* v3.5.0 r21 — 누적 일수는 ‘이 기록이 저장될 날짜(기간 시작일)’를 기준으로 셉니다.
+     · 전에는 위 날짜 칸(wz.date)을 그대로 기준·제외 날짜로 넘겼는데, 저장은 언제나 기간
+       시작일에 하고(wizardRegister → wz.date = fS) 그래서 날짜 칸과 기간 첫날이 다를 때
+       팝업의 누적이 저장되는 값과 어긋날 수 있었습니다.
+     · 새로 등록: 기간 시작일 기준 · 시작일에 그 학생의 체험학습이 이미 있으면 저장할 때
+       그 기록을 덮어쓰므로(wizardRegister → setAttendance) 시작일만 빼고 셉니다. */
+  function wzFieldAccStartIso(){
+    return parseShortDateToken(String(wz.fieldStart || "").trim()) || wz.date || TODAY_ISO;
+  }
+  function wzFieldAccBase(no){
+    var startIso = wzFieldAccStartIso();
+    var excludeIso = null;
+    if(wz.editing){
+      excludeIso = wz.date;
+    } else {
+      var cur = attMap(startIso).get(no);
+      if(cur && bucketOf(cur.s, cur.sub) === "field") excludeIso = startIso;
+    }
+    return calcFieldAccDays(no, startIso, excludeIso);
+  }
   function wzFieldAccText(){
     var el = $("#wzFieldAcc");
     if(!el) return;
     var curD = Math.max(0, Number(wz.fieldDays) || 0);
-    var baseAcc = wz.nos.length ? calcFieldAccDays(wz.nos[0], wz.date, wz.date) : 0;
-    el.textContent = "누적 " + (baseAcc + curD) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
+    var baseAcc = wz.nos.length ? wzFieldAccBase(wz.nos[0]) : 0;
+    el.textContent = "누적 " + (Math.round((baseAcc + curD) * 10) / 10) + "일" + (wz.nos.length > 1 ? " (첫 학생 기준)" : "");
   }
 
   function wzPresets(){
