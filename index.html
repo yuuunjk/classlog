@@ -5890,6 +5890,10 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-grp>span{font-size:11.5px;font-weight:800;color:#4A3826;padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
 .ann-grp.pg>span{min-width:44px}
 .ann-grp.zoom>span{min-width:46px}
+/* v3.6.0 r9 — 형광펜 모양(자유 / 직선)은 형광펜을 켰을 때만 한 줄로 보입니다 */
+.ann-grp[hidden]{display:none}
+.ann-grp.himode>button{padding:0 8px;font-size:11.5px}
+.ann-grp.himode>button.on{background:#FDF0C4;color:#7A5300}
 /* v3.6.0 r8 — 펜 굵기는 두 단추 대신 슬라이더로: 미리보기 막대 + 실제 굵기(px) */
 .ann-grp.size{padding:0 8px 0 7px;gap:7px}
 .ann-grp.size>span.ann-pv{flex:0 0 auto;width:20px;height:20px;min-width:0;padding:0;display:grid;place-items:center;border-radius:6px;background:#FFF8E9;border:1px solid #EFE1C9}
@@ -5920,6 +5924,8 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-wrap canvas{display:block}
 #annBase{position:relative;z-index:1}
 #annInk{position:absolute;top:0;left:0;z-index:2;touch-action:none;cursor:crosshair}
+/* v3.6.0 r9 — 그리는 중인 ‘살아 있는 한 획’만 얹는 캔버스 (겹쳐 칠하지 않아 형광펜이 균일하게) */
+#annLive{position:absolute;top:0;left:0;z-index:3;pointer-events:none;touch-action:none}
 .ann-load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(251,246,238,.86);font-size:12.5px;font-weight:800;color:#8A7A5E;z-index:6;text-align:center;padding:20px;line-height:1.6;white-space:pre-line;pointer-events:none}
 .ann-load[hidden]{display:none}
 .ann-foot{flex:0 0 auto;padding:6px 12px 7px;font-size:10.5px;font-weight:600;color:#A8977F;background:#fff;border-top:1px solid #EADDCA;display:flex;align-items:center;gap:6px;min-width:0}
@@ -12744,11 +12750,36 @@ var CounselStudentHtml = (function(){
     return st.strokes;
   }
 
+  /* v3.6.0 r9 — 한 획은 ‘하나의 매끄러운 경로’로 그립니다.
+     예전에는 점과 점 사이(세그먼트)마다 beginPath()·stroke() 를 따로 불러서
+     형광펜이 조각 경계마다 겹쳐 진해지고 끝 모서리가 계단처럼 들쭉날쭉(‘드드드’)했습니다.
+     이제 획마다 beginPath() 한 번 · stroke() 한 번 + 중간점(midpoint) quadraticCurveTo 로
+     꺾인 자리를 둥글게 잇습니다. 반투명 형광펜도 한 번에 칠해져 알파가 균일합니다. */
+  function strokePxW(st, pts, W){
+    var sum = 0, n = 0;
+    for(var i = 0; i < pts.length; i++){ var v = pts[i] && pts[i][2]; if(v > 0){ sum += v; n++; } }
+    return Math.max(1, (n ? sum / n : (st.w || .005)) * W);
+  }
+  function traceStroke(g, pts, W, H){
+    var n = pts.length;
+    g.beginPath();
+    if(n === 1){                       /* 점 하나 — 짧은 점으로 찍힙니다 */
+      g.moveTo(pts[0][0]*W, pts[0][1]*H);
+      g.lineTo(pts[0][0]*W + .1, pts[0][1]*H + .1);
+      return;
+    }
+    g.moveTo(pts[0][0]*W, pts[0][1]*H);
+    if(n === 2){ g.lineTo(pts[1][0]*W, pts[1][1]*H); return; }   /* 직선 획은 그대로 반듯하게 */
+    for(var i = 1; i < n - 1; i++){
+      var p = pts[i], q = pts[i+1];
+      g.quadraticCurveTo(p[0]*W, p[1]*H, (p[0] + q[0]) / 2 * W, (p[1] + q[1]) / 2 * H);
+    }
+    g.lineTo(pts[n-1][0]*W, pts[n-1][1]*H);
+  }
   /* 손글씨 획을 아무 캔버스에나 그립니다 (메모·썸네일 공용) */
   function paintStrokes(g, strokes, W, H){
     if(!g || !W || !H) return;
     g.clearRect(0, 0, W, H);
-    g.lineCap = "round"; g.lineJoin = "round";
     (strokes || []).forEach(function(st){
       var pts = st.pts || [];
       if(!pts.length) return;
@@ -12757,19 +12788,10 @@ var CounselStudentHtml = (function(){
       /* v3.6.0 r6 — 예전에 그은 형광펜(.45)도 저장된 그림·썸네일에서 지금 형광펜 색으로 그립니다 (r7: .34) */
       if(col === "rgba(253,224,71,.45)" || col === "rgba(253, 224, 71, 0.45)" || col === "rgba(253,224,71,0.45)") col = "rgba(255,225,30,.34)";
       g.strokeStyle = st.erase ? "rgba(0,0,0,1)" : col;
-      if(pts.length === 1){
-        var p0 = pts[0];
-        g.lineWidth = Math.max(1, (p0[2] || st.w || .005) * W);
-        g.beginPath(); g.moveTo(p0[0]*W, p0[1]*H); g.lineTo(p0[0]*W + .1, p0[1]*H + .1); g.stroke();
-        return;
-      }
-      /* v3.6.0 r6 — 형광펜은 둥근 끝이 겹쳐 점점 진해지지 않게 잘린 끝으로 이어 그립니다 */
-      g.lineCap = st.hi ? "butt" : "round";
-      for(var i = 1; i < pts.length; i++){
-        var a = pts[i-1], b = pts[i];
-        g.lineWidth = Math.max(1, (b[2] || st.w || .005) * W);
-        g.beginPath(); g.moveTo(a[0]*W, a[1]*H); g.lineTo(b[0]*W, b[1]*H); g.stroke();
-      }
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.lineWidth = strokePxW(st, pts, W);
+      traceStroke(g, pts, W, H);
+      g.stroke();                     /* 획마다 딱 한 번 */
     });
     g.globalCompositeOperation = "source-over";
   }
@@ -12819,27 +12841,13 @@ var CounselStudentHtml = (function(){
 
   function redrawStrokes(){
     if(!cv || !ctx) return;
-    var W = cv.clientWidth, H = cv.clientHeight;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    memoStrokes().forEach(function(st){
-      var pts = st.pts || [];
-      if(!pts.length) return;
-      ctx.globalCompositeOperation = st.erase ? "destination-out" : "source-over";
-      ctx.strokeStyle = st.erase ? "rgba(0,0,0,1)" : (st.color || memo.color);
-      if(pts.length === 1){
-        var p0 = pts[0];
-        ctx.lineWidth = Math.max(1.2, (p0[2] || st.w || .005) * W);
-        ctx.beginPath(); ctx.moveTo(p0[0]*W, p0[1]*H); ctx.lineTo(p0[0]*W + .1, p0[1]*H + .1); ctx.stroke();
-        return;
-      }
-      for(var i = 1; i < pts.length; i++){
-        var a = pts[i-1], b = pts[i];
-        ctx.lineWidth = Math.max(1.2, (b[2] || st.w || .005) * W);
-        ctx.beginPath(); ctx.moveTo(a[0]*W, a[1]*H); ctx.lineTo(b[0]*W, b[1]*H); ctx.stroke();
-      }
-    });
-    ctx.globalCompositeOperation = "source-over";
+    paintStrokes(ctx, memoStrokes(), cv.clientWidth, cv.clientHeight);   /* v3.6.0 r9 — 획마다 매끄러운 한 경로 */
+  }
+  /* v3.6.0 r9 — 형광펜은 그리는 동안에도 획 전체를 다시 그립니다 (한 프레임에 한 번만) */
+  var hiLiveRaf = 0;
+  function redrawStrokesSoon(){
+    if(hiLiveRaf) return;
+    hiLiveRaf = requestAnimationFrame(function(){ hiLiveRaf = 0; redrawStrokes(); });
   }
 
     function pointFrom(e){
@@ -12895,14 +12903,18 @@ var CounselStudentHtml = (function(){
     var erase = memo.tool === "eraser" || (curStroke && curStroke.erase) || isEraseInput(e);
     var hi = !erase && curStroke && curStroke.hi;
     var wPx = erase ? 16 : (hi ? hiWidthPx() : penWidthPx(e));
-    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
-    ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? HI_COLOR : memo.color);
-    ctx.lineWidth = Math.max(1.0, wPx);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     if(curStroke){
       curStroke.pts.push([b.nx, b.ny, W ? wPx / W : .006]);
       curStroke.w = W ? wPx / W : .006;
       if(erase) curStroke.erase = true;
+    }
+    if(hi && curStroke){
+      redrawStrokesSoon();                  /* v3.6.0 r9 — 조각마다 칠하지 않고 한 획을 통째로 */
+    } else {
+      ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
+      ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? HI_COLOR : memo.color);
+      ctx.lineWidth = Math.max(1.0, wPx);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     ctx.globalCompositeOperation = "source-over";   /* 지우개 뒤에도 화면 지우개 버튼이 확실히 동작하도록 */
     memo.drawn = true;
@@ -12951,7 +12963,7 @@ var CounselStudentHtml = (function(){
       var st = curStroke;
       curStroke = null;
       if(!st.pts.length){ memoStrokes().pop(); }
-      else { memo.drawn = true; redoStrokes = []; save(); $("#memoSaved").textContent = "✓ 저장됨"; }
+      else { memo.drawn = true; redoStrokes = []; save(); $("#memoSaved").textContent = "✓ 저장됨"; if(st.hi) redrawStrokes(); }
     }
     drawing = false; lastPt = null;
   }
@@ -18196,6 +18208,12 @@ var CounselStudentHtml = (function(){
     if(!W || !H) return;
     paintStrokes(MSK.ctx, MSK.strokes, W, H);
   }
+  /* v3.6.0 r9 — 형광펜은 그리는 동안에도 획 전체를 다시 (한 프레임에 한 번만) */
+  var mskHiRaf = 0;
+  function mskRedrawSoon(){
+    if(mskHiRaf) return;
+    mskHiRaf = requestAnimationFrame(function(){ mskHiRaf = 0; mskRedraw(); });
+  }
   function mskFit(){
     var stage = $("#mtSketchStage");
     if(!stage || !MSK.cv) return;
@@ -18271,16 +18289,18 @@ var CounselStudentHtml = (function(){
     var erase = MSK.tool === "eraser" || (MSK.cur && MSK.cur.erase);
     var hi = !erase && MSK.cur && MSK.cur.hi;
     var wPx = erase ? 18 : (hi ? mskHiWidth() : mskWidthPx(e));
-    if(MSK.ctx){
+    if(MSK.cur){
+      MSK.cur.pts.push([b.nx, b.ny, W ? wPx / W : .006]);
+      MSK.cur.w = W ? wPx / W : .006;
+    }
+    if(hi && MSK.cur){
+      mskRedrawSoon();                          /* v3.6.0 r9 — 조각마다 칠하지 않고 한 획 통째로 */
+    } else if(MSK.ctx){
       MSK.ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
       MSK.ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? MSK_HI : MSK.color);
       MSK.ctx.lineWidth = Math.max(1, wPx);
       MSK.ctx.beginPath(); MSK.ctx.moveTo(a.x, a.y); MSK.ctx.lineTo(b.x, b.y); MSK.ctx.stroke();
       MSK.ctx.globalCompositeOperation = "source-over";
-    }
-    if(MSK.cur){
-      MSK.cur.pts.push([b.nx, b.ny, W ? wPx / W : .006]);
-      MSK.cur.w = W ? wPx / W : .006;
     }
     MSK.last = p;
     e.preventDefault();
@@ -18290,7 +18310,7 @@ var CounselStudentHtml = (function(){
       var st = MSK.cur;
       MSK.cur = null;
       if(!st.pts.length) MSK.strokes.pop();
-      else { MSK.redo = []; mmMarkDirty(); }
+      else { MSK.redo = []; mmMarkDirty(); if(st.hi) mskRedraw(); }
     }
     MSK.drawing = false; MSK.last = null;
     mskSyncTools();
@@ -18382,6 +18402,17 @@ var CounselStudentHtml = (function(){
   function mfWSave(){
     try{ localStorage.setItem(MF_WKEY, JSON.stringify({ pen:MF.penW, hi:MF.hiW })); }catch(e){}
   }
+  /* v3.6.0 r9 — 형광펜 모양(〰️ 자유 / 📏 직선)도 기기에 기억합니다 */
+  var MF_HMKEY = "classlog.hiMode.v1";
+  function mfHiModeLoad(){
+    try{ return (localStorage.getItem(MF_HMKEY) === "line") ? "line" : "free"; }catch(e){ return "free"; }
+  }
+  function mfSetHiMode(m){
+    MF.hiMode = (m === "line") ? "line" : "free";
+    try{ localStorage.setItem(MF_HMKEY, MF.hiMode); }catch(e){}
+    mfSyncTools();
+    toast(MF.hiMode === "line" ? "🖍️ 직선 — 시작점에서 끝점까지 반듯하게 그어요." : "🖍️ 자유 — 손이 가는 대로 매끈하게 그어요.");
+  }
   function mfClampW(v, spec){
     v = Number(v);
     if(!isFinite(v) || v <= 0) return spec.def;
@@ -18394,7 +18425,10 @@ var CounselStudentHtml = (function(){
              pdf:null, img:null, objUrl:null, ctx:null, inkc:null,
              cssW:0, cssH:0, dpr:1, drawing:false, last:null, cur:null, penAt:0, penDown:false, focus:null, ink0:null, inkSig0:null,
              lib:null, db:null, seq:0, overFlow:"", busy:0, redo:[], undo:[], tempErase:false,
-             erasing:false, erBefore:null, penBefore:null };
+             erasing:false, erBefore:null, penBefore:null,
+             livec:null, lctx:null, hiMode:mfHiModeLoad(), curLine:false };
+  /* v3.6.0 r9 — 그리는 동안의 ‘살아 있는 한 획’은 별도 캔버스(#annLive)에 그립니다 */
+  var MF_HI_SOLID = "#FFE11E";        /* MF_HI = rgba(255,225,30,.34) 의 불투명 색 */
 
   function mfId(){ return "mf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mfBytes(n){
@@ -18760,6 +18794,39 @@ var CounselStudentHtml = (function(){
       paintStrokes(MF.ctx, mfStrokes(), MF.cssW, MF.cssH);
     }catch(e){}
   }
+  /* v3.6.0 r9 — 지금 그리는 한 획만 #annLive 에 '처음부터 다시' 그립니다.
+     조각을 계속 덧칠하지 않으니 형광펜도 겹칩·계단이 생기지 않습니다.
+     형광펜은 진한 노랑으로 한 번 그리고 캔버스 자체를 34% 로 비줭니다(요소 opacity) —
+     한 번에 합성되므로 자기 획이 자기 위에 겹쳐도 진해지지 않아요. */
+  function mfLiveClear(){
+    if(!MF.lctx || !MF.livec) return;
+    try{
+      MF.lctx.save(); MF.lctx.setTransform(1, 0, 0, 1, 0, 0);
+      MF.lctx.clearRect(0, 0, MF.livec.width, MF.livec.height);
+      MF.lctx.restore();
+    }catch(e){}
+  }
+  function mfLivePaint(){
+    if(!MF.lctx || !MF.cur) return;
+    var hi = !!MF.cur.hi;
+    var W = MF.cssW || 1, H = MF.cssH || 1;
+    mfLiveClear();
+    MF.lctx.globalCompositeOperation = "source-over";
+    MF.lctx.lineCap = "round"; MF.lctx.lineJoin = "round";
+    MF.lctx.strokeStyle = hi ? MF_HI_SOLID : (MF.cur.color || MF.color);
+    MF.lctx.lineWidth = Math.max(1, (MF.cur.w || .005) * W);
+    traceStroke(MF.lctx, MF.cur.pts, W, H);
+    MF.lctx.stroke();
+  }
+  /* v3.6.0 r9 — 직선 형광펜: 시작점→ 끝점. 수평에서 ±2.5° 안쪽이면 완벽한 수평선으로 맞춥니다 */
+  function mfLineEnd(start, p){
+    var W = MF.cssW || 1, H = MF.cssH || 1;
+    var x0 = start[0] * W, y0 = start[1] * H;
+    var x1 = p.x, y1 = p.y;
+    var dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    if(dx > 2 && (dy / dx) <= Math.tan(2.5 * Math.PI / 180)) y1 = y0;
+    return { nx:(W ? x1 / W : 0), ny:(H ? y1 / H : 0) };
+  }
   /* v3.6.0 r8 — 지금 도구(펜·형광펜)에 맞는 굵기 슬라이더 범위·미리보기 막대·숫자를 함께 맞춥니다 */
   function mfSyncSize(){
     var hi = (MF.tool === "hi");
@@ -18795,6 +18862,20 @@ var CounselStudentHtml = (function(){
     if($("#annEraser")){
       $("#annEraser").classList.toggle("on", MF.tool === "eraser");
       $("#annEraser").setAttribute("aria-pressed", MF.tool === "eraser" ? "true" : "false");
+    }
+    /* v3.6.0 r9 — 형광펜을 켰을 때만 〰️ 자유 / 📏 직선 이 보입니다 */
+    var hm = $("#annHiMode");
+    if(hm){
+      hm.hidden = (MF.tool !== "hi");
+      var line = (MF.hiMode === "line");
+      if($("#annHiFree")){
+        $("#annHiFree").classList.toggle("on", !line);
+        $("#annHiFree").setAttribute("aria-pressed", line ? "false" : "true");
+      }
+      if($("#annHiLine")){
+        $("#annHiLine").classList.toggle("on", line);
+        $("#annHiLine").setAttribute("aria-pressed", line ? "true" : "false");
+      }
     }
     mfSyncSize();                                    /* v3.6.0 r8 — 굵기 슬라이더·미리보기·숫자 */
     var n = MF.pages || (MF.rec && MF.rec.pages) || 1;
@@ -18837,6 +18918,15 @@ var CounselStudentHtml = (function(){
       mfFocusWrap();          /* 확대·축소 전에 보던 문서 지점을 같은 자리에 (r5) */
       MF.ctx = inkc.getContext("2d");
       if(MF.ctx){ MF.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MF.ctx.lineCap = "round"; MF.ctx.lineJoin = "round"; }
+      var livec = $("#annLive");            /* v3.6.0 r9 — 그리는 중인 한 획용 캔버스도 같은 크기로 */
+      if(livec){
+        livec.style.width = cw + "px"; livec.style.height = ch + "px";
+        livec.width = base.width; livec.height = base.height;
+        MF.livec = livec;
+        MF.lctx = livec.getContext("2d");
+        if(MF.lctx){ MF.lctx.setTransform(dpr, 0, 0, dpr, 0, 0); MF.lctx.lineCap = "round"; MF.lctx.lineJoin = "round"; }
+        mfLiveClear();
+      }
       var g = base.getContext("2d");
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, base.width, base.height);
@@ -18965,8 +19055,11 @@ var CounselStudentHtml = (function(){
     var hi = (MF.tool === "hi");
     var wPx = (hi ? mfHiWidth() : mfWidthPx(e)) * mfZoomK();
     MF.penBefore = mfStrokes().slice();
+    MF.curLine = !!(hi && MF.hiMode === "line");      /* v3.6.0 r9 — 형광펜 직선 모드 */
     MF.cur = { pts:[[p.nx, p.ny, wPx / W]], color: hi ? MF_HI : MF.color, w: wPx / W, erase:false, hi: hi };
     mfStrokes().push(MF.cur);
+    if(MF.livec) MF.livec.style.opacity = hi ? ".34" : "1";   /* 형광펜은 진한 색 + 캔버스 비추기 */
+    mfLivePaint();
   }
   function mfMove(e){
     if(!MF.on || !MF.ctx || !MF.inkc) return;
@@ -18990,14 +19083,19 @@ var CounselStudentHtml = (function(){
     var W = MF.cssW || 1;
     var hi = !!(MF.cur && MF.cur.hi);
     var wPx = (hi ? mfHiWidth() : mfWidthPx(e)) * mfZoomK();
-    MF.ctx.globalCompositeOperation = "source-over";
-    MF.ctx.strokeStyle = hi ? MF_HI : MF.color;
-    MF.ctx.lineWidth = Math.max(1, wPx);
-    MF.ctx.lineCap = hi ? "butt" : "round";   /* v3.6.0 r6 — 형광펜이 겹쳐 진해지지 않게 */
-    MF.ctx.beginPath(); MF.ctx.moveTo(a.x, a.y); MF.ctx.lineTo(b.x, b.y); MF.ctx.stroke();
-    MF.ctx.lineCap = "round";
+    if(MF.curLine && MF.cur){
+      /* v3.6.0 r9 — 직선은 시작점·끝점 두 점만 (끝점은 계속 옮겨 다니며 미리보기) */
+      var q = mfLineEnd(MF.cur.pts[0], p);
+      MF.cur.pts.length = 1;
+      MF.cur.pts.push([q.nx, q.ny, MF.cur.w]);
+      MF.last = b;
+      mfLivePaint();
+      e.preventDefault();
+      return;
+    }
     if(MF.cur){ MF.cur.pts.push([b.nx, b.ny, wPx / W]); MF.cur.w = wPx / W; }
-    MF.last = p;
+    MF.last = b;
+    mfLivePaint();                                    /* v3.6.0 r9 — 조각 덧칠 대신 한 획 통째로 */
     e.preventDefault();
   }
   function mfUp(e){
@@ -19015,12 +19113,15 @@ var CounselStudentHtml = (function(){
       MF.cur = null;
       var before = MF.penBefore || [];
       MF.penBefore = null;
+      mfLiveClear();                 /* v3.6.0 r9 — 미리보기를 지우고 획 캔버스에 정식으로 */
+      MF.curLine = false;
       if(!st.pts.length){
         var arr = mfStrokes();
         var i = arr.indexOf(st);
         if(i >= 0) arr.splice(i, 1);
       } else {
         mfCommit(before);
+        mfPaintInk();
       }
     }
     MF.drawing = false; MF.last = null; MF.tempErase = false;
@@ -19447,6 +19548,8 @@ var CounselStudentHtml = (function(){
         var col = e.target.closest("[data-ancol]");
         if(col){ MF.color = col.dataset.ancol; MF.tool = "pen"; mfSyncTools(); return; }
         if(e.target.closest("#annHi")){ MF.tool = (MF.tool === "hi") ? "pen" : "hi"; mfSyncTools(); return; }
+        if(e.target.closest("#annHiFree")){ mfSetHiMode("free"); return; }
+        if(e.target.closest("#annHiLine")){ mfSetHiMode("line"); return; }
         if(e.target.closest("#annEraser")){ MF.tool = (MF.tool === "eraser") ? "pen" : "eraser"; mfSyncTools(); return; }
         if(e.target.closest("#annUndo")){ mfUndo(); return; }
         if(e.target.closest("#annRedo")){ mfRedo(); return; }
@@ -31759,6 +31862,10 @@ var CounselStudentHtml = (function(){
       </div>
       <div class="ann-grp color" role="group" aria-label="펜 색"><span class="ann-dots" id="annColors"></span></div>
       <button class="ann-tool hi" id="annHi" type="button" aria-pressed="false" title="형광펜 — 반투명 노랑으로 칠해 아래 글씨가 비쳐 보여요">🖍️ 형광펜</button>
+      <div class="ann-grp himode" id="annHiMode" role="group" aria-label="형광펜 모양" hidden>
+        <button id="annHiFree" type="button" class="on" aria-pressed="true" title="자유 — 손이 가는 대로 매끈하게 (곡선)">〰️ 자유</button>
+        <button id="annHiLine" type="button" aria-pressed="false" title="직선 — 시작점에서 끝점까지 반듯한 한 줄 (살짝 기울면 수평으로 맞춰 줘요)">📏 직선</button>
+      </div>
       <div class="ann-grp size" id="annSizes" role="group" aria-label="펜 굵기">
         <span class="ann-pv" aria-hidden="true"><i id="annPvBar"></i></span>
         <input class="ann-rng" id="annRange" type="range" min="1" max="10" step="0.5" value="2.5" aria-label="펜 굵기" title="굵기를 좌우로 밀어 고르세요">
@@ -31773,6 +31880,7 @@ var CounselStudentHtml = (function(){
       <div class="ann-wrap" id="annWrap">
         <canvas id="annBase" aria-hidden="true"></canvas>
         <canvas id="annInk" aria-label="회의 자료 위에 그리는 필기 캔버스"></canvas>
+        <canvas id="annLive" aria-hidden="true"></canvas>
       </div>
       <div class="ann-load" id="annLoad">자료를 여는 중…</div>
     </div>

@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r8 — ✏️ 필기 펜 굵기를 ‘가는 선/굵은 선’ 두 단추 대신 슬라이더로(펜 1~10px · 형광펜 10~40px, 고른 굵기 기억) */
-var CACHE = "classlog-v3.6.0-r8";
+/* v3.6.0 r9 — 🖍️ 형광펜을 한 획 단일 경로로 매끈하게(‘드드드’ 계단·겹침 얼룩 제거) · 형광펜 〰️ 자유 / 📏 직선 */
+var CACHE = "classlog-v3.6.0-r9";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
