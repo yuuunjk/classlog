@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r1 — 📎 교무수첩 › 회의: PDF·사진 자료 위에 S펜 필기 (원본은 IndexedDB · 획·썸네일은 회의록) */
-var CACHE = "classlog-v3.6.0-r1";
+/* v3.6.0 r4 — 🗂️ 학생 한 명 통합 보기: 출결 현황 · 📅 출결 기록 모아보기를 나란히(2×2) + isDocMissing 지각·조퇴 버그 수정 */
+var CACHE = "classlog-v3.6.0-r4";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

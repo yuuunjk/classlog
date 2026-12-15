@@ -4527,23 +4527,92 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .ssm-print,.ssm-x{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink-2);
   border-radius:12px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-sm)}
 .ssm-x{padding:9px 11px}
-.ssm-body{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:11px 16px 0;overflow:auto}
-.slim{display:flex;align-items:center;gap:9px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:13px;
-  box-shadow:var(--shadow-sm);min-width:0;flex-wrap:wrap}
-.slim-k{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
-.slim-sep{width:1px;height:14px;background:#EFE0B8;flex:0 0 auto}
-.slim-g{font-size:12px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.slim-g em{font-style:normal;font-weight:800;color:#8A6A15;margin-right:4px}
+/* v3.6.0 r4 — 통합 보기 본문을 2×2로: 위 줄 [출결 현황 | 📅 출결 기록] · 아래 줄 [누가기록 | 상담] */
+.ssm-body{flex:1;min-height:0;display:grid;padding:11px 16px 10px;overflow:auto}
+.ssm-grid{display:grid;min-height:0;gap:10px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+/* 출결 현황(누계) — 좁은 카드 폭에 맞춰 학기마다 한 줄씩 */
+.slim{display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:0;gap:0;padding:0 1px 1px}
+.slim-g{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;padding:6px 0;border-top:1px dashed var(--line-soft);
+  font-size:12.5px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.slim-g:first-child{border-top:0;padding-top:3px}
+.slim-g em{flex:0 0 44px;font-style:normal;font-weight:800;color:#8A6A15;margin-right:1px}
 .slim-g b{font-weight:800;color:var(--ink-2)}
-.slim-g .sep{color:#DCCBA2;margin:0 2px}
+.slim-g .sep{color:#DCCBA2;margin:0 1px}
 .slim-g.total b{color:var(--ink)}
+.slim-g b.n-abs{color:var(--abs-ink)}
+.slim-g b.n-late{color:var(--late-ink)}
+.slim-g b.n-early{color:var(--early-ink)}
+.slim-g b.n-field{color:var(--field-ink)}
 .slim-pct{margin-left:3px;font-size:11px;font-weight:800;color:var(--att-ink);background:var(--att-bg);border:1px solid var(--att-line);border-radius:999px;padding:0 6px}
-.slim-note{font-size:11px;font-weight:500;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.slim-doc{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#8A2E26;
-  background:#FFF6F4;border:1px solid #F3D3CB;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.slim-doc{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  font-size:12px;font-weight:800;color:#8A2E26;background:#FFF6F4;border:1px solid #F3D3CB;border-radius:999px;padding:3px 10px}
 .slim-doc.ok{color:#37744B;background:#F1F8F2;border-color:#CDE6D3}
-.sec2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
-@media (max-width:900px){ .sec2{grid-template-columns:minmax(0,1fr)} }
+/* 📅 출결 기록 모아보기 — 날짜 · 일수 · 종류 · 사유 · 서류제출여부 */
+.pane.att-pane{padding:10px 13px 8px}
+.att-fold{margin-left:6px;height:23px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;
+  color:var(--ink-3);font-family:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap;
+  box-shadow:var(--shadow-sm)}
+.att-fold:hover{background:var(--cream);color:var(--ink-2)}
+.att-cols,.att-row{display:grid;grid-template-columns:84px 48px 124px minmax(0,1fr) 100px;column-gap:8px;align-items:center}
+.att-cols{padding:0 2px 3px;border-bottom:1px solid var(--line-soft);font-size:10.5px;font-weight:700;color:var(--ink-4)}
+.att-cols>span:last-child{text-align:right}
+.att-list{flex:1;min-height:0;overflow:auto;max-height:176px;scrollbar-width:thin;overscroll-behavior:contain}
+/* 아래에 더 있을 때만 끝을 살짝 흐리게 — 스크롤이 있다는 걸 눈으로 알 수 있게 */
+.att-pane.is-more .att-list{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent)}
+.att-row{padding:5px 2px;border-top:1px dashed var(--line-soft);min-height:29px}
+.att-row:first-child{border-top:0}
+.att-date{font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.att-date i{font-style:normal;color:var(--ink-4);font-weight:600;margin:0 1px}
+.att-kind{min-width:0}
+.att-bdg{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 6px;border-radius:999px;border:1px solid;
+  font-size:10px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.att-bdg .s{font-weight:600;opacity:.8}
+.att-bdg.abs{background:var(--abs-bg);border-color:var(--abs-line);color:var(--abs-ink)}
+.att-bdg.field{background:var(--field-bg);border-color:var(--field-line);color:var(--field-ink)}
+.att-bdg.late{background:var(--late-bg);border-color:var(--late-line);color:var(--late-ink)}
+.att-bdg.early{background:var(--early-bg);border-color:var(--early-line);color:var(--early-ink)}
+.att-why{min-width:0;font-size:12.5px;font-weight:600;color:var(--ink-2);line-height:1.45}
+.att-why em{font-style:normal;font-weight:700;color:var(--ink-2)}
+.att-why .tm{margin-left:5px;font-size:10.5px;font-weight:700;color:var(--ink-3);background:var(--cream);
+  border:1px solid var(--line);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.att-days{font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.att-days b{color:var(--ink-2);font-weight:800}
+.att-doc{text-align:right;min-width:0}
+.att-dp{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 8px;border-radius:999px;border:1px solid;
+  font-size:10.5px;font-weight:800;white-space:nowrap}
+.att-dp.ok{background:#F1F8F2;border-color:#CDE6D3;color:#37744B}
+.att-dp.miss{background:#FFF6F4;border-color:#F3D3CB;color:#8A2E26}
+.att-dp.none{background:transparent;border-color:transparent;color:var(--ink-4);font-weight:700}
+.att-empty{padding:16px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-4)}
+/* 접었을 때 — 제목 줄만 남기고 통째로 접어요 (아래 줄이 그만큼 넓어짐) */
+.att-pane.folded .att-cols,.att-pane.folded .att-list{display:none}
+/* 좁은 화면(태블릿 세로 · 폰)은 한 열로 쌓고, 본문이 통째로 스크롤되게 */
+@media (max-width:1120px){
+  .ssm-grid{grid-template-columns:minmax(0,1fr);align-content:start;
+    grid-template-rows:max-content max-content max-content max-content}
+  .ssm-sum .slim{flex:0 0 auto}
+  .pane .log-list{flex:0 0 auto;max-height:300px}
+  .att-list{flex:0 0 auto;max-height:min(52vh,340px)}
+}
+/* ── 폰(≤600px): 한 줄에 다 들어가지 않으니 두 줄 카드로 ── */
+@media (max-width:600px){
+  .ssm-body{padding:10px 11px 8px}
+  .pane.att-pane{padding:9px 11px 6px}
+  .att-side{display:none}
+  .att-cols{display:none}
+  .att-list{max-height:none;overflow:visible}
+  .att-pane.is-more .att-list{-webkit-mask-image:none;mask-image:none}
+  .att-row{grid-template-columns:max-content max-content minmax(0,1fr) auto;
+    grid-template-areas:"date days kind kind" "why why why doc";
+    row-gap:3px;column-gap:7px;padding:8px 2px;align-items:start}
+  .att-date{grid-area:date;padding-top:3px;min-width:62px}
+  .att-days{grid-area:days;padding-top:4px}
+  .att-kind{grid-area:kind;padding-top:1px}
+  .att-why{grid-area:why;font-size:12.5px}
+  .att-doc{grid-area:doc;padding-top:1px}
+}
 .pane{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);padding:10px 13px 9px;
   min-width:0;display:flex;flex-direction:column;min-height:0}
 .sec-h{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex:0 0 auto}
@@ -7374,8 +7443,16 @@ setTimeout(function(){
       </div>
     </header>
     <div class="ssm-body">
-      <div class="slim" id="ssmSlim"></div>
-      <div class="sec2">
+      <div class="ssm-grid">
+        <div class="pane ssm-sum">
+          <div class="sec-h"><span class="ic">🗓️</span><b class="t">출결 현황</b><span class="cnt">누계</span></div>
+          <div class="slim" id="ssmSlim"></div>
+        </div>
+        <div class="pane att-pane" id="ssmAttPane">
+          <div class="sec-h"><span class="ic">📅</span><b class="t">출결 기록 모아보기</b><span class="cnt" id="ssmAttN">0건</span><span class="side att-side">최신순</span><button class="att-fold" id="ssmAttFold" type="button" aria-expanded="true">접기 ⌃</button></div>
+          <div class="att-cols"><span>날짜</span><span>일수</span><span>종류</span><span>사유</span><span>서류제출여부</span></div>
+          <div class="att-list" id="ssmAttList"></div>
+        </div>
         <div class="pane">
           <div class="sec-h"><span class="ic">📝</span><b class="t">누가기록 모아보기</b><span class="cnt" id="ssmRecN">0건</span><span class="side">최신순</span></div>
           <div class="log-list" id="ssmRecList"></div>
@@ -13698,6 +13775,8 @@ var CounselStudentHtml = (function(){
   function isDocMissing(r){
     var d = r.docs || {};
     var k = docKindOf(r);
+    /* v3.6.0 r4 — 지각·조퇴는 낼 출결 서류가 없어요(예전엔 종이서류가 없다고 미제출로 셌어요) */
+    if(k === "none") return false;
     if(k === "abs") return !d.paper || !d.proof || d.proof === "none";
     if(k === "field") return !d.apply || !d.report;
     return !d.paper;
@@ -25858,6 +25937,72 @@ var CounselStudentHtml = (function(){
 
   /* ---------------- ⑭ 학생 한 명 통합 보기 ---------------- */
   var ssmNo = null;
+  /* v3.6.0 r4 — 📅 출결 기록 모아보기: 이 학생의 출결을 원본 날짜 한 건씩 (기간 기록은 한 줄)
+     · 누계·서류 미제출과 같은 기준(이번 학년도)으로 세어 두 숫자가 늘 같게 */
+  function ssmAttRecsOf(no, yearBounds){
+    var out = [];
+    Object.keys(DB.days || {}).forEach(function(k){
+      if(yearBounds && (k < yearBounds.start || k > yearBounds.end)) return;
+      ((DB.days[k] || {}).attendance || []).forEach(function(a){
+        if(Number(a.no) !== Number(no)) return;
+        out.push(Object.assign({}, a, {date:k}));
+      });
+    });
+    out.sort(function(a, b){ return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
+    return out;
+  }
+  function ssmMd(iso){ return String(iso || "").slice(5).replace("-", "."); }
+  function ssmAttRowHtml(a){
+    var b = bucketOf(a.s, a.sub), field = b === "field";
+    var dateTxt = ssmMd(a.date), daysTxt = "—", whyTxt = "", subTxt = "", tm = "";
+    if(field){
+      var fs = parseShortDateToken(String(a.fieldStart || "").trim());
+      var fe = parseShortDateToken(String(a.fieldEnd || "").trim()) || fs;
+      if(fs && fe && fs !== fe) dateTxt = ssmMd(fs) + "<i>~</i>" + (fs.slice(0, 7) === fe.slice(0, 7) ? fe.slice(8) : ssmMd(fe));
+      else if(fs) dateTxt = ssmMd(fs);
+      var fd = Number(a.fieldDays) > 0 ? Number(a.fieldDays) : (String(a.sub || "").indexOf("반일") >= 0 ? 0.5 : 1);
+      daysTxt = fd === 0.5 ? "반일" : "<b>" + fd + "</b>일";
+      whyTxt = a.fieldDest || "";
+      subTxt = a.fieldKind || "전일체험";
+    } else {
+      if(b === "abs") daysTxt = "<b>1</b>일";
+      whyTxt = a.reason || "";
+      subTxt = a.sub || "";
+      if(a.time) tm = '<span class="tm">' + esc(a.time) + "</span>";
+    }
+    /* 서류제출여부 — 지각·조퇴는 낼 서류가 없어요(‘—’) · 누계의 미제출 건수와 똑같은 기준(isDocMissing) */
+    var d = a.docs || {}, doc = '<span class="att-dp none">—</span>';
+    if(b === "abs"){
+      doc = (d.paper && d.proof && d.proof !== "none")
+        ? '<span class="att-dp ok">서류 제출 ✓</span>' : '<span class="att-dp miss">서류 미제출</span>';
+    } else if(field){
+      doc = (d.apply && d.report) ? '<span class="att-dp ok">제출 ✓</span>'
+          : (!d.apply && d.report) ? '<span class="att-dp miss">신청서 미제출</span>'
+          : '<span class="att-dp miss">보고서 미제출</span>';
+    }
+    var why = (whyTxt ? '<em title="' + esc(whyTxt) + '">' + esc(whyTxt) + "</em>" : '<span style="color:var(--ink-4)">—</span>') + tm;
+    var kindLbl = (STATUS[b] && STATUS[b].label) || "출결";
+    return '<div class="att-row">' +
+      '<span class="att-date">' + dateTxt + "</span>" +
+      '<span class="att-days">' + daysTxt + "</span>" +
+      '<span class="att-kind"><span class="att-bdg ' + (b || "") + '">' + kindLbl +
+        (subTxt ? ' <span class="s">· ' + esc(subTxt) + "</span>" : "") + "</span></span>" +
+      '<span class="att-why">' + why + "</span>" +
+      '<span class="att-doc">' + doc + "</span>" +
+      "</div>";
+  }
+  /* 모달을 다시 열 때마다 접힘·스크롤 흐림을 처음 상태로 */
+  function ssmAttBind(){
+    var pane = $("#ssmAttPane"), listEl = $("#ssmAttList"), fb = $("#ssmAttFold");
+    if(!pane || !listEl) return;
+    pane.classList.remove("folded");
+    if(fb){ fb.textContent = "접기 ⌃"; fb.setAttribute("aria-expanded", "true"); }
+    listEl.onscroll = function(){
+      pane.classList.toggle("is-more", listEl.scrollHeight - listEl.clientHeight - listEl.scrollTop > 3);
+    };
+    listEl.onscroll();
+    requestAnimationFrame(listEl.onscroll);
+  }
   function stStatusCounts(no, from, to){
     var g = {att:0, abs:0, late:0, early:0, field:0, n:0};
     allAttendanceEff().forEach(function(r){
@@ -25899,7 +26044,7 @@ var CounselStudentHtml = (function(){
       if(g.late) parts.push('지 <b class="n-late">' + g.late + '</b>');
       if(g.early) parts.push('조 <b class="n-early">' + g.early + '</b>');
       if(g.field) parts.push('체 <b class="n-field">' + g.field + '</b>');
-      return '<span class="slim-g"><em>' + tag + '</em>' + parts.join('<span class="sep">·</span>') + '</span>';
+      return '<div class="slim-g"><em>' + tag + '</em>' + parts.join('<span class="sep">·</span>') + '</div>';
     }
     var totalDays = tot1 + tot2 || ga.n;
     var presentDays = Math.max(0, totalDays - ga.abs);
@@ -25911,12 +26056,19 @@ var CounselStudentHtml = (function(){
     var docKinds = {};
     docs.forEach(function(r){ docKinds[docKindLabel(r)] = (docKinds[docKindLabel(r)] || 0) + 1; });
     var docTxt = Object.keys(docKinds).map(function(k){ return k; }).join(" · ");
-    var slim = '<span class="slim-k"><span class="ic">🗓️</span>출결 누계</span><span class="slim-sep"></span>' +
-      semTxt("1학기", g1, tot1) + '<span class="slim-sep"></span>' + semTxt("2학기", g2, tot2) + '<span class="slim-sep"></span>' +
-      '<span class="slim-g total"><em>전체</em>출석 <b>' + presentDays + '</b>/' + totalDays + '일' +
-        (pct != null ? '<span class="slim-pct">' + pct + '%</span>' : '') + '</span>' +
-      '<span class="slim-doc' + (docs.length ? '' : ' ok') + '">' + (docs.length ? '⚠️ 미제출 <b>' + docs.length + '</b>건 <span style="font-weight:600">' + esc(docTxt) + '</span>' : '✓ 미제출 서류 없음') + '</span>';
+    var slim = semTxt("1학기", g1, tot1) + semTxt("2학기", g2, tot2) +
+      '<div class="slim-g total"><em>전체</em>출석 <b>' + presentDays + '</b>/' + totalDays + '일' +
+        (pct != null ? '<span class="slim-pct">' + pct + '%</span>' : '') + '</div>' +
+      '<div class="slim-doc' + (docs.length ? '' : ' ok') + '">' + (docs.length ? '⚠️ 미제출 <b>' + docs.length + '</b>건 <span style="font-weight:600">' + esc(docTxt) + '</span>' : '✓ 미제출 서류 없음') + '</div>';
     if($("#ssmSlim")) $("#ssmSlim").innerHTML = slim;
+    /* 📅 출결 기록 모아보기 — 날짜 · 일수 · 종류 · 사유 · 서류제출여부 */
+    var atts = ssmAttRecsOf(st.no, yb);
+    if($("#ssmAttN")) $("#ssmAttN").textContent = atts.length + "건";
+    if($("#ssmAttList")){
+      $("#ssmAttList").innerHTML = atts.length ? atts.map(ssmAttRowHtml).join("")
+        : '<div class="att-empty">아직 출결 기록이 없어요.</div>';
+    }
+    ssmAttBind();
     if($("#ssmSub")) $("#ssmSub").innerHTML = (r1.from || "3월") + " ~ " + TODAY_ISO + " · 누가기록 <b>" + recs.length + "</b>건 · 상담 <b>" + cns.length + "</b>건";
     if($("#ssmRecN")) $("#ssmRecN").textContent = recs.length + "건";
     if($("#ssmRecList")){
@@ -30387,6 +30539,12 @@ var CounselStudentHtml = (function(){
     if($("#ssmClose")) $("#ssmClose").addEventListener("click", function(){ closeModal("#ssmModal"); });
     if($("#ssmCopy")) $("#ssmCopy").addEventListener("click", copyStudentSummary);
     if($("#ssmPrint")) $("#ssmPrint").addEventListener("click", printStudentSummary);
+    if($("#ssmAttFold")) $("#ssmAttFold").addEventListener("click", function(){
+      var pane = $("#ssmAttPane"); if(!pane) return;
+      var folded = pane.classList.toggle("folded");
+      this.textContent = folded ? "펼치기 ⌄" : "접기 ⌃";
+      this.setAttribute("aria-expanded", folded ? "false" : "true");
+    });
 
     /* 주간·월간 팝업 — 바깥을 누르면 그대로 저장하고 닫기 */
     if($("#dayModal")) $("#dayModal").addEventListener("mousedown", function(e){
