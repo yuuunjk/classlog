@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r5 — ✏️ 회의 자료 필기: 손가락은 이동·두 손가락 확대/축소만, 펜·마우스만 필기 + 닫기 누르면 저장/저장 안 함 선택 */
-var CACHE = "classlog-v3.6.0-r5";
+/* v3.6.0 r6 — 🗣️ 회의록 목록 중심(쓰기 칸 접기·카드 자리 수정) · 📐 필기 300% 확대 왼쪽 끝까지 · 🖍️ 형광펜 0.25 */
+var CACHE = "classlog-v3.6.0-r6";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

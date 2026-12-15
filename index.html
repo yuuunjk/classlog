@@ -4239,6 +4239,16 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .mt-edit textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);resize:vertical;background:#FFFDF6}
 .mt-edit textarea:focus{outline:none;border-color:#EBD070;background:#fff}
 .mt-edit .mt-edit-foot{display:flex;justify-content:flex-end;gap:6px}
+/* v3.6.0 r6 — 쓰기 칸은 접어 두고, ＋ 회의록 작성·카드 ✏️ 로 그 자리에서 펼칩니다 */
+.mt-editor-slot{display:block}
+#mtEditor{margin:0 0 14px}
+#mtEditor.mt-inline{margin:0;padding:7px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#mtEditor.mt-inline>.card-head{margin:0 0 7px}
+#mtEditor.mt-inline>.card-head .card-title{font-size:14px}
+.mt-item.mt-editing{background:#FFFDF5;border-color:#E5C979;box-shadow:0 0 0 2px rgba(224,166,42,.16)}
+.mt-item.mt-editing>.mm-cbody{display:none}
+.mm-cbody{min-width:0}
+#mtNewBtn.on{background:#FFF0BE;border-color:#EBCB63;color:#7A5300}
 
 /* 💰 예산 */
 .bud-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;margin-bottom:14px}
@@ -5867,8 +5877,9 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .ann-tool>svg{display:block}
 .ann-save{flex:0 0 auto;height:32px;padding:0 13px;border:1px solid #C9A87A;background:linear-gradient(180deg,#F6EAD6,#EBD9BC);border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#4A3826;cursor:pointer;box-shadow:0 1px 0 rgba(120,95,65,.14);white-space:nowrap;margin-left:auto}
 .ann-save:hover{background:linear-gradient(180deg,#F8F1E2,#F0E2CA)}
-.ann-stage{position:relative;flex:1 1 auto;min-height:0;background:#EFE6DA;display:flex;align-items:flex-start;justify-content:center;padding:11px;overflow:auto;overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
-.ann-wrap{position:relative;flex:0 0 auto;margin:auto;background:#fff;box-shadow:0 8px 22px rgba(62,44,26,.22),0 1px 2px rgba(62,44,26,.14);border-radius:2px}
+/* v3.6.0 r6 — 확대해도 왼쪽 끝까지 스크롤되도록: flex 의 justify-content:center 는 넘치는 쪽을 음수 영역으로 밀어 왼쪽이 잘렸습니다 → block + 가운데 정렬(margin:auto) */
+.ann-stage{position:relative;flex:1 1 auto;min-height:0;background:#EFE6DA;display:block;padding:11px;overflow:auto;overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
+.ann-wrap{position:relative;display:block;width:-webkit-fit-content;width:fit-content;margin:0 auto;background:#fff;box-shadow:0 8px 22px rgba(62,44,26,.22),0 1px 2px rgba(62,44,26,.14);border-radius:2px}
 .ann-wrap canvas{display:block}
 #annBase{position:relative;z-index:1}
 #annInk{position:absolute;top:0;left:0;z-index:2;touch-action:none;cursor:crosshair}
@@ -6927,11 +6938,14 @@ setTimeout(function(){
     <!-- 🗣️ 회의록 — ① 안건 ② 논의 ③ 결정 ④ 후속 조치(역할 분담 · 할 일 · 향후 일정) + ✏️ 손메모(배치도·도식)
          할 일에 마감일정을 넣고 Enter 치면 그 날짜의 오늘·주간 일지 할 일로 이어집니다 -->
     <div class="wt-pane" data-wtpane="meet">
-      <section class="card" id="mtEditor">
+      <!-- v3.6.0 r6 — 쓰기 칸은 기본으로 접어 두고, ＋ 회의록 작성·카드 ✏️ 로 그 자리에서 펼칩니다 -->
+      <div class="mt-editor-slot" id="mtEditorSlot">
+      <section class="card mt-editor" id="mtEditor" hidden>
         <div class="card-head">
-          <div class="card-title"><span class="ic">📝</span>회의록 쓰기 <span class="mm-draft" id="mtDraftBadge">작성 중</span></div>
+          <div class="card-title"><span class="ic">📝</span><span id="mtEdTitle">회의록 쓰기</span> <span class="mm-draft" id="mtDraftBadge">작성 중</span></div>
           <div class="head-right">
             <button class="btn-mini ghost" id="mtReset" type="button">비우기</button>
+            <button class="btn-mini ghost" id="mtCancel" type="button">취소</button>
             <button class="btn-primary" id="mtSaveBtn" type="button">저장</button>
           </div>
         </div>
@@ -7033,12 +7047,14 @@ setTimeout(function(){
           </div>
         </div>
       </section>
+      </div><!-- /#mtEditorSlot -->
 
-      <section class="card" style="margin-top:14px">
+      <section class="card" id="mtListCard">
         <div class="card-head">
           <div class="card-title"><span class="ic">🗣️</span>회의록 · 업무 메모 <span class="muted" id="mtCount">0건</span></div>
           <div class="head-right">
             <label class="field-search">🔍<input id="mtSearch" type="text" placeholder="날짜 · 회의 이름 · 내용으로 찾기" aria-label="회의 검색"></label>
+            <button class="btn-mini mt-new" id="mtNewBtn" type="button" aria-expanded="false" aria-controls="mtEditor">＋ 회의록 작성</button>
           </div>
         </div>
         <div class="mt-list" id="mtList"></div>
@@ -12693,13 +12709,18 @@ var CounselStudentHtml = (function(){
       var pts = st.pts || [];
       if(!pts.length) return;
       g.globalCompositeOperation = st.erase ? "destination-out" : "source-over";
-      g.strokeStyle = st.erase ? "rgba(0,0,0,1)" : (st.color || memo.color);
+      var col = st.color || memo.color;
+      /* v3.6.0 r6 — 예전에 그은 형광펜(.45)도 저장된 그림·썸네일에서 더 옅게 그립니다 */
+      if(col === "rgba(253,224,71,.45)" || col === "rgba(253, 224, 71, 0.45)" || col === "rgba(253,224,71,0.45)") col = "rgba(253,224,71,.25)";
+      g.strokeStyle = st.erase ? "rgba(0,0,0,1)" : col;
       if(pts.length === 1){
         var p0 = pts[0];
         g.lineWidth = Math.max(1, (p0[2] || st.w || .005) * W);
         g.beginPath(); g.moveTo(p0[0]*W, p0[1]*H); g.lineTo(p0[0]*W + .1, p0[1]*H + .1); g.stroke();
         return;
       }
+      /* v3.6.0 r6 — 형광펜은 둥근 끝이 겹쳐 점점 진해지지 않게 잘린 끝으로 이어 그립니다 */
+      g.lineCap = st.hi ? "butt" : "round";
       for(var i = 1; i < pts.length; i++){
         var a = pts[i-1], b = pts[i];
         g.lineWidth = Math.max(1, (b[2] || st.w || .005) * W);
@@ -17585,9 +17606,12 @@ var CounselStudentHtml = (function(){
       '<span class="mt-date">' + esc(mtDateLabel(x.date)) + '</span>' +
       (x.title ? '<span class="mt-title">' + esc(x.title) + '</span>' : '') + acts + '</div>';
     if(!mmIsStructured(m)){
-      return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head +
-        '<div class="mt-body-wrap">' + (String(m.body || "").trim() ? '<p class="mt-body">' + esc(m.body) + '</p>' : '') + '</div>' +
-        '<div class="mm-legacy">자유 기록 · 4칸으로 나누기 전에 적은 회의록이에요</div></article>';
+      /* v3.6.0 r6 — 글 없이 📎 자료만 붙인 회의록도 카드에서 자료가 보이게 */
+      var lbody = String(m.body || "").trim();
+      return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head + '<div class="mm-cbody">' +
+        (lbody ? '<div class="mt-body-wrap"><p class="mt-body">' + esc(m.body) + '</p></div>' +
+          '<div class="mm-legacy">자유 기록 · 4칸으로 나누기 전에 적은 회의록이에요</div>' : '') +
+        mmFilesPrev(m) + '</div></article>';
     }
     var roles = Array.isArray(m.roles) ? m.roles : [];
     var todos = Array.isArray(m.todos) ? m.todos : [];
@@ -17632,7 +17656,8 @@ var CounselStudentHtml = (function(){
     }
     h += mmFilesPrev(m);
     h += mmSketchPrev(x.key, m);
-    return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head + h + '</article>';
+    return '<article class="mt-item mm-card" data-mtkey="' + esc(x.key) + '">' + head +
+      '<div class="mm-cbody">' + h + '</div></article>';
   }
   function mmWorkCard(x){
     return '<article class="mt-item work" data-mtkey="' + esc(x.key) + '">' +
@@ -17651,9 +17676,130 @@ var CounselStudentHtml = (function(){
       (Array.isArray(m.plans) ? m.plans.join(" ") : "") + " " +
       (Array.isArray(m.files) ? m.files.map(function(f){ return f.name || ""; }).join(" ") : "");
   }
+  /* ---------- v3.6.0 r6 — 쓰기 칸은 접어 두고, 그 자리에서 펼칩니다 ---------- */
+  var mtMode = null;                     /* null = 접힘 · "new" = 새로 쓰기 · "edit" = 카드 자리 수정 */
+  var MT_NEW_LB = "＋ 회의록 작성", MT_OPEN_LB = "✕ 작성 닫기";
+  function mtEditorEl(){ return $("#mtEditor"); }
+  function mtBtnState(){
+    var b = $("#mtNewBtn"); if(!b) return;
+    var open = (mtMode === "new");
+    b.textContent = open ? MT_OPEN_LB : MT_NEW_LB;
+    b.classList.toggle("on", open);
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function mtHead(){
+    if($("#mtEdTitle")) $("#mtEdTitle").textContent = (mtMode === "edit") ? "회의록 고치기" : "회의록 쓰기";
+    var ed = mtEditorEl();
+    if(ed){
+      ed.classList.toggle("mt-inline", mtMode === "edit");
+      ed.setAttribute("data-mt-mode", mtMode || "");   /* 접힘 · new · edit */
+    }
+    mmBadge();
+  }
+  function mtToSlot(){
+    var ed = mtEditorEl(), slot = $("#mtEditorSlot");
+    if(!ed || !slot) return;
+    if(ed.parentNode !== slot) slot.appendChild(ed);
+    ed.classList.remove("mt-inline");
+  }
+  function mtToCard(id){
+    var ed = mtEditorEl(), host = $("#mtList");
+    if(!ed || !host) return null;
+    var card = null;
+    try{ card = host.querySelector('[data-mtkey="m:' + String(id) + '"]'); }catch(e){ card = null; }
+    if(!card) return null;
+    card.classList.add("mt-editing");
+    var top = card.querySelector(".mt-itop");
+    if(ed.parentNode !== card){
+      if(top && top.nextSibling) card.insertBefore(ed, top.nextSibling);
+      else card.appendChild(ed);
+    }
+    return card;
+  }
+  /* 접힌 높이에서 제 높이로 부드럽게 펼칩니다 */
+  function mtAnimOpen(el){
+    if(!el) return;
+    try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+    el.style.transition = "none";
+    el.style.overflow = "hidden";
+    el.style.maxHeight = "0px";
+    el.style.opacity = "0";
+    var h = el.scrollHeight;
+    void el.offsetHeight;
+    el.style.transition = "max-height .26s cubic-bezier(.22,.61,.36,1), opacity .18s ease-out";
+    el.style.maxHeight = (h + 2) + "px";
+    el.style.opacity = "1";
+    setTimeout(function(){
+      el.style.transition = ""; el.style.maxHeight = ""; el.style.overflow = ""; el.style.opacity = "";
+    }, 320);
+  }
+  function mtReveal(){
+    var ed = mtEditorEl(); if(!ed) return;
+    ed.hidden = false;
+    mmGrowAll();
+    mtAnimOpen(ed);
+    if(MSK.open){ setTimeout(function(){ try{ mskFit(); }catch(e){} }, 90); }
+  }
+  function mtHideEditor(){
+    var ed = mtEditorEl(); if(!ed) return;
+    mtMode = null; mmDirty = false;
+    ed.hidden = true;
+    ed.style.transition = ""; ed.style.maxHeight = ""; ed.style.overflow = ""; ed.style.opacity = "";
+    mtToSlot();
+    mtHead(); mtBtnState();
+  }
+  function mtScrollEditor(){
+    var ed = mtEditorEl(); if(!ed) return;
+    var card = ed.parentNode;
+    var tgt = (card && card.classList && card.classList.contains("mt-item")) ? card : ed;
+    try{ tgt.scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){}
+  }
+  function mtCloseEditor(){                  /* 저장하지 않고 접기 */
+    mmDraftReset();
+    mtHideEditor();
+    renderMeetings();
+  }
+  function mtTryClose(){
+    if(!mtMode) return;
+    if(mmDirty) askConfirm("회의록 접기", "적던 내용은 저장되지 않아요. 접을까요?", mtCloseEditor, "접기");
+    else mtCloseEditor();
+  }
+  function mtNewOpen(){
+    if(mtMode === "new"){ mtTryClose(); return; }        /* 다시 누르면 접힘 */
+    var go = function(){
+      mmDraftReset();
+      mtMode = "new";
+      mtToSlot(); mtHead(); mtReveal(); mtBtnState();
+      setTimeout(function(){ try{ $("#mtTitle").focus({preventScroll:true}); }catch(e){} }, 90);
+    };
+    if(mtMode === "edit" && mmDirty){
+      askConfirm("회의록 수정 중", "저장하지 않은 수정 내용은 사라져요. 새로 쓸까요?", go, "새로 쓰기");
+    } else go();
+  }
+  function mtEditOpen(it){
+    if(!it || it.kind !== "meet") return;
+    var m = it.item;
+    if(mtMode === "edit" && String(mmEditId) === String(m.id)){ mtTryClose(); return; }  /* 같은 카드 다시 누르면 접힘 */
+    var go = function(){
+      mmDraftReset();                      /* 다른 카드에 남은 초안을 지우고 */
+      mtMode = "edit";
+      mmLoadMeeting(m);                    /* mmEditId = m.id · 4칸·자료·필기를 채웁니다 */
+      mtHead();
+      renderMeetings();                    /* 목록을 다시 그리며 이 카드 안으로 넣습니다 */
+      mtReveal();                          /* 그 카드 자리에서 펼치기 */
+      mtBtnState();
+      mtScrollEditor();
+    };
+    if(mtMode === "edit" && mmDirty){
+      askConfirm("회의록 수정 중", "저장하지 않은 수정 내용은 사라져요. 이 회의록을 고칠까요?", go, "고치기");
+    } else go();
+  }
   function renderMeetings(){
     var host = $("#mtList");
     if(!host) return;
+    /* 펼쳐 둔 수정 칸은 목록을 다시 그리는 동안 잠깐 떼어 두었다가 제 카드 자리에 다시 넣습니다 */
+    var ed = mtEditorEl();
+    if(ed && ed.parentNode && host.contains(ed)) ed.parentNode.removeChild(ed);
     var all = mtAll();
     if($("#mtCount")) $("#mtCount").textContent = all.length + "건";
     var q = String(mtQ || "").trim().toLowerCase();
@@ -17666,10 +17812,17 @@ var CounselStudentHtml = (function(){
     }
     if(!list.length){
       host.innerHTML = '<div class="mt-empty">' + (q ? "찾는 회의록이 없어요." :
-        "아직 모인 기록이 없어요.<br>위 <b>회의록 쓰기</b>에서 안건·논의·결정을 적고 <b>저장</b>을 누르면 여기에 쌓여요.<br>오늘 탭의 <b>💼 업무 메모</b>도 날짜별로 여기 모입니다.") + '</div>';
+        "아직 모인 기록이 없어요.<br>오른쪽 위 <b>＋ 회의록 작성</b>을 눌러 안건·논의·결정을 적고 <b>저장</b>을 누르면 여기에 쌓여요.<br>오늘 탭의 <b>💼 업무 메모</b>도 날짜별로 여기 모입니다.") + '</div>';
+      if(ed){ mtToSlot(); if(!mtMode) ed.hidden = true; }
       return;
     }
     host.innerHTML = list.map(function(x){ return x.kind === "work" ? mmWorkCard(x) : mmMeetCard(x); }).join("");
+    if(ed){
+      var placed = (mtMode === "edit" && mmEditId) ? mtToCard(mmEditId) : null;
+      if(!placed) mtToSlot();
+      if(!mtMode) ed.hidden = true;
+      if(placed && MSK.open){ setTimeout(function(){ try{ mskFit(); }catch(e){} }, 40); }
+    }
   }
   function mtFindItem(key){
     var list = mtAll();
@@ -17793,7 +17946,6 @@ var CounselStudentHtml = (function(){
     mskLoad(m.sketch || []);
     mfLoad(m.files || []);
     mmBadge();
-    if($("#mtEditor") && $("#mtEditor").scrollIntoView) $("#mtEditor").scrollIntoView({block:"start", behavior:"smooth"});
   }
   /* 저장된 할 일을 그 마감일의 일지(DB.days[date].tasks)로 — 지운 할 일·바뀐 마감일은 옛 줄을 걷어냅니다 */
   function mmSyncTodos(m){
@@ -17843,6 +17995,7 @@ var CounselStudentHtml = (function(){
     sent.forEach(function(t){ if(dues.indexOf(t.due) < 0) dues.push(t.due); });
     dues.sort();
     mmDraftReset();
+    mtHideEditor();                       /* 저장하면 쓰기 칸은 접혀 깔끔한 목록으로 돌아갑니다 */
     renderMeetings(); renderTasks(); renderWeek();
     try{ mfGc(); }catch(e){}
     toast("🗣️ 회의록을 저장했어요" + (sent.length ? " · 할 일 " + sent.length + "개를 " + dues.map(mmNoDate).join(" · ") + " 일지로 보냈어요" : "."));
@@ -18099,7 +18252,7 @@ var CounselStudentHtml = (function(){
   var MF_THUMB_W = 330;                            /* 카드·다른 기기 열람용 썸네일 폭 */
   var MF_DB_SOFT = 3400000;                        /* 이만큼 차면 그림 대신 획만 남깁니다 */
   var MFC = ["#2B2B2B", "#2F6BB5", "#C0392B"];     /* 펜 색 — 검정 · 파랑 · 빨강 */
-  var MF_HI = "rgba(253,224,71,.45)";              /* 형광펜 — 반투명 노랑 */
+  var MF_HI = "rgba(253,224,71,.25)";              /* v3.6.0 r6 — 형광펜을 더 옅게(0.45 → 0.25): 아래 글씨가 또렷이 비쳐요 */
   var MF_SVG_PDF = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#FFFFFF"/><rect x="5" y="5.5" width="18" height="2.4" rx=".4" fill="#A79C8A"/><rect x="27" y="4.5" width="10" height="7" fill="#F7F2E8" stroke="#BFB2A0" stroke-width=".5"/><rect x="5" y="11.5" width="32" height="1.2" fill="#DDD3C3"/><rect x="5" y="16" width="22" height="2.2" rx=".3" fill="#8E8474"/><rect x="5" y="21.5" width="26" height="1.3" fill="#DCD2C2"/><rect x="5" y="25" width="30" height="1.3" fill="#DCD2C2"/><rect x="3.6" y="28.4" width="28" height="4.2" rx="1" fill="#F5D264" opacity=".7"/><rect x="5" y="29.4" width="24" height="1.3" fill="#A99D8B"/><rect x="5" y="35.5" width="20" height="1.3" fill="#DCD2C2"/><path d="M5 40.2 C12 38.6 20 41 31 39.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
   var MF_SVG_IMG = '<svg viewBox="0 0 42 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="42" height="56" fill="#E9DFD1"/><g transform="rotate(-4 21 28)"><rect x="5" y="4" width="32" height="48" fill="#FFFFFF" stroke="#D9CBB6" stroke-width=".6"/><rect x="8" y="8" width="17" height="2" fill="#BFB4A2"/><rect x="8" y="13" width="26" height="1.3" fill="#DFD6C7"/><rect x="8" y="16.5" width="24" height="1.3" fill="#DFD6C7"/><rect x="8" y="20" width="26" height="1.3" fill="#DFD6C7"/><path d="M8 30.5 C13 29 19 31.6 26 30" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M9 36 C14 34.6 21 37 28 35.4" stroke="#3E77BC" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>';
 
@@ -18601,7 +18754,9 @@ var CounselStudentHtml = (function(){
     MF.ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     MF.ctx.strokeStyle = erase ? "rgba(0,0,0,1)" : (hi ? MF_HI : MF.color);
     MF.ctx.lineWidth = Math.max(1, wPx);
+    MF.ctx.lineCap = hi ? "butt" : "round";   /* v3.6.0 r6 — 형광펜이 겹쳐 진해지지 않게 */
     MF.ctx.beginPath(); MF.ctx.moveTo(a.x, a.y); MF.ctx.lineTo(b.x, b.y); MF.ctx.stroke();
+    MF.ctx.lineCap = "round";
     MF.ctx.globalCompositeOperation = "source-over";
     if(MF.cur){ MF.cur.pts.push([b.nx, b.ny, wPx / W]); MF.cur.w = wPx / W; }
     MF.last = p;
@@ -24439,6 +24594,8 @@ var CounselStudentHtml = (function(){
     /* 🗣️ 회의록 — 4칸 쓰기 · 할 일 Enter 추가 · ✏️ 손메모 · 목록 */
     if($("#mtSearch")) $("#mtSearch").addEventListener("input", function(){ mtQ = this.value; renderMeetings(); });
     if($("#mtSaveBtn")) $("#mtSaveBtn").addEventListener("click", mmSaveMeeting);
+    if($("#mtNewBtn")) $("#mtNewBtn").addEventListener("click", mtNewOpen);
+    if($("#mtCancel")) $("#mtCancel").addEventListener("click", function(){ mtTryClose(); });
     if($("#mtReset")) $("#mtReset").addEventListener("click", function(){
       if(mmDraftDirty()){
         askConfirm("회의록 비우기", "쓰던 안건·논의·결정과 손메모를 모두 비웁니다.", function(){
@@ -24515,7 +24672,7 @@ var CounselStudentHtml = (function(){
       var ed = e.target.closest("[data-mtedit]");
       if(ed){
         var it = mtFindItem(ed.dataset.mtedit);
-        if(it && it.kind === "meet") mmLoadMeeting(it.item);
+        if(it && it.kind === "meet") mtEditOpen(it);
         return;
       }
       var del = e.target.closest("[data-mtdel]");
@@ -24530,7 +24687,7 @@ var CounselStudentHtml = (function(){
             if(rec && Array.isArray(rec.tasks)) rec.tasks = rec.tasks.filter(function(tk){ return !(tk && tk.src === "회의" && String(tk.mid) === String(dit.item.id) && String(tk.tid) === String(t.id)); });
           });
           DB.meetings = (DB.meetings || []).filter(function(m){ return String(m.id) !== String(dit.item.id); });
-          if(mmEditId && String(mmEditId) === String(dit.item.id)) mmDraftReset();
+          if(mmEditId && String(mmEditId) === String(dit.item.id)){ mmDraftReset(); mtHideEditor(); }
           save(); renderMeetings(); renderTasks(); renderWeek();
           try{ mfGc(); }catch(e){}
           toast("회의 기록을 지웠어요.");
