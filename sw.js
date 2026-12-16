@@ -1,6 +1,6 @@
 /* 우리 반 학급일지 service worker */
-/* v3.6.0 r9 — 🖍️ 형광펜을 한 획 단일 경로로 매끈하게(‘드드드’ 계단·겹침 얼룩 제거) · 형광펜 〰️ 자유 / 📏 직선 */
-var CACHE = "classlog-v3.6.0-r9";
+/* v3.6.0 r10 — 🧹 공개 코드의 예시 학생 명단을 비우고 빈 명단으로 시작(빈 명단에서도 오류 0) */
+var CACHE = "classlog-v3.6.0-r10";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
