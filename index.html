@@ -25580,7 +25580,7 @@ var CounselStudentHtml = (function(){
     });
     $("#demoStart").addEventListener("click", function(){
       askConfirm("내 반으로 시작하기",
-        "예시 일지·기록을 모두 지우고 빈 학급으로 시작합니다. 우리 반 명단은 ⚙️ 설정에서 웹앱 주소를 넣은 뒤 ‘🔄 시트에서 불러오기’로 채우거나, 학생기초자료의 ‘📥 기기 전용 CSV 불러오기’로 넣어 주세요.",
+        "예시 기록을 모두 지우고 빈 학급으로 시작해요.",
         function(){
           DB.mode = "mine";
           DB.students = [];
@@ -25593,7 +25593,7 @@ var CounselStudentHtml = (function(){
           DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
           DB.checks = DB.checks.map(function(c){ return {id:c.id, title:c.title, color:c.color, marks:[], excludes:[]}; });
           save(); renderAll(); renderDemoBar();
-          toast("예시를 지웠어요 · ⚙️ 설정에서 웹앱 주소를 넣고 시트에서 불러와 주세요.");
+          toast("예시를 지웠어요 · 명단은 ⚙️ 설정의 시트 불러오기나 CSV로 넣어 주세요.");
         }, "지우기");
     });
     if($("#stLockClose")) $("#stLockClose").addEventListener("click", function(){ closeModal("#stLockModal"); });
