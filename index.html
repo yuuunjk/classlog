@@ -25580,7 +25580,7 @@ var CounselStudentHtml = (function(){
     });
     $("#demoStart").addEventListener("click", function(){
       askConfirm("내 반으로 시작하기",
-        "예시 학생과 예시 기록을 모두 지우고 빈 학급으로 시작합니다. 실제 명단은 ⚙️ 설정에서 웹앱 주소를 넣은 뒤 ‘🔄 시트에서 불러오기’로 채워 주세요.",
+        "예시 일지·기록을 모두 지우고 빈 학급으로 시작합니다. 우리 반 명단은 ⚙️ 설정에서 웹앱 주소를 넣은 뒤 ‘🔄 시트에서 불러오기’로 채우거나, 학생기초자료의 ‘📥 기기 전용 CSV 불러오기’로 넣어 주세요.",
         function(){
           DB.mode = "mine";
           DB.students = [];
