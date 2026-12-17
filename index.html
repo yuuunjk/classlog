@@ -11556,8 +11556,11 @@ var CounselStudentHtml = (function(){
 
   /* ============================================================
      v3.7.0 r5 — 새로고침(당겨서 새로고침)해도 보던 탭·서브탭 그대로
-     · 탭·서브탭만 localStorage(classlog.ui.v1)에 남겨요 — 기록이 든
+     · 탭·서브탭만 sessionStorage(classlog.ui.v1)에 남겨요 — 기록이 든
        classlog.v2 는 건드리지 않고, 용량도 몇십 바이트입니다.
+     · 2026-12-18 — localStorage → sessionStorage (사용자: "모든 앱은 종료했다가 새로
+       열면 가장 기본적인 홈화면을 열도록 해"). 같은 창에서 새로고침하면 보던 탭 그대로,
+       앱을 끝까지 닫았다 새로 열면 잠금을 지난 뒤 늘 '오늘' 탭부터 열립니다.
      · 잠금은 그대로 — boot() 이 잠금 화면을 먼저 띄운 뒤 그 아래 화면만
        되살리고, 학생기초자료는 늘 그 탭의 잠금 화면을 거집니다.
      ============================================================ */
@@ -11566,7 +11569,7 @@ var CounselStudentHtml = (function(){
   var UI = {view:"today", wt:"docs", seat:1, att:"month", ck:"doing", memo:"class", ev:"", evSem:"1"};
   function uiRead(){
     var s = null;
-    try{ s = JSON.parse(localStorage.getItem(UI_KEY) || "null"); }catch(e){ return UI; }
+    try{ s = JSON.parse(sessionStorage.getItem(UI_KEY) || "null"); }catch(e){ return UI; }
     if(!s || typeof s !== "object") return UI;
     if(UI_VIEWS[s.view]) UI.view = s.view;
     if(/^(docs|meet|bud|seat)$/.test(String(s.wt))) UI.wt = s.wt;
@@ -11581,7 +11584,7 @@ var CounselStudentHtml = (function(){
   function uiSave(patch){
     try{
       for(var k in patch) if(Object.prototype.hasOwnProperty.call(patch, k)) UI[k] = patch[k];
-      localStorage.setItem(UI_KEY, JSON.stringify(UI));
+      sessionStorage.setItem(UI_KEY, JSON.stringify(UI));
     }catch(e){}
   }
   /* 새로고침 뒤 한 번 — 저장해 둔 탭·서브탭으로 화면을 맞춥니다 */
@@ -11605,7 +11608,7 @@ var CounselStudentHtml = (function(){
     if(!name) return;
     if(currentView === "students" && name !== "students" && stuUnlocked) lockStudents(true);
     currentView = name;
-    /* v2.6.4 — 당겨서 새로고침해도 보던 탭을 그대로 열어요 (v3.7.0 r5: localStorage) */
+    /* v2.6.4 — 당겨서 새로고침해도 보던 탭을 그대로 열어요 (v3.7.0 r5: sessionStorage) */
     try{ sessionStorage.setItem("classlog.view", name); }catch(e){}
     uiSave({view:name});
     $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
