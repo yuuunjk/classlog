@@ -1244,6 +1244,10 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .file-list{border:1px solid var(--line-soft);border-radius:11px;overflow:hidden;background:#FFFDF6}
 .file-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-top:1px solid #FBF4E2;font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .file-row:first-child{border-top:0}
+/* v3.6.0 r12 — 주간학습안내 미리보기에서 주(1쪽·2쪽) 구분 머리줄 */
+.file-week{display:flex;align-items:center;gap:6px;padding:6px 9px;background:#FFF6DC;border-top:1px solid #F3E3B8;font-size:12.5px;font-weight:700;color:#7A5A12;letter-spacing:-.01em}
+.file-week:first-child{border-top:0}
+.file-week + .file-row{border-top:0}
 .file-row .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file-row .kind{flex:0 0 auto;font-size:12.5px;font-weight:700;border-radius:5px;padding:1px 5px;background:#E9F6EE;color:#37744B}
 .file-row .kind.hwp{background:#FDF1C2;color:#8A6004}
@@ -7888,7 +7892,7 @@ setTimeout(function(){
       <p class="p-step" style="margin-bottom:5px"><span class="n">1</span>드라이브 <b>주간학습안내</b> 폴더 <span class="hint">1vOsMPi…IbNc5</span></p>
       <div class="file-list" id="atFiles"></div>
       <div class="asis" id="atStatus">웹앱 주소를 넣으면 주간학습안내 폴더의 <b>.hwpx</b> 표를 읽어 옵니다</div>
-      <p class="p-step" style="margin:11px 0 5px"><span class="n">2</span>읽어 올 표 <span class="hint">첫 번째 표를 시간표로 사용</span></p>
+      <p class="p-step" style="margin:11px 0 5px"><span class="n">2</span>읽어 올 표 <span class="hint">표가 여러 개면 주마다 모두 읽어요</span></p>
       <div class="file-list" id="atPreview"></div>
       <div class="asis warn">⚠️ 구버전 <b>.hwp</b> 는 바이너리라 Apps Script 에서 직접 읽을 수 없어요. 한글에서 <b>다른 이름으로 저장 → .hwpx</b> 로 폴더에 두면 자동으로 찾아요.</div>
     </div>
@@ -21639,17 +21643,20 @@ var CounselStudentHtml = (function(){
      ------------------------------------------------------------
      드라이브의 .hwpx 표(가로형 시간표 · 세로형 주간학습안내)를 읽어
      그 파일이 가리키는 주(예: 12/7~12/11)의 과목 · 진도 · 준비물을 채웁니다.
+     · v3.6.0 r12 — 한 파일에 표가 여러 개(1쪽=이번 주, 2쪽=다음 주)면 표마다 그 주를
+       읽어 각 날짜에 채웁니다(날짜가 없는 표는 직전 표의 다음 주 · 같은 주에 요일이
+       겹치지 않으면 한 주로 합침)
      · 앱을 열 때(웹앱 주소가 있을 때)와 🔄 동기화 때는 저절로 한 번
      · 오늘 시간표가 이미 있어도 멈추지 않고, 폴더에서 가장 최근 주간학습안내를 골라
        아직 채우지 않은 주를 채웁니다(timetableAuto.monday · file · updated 로 기억)
      · 손으로 고친 날(manualTimetable · manualDays · dayAuto 서명이 다른 날)은 덮지 않아요
      · 📥 자동 채우기 버튼은 언제든 손으로 다시 적용하는 길
      ============================================================ */
-  var auto = {files:null, file:null, rows:null, parsed:null};
+  var auto = {files:null, file:null, rows:null, parsed:null, weeks:null};
   var autoTimetableBusy = false;
 
   function renderAutoModal(){
-    auto = {files:null, file:null, rows:null, parsed:null};
+    auto = {files:null, file:null, rows:null, parsed:null, weeks:null};
     if($("#atApply")) $("#atApply").disabled = true;
     $("#atFiles").innerHTML = "";
     $("#atPreview").innerHTML = '<div class="dm-empty">표를 읽으면 여기에 보여 드려요</div>';
@@ -21864,14 +21871,27 @@ var CounselStudentHtml = (function(){
     var n = m ? Number(m[1]) : 0;
     return (n >= 1 && n <= 30) ? n : 0;
   }
-  /* 이 파일이 가리키는 주의 주차를 기억해 주간 일지 머리(#weekLabel)가 학기 주차로 보이게 */
-  function rememberWeekAnchor(rows, fileName, monday){
-    var n = timetableWeekNo(rows, fileName);
+  /* 이 파일이 가리키는 주의 주차를 기억해 주간 일지 머리(#weekLabel)가 학기 주차로 보이게
+     v3.6.0 r12 — 여러 주(1쪽·2쪽) 파일은 표마다 주차가 다를 수 있어 nOverride 로 그 주의 주차를 넘깁니다 */
+  function rememberWeekAnchor(rows, fileName, monday, nOverride){
+    var n = Number(nOverride) || timetableWeekNo(rows, fileName);
     if(!n || !monday) return false;
     var cur = DB.meta.weekAnchor;
     DB.meta.weekAnchor = {monday:monday, n:n, sem:semesterNoOf(monday), file:String(fileName || ""), at:Date.now()};
     var changed = !cur || cur.monday !== monday || Number(cur.n) !== n;
     return changed;
+  }
+  /* v3.6.0 r12 — 여러 주가 든 파일이면 지금 주와 가장 가까운 주를 기준 주차로 기억
+     (semesterWeekLabel 이 그 기준에서 앞뒤 주차를 세므로 1쪽·2쪽 모두 제 번호로 보입니다) */
+  function rememberWeekAnchors(weeks, fileName){
+    var list = (weeks || []).filter(function(w){ return w && w.monday && Number(w.weekNo) > 0; });
+    if(!list.length) return false;
+    var curMon = timetableMonday(TODAY_ISO), best = list[0], bd = Infinity;
+    list.forEach(function(w){
+      var d = Math.abs((parseISO(w.monday) - parseISO(curMon)) / 86400000);
+      if(d < bd){ bd = d; best = w; }
+    });
+    return rememberWeekAnchor(best.rows, fileName, best.monday, Number(best.weekNo));
   }
 
   /* 가로형 시간표 — 첫 줄들의 요일 칸에서 오늘 열을 찾아 아래로 읽기 */
@@ -21909,20 +21929,36 @@ var CounselStudentHtml = (function(){
     return {kind:"unknown", items:[], today:[]};
   }
 
-  /* 앱스크립트가 돌려준 tables 중에서 시간표 표를 골라 rows 만 뽑습니다
-     (요일·과목 머리글이 있는 표 → 없으면 가장 넓은 표) */
-  function timetableRows(tables){
+  /* 앱스크립트가 돌려준 tables 중에서 시간표 표를 모두 순서대로 골라 rows 만 뽑습니다
+     v3.6.0 r12 — 1쪽·2쪽처럼 표가 여러 개(이번 주·다음 주)면 첫 표 하나만 고르지 않고
+     요일·과목 머리글(isHeaderRow)이 있는 세로형 표 · 요일 열이 있는 가로형 표를 모두 모읍니다
+     (그런 표가 하나도 없으면 예전처럼 가장 넓은 표 하나) */
+  function isHorizontalTimetable(rows){
+    var ds = ["월","화","수","목","금"];
+    for(var i = 0; i < ds.length; i++){ if(parseHorizontal(rows, ds[i])) return true; }
+    return false;
+  }
+  function timetableTables(tables){
     var cands = (tables || []).filter(function(t){ return t && Array.isArray(t.rows) && t.rows.length; });
-    if(!cands.length) return null;
+    if(!cands.length) return [];
+    var out = [];
     for(var i = 0; i < cands.length; i++){
-      if(cands[i].rows.some(function(r){ return isHeaderRow(r || []); })) return cands[i].rows;
+      var rows = cands[i].rows;
+      if(rows.some(function(r){ return isHeaderRow(r || []); })) out.push(rows);
+      else if(isHorizontalTimetable(rows)) out.push(rows);
     }
+    if(out.length) return out;
     var best = cands[0];
     cands.forEach(function(t){
       var w = (t.rows[0] || []).length, bw = (best.rows[0] || []).length;
       if(w > bw) best = t;
     });
-    return best.rows;
+    return [best.rows];
+  }
+  /* 예전 이름 — 첫 시간표 표의 rows (날짜 하루를 골라 읽는 곳에서 사용) */
+  function timetableRows(tables){
+    var all = timetableTables(tables);
+    return all.length ? all[0] : null;
   }
 
   /* v3.1.0 ⑬ — 표·파일 이름에서 날짜를 읽어 그 주 월요일을 찾습니다 */
@@ -21943,13 +21979,11 @@ var CounselStudentHtml = (function(){
     (tables || []).forEach(function(t){ (t && t.rows || []).forEach(function(r){ out.push(r); }); });
     return out;
   }
-  function timetableWeek(rows, fileName){
-    var txt = [String(fileName || "")];
-    (rows || []).forEach(function(r){ (r || []).forEach(function(c){ var s = cleanCell(c); if(s) txt.push(s); }); });
-    var all = txt.join(" ");
+  /* 글에서 날짜 하나를 골라 YYYY-MM-DD 로 — ‘2026년 12월 7일’ → ‘12월 7일’ → ‘2026.12.07’ → ‘12/7’ 차례로
+     (연도+월+주 같은 표현에 속지 않게 ‘일’이 붙은 날짜를 먼저 봅니다) */
+  function timetableDateKey(all){
+    all = String(all || "");
     var key = "";
-    /* ‘2026년 12월 7일’ → ‘12월 7일’ → ‘2026.12.07’ → ‘12/7’ 차례로
-       (연도+월+주 같은 표현에 속지 않게 ‘일’이 붙은 날짜를 먼저 봅니다) */
     var m1b = all.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
     var m2 = all.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
     var m1 = all.match(/(20\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
@@ -21965,31 +21999,118 @@ var CounselStudentHtml = (function(){
       var mm2 = Number(m3[2]), dd2 = Number(m3[3]);
       if(mm2 >= 1 && mm2 <= 12 && dd2 >= 1 && dd2 <= 31) key = timetableYearFor(mm2) + "-" + pad(mm2) + "-" + pad(dd2);
     }
-    var anchor = null;
-    if(key){
-      try{ var d = parseISO(key); if(!isNaN(d.getTime())) anchor = key; }catch(e){}
+    if(!key) return "";
+    try{ var d = parseISO(key); if(isNaN(d.getTime())) return ""; }catch(e){ return ""; }
+    return key;
+  }
+  /* v3.6.0 r12 — 표 하나만 보고 날짜 찾기: 윗줄부터 차례로 보며 날짜가 있는 첫 줄의 날짜 */
+  function timetableRowsDateKey(rows){
+    for(var i = 0; i < (rows || []).length; i++){
+      var txt = (rows[i] || []).map(function(c){ return cleanCell(c); }).filter(Boolean).join(" ");
+      var k = timetableDateKey(txt);
+      if(k) return k;
     }
+    return "";
+  }
+  /* v3.1.0 ⑬ — 표·파일 이름에서 날짜를 읽어 그 주 월요일을 찾습니다 */
+  function timetableWeek(rows, fileName){
+    var rowTxt = (rows || []).map(function(r){
+      return (r || []).map(function(c){ return cleanCell(c); }).filter(Boolean).join(" ");
+    }).join(" ");
+    var key = timetableDateKey(rowTxt) || timetableDateKey(fileName) || "";
+    var anchor = key || null;
     var monday = timetableMonday(anchor || TODAY_ISO);
     var label = mdLabel(monday) + "~" + mdLabel(iso(new Date(parseISO(monday).getTime() + 4 * 86400000)));
     return {monday:monday, anchor:anchor, label:label};
   }
-  /* 그 주 월~금의 교시 목록 (세로형은 요일별, 가로형은 요일 열) */
-  function timetableWeekItems(rows, monday){
-    var p = parseTimetable(rows);
+  /* 표 하나의 요일별 교시 — 세로형은 요일 칸, 가로형은 요일 열
+     v3.6.0 r12 — 오늘 요일이 표에 없어도(주말 등) 표 종류를 가로/세로로 정확히 판단하도록 나눔 */
+  function timetableDaysOf(rows){
+    var map = {"월":[], "화":[], "수":[], "목":[], "금":[]};
+    var ds = ["월","화","수","목","금"];
+    var hIdx = -1;
+    for(var i = 0; i < Math.min(8, (rows || []).length); i++){
+      if(isHeaderRow(rows[i] || [])){ hIdx = i; break; }
+    }
+    if(hIdx >= 0){
+      var days = parseVertical(rows, hIdx);
+      ds.forEach(function(d){ map[d] = (days[d] || []).slice(); });
+      return map;
+    }
+    ds.forEach(function(d){ var h = parseHorizontal(rows, d); map[d] = (h && h.items) ? h.items.slice() : []; });
+    return map;
+  }
+  function timetableWeekFromDayMap(map, monday){
     var days = [];
     var monotone = ["월","화","수","목","금"];
     for(var i = 0; i < 5; i++){
       var key = iso(new Date(parseISO(monday).getTime() + i * 86400000));
-      var items = [];
-      if(p.kind === "vertical"){
-        items = (p.days && p.days[monotone[i]]) ? p.days[monotone[i]].slice() : [];
-      } else if(p.kind === "horizontal"){
-        var h = parseHorizontal(rows, monotone[i]);
-        items = (h && h.items) ? h.items.slice() : [];
-      }
+      var items = (map && map[monotone[i]]) ? map[monotone[i]].slice() : [];
       days.push({key:key, dow:monotone[i], items:items, protected:dayManualProtected(key)});
     }
     return {days:days};
+  }
+  /* 그 주 월~금의 교시 목록 (세로형은 요일별, 가로형은 요일 열) */
+  function timetableWeekItems(rows, monday){
+    return timetableWeekFromDayMap(timetableDaysOf(rows), monday);
+  }
+  /* v3.6.0 r12 — 한 파일에 표가 여러 개(1쪽=이번 주, 2쪽=다음 주)일 때 주 블록을 모두 만듭니다.
+     · 첫 표: 표 안의 날짜 → 파일 이름 날짜 순서로 그 주 월요일을 정함
+     · 두 번째 이후 표: 표 안에 날짜가 있으면 그 날짜의 주, 없으면 직전 표의 다음 주(월요일 + 7일)
+     · 같은 주(월요일이 같고) 요일이 겹치지 않으면(월~수 / 목~금) 한 주로 합침
+     · 월요일이 같아도 요일이 겹치면 다음 주로 이어 붙여 별도 주 블록으로 유지 */
+  function timetableWeeks(tables, fileName){
+    var tbls = timetableTables(tables);
+    var name = String(fileName || "");
+    var fnKey = timetableDateKey(name);
+    var out = [];
+    tbls.forEach(function(rows, idx){
+      var map = timetableDaysOf(rows);
+      var ds = ["월","화","수","목","금"];
+      var present = ds.filter(function(d){ return map[d] && map[d].length; });
+      var rowKey = timetableRowsDateKey(rows);
+      /* 표에 쓸 교시도 없고 날짜도 없는 꼬리 표는 건너뜀 (시간표가 아닌 표 하나뿐이면 그대로 보여 줌) */
+      if(!present.length && idx > 0 && !rowKey) return;
+      var prev = out.length ? out[out.length - 1] : null;
+      var monday;
+      if(rowKey){
+        monday = timetableMonday(rowKey);
+      } else if(!prev){
+        monday = timetableMonday(fnKey || TODAY_ISO);
+      } else {
+        monday = iso(new Date(parseISO(prev.monday).getTime() + 7 * 86400000));
+      }
+      if(prev && monday === prev.monday){
+        var overlap = present.some(function(d){ return prev.daysMap[d] && prev.daysMap[d].length; });
+        if(overlap) monday = iso(new Date(parseISO(prev.monday).getTime() + 7 * 86400000));
+      }
+      if(prev && prev.monday === monday){
+        /* 같은 주 · 겹치지 않는 요일 → 한 주로 합침 */
+        present.forEach(function(d){ prev.daysMap[d] = map[d].slice(); });
+        prev.rows.push(rows);
+        prev.anchor = prev.anchor || rowKey;
+        if(!prev.weekNo) prev.weekNo = timetableWeekNo(rows, "");
+        return;
+      }
+      out.push({
+        monday: monday, anchor: rowKey || (idx === 0 ? (fnKey || "") : ""),
+        label: mdLabel(monday) + "~" + mdLabel(iso(new Date(parseISO(monday).getTime() + 4 * 86400000))),
+        weekNo: timetableWeekNo(rows, idx === 0 ? name : ""),
+        rows: [rows], daysMap: map
+      });
+    });
+    /* 주차가 표에 안 적힌 주(2쪽 등)는 앞 주차에서 이어 셉니다 */
+    var base = null;
+    out.forEach(function(w){
+      if(base) return;
+      if(w.weekNo > 0) base = w;
+    });
+    out.forEach(function(w){
+      if(!w.weekNo && base) w.weekNo = base.weekNo + Math.round((parseISO(w.monday) - parseISO(base.monday)) / 604800000);
+      w.tableCount = w.rows.length;
+      w.week = timetableWeekFromDayMap(w.daysMap, w.monday);
+    });
+    return out;
   }
   function dayManualProtected(key){
     if(DB.meta.manualTimetable === key) return true;
@@ -22013,41 +22134,59 @@ var CounselStudentHtml = (function(){
   function loadAutoFile(i){
     var f = (auto.files || [])[i];
     if(!f) return;
-    auto.file = f; auto.rows = null; auto.parsed = null;
+    auto.file = f; auto.rows = null; auto.parsed = null; auto.weeks = null;
     $("#atStatus").innerHTML = "‘" + esc(f.name) + "’ 표를 읽는 중…";
     apiPost("timetable", { id: f.id }, function(d){
       if(!d || d.ok === false){
         $("#atStatus").innerHTML = "⚠️ " + esc((d && d.error) || "표를 읽지 못했어요");
         return;
       }
-      /* v3.1.0 ⑬ — tables[0] 만 보지 않고 모든 표에서 요일·과목 머리글이 있는 시간표를 찾습니다 */
-      var rows = timetableRows(d.tables);
+      /* v3.6.0 r12 — tables[0] 만 보지 않고 시간표 표를 모두 읽습니다
+         (1쪽=이번 주, 2쪽=다음 주처럼 한 파일에 여러 주가 있으면 주마다 채움) */
+      var fileName = d.file ? d.file.name : f.name;
+      var weeks = timetableWeeks(d.tables, fileName);
+      var rows = weeks.length ? weeks[0].rows[0] : null;
       if(!rows || !rows.length){
         $("#atStatus").innerHTML = "⚠️ 표를 찾지 못했어요 · 한글에서 표로 만든 시간표인지 확인해 주세요";
         return;
       }
       auto.rows = rows;
-      var wk = timetableWeek(timetableAllRows(d.tables), d.file ? d.file.name : f.name);
-      var week = timetableWeekItems(rows, wk.monday);
-      auto.parsed = {rows:rows, week:week, anchor:wk.anchor};
-      /* v3.1.0 ⑬ — ‘(16주)’처럼 파일이 밝힌 주차를 기억해 주간 일지 머리를 학기 주차로 */
-      if(rememberWeekAnchor(timetableAllRows(d.tables), d.file ? d.file.name : f.name, wk.monday)){ save(); renderWeek(); }
-      var kindTxt = parseTimetable(rows).kind === "vertical" ? "세로형 주간학습안내" : "가로형 시간표";
-      var maxCols = 0;
-      rows.forEach(function(r){ if((r || []).length > maxCols) maxCols = (r || []).length; });
-      var nDay = week.days.filter(function(x){ return x.items.length; }).length;
-      var nPer = week.days.reduce(function(a, x){ return a + x.items.length; }, 0);
-      $("#atStatus").innerHTML = "✓ <b>" + esc(d.file ? d.file.name : f.name) + "</b> · " +
-        rows.length + "행 × " + maxCols + "열 · " + kindTxt + " · " +
-        wk.label + " 주 <b>" + nDay + "일 · " + nPer + "교시</b>" + (nDay ? "" : " — 채울 칸이 없어요");
-      $("#atPreview").innerHTML = week.days.map(function(day){
-        return '<div class="file-row"><span class="kind' + (day.items.length ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
-          (day.items.length
-            ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(day.items.map(function(it){ return it.sub; }).join(" · ")) +
-              (day.protected ? ' <span class="sr-note">· 손으로 고친 날이라 그대로 둬요</span>' : '')
-            : '<span class="sr-note">' + esc(mdLabel(day.key)) + ' · 표에 이 요일 칸이 없어요</span>') + '</span></div>';
+      auto.weeks = weeks;
+      auto.parsed = {rows:rows, weeks:weeks, week:weeks[0].week, anchor:weeks[0].anchor};
+      /* v3.1.0 ⑬ — ‘(16주)’처럼 파일이 밝힌 주차를 기억해 주간 일지 머리를 학기 주차로 (여러 주면 각 주차로) */
+      if(rememberWeekAnchors(weeks, fileName)){ save(); renderWeek(); }
+      var kindTxt = rows.some(function(r){ return isHeaderRow(r || []); }) ? "세로형 주간학습안내" : "가로형 시간표";
+      var maxCols = 0, nRows = 0;
+      weeks.forEach(function(w){
+        w.rows.forEach(function(rr){
+          nRows++;
+          (rr || []).forEach(function(r){ if((r || []).length > maxCols) maxCols = (r || []).length; });
+        });
+      });
+      var nDay = 0, nPer = 0;
+      weeks.forEach(function(w){
+        w.week.days.forEach(function(x){ if(x.items.length){ nDay++; nPer += x.items.length; } });
+      });
+      if(weeks.length > 1){
+        $("#atStatus").innerHTML = "✓ <b>" + esc(fileName) + "</b> · " + kindTxt + " · <b>" + weeks.length + "개 주</b> · 총 " +
+          nDay + "일 · " + nPer + "교시 · 📅 " + esc(weeks.map(function(w){ return w.label; }).join(" · ")) +
+          (nDay ? "" : " — 채울 칸이 없어요");
+      } else {
+        $("#atStatus").innerHTML = "✓ <b>" + esc(fileName) + "</b> · " +
+          nRows + "행 × " + maxCols + "열 · " + kindTxt + " · " +
+          weeks[0].label + " 주 <b>" + nDay + "일 · " + nPer + "교시</b>" + (nDay ? "" : " — 채울 칸이 없어요");
+      }
+      $("#atPreview").innerHTML = weeks.map(function(w){
+        var head = weeks.length > 1 ? '<div class="file-week">📅 ' + esc(w.label) + '</div>' : '';
+        return head + w.week.days.map(function(day){
+          return '<div class="file-row"><span class="kind' + (day.items.length ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
+            (day.items.length
+              ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(day.items.map(function(it){ return it.sub; }).join(" · ")) +
+                (day.protected ? ' <span class="sr-note">· 손으로 고친 날이라 그대로 둬요</span>' : '')
+              : '<span class="sr-note">' + esc(mdLabel(day.key)) + ' · 표에 이 요일 칸이 없어요</span>') + '</span></div>';
+        }).join("");
       }).join("");
-      $("#atApply").disabled = !week.days.some(function(x){ return x.items.length && !x.protected; });
+      $("#atApply").disabled = !weeks.some(function(w){ return w.week.days.some(function(x){ return x.items.length && !x.protected; }); });
     });
   }
 
@@ -22147,24 +22286,29 @@ var CounselStudentHtml = (function(){
       if(!cand){ finish(); return; }
       apiPost("timetable", (cand.f && cand.f.id) ? { id: cand.f.id } : {}, function(d){
         if(!d || d.ok === false){ readOne(k + 1); return; }
-        var rows = timetableRows(d.tables);
-        if(!rows || !rows.length){ readOne(k + 1); return; }
+        /* v3.6.0 r12 — 한 파일에 표가 여러 개(1쪽=이번 주, 2쪽=다음 주)면 그 안의 주들을 모두 읽습니다 */
         var fileName = d.file ? d.file.name : cand.name;
-        var allRows = timetableAllRows(d.tables);
-        var wk = timetableWeek(allRows, fileName);
-        if(!timetableWeekInWindow(wk.monday)){ readOne(k + 1); return; }   /* 이번 주·다음 주 밖이면 그대로 */
-        /* 파일이 밝힌 주차(‘(16주)’)를 기억 — 주간 일지 머리가 2학기 16주 로 */
-        if(rememberWeekAnchor(allRows, fileName, wk.monday)){ save(); renderWeek(); }
-        var week = timetableWeekItems(rows, wk.monday);
-        if(!week.days.some(function(x){ return x.items.length && !x.protected; })){ readOne(k + 1); return; }
+        var weeks = timetableWeeks(d.tables, fileName);
+        if(!weeks.length){ readOne(k + 1); return; }
+        /* 이번 주·다음 주 창에 드는 주만 골라 그 주마다 채웁니다 */
+        var inWin = weeks.filter(function(w){ return timetableWeekInWindow(w.monday); });
+        if(!inWin.length){ readOne(k + 1); return; }
+        /* 파일이 밝힌 주차(‘(16주)’ → ‘(17주)’)를 기억 — 주간 일지 머리가 2학기 16주·17주 로 */
+        if(rememberWeekAnchors(inWin, fileName)){ save(); renderWeek(); }
         var updated = (cand.f && cand.f.updated) || "";
         DB.meta.timetableWeeks = DB.meta.timetableWeeks || {};
-        var seen = DB.meta.timetableWeeks[wk.monday];
-        if(seen && seen.file === fileName && String(seen.updated || "") === String(updated)){ readOne(k + 1); return; }
-        var r = fillWeek(week, {file:fileName, monday:wk.monday, updated:updated});
-        DB.meta.timetableWeeks[wk.monday] = {file:fileName, updated:updated, at:Date.now()};
-        save({ noSync: true });
-        filled.push({label:wk.label, monday:wk.monday, days:r.days, n:r.n, added:r.added, skipped:r.skipped});
+        var didFill = false;
+        for(var q = 0; q < inWin.length; q++){
+          var w = inWin[q];
+          if(!w.week.days.some(function(x){ return x.items.length && !x.protected; })) continue;
+          var seen = DB.meta.timetableWeeks[w.monday];
+          if(seen && seen.file === fileName && String(seen.updated || "") === String(updated)) continue;
+          var r = fillWeek(w.week, {file:fileName, monday:w.monday, updated:updated});
+          DB.meta.timetableWeeks[w.monday] = {file:fileName, updated:updated, at:Date.now()};
+          filled.push({label:w.label, monday:w.monday, days:r.days, n:r.n, added:r.added, skipped:r.skipped});
+          didFill = true;
+        }
+        if(didFill) save({ noSync: true });
         readOne(k + 1);
       });
     }
@@ -22184,15 +22328,23 @@ var CounselStudentHtml = (function(){
   }
 
   function applyAutoTimetable(){
-    var wk = auto.parsed && auto.parsed.week;
-    if(!wk || !wk.days.some(function(d){ return d.items.length; })){
+    var weeks = (auto.parsed && auto.parsed.weeks) || [];
+    if(!weeks.length || !weeks.some(function(w){ return w.week.days.some(function(d){ return d.items.length; }); })){
       toast("먼저 .hwpx 주간학습안내를 골라 주세요.");
       return;
     }
-    var r = fillWeek(wk, {file: auto.file ? auto.file.name : "", force:true});
+    /* v3.6.0 r12 — 표가 여러 개면 모든 주(1쪽·2쪽)의 교시를 각 날짜에 채우고,
+       손으로 고친 날(protected)은 미리보기 안내대로 그대로 둡니다 */
+    var fileName = auto.file ? auto.file.name : "";
+    var tot = {days:0, n:0, added:0, skipped:0};
+    weeks.forEach(function(w){
+      var r = fillWeek(w.week, {file:fileName, monday:w.monday});
+      tot.days += r.days; tot.n += r.n; tot.added += r.added; tot.skipped += r.skipped;
+    });
     closeModal("#autoModal");
-    toast("시간표를 " + r.days + "일 · " + r.n + "교시 채웠어요" +
-          (r.added ? " · 준비물·안내 " + r.added + "건" : "") + ".");
+    toast((weeks.length > 1 ? weeks.length + "개 주 · " : "") + "시간표를 " + tot.days + "일 · " + tot.n + "교시 채웠어요" +
+          (tot.added ? " · 준비물·안내 " + tot.added + "건" : "") +
+          (tot.skipped ? " · 손으로 고친 " + tot.skipped + "일은 그대로" : "") + ".");
   }
 
   function backupNow(manual){
@@ -23894,12 +24046,17 @@ var CounselStudentHtml = (function(){
           apiPost("timetable", {}, function(d){
             if(!d || !d.ok || !d.tables){ toast("⚠️ " + ((d && d.error) || "시간표 파일을 찾지 못했어요")); return; }
             var dow = DOWNAMES[parseISO(dm.key || TODAY_ISO).getDay()];
-            var rows = timetableRows(d.tables);
-            if(!rows){ toast("⚠️ 시간표 표를 찾지 못했어요 · 한글에서 표로 만든 시간표인지 확인해 주세요"); return; }
-            var parsed = parseTimetable(rows, dow);
-            var list = parsed.kind === "vertical" ? (parsed.days[dow] || [])
-                     : parsed.kind === "horizontal" ? (parsed.items || [])
-                     : [];
+            /* v3.6.0 r12 — 표가 여러 개면 그 날짜가 드는 주의 표에서 읽습니다 (없으면 첫 주) */
+            var days = timetableWeeks(d.tables, d.file ? d.file.name : "");
+            if(!days.length){ toast("⚠️ 시간표 표를 찾지 못했어요 · 한글에서 표로 만든 시간표인지 확인해 주세요"); return; }
+            var wantKey = dm.key || TODAY_ISO;
+            var hit = null;
+            days.forEach(function(w){
+              var wEnd = iso(new Date(parseISO(w.monday).getTime() + 4 * 86400000));
+              if(wantKey >= w.monday && wantKey <= wEnd) hit = w;
+            });
+            if(!hit) hit = days[0];
+            var list = (hit.daysMap && hit.daysMap[dow]) ? hit.daysMap[dow].slice() : [];
             if(!list.length){ toast(dow + "요일 칸에 적힌 교시가 없어요"); return; }
             collectDayModal();
             dm.rec.periods = list.slice(0, TIME.length).map(function(it, i){
@@ -26029,6 +26186,7 @@ var CounselStudentHtml = (function(){
       evTotals:evTotals, evToggleMiss:evToggleMiss, evhParseTables:evhParseTables, evhUseTables:evhUseTables,
       /* v3.1.0 검증용 — 주간학습안내 파싱·채우기와 자리 계산을 밖에서 확인할 수 있게 */
       timetableWeek:timetableWeek, timetableWeekItems:timetableWeekItems, pickTimetableFile:pickTimetableFile,
+      timetableWeeks:timetableWeeks, timetableTables:timetableTables, rememberWeekAnchors:rememberWeekAnchors,
       timetableWeekNo:timetableWeekNo, rememberWeekAnchor:rememberWeekAnchor, semesterWeekLabel:semesterWeekLabel,
       fillWeek:fillWeek, fillToday:fillToday, dayManualProtected:dayManualProtected,
       seatPairsOf:seatPairsOf, seatStats:seatStats, seatShuffleFree:seatShuffleFree, seating:seating,
