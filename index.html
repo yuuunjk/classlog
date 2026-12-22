@@ -4707,6 +4707,12 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .seat-numchip.cls{background:#EEF4FC;border-color:#C9DDF3;color:#2E6296}
 .seat-numchip.cls b{color:#245380}
 .seat-numchip.cls:hover{background:#E3EEFB;border-color:#AECEEC}
+/* v3.6.0 r13 — 모둠원 번호가 아직 없을 때 교실 판 위에 보이는 한 줄 안내 (터치 기기에는 툴팁이 없어서) */
+.seat-numhint{display:flex;align-items:center;gap:5px;margin:-1px 0 8px;padding:6px 10px;border-radius:10px;
+  background:#FFF8E4;border:1px dashed #E7CE8C;color:#7A5A08;font-size:11.5px;font-weight:700;
+  line-height:1.45;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.seat-numhint b{color:#8A6004;font-weight:800}
+.seat-numhint[hidden]{display:none}
 .seat-saves-btn{background:#FFFCF1;border:1px solid #EFE1BE;color:#7A5A08;height:32px;padding:0 11px;border-radius:11px;
   font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
 .seat-saves-btn b{font-variant-numeric:tabular-nums;color:#8A6004}
@@ -7262,6 +7268,8 @@ setTimeout(function(){
 
           <button class="tb-undo" data-sact="undo" type="button" title="편집을 한 단계씩 되돌려요" aria-label="되돌리기">↩</button>
         </div>
+        <!-- v3.6.0 r13 — 모둠원 번호가 아직 없을 때만 보이는 한 줄 안내 -->
+        <div class="seat-numhint" id="seatNumHint" hidden></div>
         <div class="seat-workspace" id="seatWorkspace">
           <div class="seat-scene">
             <div class="wall"></div><div class="floor"></div>
@@ -26684,6 +26692,9 @@ var CounselStudentHtml = (function(){
     ".seat-numchip.cls{background:#1F2937;border-color:#31425A;color:#A9C7E8}" +
     ".seat-numchip.cls b{color:#C3DAF2}" +
     ".seat-numchip.cls:hover{background:#253345;border-color:#3D5372}" +
+    /* v3.6.0 r13 — 모둠원 번호 안내 줄 (밤 모드) */
+    ".seat-numhint{background:#2C2B21;border-color:#5B5030;color:#E7D49E}" +
+    ".seat-numhint b{color:#F2DFA8}" +
     /* v3.6.0 r8 — ✏️ 필기 굵기 슬라이더: 밤에도 미리보기 막대(펜 색)와 트랙이 보이게 종이 칩 + 밝은 트랙 */
     ".ann-grp.size>span.ann-pv{background:#E9E4D8;border-color:#4A4E57}" +
     ".ann-grp.size>span.ann-num{color:#C9BD9F}" +
@@ -27664,7 +27675,75 @@ var CounselStudentHtml = (function(){
   })();
   function seatNumModeIsClass(){ return seatNumMode === "class"; }
   function seatHasGroupNo(){
-    return (seatCurrentDesks() || []).some(function(d){ return d && d.no != null && d.no !== "" && d.n != null; });
+    return (seatCurrentDesks() || []).some(function(d){ return d && d.g != null && d.no != null && d.no !== "" && d.n != null; });
+  }
+  /* ============================================================
+     v3.6.0 r13 — 모둠원 번호 자동 매김 · 기본 틀에 번호 기억
+     · 모둠(g)이 있는데 모둠원 번호(n)가 없는 책상은 🔢 번호와 같은 규칙
+       (4명 2×2는 왼쪽 위부터 반시계, 그 외는 Z 순서)으로 번호를 매겨 둡니다.
+       → 모둠 책상은 ‘모둠원 번호’로 보기로 해 두면 늘 모둠원 번호가 보입니다.
+     · 번호를 매길 때마다 저장해 둔 📐 기본 틀(template)의 n도 같이 맞춰서,
+       자리배치를 다시 열어 기본 틀이 깔려도 모둠원 번호가 사라지지 않게 합니다.
+     ============================================================ */
+  function seatGroupOrder(list){
+    /* 4명 모둠 — 2×2면 왼쪽 위부터 반시계(↺): 왼위 1 → 왼아래 2 → 오른아래 3 → 오른위 4
+       그 외(5명 등) — Z 순서: 윗줄 1·2·3 → 아랫줄 4·5 (위→아래, 왼→오른) */
+    var sorted = list.slice().sort(function(a, b){ return (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0); });
+    var ys = {};
+    sorted.forEach(function(d){ ys[Math.round((d.y || 0) / 10)] = 1; });
+    if(sorted.length === 4 && Object.keys(ys).length === 2){
+      var top = Math.min.apply(null, sorted.map(function(d){ return Math.round((d.y || 0) / 10); }));
+      var upper = sorted.filter(function(d){ return Math.round((d.y || 0) / 10) === top; });
+      var lower = sorted.filter(function(d){ return Math.round((d.y || 0) / 10) !== top; });
+      if(upper.length === 2 && lower.length === 2) return [upper[0], lower[0], lower[1], upper[1]];
+    }
+    return sorted;
+  }
+  /* 모둠이 있는데 n이 없거나, 1..모둠원수 밖이거나, 같은 모둠 안에서 겹치면 규칙대로 다시 매김.
+     모둠(g)이 없는 책상은 대상이 아니고, 남아 있던 옛 n도 지웁니다. 바꾼 게 있으면 true. */
+  function seatEnsureGroupNos(desks, onlyGroup){
+    if(!Array.isArray(desks)) return false;
+    var groups = {}, changed = false;
+    desks.forEach(function(d){
+      if(!d) return;
+      if(d.g == null){ if(d.n != null){ delete d.n; changed = true; } return; }
+      var gk = String(d.g);
+      (groups[gk] = groups[gk] || []).push(d);
+    });
+    Object.keys(groups).forEach(function(gk){
+      if(onlyGroup != null && String(onlyGroup) !== gk) return;
+      var list = groups[gk], ok = list.length > 0, seen = {};
+      list.forEach(function(d){
+        var v = Number(d.n);
+        if(d.n == null || d.n === "" || !isFinite(v) || Math.floor(v) !== v || v < 1 || v > list.length) ok = false;
+        else if(seen[v]) ok = false;
+        else seen[v] = 1;
+      });
+      if(ok) return;
+      seatGroupOrder(list).forEach(function(d, i){
+        if(Number(d.n) !== i + 1 || d.n == null) changed = true;
+        d.n = i + 1;
+      });
+    });
+    return changed;
+  }
+  /* 지금 책상의 모둠원 번호를 📐 기본 틀에도 옮겨 둡니다 (책상 수·모둠 구성이 같을 때만, 같은 순서끼리) */
+  function seatSyncTemplateNos(desks){
+    var S = seating(), t = S.template;
+    if(!t || !Array.isArray(t.desks) || !t.desks.length || !Array.isArray(desks)) return false;
+    if(t.desks.length !== desks.length) return false;
+    for(var i = 0; i < desks.length; i++){
+      var d = desks[i], td = t.desks[i];
+      if(!d || !td) return false;
+      if((d.g == null ? null : String(d.g)) !== (td.g == null ? null : String(td.g))) return false;
+    }
+    var changed = false;
+    t.desks.forEach(function(td, i){
+      var d = desks[i];
+      if(d.n != null){ if(td.n !== d.n){ td.n = d.n; changed = true; } }
+      else if(td.n != null){ delete td.n; changed = true; }
+    });
+    return changed;
   }
   function seatNumModeSet(m){
     seatNumMode = (m === "class") ? "class" : "group";
@@ -27673,7 +27752,8 @@ var CounselStudentHtml = (function(){
     renderSeating();
     toast(seatNumModeIsClass()
       ? "🔢 출석번호(반 번호)로 보여 드려요 · 모둠원 번호는 그대로 남아 있어요"
-      : "🔢 모둠원 번호로 보여 드려요");
+      : (seatHasGroupNo() ? "🔢 모둠원 번호로 보여 드려요"
+                          : "🔢 모둠원 번호로 보여 드려요 · 아직 모둠으로 묶인 자리가 없어 출석번호로 보여요"));
   }
   function seatNumModeSync(){
     var b = $("#seatNumModeBtn"), lb = $("#seatNumModeLb");
@@ -27683,9 +27763,25 @@ var CounselStudentHtml = (function(){
     b.classList.toggle("cls", cls);
     b.setAttribute("aria-pressed", cls ? "false" : "true");
     b.title = !has
-      ? "아직 모둠원 번호가 없어요 · 같은 줄의 🔢 번호 로 먼저 매기면 여기서 출석번호와 바꿔 볼 수 있어요"
+      ? "아직 모둠원 번호가 없어요 · 2 자리 위치에서 모둠(①~⑦)으로 묶으면 모둠원 번호가 생겨요 (지금은 출석번호로 보여요)"
       : cls ? "지금은 출석번호(반 번호)로 보여 줘요 · 누르면 모둠원 번호로 (모둠 번호는 지워지지 않아요)"
             : "지금은 모둠원 번호로 보여 줘요 · 누르면 출석번호(반 번호)로 (모둠 번호는 지워지지 않아요)";
+  }
+  /* 모둠원 번호로 보는데 모둠원 번호가 없는 자리가 있을 때(모둠 없이 짝꿍 배치 등)만 보이는 한 줄 안내.
+     터치 기기에는 툴팁(title)이 뜨지 않아서, 왜 출석번호가 보이는지 화면에서 바로 알 수 있게 합니다. */
+  function seatNumHintSync(){
+    var el = $("#seatNumHint");
+    if(!el) return;
+    var desks = seatCurrentDesks() || [];
+    var seated = desks.filter(function(d){ return d && d.no != null; });
+    var missing = seated.filter(function(d){ return !(d.g != null && d.n != null); });
+    var show = !seatNumModeIsClass() && seated.length > 0 && missing.length > 0;
+    if(!show){ el.hidden = true; el.innerHTML = ""; return; }
+    var anyGroupNo = seated.some(function(d){ return d.g != null && d.n != null; });
+    el.innerHTML = anyGroupNo
+      ? "🔢 <span>모둠으로 묶이지 않은 <b>" + missing.length + "자리</b>는 출석번호로 보여요 · <b>2 자리 위치</b>에서 모둠(①~⑦)으로 묶으면 모둠원 번호가 생겨요</span>"
+      : "🔢 <span>모둠으로 묶인 자리가 없어 지금은 <b>출석번호</b>로 보여요 · <b>2 자리 위치</b>에서 모둠(①~⑦)으로 묶으면 모둠원 번호가 생겨요</span>";
+    el.hidden = false;
   }
   function seatDeskLabel(d, S){
     if(!d || d.no == null) return {nm:"빈 책상", no:""};
@@ -27693,8 +27789,9 @@ var CounselStudentHtml = (function(){
     var nm = st ? st.name : "?";
     /* v2.12.0 — 교사용·학생용 모두 이름을 보여 줍니다 (시점만 바뀌어요)
        v3.5.0 r12 — 작은 번호는 모둠원 번호(1~5)가 있으면 그것을, 없으면 반 번호.
-       🔢 전환으로 ‘출석번호’를 고르면 모둠원 번호가 있어도 반 번호를 씁니다. */
-    var no = (d.n != null && !seatNumModeIsClass()) ? d.n : (d.no != null ? d.no : "");
+       🔢 전환으로 ‘출석번호’를 고르면 모둠원 번호가 있어도 반 번호를 씁니다.
+       v3.6.0 r13 — 모둠(g)이 없는 책상은 모둠원 번호가 없으니 반 번호로 보여 줍니다. */
+    var no = (d.g != null && d.n != null && !seatNumModeIsClass()) ? d.n : (d.no != null ? d.no : "");
     return {nm:nm, no:no};
   }
   function seatDeskHtml(d, idx, S){
@@ -27750,6 +27847,18 @@ var CounselStudentHtml = (function(){
     /* v3.2.0 r9 — 🎯 책상 묶음 가운데를 칠판 그림 가운데에 (한 번만) */
     try{ if(!seatPending) seatCenterBoard(); }catch(e){}
     var S = seating();
+    /* v3.6.0 r13 — 모둠(g)이 있는데 모둠원 번호(n)가 빠진 책상은 규칙대로 자동으로 번호를 매겨,
+       ‘모둠원 번호’로 보기만 해도 늘 모둠원 번호가 보이게 합니다 (기본 틀에도 같이 기억) */
+    try{
+      var autoDesks = seatCurrentDesks();
+      if(autoDesks && autoDesks.length){
+        var autoChanged = seatEnsureGroupNos(autoDesks);
+        var tplChanged = 0;
+        if(!seatPending || autoChanged) tplChanged = seatSyncTemplateNos(autoDesks) ? 1 : 0;
+        if((autoChanged && !seatPending) || tplChanged) save({ noSync:true });
+        if(autoChanged) seatDirty();
+      }
+    }catch(e){}
     /* v3.1.0 ① — 짝꿍형·모둠형·자유배치를 하나로 합쳐 늘 자유배치 판을 씁니다 */
     var mode = "free";
     S.cur.mode = "free";
@@ -27765,6 +27874,7 @@ var CounselStudentHtml = (function(){
     }
     renderSeatView();
     seatNumModeSync();                                  /* v3.5.0 r12 — 🔢 모둠 안 ↔ 출석번호 단추 상태 */
+    seatNumHintSync();                                  /* v3.6.0 r13 — 모둠원 번호가 없을 때만 보이는 한 줄 안내 */
     if($("#seatCycleChip")) seatFreshChip(S);          /* v3.2.0 r5 — 이전 짝 n쌍 → 한 번씩 짝 n회 가능 */
     if($("#seatEditChip")) $("#seatEditChip").hidden = !seatPending;
     var desks = seatCurrentDesks();
@@ -28508,6 +28618,7 @@ var CounselStudentHtml = (function(){
       seatPushUndo();
       var Dg = seatEnsurePending();
       if(Dg[idx]) Dg[idx].g = seatGroupPick;
+      seatEnsureGroupNos(Dg, seatGroupPick);   /* v3.6.0 r13 — 그 모둠의 모둠원 번호를 규칙대로 */
       seatSelOnly(idx);
       renderSeating(); seatDirty();
       toast(seatGroupMark(seatGroupPick) + "모둠에 넣었어요 · " + stName(Number(Dg[idx] && Dg[idx].no)) );
@@ -29483,6 +29594,13 @@ var CounselStudentHtml = (function(){
         return o;
       });
       seatCenterApply(seatPending, seatBoardW(seatPending));   /* v3.2.0 r9 — 기본 틀도 칠판 가운데로 */
+      /* v3.6.0 r13 — 기본 틀에 모둠원 번호가 없으면 규칙대로 매기고, 그 번호를 기본 틀에도 기억 */
+      seatEnsureGroupNos(seatPending);
+      t.desks.forEach(function(td, i){
+        if(!td || !seatPending[i]) return;
+        if(seatPending[i].n != null) td.n = seatPending[i].n; else delete td.n;
+      });
+      try{ save({ noSync:true }); }catch(e){}
       seatSelClear(); seatCardPick = null;
       seatDirty();
       renderSeating();
@@ -29513,6 +29631,13 @@ var CounselStudentHtml = (function(){
     S.cur.mode = "free";
     S.cur.desks = desks;
     seatCenterApply(desks, seatBoardW(desks));   /* 칠판 가운데로 */
+    /* v3.6.0 r13 — 기본 틀에 모둠원 번호가 없으면 규칙대로 매기고, 그 번호를 기본 틀에도 기억해
+       다시 들어와도 모둠원 번호가 사라지지 않게 합니다 */
+    seatEnsureGroupNos(desks);
+    t.desks.forEach(function(td, i){
+      if(!td || !desks[i]) return;
+      if(desks[i].n != null) td.n = desks[i].n; else delete td.n;
+    });
     seatPending = null;                          /* ‘저장 전’ 표시 없이 깔끔하게 */
     seatUndoStack = [];                          /* 열 때마다 빈 교실 — 지난 자리로 되돌아가지 않게 */
     seatSelClear();
@@ -29986,6 +30111,7 @@ var CounselStudentHtml = (function(){
       d.x = Math.max(0, Math.min((seatBBox.w || SEAT_WIDE_W) - W, d.x));
       d.y = Math.max(0, Math.min(420 - H, d.y));
     });
+    seatEnsureGroupNos(seatPending);   /* v3.6.0 r13 — 모둠 모양으로 놓았으면 모둠원 번호도 */
     renderSeating();
     seatFreeScale();
     seatDirty();
@@ -30026,29 +30152,25 @@ var CounselStudentHtml = (function(){
   }
   function seatNumberInGroup(){
     seatEnsurePending();
+    /* v3.6.0 r13 — 모둠원 번호는 모둠이 있는 책상에만 매깁니다 (모둠 없이 누르면 안내만) */
+    if(!seatPending.some(function(d){ return d && d.g != null; })){
+      toast("먼저 모둠으로 묶어 주세요 · 2 자리 위치의 ①~⑦ 모둠 칸");
+      return;
+    }
     seatPushUndo();
     var groups = {};
-    seatPending.forEach(function(d){ (groups[d.g || 1] = groups[d.g || 1] || []).push(d); });
-    Object.keys(groups).forEach(function(g){
-      var list = groups[g].slice();
-      list.sort(function(a, b){ return (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0); });
-      var ys = {}, order = null;
-      list.forEach(function(d){ ys[Math.round((d.y || 0) / 10)] = 1; });
-      var rows = Object.keys(ys).length;
-      /* 4명 모둠 — 2×2면 왼쪽 위부터 반시계(↺): 왼위 1 → 왼아래 2 → 오른아래 3 → 오른위 4 */
-      if(list.length === 4 && rows === 2){
-        var top = Math.min.apply(null, list.map(function(d){ return Math.round((d.y || 0) / 10); }));
-        var upper = list.filter(function(d){ return Math.round((d.y || 0) / 10) === top; });
-        var lower = list.filter(function(d){ return Math.round((d.y || 0) / 10) !== top; });
-        upper.sort(function(a, b){ return (a.x || 0) - (b.x || 0); });
-        lower.sort(function(a, b){ return (a.x || 0) - (b.x || 0); });
-        if(upper.length === 2 && lower.length === 2){
-          order = [upper[0], lower[0], lower[1], upper[1]];
-        }
-      }
-      /* 5명 모둠과 나머지 — Z 순서: 윗줄 1·2·3 → 아랫줄 4·5 (위→아래, 왼→오른) */
-      (order || list).forEach(function(d, i){ d.n = i + 1; });
+    seatPending.forEach(function(d){
+      if(!d) return;
+      if(d.g == null){ delete d.n; return; }
+      (groups[d.g] = groups[d.g] || []).push(d);
     });
+    Object.keys(groups).forEach(function(g){
+      /* 4명 2×2는 왼쪽 위부터 반시계(↺), 5명과 나머지는 Z 순서 — 규칙은 seatGroupOrder 한 곳에 */
+      seatGroupOrder(groups[g]).forEach(function(d, i){ d.n = i + 1; });
+    });
+    /* v3.6.0 r13 — 다시 매긴 번호를 저장해 둔 📐 기본 틀에도 기억 (다시 들어와도 안 사라지게) */
+    var tplSync = seatSyncTemplateNos(seatPending);
+    if(tplSync) save();
     renderSeating(); seatDirty();
     toast("🔢 모둠원 번호를 다시 매겼어요 · 4명은 왼쪽 위부터 반시계, 5명은 Z 순서");
   }
@@ -30107,6 +30229,7 @@ var CounselStudentHtml = (function(){
     }
     seatPushUndo();
     idxs.forEach(function(i){ if(D[i]) D[i].g = g; });
+    seatEnsureGroupNos(D, g);   /* v3.6.0 r13 — 묶은 모둠에 모둠원 번호가 없으면 바로 매김 */
     seatDirty(); renderSeating();
     toast("🧩 " + seatGroupMark(g) + "모둠으로 묶었어요 · " + idxs.length + "자리");
   }
@@ -30117,7 +30240,8 @@ var CounselStudentHtml = (function(){
     idxs.forEach(function(i){ if(D[i] && D[i].g != null) had++; });
     if(!had){ toast("고른 책상에는 모둠이 없어요"); return; }
     seatPushUndo();
-    idxs.forEach(function(i){ if(D[i]) delete D[i].g; });
+    idxs.forEach(function(i){ if(D[i]){ delete D[i].g; delete D[i].n; } });   /* v3.6.0 r13 — 모둠을 풀면 모둠원 번호도 함께 */
+    seatEnsureGroupNos(D);   /* 남은 모둠원 수에 맞춰 번호를 다시 맞춤 */
     seatDirty(); renderSeating();
     toast("✂️ 모둠을 풀었어요 · " + had + "자리");
   }
@@ -31704,6 +31828,7 @@ var CounselStudentHtml = (function(){
           seatPushUndo();
           var D = seatEnsurePending();
           idxs.forEach(function(i){ if(D[i]) D[i].g = seatGroupPick; });
+          seatEnsureGroupNos(D, seatGroupPick);   /* v3.6.0 r13 — 묶은 모둠의 모둠원 번호 */
           seatDirty(); renderSeating();
           toast(seatGroupMark(seatGroupPick) + "모둠으로 " + idxs.length + "자리를 묶었어요");
         } else if(seatGroupPick){
