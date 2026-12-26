@@ -3,7 +3,8 @@
 /* v3.6.0 r11 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
 /* v3.6.0 r12 — 📅 주간학습안내 .hwpx 한 파일에 표가 여러 개(1쪽=이번 주, 2쪽=다음 주)면 표마다 주를 읽어 각 날짜에 채움 · 미리보기에 주 구분 헤더 · 캐시만 올림 */
 /* v3.6.0 r13 — 🔢 자리배치 모둠원 번호가 출석번호로 보이던 문제 수정(모둠별 자동 매김 · 기본 틀에 번호 기억 · 안내 줄) · 캐시만 올림 */
-var CACHE = "classlog-v3.6.0-r13";
+/* v3.6.0 r14 — 🔒 앱 전체 잠금 화면을 시안(파스텔 교무수첩 2단 스튜디오 — 칠판·출석부·연필·꽃화분 인라인 SVG · 우측 우드 프레임 비번/패턴 세그먼트 · 스텔스 키패드 · 3×3 패턴)으로 교체 · 6색 파스텔 테마 + 나이트 모드 연동 · 잠금 화면 학년·반을 설정(DB.className)에서 자동 표시 · 화면 버전 v3.6.0 유지, 캐시만 올림 */
+var CACHE = "classlog-v3.6.0-r14";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
