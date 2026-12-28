@@ -14887,8 +14887,11 @@ var CounselStudentHtml = (function(){
     /* v3.3.0 — 여러 날 기록은 원본 날짜에 서류가 달려 있어요 */
     var key = (r.srcDate || r.date) + "|" + r.no;
     if(k === "none"){
-      /* v3.1.0 ③ — 지각·조퇴는 출결 서류가 없어요 (시간은 구분 칸에 보여 줍니다) */
-      return '<span class="muted" title="지각·조퇴는 출결 서류가 없어요">—</span>';
+      /* v3.6.0 r24 — 지각·조퇴는 ‘확인서’를 기록용으로만 체크해요 (서류 미제출에는 세지 않음 · 시간은 구분 칸에) */
+      var cOk = !!d.paper;
+      return '<div class="doc-pills">' +
+        '<button class="doc-pill ' + (cOk ? "ok" : "miss") + '" data-doc="' + key + '|paper" type="button" title="눌러서 확인서 제출 여부 바꾸기 · 지각·조퇴는 기록용이라 서류 미제출에는 세지 않아요">' + (cOk ? "확인서 제출 ✓" : "확인서 미제출") + '</button>' +
+      '</div>';
     }
     if(k === "abs"){
       var pOk = !!d.paper;
@@ -15053,14 +15056,17 @@ var CounselStudentHtml = (function(){
       var hol = !!KR_HOLIDAYS[iso];
       var atts = attEntriesForDate(iso);
       var cls = "att-cal-cell" + (inM ? "" : " other") + (iso === TODAY_ISO ? " today" : "") + ((dow===0 || hol) ? " sun wknd" : dow===6 ? " sat wknd" : "");
-      /* v2.7.2 — 증빙서류(서류·신청서·보고서)까지 끝난 건은 그 학생 이름 오른쪽에 🗂️ */
+      /* v2.7.2 — 증빙서류(서류·신청서·보고서)까지 끝난 건은 그 학생 이름 오른쪽에 🗂️
+         v3.6.0 r24 — 지각·조퇴는 기록용 확인서를 체크했을 때만 🗂️ */
       var tags = atts.slice(0, 3).map(function(a){
         var nm = nameOf(a.no);
         var shortSub = (a.sub || STATUS[a.s].label).split(/\s+/)[0];
-        var docOk = !isDocMissing(a);
-        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + (a.sub || STATUS[a.s].label) + ")" + (a.reason ? " · " + a.reason : "") + (docOk ? " · 서류까지 끝남" : "")) + '">' +
+        var bkt = bucketOf(a.s, a.sub), isLE = (bkt === "late" || bkt === "early");
+        var docOk = isLE ? !!(a.docs && a.docs.paper) : !isDocMissing(a);
+        var doneTxt = isLE ? "확인서 제출" : "서류까지 끝남";
+        return '<span class="att-cal-tag ' + a.s + '" title="' + esc(nm + "(" + (a.sub || STATUS[a.s].label) + ")" + (a.reason ? " · " + a.reason : "") + (docOk ? " · " + doneTxt : "")) + '">' +
           '<span class="t-name">' + esc(nm) + '<span class="t-sub">(' + esc(shortSub) + ')</span></span>' +
-          (docOk ? '<em class="att-doc-done" title="증빙서류까지 끝남" aria-label="증빙서류까지 끝남">🗂️</em>' : '') +
+          (docOk ? '<em class="att-doc-done" title="' + (isLE ? "확인서 제출" : "증빙서류까지 끝남") + '" aria-label="' + (isLE ? "확인서 제출" : "증빙서류까지 끝남") + '">🗂️</em>' : '') +
         '</span>';
       }).join("");
       if(atts.length > 3) tags += '<span class="att-cal-more">+' + (atts.length - 3) + '명</span>';
@@ -22965,8 +22971,8 @@ var CounselStudentHtml = (function(){
       ? (wz.status === "late" ? "몇 교시에 늦었는지 골라 주세요" : "몇 교시에 조퇴했는지 골라 주세요")
       : "";
     if($("#wzTimeNote")) $("#wzTimeNote").textContent = wzTimeText()
-      ? "‘" + STATUS[wz.status].label + "(" + wzTimeText() + ")’ 로 기록돼요 · 출결 서류는 없어요"
-      : "고르면 ‘지각(2교시 중)’처럼 기록돼요 · 출결 서류는 없어요";
+      ? "‘" + STATUS[wz.status].label + "(" + wzTimeText() + ")’ 로 기록돼요 · 확인서는 기록용으로만 체크해요"
+      : "고르면 ‘지각(2교시 중)’처럼 기록돼요 · 확인서는 기록용으로만 체크해요";
   }
 
   function renderWzSummary(){
@@ -24628,7 +24634,9 @@ var CounselStudentHtml = (function(){
         "\" aria-selected=\"" + (on ? "true" : "false") + "\">" + label + "<b>" + n + "</b></button>";
     }
     function attDocTxt(a){
-      if(!a.needDoc) return "—";                       /* 지각·조퇴는 출결 서류가 없어요 */
+      /* v3.6.0 r24 — 지각·조퇴는 확인서(기록용 · 서류 미제출에는 세지 않아요) */
+      if(a.b === "late" || a.b === "early") return a.dstate === "submitted" ? "확인서 제출" : "확인서 미제출";
+      if(!a.needDoc) return "—";
       if(a.dstate === "submitted") return "제출";
       if(a.dstate === "skip") return "불필요";
       return "<span class=\"pg\">미제출</span>";
@@ -24659,8 +24667,10 @@ var CounselStudentHtml = (function(){
         att.map(function(a){
           var sc = (STATUS[a.s] || {}).label || a.s;
           var fine = (a.time && (a.s === "late" || a.s === "early")) ? (a.sub ? a.sub + " · " + a.time : a.time) : a.sub;
+          /* v3.6.0 r24 — 보관본 검색 글자에도 지각·조퇴는 확인서 제출/미제출 */
+          var docS = (a.b === "late" || a.b === "early") ? (a.dstate === "submitted" ? "확인서 제출" : "확인서 미제출") : (a.nodoc ? "미제출" : "제출");
           return "<tr data-b=\"" + E(a.b) + "\" data-m=\"" + E(a.m) + "\" data-doc=\"" + (a.nodoc ? "1" : "0") + "\"" +
-            dS(mdLabel(a.date) + " " + a.no + " " + a.name + " " + sc + " " + a.sub + " " + a.reason + " " + (a.nodoc ? "미제출" : "제출")) + ">" +
+            dS(mdLabel(a.date) + " " + a.no + " " + a.name + " " + sc + " " + a.sub + " " + a.reason + " " + docS) + ">" +
             "<td class=\"c\">" + E(mdLabel(a.date)) + "</td><td class=\"c\">" + a.no + "</td><td>" + E(a.name) + "</td><td class=\"c\">" +
             E(sc) + "</td><td>" + E(fine) + "</td><td>" + E(a.reason) + "</td><td class=\"c\">" + attDocTxt(a) + "</td></tr>";
         }).join("") + "</tbody></table></div>"
@@ -24669,7 +24679,7 @@ var CounselStudentHtml = (function(){
     at += "<div data-attpane=\"student\" style=\"display:none\"><div class=\"tblwrap\"><table class=\"g attstu\"><thead><tr><th>번호</th><th>이름</th>" +
       "<th class=\"c\">결석</th><th class=\"c\">지각</th><th class=\"c\">조퇴</th><th class=\"c\">체험학습</th><th class=\"c\">서류 미제출</th>" +
       "</tr></thead><tbody></tbody></table></div>" +
-      "<p class=\"note\">고른 달 기준이에요. 결석·체험학습 서류가 남은 학생은 <b>서류 미제출</b>에 셉니다. 지각·조퇴는 출결 서류가 없어요.</p>" +
+      "<p class=\"note\">고른 달 기준이에요. 결석·체험학습 서류가 남은 학생은 <b>서류 미제출</b>에 셉니다. 지각·조퇴는 확인서를 기록용으로만 체크해요(서류 미제출 아님).</p>" +
       "<p class=\"none attstuempty\" style=\"display:none\">이 조건에 맞는 학생이 없어요.</p></div>";
     h += "<section class=\"panel" + (att.length ? "" : " empty") + "\" id=\"p-att\" role=\"tabpanel\" aria-hidden=\"true\" aria-label=\"출결\">" + at +
       "<p class=\"none qnone\" style=\"display:none\">이 탭에서 찾는 출결이 없어요.</p></section>";
@@ -28665,11 +28675,14 @@ var CounselStudentHtml = (function(){
       subTxt = a.sub || "";
       if(a.time) tm = '<span class="tm">' + esc(a.time) + "</span>";
     }
-    /* 서류제출여부 — 지각·조퇴는 낼 서류가 없어요(‘—’) · 누계의 미제출 건수와 똑같은 기준(isDocMissing) */
+    /* 서류제출여부 — 지각·조퇴는 확인서(기록용) · 누계의 미제출 건수와 똑같은 기준(isDocMissing) */
     var d = a.docs || {}, doc = '<span class="att-dp none">—</span>';
     if(b === "abs"){
       doc = (d.paper && d.proof && d.proof !== "none")
         ? '<span class="att-dp ok">서류 제출 ✓</span>' : '<span class="att-dp miss">서류 미제출</span>';
+    } else if(b === "late" || b === "early"){
+      /* v3.6.0 r24 — 지각·조퇴는 확인서(기록용) */
+      doc = d.paper ? '<span class="att-dp ok">확인서 제출 ✓</span>' : '<span class="att-dp miss">확인서 미제출</span>';
     } else if(field){
       doc = (d.apply && d.report) ? '<span class="att-dp ok">제출 ✓</span>'
           : (!d.apply && d.report) ? '<span class="att-dp miss">신청서 미제출</span>'
