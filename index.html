@@ -1637,6 +1637,25 @@ table.stu-table{min-width:1420px !important;}
 #attDayModal[hidden]{display:none !important;}
 #attDayModal > .modal{position:static !important;display:block !important;opacity:1 !important;pointer-events:auto !important;background:#FFFCF3;border:1px solid var(--line);border-radius:18px;padding:16px 18px;width:100%;max-width:620px;box-shadow:0 20px 50px rgba(45,35,10,.22);}
 
+/* v3.6.0 r17 — 📋 하이톡 승인 문구 팝업 · 승인문구 버튼 */
+#fieldMsgModal{position:fixed;inset:0;z-index:2200;background:rgba(45,35,10,.36);display:flex;align-items:center;justify-content:center;padding:18px;}
+#fieldMsgModal[hidden]{display:none !important;}
+#fieldMsgModal > .modal{position:static !important;display:block !important;opacity:1 !important;pointer-events:auto !important;background:#FFFCF3;border:1px solid var(--line);border-radius:18px;padding:16px 18px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(45,35,10,.22);}
+#fieldMsgModal .m-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;text-align:left;margin-bottom:8px;width:100%}
+#fieldMsgModal .m-head>div:last-child{margin-left:auto;display:flex;gap:8px;align-items:center}
+#fieldMsgModal #fmBody{width:100%;text-align:left}
+.fm-card{border:1px solid var(--line);border-radius:13px;background:#FFFEFA;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fm-top b{font-size:14.5px;color:var(--ink)}
+.fm-top span{font-size:12px;font-weight:700;color:var(--ink-3)}
+.fm-pre{margin:0;padding:11px 12px;border-radius:10px;background:#FBF6E9;border:1px solid #EADFC6;color:var(--ink);
+  font-family:inherit;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.fm-copy{align-self:flex-end}
+.hitok-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid #C9DDF3;background:#EEF4FC;color:#2E6296;
+  border-radius:8px;padding:3px 7px;font-family:inherit;font-size:11px;font-weight:800;line-height:1.15;cursor:pointer;white-space:nowrap}
+.hitok-btn:hover{background:#E3EEFB;border-color:#AECEEC}
+.att-doc .hitok-btn{margin-left:4px}
+
 /* v2.2.0: 헤더와 일지 본문 사이 간격 확보 */
 .top{margin-bottom:14px !important;}
 .view{margin-top:8px !important;}
@@ -7891,6 +7910,19 @@ setTimeout(function(){
       </div>
     </div>
     <div id="admBody" class="adm-body"></div>
+  </div>
+</div>
+
+<!-- v3.6.0 r17 — 📋 하이톡 승인 문구 (학교장허가 교외체험학습) -->
+<div class="modal-bg" id="fieldMsgModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fmTitle" style="max-width:560px">
+    <div class="m-head">
+      <div><h3 id="fmTitle">📋 하이톡 승인 문구</h3><p id="fmSub" style="margin:2px 0 0;font-size:10.5px;color:var(--ink-3)">복사해서 하이톡으로 보내면 돼요</p></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="mx" id="fmClose" type="button" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div id="fmBody" class="adm-body"></div>
   </div>
 </div>
 
@@ -14497,13 +14529,30 @@ var CounselStudentHtml = (function(){
     return out;
   }
   /* v3.3.0 — 화면에 보이는 그대로의 출결 줄: 기간 기록은 수업일마다 한 줄
-     · date = 그 줄이 적용되는 날 · srcDate = 실제 저장된 원본 날짜(고치기·서류에 씀) */
+     · date = 그 줄이 적용되는 날 · srcDate = 실제 저장된 원본 날짜(고치기·서류에 씀)
+     · v3.6.0 r17 — 기간 기록(체험학습)이 걸친 날은 그 날의 일지 키가 아직 없어도
+       빠짐없이 펼쳐요. 예전에는 DB.days 에 키가 있는 날만 돌아서, 기간 둘째 날부터
+       목록·학생별 누계·통합 보기에서 빠질 수 있었어요. */
   function allAttendanceEff(){
-    var out = [];
+    var out = [], keys = {};
+    Object.keys(DB.days || {}).forEach(function(k){ keys[k] = 1; });
     Object.keys(DB.days || {}).forEach(function(k){
+      ((DB.days[k] && DB.days[k].attendance) || []).forEach(function(a){
+        var sp = attSpanOf(a);
+        if(!sp) return;
+        var d = parseISO(sp.start), e = parseISO(sp.end);
+        for(var i = 0; i < 62 && d.getTime() <= e.getTime(); i++){
+          keys[iso(d)] = 1;
+          d.setDate(d.getDate() + 1);
+        }
+      });
+    });
+    Object.keys(keys).sort().forEach(function(k){
       attEntriesForDate(k).forEach(function(a){
         out.push({date:k, srcDate:a._srcDate || k, span:!!a._isSpan,
-                  no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {}});
+                  no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {},
+                  fieldDays:a.fieldDays, fieldStart:a.fieldStart, fieldEnd:a.fieldEnd,
+                  fieldKind:a.fieldKind, fieldDest:a.fieldDest});
       });
     });
     out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
@@ -14740,12 +14789,14 @@ var CounselStudentHtml = (function(){
     $("#admBody").innerHTML = atts.length ? atts.map(function(a){
       var srcDate = a._srcDate || iso;
       var r = {date:srcDate, no:a.no, s:a.s, sub:a.sub, reason:a.reason, docs:a.docs || {}};
+      var isFieldRow = (bucketOf(a.s, a.sub) === "field");
       return '<div class="adm-row">' +
         '<div class="adm-row-top">' +
           '<span class="bdg ' + a.s + '">' + STATUS[a.s].short + '</span>' +
           '<b>' + a.no + '번 ' + esc(nameOf(a.no)) + '</b>' +
           '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || STATUS[a.s].label)) + '</span>' +
           '<span style="margin-left:auto;display:flex;gap:8px;align-items:center">' +
+            (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(srcDate) + '|' + a.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
             (a._isSpan ? '<button class="btn sm ghost" data-aexclude="' + srcDate + '|' + a.no + '|' + iso + '" type="button" title="이 날만 달력에서 제외">이날 제외</button>' : '') +
             '<button class="icon-btn" data-aedit="' + srcDate + '|' + a.no + '" type="button" title="수정">✏️</button>' +
             (a._isSpan ? '' : '<button class="icon-btn" data-adel="' + srcDate + '|' + a.no + '" type="button" title="전체 삭제">✕</button>') +
@@ -14812,6 +14863,7 @@ var CounselStudentHtml = (function(){
     var pageFrom = attPageSize > 0 ? (attPage - 1) * attPageSize : 0;
     var shown = attPageSize > 0 ? list.slice(pageFrom, pageFrom + attPageSize) : list;
     $("#attBody").innerHTML = shown.length ? shown.map(function(r, i){
+      var isFieldRow = (bucketOf(r.s, r.sub) === "field");
       return '<tr data-ai="' + i + '">' +
         '<td class="ro">' + mdLabel(r.date) + (r.span ? ' <span title="' + esc(mdLabel(r.srcDate) + "부터 이어지는 기록") + '" style="color:var(--ink-3);font-size:10px">↔</span>' : '') + '</td>' +
         '<td class="ro">' + r.no + '</td>' +
@@ -14822,7 +14874,9 @@ var CounselStudentHtml = (function(){
           : formatSubHtml(r.sub)) + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
         '<td>' + renderDocCell(r) + '</td>' +
-        '<td><span class="att-acts"><button class="icon-btn" data-aedit="' + (r.srcDate || r.date) + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
+        '<td><span class="att-acts">' +
+        (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(r.srcDate || r.date) + '|' + r.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
+        '<button class="icon-btn" data-aedit="' + (r.srcDate || r.date) + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
         '<button class="icon-btn" data-adel="' + (r.srcDate || r.date) + '|' + r.no + '|' + r.date + '" type="button" title="' + (r.span ? "이 날만 빼기" : "삭제") + '" aria-label="' + (r.span ? "이 날만 빼기" : "삭제") + '">✕</button></span></td>' +
       '</tr>';
     }).join("") : '<tr><td colspan="8" style="padding:16px;font-size:9.5px;color:#A0917A">해당하는 출결 기록이 없어요.</td></tr>';
@@ -21228,13 +21282,27 @@ var CounselStudentHtml = (function(){
     out.sort();
     return out;
   }
-  /* 업무 캘린더에 ‘재량휴업·휴업·방학·개교기념·공휴일’ 일정이 있으면 쉬는 날로 (방학식은 수업일) */
+  /* v3.6.0 r17 — 업무 캘린더의 ‘쉬는 날’ 판별을 정교하게
+     · 예전에는 제목에 ‘방학·재량·휴업…’이 들어가기만 하면 쉬는 날로 봐서
+       ‘겨울방학 안내’·‘방학 전 안전교육’·‘방학 중 돌봄 신청’ 같은 수업일 일정까지 빠졌어요.
+     · 수업일 행사·업무 키워드가 든 일정은 먼저 빼고, 학교가 쉬는 날임을 분명히
+       말하는 표현(방학/재량휴업일/학교장 재량/임시휴업/휴업일/개교기념일/공휴일)만 true 로 봐요. */
+  var CAL_CLOSED_SKIP = /방학식|개학식|입학식|종업식|졸업식|안내|교육|준비|계획|숙제|과제|신청|배부|조사|발송|모집|회의|협의|특강|캠프|돌봄|늘봄|방과후|설명회|가정통신문|행사|운영|점검|훈련|상담|알림|공지|제출|수집|프로그램|수업|시험|평가|연수|워크숍|발표|축제|체험|견학|봉사|기부|판매|마감|개방|이용|실시|참여|대상|일정|협조|문의|접수/;
+  function isCalendarClosedTitle(title){
+    var s = String(title || "").replace(/\s+/g, "");
+    if(!s) return false;
+    if(CAL_CLOSED_SKIP.test(s)) return false;
+    /* 단독 방학(여름·겨울·봄·단기·학년말) + 선택적 시작/기간/중 */
+    if(/^(?:여름|겨울|봄|단기|학년말)?방학(?:시작일?|기간|중일?|첫날|마지막날)?$/.test(s)) return true;
+    /* 재량휴업(일) · 학교장 재량 · 임시휴업(일) · 휴업일 · 개교기념일 · (임시/대체)공휴일 */
+    if(/(?:재량휴업일?|학교장재량|임시휴업일?|휴업일|개교기념일|(?:임시|대체)?공휴일)/.test(s)) return true;
+    if(/^휴업$/.test(s)) return true;
+    return false;
+  }
   function isCalendarClosedDay(key){
     return (DB.events || []).some(function(e){
       if(!e || e.date !== key) return false;
-      var t = String(e.title || "");
-      if(!t || /방학식/.test(t)) return false;
-      return /재량|휴업|방학|개교기념|공휴일/.test(t);
+      return isCalendarClosedTitle(e.title);
     });
   }
   function isSchoolDayISO(key){
@@ -21754,6 +21822,131 @@ var CounselStudentHtml = (function(){
              : ((/\(([\d.]+)일간/.exec(s) || [])[1] || "1");
     var dest = ((/\)\s*·\s*([^()]+)$/.exec(s) || [])[1] || "").trim();
     return {kind: m[1], start: m[2], end: m[3], days: days, dest: dest};
+  }
+
+  /* ============================================================
+     v3.6.0 r17 — 📋 학교장허가 교외체험학습 하이톡 승인 문구
+     · 기간 : 6/1~6/2(2일간) · 같으면 6/1(1일간) / 6/1(0.5일간)
+     · 목적지 : fieldDest 그대로 · 비었으면 (목적지 입력)
+     · 금회까지 누적 사용 기간 : 그 학생의 학년도 누적 일수
+     ============================================================ */
+  function fieldDayLabel(n){
+    var v = Math.round((Number(n) || 0) * 10) / 10;
+    return (Math.abs(v % 1) < 0.001) ? String(Math.round(v)) : v.toFixed(1);
+  }
+  function fieldIsoOf(v){
+    var s = String(v || "").trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    return parseShortDateToken(s);
+  }
+  function fieldDaysOfRec(a){
+    if(a && Number(a.fieldDays) > 0) return Number(a.fieldDays);
+    var pr = parseFieldRecord(a);
+    if(pr && Number(pr.days) > 0) return Number(pr.days);
+    if(a && (a.s === "early" || String(a.sub || "").indexOf("반일") >= 0)) return 0.5;
+    return 1;
+  }
+  function fieldSpanIsoOf(a, fallbackIso){
+    var pr = parseFieldRecord(a);
+    var s = fieldIsoOf(a && a.fieldStart) || fieldIsoOf(pr && pr.start) || fieldIsoOf(fallbackIso);
+    var e = fieldIsoOf(a && a.fieldEnd) || fieldIsoOf(pr && pr.end) || s;
+    if(s && e && e < s) e = s;
+    return {start: s || "", end: e || s || ""};
+  }
+  function fieldDestOf(a){
+    var d = String((a && a.fieldDest) || "").trim();
+    if(d) return d;
+    var pr = parseFieldRecord(a);
+    return pr ? String(pr.dest || "").trim() : "";
+  }
+  function fieldHiTalkText(a, srcIso, no){
+    var rec = a || {};
+    var sp = fieldSpanIsoOf(rec, srcIso);
+    var days = fieldDaysOfRec(rec);
+    var dest = fieldDestOf(rec);
+    var sIso = sp.start || srcIso || TODAY_ISO;
+    var eIso = sp.end || sIso;
+    function md(k){ var d = parseISO(k); return (d.getMonth() + 1) + "/" + d.getDate(); }
+    var period = (sIso && eIso && eIso !== sIso) ? (md(sIso) + "~" + md(eIso)) : md(sIso);
+    period += "(" + fieldDayLabel(days) + "일간)";
+    var noN = Number(no != null ? no : rec.no);
+    var baseAcc = 0;
+    try{ baseAcc = calcFieldAccDays(noN, sIso, srcIso || sIso); }catch(e){ baseAcc = 0; }
+    var acc = Math.round((baseAcc + days) * 10) / 10;
+    return [
+      "<학교장허가 교외체험학습>",
+      "기간 : " + period,
+      "목적지 : " + (dest || "(목적지 입력)"),
+      "",
+      "* 금회까지 누적 사용 기간 : " + fieldDayLabel(acc) + "일",
+      "* 목적지가 해외인 경우에는 보고서 제출 시, 항공권(원본, 사본, 사진으로 찍어서 하이톡으로 전송 모두 가능)을 첨부하여야 합니다.",
+      "* 체험학습 일정을 하이클래스 '출결알리기' 메뉴에 업로드 해주세요."
+    ].join("\n");
+  }
+  /* 복사 — navigator.clipboard 먼저, 막히면 textarea + execCommand 로 폴백 */
+  function copyTextWithToast(txt, okMsg, failMsg){
+    function report(ok){ toast(ok ? (okMsg || "복사했어요") : (failMsg || "복사하지 못했어요")); return ok; }
+    function legacy(){
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:12pt";
+      document.body.appendChild(ta);
+      var ok = false;
+      try{ ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand("copy"); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      return report(ok);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{
+        navigator.clipboard.writeText(txt).then(function(){ report(true); }, function(){ legacy(); });
+        return;
+      }catch(e){ legacy(); return; }
+    }
+    legacy();
+  }
+  function copyFieldHiTalk(srcIso, no){
+    var raw = attMap(String(srcIso)).get(Number(no));
+    if(!raw || bucketOf(raw.s, raw.sub) !== "field"){
+      toast("체험학습 기록을 찾지 못했어요.");
+      return;
+    }
+    copyTextWithToast(fieldHiTalkText(raw, String(srcIso), Number(no)),
+      "승인 문구를 복사했어요", "복사하지 못했어요 · 문구를 길게 눌러 복사해 주세요");
+  }
+  /* 등록·수정 직후 승인 문구 미리보기 팝업 (학생마다 카드 + 복사 버튼) */
+  var fieldMsgItems = [];
+  function openFieldMsgModal(items){
+    var box = $("#fieldMsgModal"), body = $("#fmBody");
+    if(!box || !body) return;
+    fieldMsgItems = (items || []).filter(function(it){
+      return it && it.iso && it.no != null;
+    });
+    if(!fieldMsgItems.length) return;
+    var html = fieldMsgItems.map(function(it){
+      var raw = attMap(String(it.iso)).get(Number(it.no));
+      if(!raw || bucketOf(raw.s, raw.sub) !== "field") return "";
+      var txt = fieldHiTalkText(raw, String(it.iso), Number(it.no));
+      var sp = fieldSpanIsoOf(raw, it.iso);
+      var d1 = parseISO(sp.start || it.iso), d2 = parseISO(sp.end || sp.start || it.iso);
+      var per = (d1.getMonth() + 1) + "/" + d1.getDate() +
+        (sp.end && sp.end !== sp.start ? "~" + (d2.getMonth() + 1) + "/" + d2.getDate() : "") +
+        " · " + fieldDayLabel(fieldDaysOfRec(raw)) + "일간";
+      return '<div class="fm-card">' +
+        '<div class="fm-top"><b>' + esc(it.no + ". " + nameOf(it.no)) + '</b><span>' + esc(per) + '</span></div>' +
+        '<pre class="fm-pre">' + esc(txt) + '</pre>' +
+        '<button class="btn-mini fm-copy" type="button" data-hitok="' + esc(it.iso) + '|' + it.no + '">📋 하이톡 문구 복사</button>' +
+      '</div>';
+    }).join("");
+    body.innerHTML = html || '<div class="dm-empty" style="padding:20px 0">체험학습 기록을 찾지 못했어요.</div>';
+    if($("#fmSub")) $("#fmSub").textContent = fieldMsgItems.length > 1
+      ? fieldMsgItems.length + "명 · 학생마다 복사 버튼을 눌러 주세요"
+      : "복사해서 하이톡으로 보내면 돼요";
+    box.hidden = false;
+  }
+  function closeFieldMsgModal(){
+    var el = $("#fieldMsgModal");
+    if(el) el.hidden = true;
   }
 
   function openWizard(opts){
@@ -22305,9 +22498,14 @@ var CounselStudentHtml = (function(){
     var label = STATUS[wz.status].label;
     if(timeTxt) label += "(" + timeTxt + ")";
     var msg = n + "명 · " + label + (sub ? "(" + sub + ")" : "") + (dates.length > 1 ? " " + dates.length + "일치" : "") + (wz.editing ? " 로 고쳤어요." : " 기록했어요.");
+    /* v3.6.0 r17 — 체험학습은 저장 직후 하이톡 승인 문구 미리보기·복사 팝업을 띄워요 */
+    var fieldItems = (wz.status === "field")
+      ? wz.nos.map(function(no){ return {no: no, iso: wz.date}; })
+      : [];
     closeWizard();
     renderAll();
     toast(msg);
+    if(fieldItems.length) openFieldMsgModal(fieldItems);
   }
 
   /* ============================================================
@@ -24828,6 +25026,7 @@ var CounselStudentHtml = (function(){
         if($("#confirmModal").classList.contains("open")){ closeModal("#confirmModal"); return; }
         if($("#dayModal").classList.contains("open")){ closeDayModal(); return; }
         if($("#wizard").classList.contains("open")){ closeWizard(); return; }
+        if($("#fieldMsgModal") && !$("#fieldMsgModal").hidden){ $("#fieldMsgModal").hidden = true; return; }
         if($("#attDayModal") && !$("#attDayModal").hidden){ $("#attDayModal").hidden = true; return; }
         $$(".modal.open").forEach(function(m){ closeModal("#" + m.id); });
       }
@@ -24889,6 +25088,21 @@ var CounselStudentHtml = (function(){
           toast("출결 기록을 지웠어요.");
         });
       }
+    });
+    /* v3.6.0 r17 — 📋 하이톡 승인 문구 팝업 닫기 · 복사 */
+    if($("#fieldMsgModal")) $("#fieldMsgModal").addEventListener("click", function(e){ if(e.target === this) this.hidden = true; });
+    if($("#fmClose")) $("#fmClose").addEventListener("click", closeFieldMsgModal);
+    if($("#fmBody")) $("#fmBody").addEventListener("click", function(e){
+      var b = e.target.closest("[data-hitok]"); if(!b) return;
+      var p = String(b.dataset.hitok).split("|");
+      copyFieldHiTalk(p[0], Number(p[1]));
+    });
+    /* 📋 승인문구 — 출결 상세 · 출결 목록 · 학생 통합 보기 어디서 눌러도 복사 */
+    document.addEventListener("click", function(e){
+      var b = e.target.closest("[data-hitok]");
+      if(!b || (b.closest && b.closest("#fmBody"))) return;
+      var p = String(b.dataset.hitok).split("|");
+      copyFieldHiTalk(p[0], Number(p[1]));
     });
     if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
@@ -26877,6 +27091,9 @@ var CounselStudentHtml = (function(){
       attEntries:attEntriesForDate, attCounts:attCounts, attEffRows:allAttendanceEff,
       attExcludeDay:excludeAttDay, weekdaysBetween:weekdaysBetween,
       fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, todayView:todayViewISO, saveDB:save,
+      /* v3.6.0 r17 검증용 — 업무 캘린더 휴업일 판별·하이톡 승인 문구를 밖에서 확인 */
+      events:DB.events, calendarClosed:isCalendarClosedTitle, calendarClosedDay:isCalendarClosedDay,
+      fieldHiTalk:fieldHiTalkText,
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
     };
   }
@@ -27577,13 +27794,14 @@ var CounselStudentHtml = (function(){
     }
     var why = (whyTxt ? '<em title="' + esc(whyTxt) + '">' + esc(whyTxt) + "</em>" : '<span style="color:var(--ink-4)">—</span>') + tm;
     var kindLbl = (STATUS[b] && STATUS[b].label) || "출결";
+    var hitok = field ? '<button class="hitok-btn" type="button" data-hitok="' + esc(a.date) + '|' + a.no + '" title="하이톡 승인 문구 복사">📋 승인문구</button>' : "";
     return '<div class="att-row">' +
       '<span class="att-date">' + dateTxt + "</span>" +
       '<span class="att-days">' + daysTxt + "</span>" +
       '<span class="att-kind"><span class="att-bdg ' + (b || "") + '">' + kindLbl +
         (subTxt ? ' <span class="s">· ' + esc(subTxt) + "</span>" : "") + "</span></span>" +
       '<span class="att-why">' + why + "</span>" +
-      '<span class="att-doc">' + doc + "</span>" +
+      '<span class="att-doc">' + doc + hitok + "</span>" +
       "</div>";
   }
   /* 모달을 다시 열 때마다 접힘·스크롤 흐림을 처음 상태로 */
