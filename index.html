@@ -11822,8 +11822,17 @@ var CounselStudentHtml = (function(){
   }
 
   /* v2.5.5 — 고칠 때마다 3.5초 뒤 자동 전송하던 것을 끄고, 변경 표시(cloudDirty)만 남깁니다.
-     실제 전송은 앱을 끄거나 다른 앱으로 나갈 때(keepalive) · 주기 백업 · 직접 저장할 때 합니다. */
+     실제 전송은 앱을 끄거나 다른 앱으로 나갈 때(keepalive) · 주기 백업 · 직접 저장할 때 합니다.
+     2026-12-28 r23 — 실시간 양방향 동기화: 저장하면 1초 디바운스 뒤 자동 업로드(cloudPushSoon),
+     열려 있는 동안 12초마다 최신 백업 확인(cloudPollOnce), 화면 복귀·포커스·온라인 시 즉시 한 번.
+     입력칸에 타이핑 중이거나 모달 편집 중이면 입력을 덮지 않고 미뤘다가 반영합니다. */
+  var CLOUD_PUSH_DEBOUNCE = 1000;
+  var CLOUD_POLL_MS = 12000;
+  var CLOUD_REMOTE_FULL_MS = 60000;      /* 파일 지문(id·크기·수정시각)이 그대로여도 60초에 한 번은 전체 확인 */
   var cloudBusy = false, cloudDirty = false, lastAutoPullAt = 0;
+  var cloudPushTimer = null, cloudPollBusy = false, cloudFreshDone = false;
+  var lastRemoteFp = "", lastRemoteCheckedAt = 0, lastRemoteWakeAt = 0;
+  var pendingRemote = null, pendingRemoteTimer = null;
 
   var LOCAL_STU_KEY = "classlog.localStudents.v1";
   function loadLocalStuMap(){
@@ -11857,6 +11866,20 @@ var CounselStudentHtml = (function(){
     return rows;
   }
 
+  /* 저장 후 1초 디바운스 뒤 조용히 올려요 · 올리는 중이면 잠시 뒤 다시 */
+  function scheduleCloudPush(delay){
+    if(!sheetUrl() || !syncToken() || DB.mode !== "mine") return;
+    clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(function(){ cloudPushTimer = null; cloudPushSoon(); }, delay == null ? CLOUD_PUSH_DEBOUNCE : delay);
+  }
+  function cloudPushSoon(){
+    if(!sheetUrl() || !syncToken() || DB.mode !== "mine") return;
+    if(!cloudDirty) return;
+    if(cloudBusy){ scheduleCloudPush(700); return; }
+    pushCloudState(true).then(function(ok){
+      if(ok && cloudDirty) scheduleCloudPush(300);      /* 보내는 사이 또 바뀌었으면 이어서 올려요 */
+    });
+  }
   function pushCloudState(silent, opts){
     var url = sheetUrl();
     if(!url || cloudBusy) return Promise.resolve(false);
@@ -11906,6 +11929,7 @@ var CounselStudentHtml = (function(){
         var t = new Date();
         if($("#saveState")) $("#saveState").textContent = "드라이브 동기화됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
         if(!silent) toast("☁️ 드라이브에 저장했어요");
+        if(cloudDirty) scheduleCloudPush(300);
         return true;
       }
       return false;
@@ -12027,12 +12051,21 @@ var CounselStudentHtml = (function(){
     base.attendance = mergeAttList(local.attendance, base.attendance);
     return base;
   }
-  function mergeCloudCounsel(remList, fresh){
+  function mergeCloudCounsel(remList, fresh, remoteNewer){
     if(!Array.isArray(remList) || !remList.length) return;
     if(fresh || !(DB.counsel || []).length){ DB.counsel = remList.slice(); return; }
     var ids = {};
     (DB.counsel || []).forEach(function(r){ if(r && r.id != null) ids[r.id] = true; });
-    remList.forEach(function(r){ if(r && (r.id == null || !ids[r.id])) DB.counsel.push(r); });
+    remList.forEach(function(r){
+      if(!r) return;
+      if(r.id == null || !ids[r.id]){ DB.counsel.push(r); return; }
+      if(remoteNewer){
+        /* 다른 기기(폰)에서 고친 같은 상담 — 더 나중에 저장된 백업의 내용으로 맞춰요 */
+        for(var i = 0; i < DB.counsel.length; i++){
+          if(DB.counsel[i] && String(DB.counsel[i].id) === String(r.id)){ DB.counsel[i] = r; break; }
+        }
+      }
+    });
   }
   function mergeCloudEvals(remEvals, remSubjects){
     if(Array.isArray(remSubjects) && remSubjects.length) DB.evalSubjects = remSubjects.map(String);
@@ -12147,10 +12180,11 @@ var CounselStudentHtml = (function(){
   function mergeCloudSettings(remSettings){
     if(!remSettings || typeof remSettings !== "object") return;
     DB.settings = DB.settings || {};
-    if(/^\d{4,8}$/.test(String(remSettings.pw || ""))) DB.settings.pw = String(remSettings.pw);
-    if(typeof remSettings.appLock === "boolean") DB.settings.appLock = remSettings.appLock;
-    if(remSettings.unlockMode) DB.settings.unlockMode = remSettings.unlockMode;
-    if(Array.isArray(remSettings.pattern) && remSettings.pattern.length >= 4) DB.settings.pattern = remSettings.pattern;
+    /* 🔐 잠금 비번·패턴·잠금 방식(appLock·unlockMode)은 보안상 백업에 오르내리지 않아요 — 이 기기에만.
+       각 기기 설정에서 같은 비번·패턴으로 맞춰 두면 돼요. (서버 stripSensitiveBackup_ 도 스트립) */
+    /* 🎨 폰(학급일지 미니)에서 바꾼 화면 톤·밤 모드도 이 기기에 따라와요 (2026-12-28 r23) */
+    if(/^(yellow|pink|lavender|blue|beige|gray)$/.test(String(remSettings.theme || ""))) DB.settings.theme = String(remSettings.theme);
+    if(typeof remSettings.nightMode === "boolean") DB.settings.nightMode = remSettings.nightMode;
     if(Number(remSettings.lockMin) > 0) DB.settings.lockMin = Number(remSettings.lockMin);
     if(Number(remSettings.backupMs) > 0) DB.settings.backupMs = Number(remSettings.backupMs);
     /* v2.8.0 — 급식 학교·NEIS 인증키는 비어 있을 때만 백업에서 채워요 */
@@ -12193,6 +12227,8 @@ var CounselStudentHtml = (function(){
   }
   function restoreCloudBackup(rem, rRev, silent, fresh){
     var wasDemo = (DB.mode !== "mine");
+    var hadDirty = cloudDirty;
+    var newer = (Number(rRev) || 0) > ((DB.meta && Number(DB.meta.syncRev)) || 0);
     if(rem.className) DB.className = String(rem.className);
     mergeCloudStudents(rem.students, fresh);
     var days = {};
@@ -12202,13 +12238,13 @@ var CounselStudentHtml = (function(){
       days[k] = mergeCloudDay(days[k] || null, rem.days[k]);
     });
     DB.days = days;
-    mergeCloudCounsel(rem.counsel, fresh);
+    mergeCloudCounsel(rem.counsel, fresh, newer);
     mergeCloudPhotos(rem.photos);
     mergeCloudChecks(rem.checks);
     mergeCloudEvals(rem.evals, rem.evalSubjects);
     mergeCloudRecords(rem.records);
     /* v2.10.0 — 🗣️ 회의 기록 · 💰 예산도 새 기기로 따라와요 */
-    mergeCloudMeetings(rem.meetings);
+    mergeCloudMeetings(rem.meetings, newer);
     mergeCloudBudget(rem.budget);
     /* v3.6.0 r20 — 📋 안내 문구 보관함도 새 기기로 (수정·삭제 시각이 더 최근인 쪽이 이겨요) */
     mergeCloudNoticeTemplates(rem.noticeTemplates);
@@ -12227,52 +12263,147 @@ var CounselStudentHtml = (function(){
     DB.meta.syncRev = Number(rRev) || 0;
     cloudDirty = false;                 /* 방금 받은 상태 그대로 — 다시 올릴 필요 없어요 */
     if(wasDemo){ try{ clearTimetableMarks(); }catch(e){} }   /* 예시 학급 표시만 지우고, 실제 기기의 표시는 그대로 */
+    /* 🎨 다른 기기(폰)에서 바꾼 화면 톤·밤 모드도 바로 적용 */
+    try{ applyTheme(DB.settings.theme || "yellow"); }catch(e){}
+    if($("#classBadge")) $("#classBadge").textContent = DB.className || "우리 반";
+    try{ renderAppLockClass(); }catch(e){}
     save({ noSync: true });
     syncPublicRefs();
     renderAll();
     try{ renderSettingsSummary(); }catch(e){}
     try{ renderDemoBar(); }catch(e){}
+    if(hadDirty) cloudDirty = true;     /* 받기 전에 안 올라간 변경이 있었으면 applyRemoteBackup 이 다시 올려요 */
     if(!silent) toast(fresh ? "☁️ 드라이브 백업에서 기록을 불러왔어요" : "☁️ 다른 기기 기록을 불러왔어요");
   }
-  function pullCloudState(silent){
+  /* 백업을 받기 전에 이 기기에 아직 안 올라간 변경이 있었으면, 합친 결과를 다시 올려요 */
+  function applyRemoteBackup(rem, rRev, fresh, silent){
+    var hadDirty = cloudDirty;
+    restoreCloudBackup(rem, rRev, silent, fresh);
+    if(hadDirty && DB.mode === "mine"){
+      DB.meta.syncRev = Math.max(Number(rRev) || 0, Date.now());
+      cloudDirty = true;
+      save({ noSync: true });
+      scheduleCloudPush(500);
+    }
+  }
+  /* 사용자가 입력칸에 타이핑 중이거나 모달·시트 편집 중이면 화면을 덮지 않고 기다렸다가 반영 */
+  function isUserEditing(){
+    try{
+      if(document.querySelector(".modal.open, .modal-bg:not([hidden]), #wizard.open, .ann:not([hidden])")) return true;
+      var ae = document.activeElement;
+      if(ae && ae !== document.body && !(ae.closest && ae.closest("#appLock"))){
+        var tag = String(ae.tagName || "").toUpperCase();
+        if(tag === "TEXTAREA" || tag === "SELECT" || ae.isContentEditable) return true;
+        if(tag === "INPUT"){
+          var t = String(ae.type || "text").toLowerCase();
+          if(!/^(button|submit|reset|checkbox|radio|range|file|color|hidden)$/.test(t)) return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
+  function queueRemoteBackup(rem, rRev, fresh){
+    if(isUserEditing()){
+      pendingRemote = { rem: rem, rRev: rRev, fresh: !!fresh };
+      if(!pendingRemoteTimer){
+        pendingRemoteTimer = setInterval(function(){
+          if(!pendingRemote){ clearInterval(pendingRemoteTimer); pendingRemoteTimer = null; return; }
+          if(isUserEditing()) return;
+          var p = pendingRemote; pendingRemote = null;
+          clearInterval(pendingRemoteTimer); pendingRemoteTimer = null;
+          applyRemoteBackup(p.rem, p.rRev, p.fresh, false);
+        }, 400);
+      }
+      return;
+    }
+    pendingRemote = null;
+    applyRemoteBackup(rem, rRev, fresh, true);
+  }
+  function cloudFp(f){ return String((f && f.id) || "") + "|" + String(f && f.size != null ? f.size : "") + "|" + String((f && f.updated) || ""); }
+  /* 버튼·로그인에서 부르는 드라이브 불러오기 (force: 코드가 달라도 받아요) */
+  function pullCloudState(silent, opts){
+    opts = opts || {};
     var url = sheetUrl();
-    if(!url) return Promise.resolve(false);
+    if(!url || cloudPollBusy) return Promise.resolve(false);
+    cloudPollBusy = true;
     return new Promise(function(resolve){
+      function fin(v){ cloudPollBusy = false; resolve(v); }
       apiPost("backupList", {}, function(res1){
-        if(!res1 || !res1.ok || !res1.files || !res1.files.length){ resolve(false); return; }
+        if(!res1 || !res1.ok || !res1.files || !res1.files.length){ fin(false); return; }
         var f = res1.files[0];
         apiPost("backupGet", { id: f.id }, function(res2){
-          if(!res2 || !res2.ok || !res2.data){ resolve(false); return; }
+          lastRemoteCheckedAt = Date.now();
+          if(!res2 || !res2.ok || !res2.data){ fin(false); return; }
+          lastRemoteFp = cloudFp(f);
           var rem = res2.data;
-          var rRev = (rem.meta && Number(rem.meta.syncRev)) || 0;
+          var rRev = (rem.meta && Number(rem.meta.syncRev)) || Number(res2.rev) || 0;
           var lRev = (DB.meta && Number(DB.meta.syncRev)) || 0;
-          /* v2.6.2 — 예시 모드이거나 기록이 비어 있는 새 기기는 rev 비교 없이 백업을 먼저 받아요
-             (이 세션을 시작할 때 기록이 없던 기기도 포함 — 시트·시간표만 받아 둔 PC) */
-          var fresh = (DB.mode !== "mine") || BOOT_RECORDS === 0 || localRecordCount() === 0;
+          var fresh = (DB.mode !== "mine") || (localRecordCount() === 0 && !cloudDirty);
+          if(opts.force){
+            applyRemoteBackup(rem, rRev, fresh && cloudHasData(rem), silent);
+            fin(true); return;
+          }
           if(fresh && cloudHasData(rem)){
-            restoreCloudBackup(rem, rRev, silent, true);
-            resolve(true);
-            return;
+            cloudFreshDone = true;
+            applyRemoteBackup(rem, rRev, true, silent);
+            fin(true); return;
           }
           if(rRev > lRev){
-            restoreCloudBackup(rem, rRev, silent, false);
-            resolve(true);
-            return;
+            applyRemoteBackup(rem, rRev, false, silent);
+            fin(true); return;
           }
           if(lRev > rRev){
             /* v2.6.2 — 이 기기에 실제 기록이 있을 때만 올려요.
                빈 기기가 드라이브의 진짜 백업을 빈 상태로 덮어쓰면 안 됩니다. */
             if(DB.mode === "mine" && BOOT_RECORDS > 0){
-              pushCloudState(true).then(function(){ resolve(true); });
-              return;
+              cloudDirty = true;
+              cloudPushSoon();
+              fin(true); return;
             }
-            resolve(false);
-            return;
+            fin(false); return;
           }
-          resolve(true);
-        });
-      });
+          fin(true);
+        }, { timeout: 15000 });
+      }, { timeout: 15000 });
     });
+  }
+  /* 12초마다 조용히 백업 확인 — 파일 지문(크기·수정시각)이 그대로면 60초에 한 번만 전체를 읽어요 */
+  function cloudPollOnce(force){
+    if(!sheetUrl() || !syncToken()) return;
+    if(typeof document !== "undefined" && document.hidden && !force) return;
+    if(cloudPollBusy) return;
+    if(cloudDirty && !cloudBusy) cloudPushSoon();          /* 아직 안 올라간 변경은 먼저 올려요 */
+    cloudPollBusy = true;
+    apiPost("backupList", {}, function(res1){
+      if(!res1 || !res1.ok || !res1.files || !res1.files.length){ cloudPollBusy = false; return; }
+      var f = res1.files[0];
+      var fp = cloudFp(f);
+      var now = Date.now();
+      if(!force && fp === lastRemoteFp && (now - lastRemoteCheckedAt) < CLOUD_REMOTE_FULL_MS){ cloudPollBusy = false; return; }
+      apiPost("backupGet", { id: f.id }, function(res2){
+        cloudPollBusy = false;
+        lastRemoteCheckedAt = Date.now();
+        if(!res2 || !res2.ok || !res2.data) return;
+        lastRemoteFp = fp;
+        if(cloudBusy || pendingRemote) return;             /* 올리는 중·편집 중 미룬 백업이 있으면 다음 폴링에 */
+        var rem = res2.data;
+        var rRev = (rem.meta && Number(rem.meta.syncRev)) || Number(res2.rev) || 0;
+        var lRev = (DB.meta && Number(DB.meta.syncRev)) || 0;
+        var emptyLocal = (DB.mode !== "mine") || ((localRecordCount() === 0 || (BOOT_RECORDS === 0 && !cloudFreshDone)) && !cloudDirty);
+        if(emptyLocal && cloudHasData(rem)){ cloudFreshDone = true; queueRemoteBackup(rem, rRev, true); return; }
+        if(rRev > lRev){ queueRemoteBackup(rem, rRev, false); return; }
+        if(lRev > rRev && DB.mode === "mine" && BOOT_RECORDS > 0){ cloudDirty = true; cloudPushSoon(); }
+      }, { timeout: 15000 });
+    }, { timeout: 15000 });
+  }
+  /* 다른 앱에서 돌아오거나 화면을 켜거나 인터넷이 다시 될 때 — 바로 한 번 (겹친 호출은 1.2초 안에 한 번만) */
+  function cloudSyncOnWake(){
+    if(typeof document !== "undefined" && document.hidden) return;
+    if(!sheetUrl() || !syncToken()) return;
+    if(Date.now() - lastRemoteWakeAt < 1200) return;
+    lastRemoteWakeAt = Date.now();
+    if(cloudDirty && !cloudBusy) cloudPushSoon();
+    cloudPollOnce(true);
   }
   function save(opts){
     var noSync = !!(opts && opts.noSync);
@@ -12284,22 +12415,12 @@ var CounselStudentHtml = (function(){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ lastSaveOK = false; }
     var t = new Date();
     if($("#saveState")) $("#saveState").textContent = "기기에 저장됨 · " + pad(t.getHours()) + ":" + pad(t.getMinutes());
-    if(!noSync && DB.mode === "mine") cloudDirty = true;   /* 바로 보내지 않고 변경만 표시 (v2.5.5) */
+    if(!noSync && DB.mode === "mine"){ cloudDirty = true; scheduleCloudPush(); }   /* 1초 디바운스 뒤 바로 올려요 (r23) */
   }
-
   /* 앱을 끄거나 다른 앱으로 나갈 때 — 바뀐 게 있으면 시간 제한 없이 바로 올립니다 */
   function flushCloudNow(){
     if(!sheetUrl() || DB.mode !== "mine" || !cloudDirty) return;
     pushCloudState(true, { keepalive: true });
-  }
-  /* 다시 창을 볼 때 — 내가 바꾼 게 없을 때만 드라이브의 더 새로운 기록을 조용히 당겨옵니다 */
-  function maybePullCloudState(){
-    /* v2.6.2 — 아직 예시 모드(새 기기)여도 드라이브 백업이 있으면 받아 와야 해요 */
-    if(!sheetUrl() || cloudBusy) return;
-    if(DB.mode === "mine" && cloudDirty) return;
-    if(Date.now() - lastAutoPullAt < 12000) return;   /* 창 전환·클릭이 겹쳐도 한 번만 */
-    lastAutoPullAt = Date.now();
-    pullCloudState(true);
   }
 
   /* ---------------- 공통 조회 ---------------- */
@@ -20974,7 +21095,7 @@ var CounselStudentHtml = (function(){
     else toast("이 브라우저에서는 내려받기를 지원하지 않아요.");
   }
 
-  function mergeCloudMeetings(rem){
+  function mergeCloudMeetings(rem, remoteNewer){
     if(!Array.isArray(rem) || !rem.length) return;
     if(!Array.isArray(DB.meetings)) DB.meetings = [];
     var ids = {};
@@ -20986,6 +21107,11 @@ var CounselStudentHtml = (function(){
       var local = null;
       DB.meetings.forEach(function(x){ if(x && String(x.id) === String(m.id)) local = x; });
       if(!local || local === m) return;
+      if(remoteNewer){
+        /* 더 나중에 저장된 백업의 회의록 내용을 따라가요 (빈 칸은 이 기기 기록 유지) */
+        ['title', 'date', 'agenda', 'discuss', 'decision', 'body'].forEach(function(k){ if(String(m[k] || '').trim()) local[k] = m[k]; });
+        ['roles', 'todos', 'plans'].forEach(function(k){ if(Array.isArray(m[k])) local[k] = m[k]; });
+      }
       ['agenda', 'discuss', 'decision', 'body'].forEach(function(k){
         if(!String(local[k] || '').trim() && String(m[k] || '').trim()) local[k] = m[k];
       });
@@ -27776,6 +27902,8 @@ var CounselStudentHtml = (function(){
     /* 웹앱 주소가 이미 있으면 열 때 한 번 조용히 동기화 — 오늘 일정이 바로 떠요
        같은 때 .hwpx 주간학습안내로 오늘 시간표·진도·알림장도 저절로 채웁니다 */
     if(sheetUrl()) setTimeout(function(){ syncNow({ tabs:"all", silent:true }); pullCloudState(true); autoTimetable({ silent:true }); }, 350);
+    /* r23 — 열려 있는 동안 12초마다 최신 백업 확인 (새로고침 없이 자동 반영) */
+    setInterval(function(){ if(!document.hidden) cloudPollOnce(false); }, CLOUD_POLL_MS);
 
     setInterval(function(){
       if(iso(new Date()) !== TODAY_ISO){ location.reload(); return; }   /* 자정이 지나면 오늘 날짜로 다시 */
@@ -27804,6 +27932,8 @@ var CounselStudentHtml = (function(){
     }, 30000);
 
     window.__classlog = {
+      get DB(){ return DB; },
+      get counsel(){ return DB.counsel; },
       days:DB.days, students:DB.students, settings:DB.settings, checks:DB.checks, info:DB.info, meta:DB.meta,
       openDay:openDayModal, openWizard:openWizard, view:showView,
       syncSheet:pullSheet, syncPayload:applySheetPayload, syncNow:syncNow, openSettings:openSettingsGuard,
@@ -27811,6 +27941,9 @@ var CounselStudentHtml = (function(){
       parseTimetable:parseTimetable, stuSelect:setStuSel,
       pushCloud:pushCloudState, pullCloud:pullCloudState, backupMs:function(){ return DB.settings.backupMs; },
       flushCloud:flushCloudNow, cloudDirty:function(){ return cloudDirty; },
+      cloudPollOnce:cloudPollOnce, cloudPushSoon:cloudPushSoon, cloudSyncOnWake:cloudSyncOnWake,
+      cloudState:function(){ return { dirty:cloudDirty, busy:cloudBusy, pollBusy:cloudPollBusy, fp:lastRemoteFp, pending:!!pendingRemote, pushTimer:!!cloudPushTimer }; },
+      isUserEditing:isUserEditing, applyRemoteBackup:applyRemoteBackup,
       evals:evals, evalSubjects:evalSubjects, renderEval:renderEval, openEval:function(){ showView("eval"); },
       records:records, renderRecord:renderRecord, openRecord:function(){ showView("record"); },
       openEvMissing:openEvMissing, evToggleRetest:evToggleRetest, evMissingGroups:evMissingGroups,
@@ -28467,6 +28600,7 @@ var CounselStudentHtml = (function(){
   function toggleNight(){
     DB.settings.nightMode = !DB.settings.nightMode;
     applyTheme(DB.settings.theme || "yellow");
+    save();   /* r23 — 밤 모드도 폰(미니)으로도 바로 동기화 */
     toast(DB.settings.nightMode
       ? "🌙 밤 모드로 바꿨어요 · 차분한 어두운 톤"
       : "☀️ 낮 모드로 돌아왔어요 · " + themeDef(DB.settings.theme || "yellow").label + " 톤");
@@ -33243,6 +33377,7 @@ var CounselStudentHtml = (function(){
       var b = e.target.closest("[data-theme]");
       if(!b) return;
       applyTheme(b.dataset.theme);
+      save();   /* r23 — 바꾼 화면 톤을 폰(미니)으로도 바로 동기화 */
       toast("🎨 " + themeDef(b.dataset.theme).label + " 톤으로 바꿨어요");
     });
 
@@ -33771,11 +33906,12 @@ var CounselStudentHtml = (function(){
   document.addEventListener("visibilitychange", function(){
     try{
       if(document.visibilityState === "hidden") flushCloudNow();
-      else maybePullCloudState();
+      else cloudSyncOnWake();
     }catch(e){}
   });
-  /* 이미 켜 둔 PC 창으로 돌아왔을 때 — 다른 기기 기록이 더 새로우면 조용히 반영 */
-  window.addEventListener("focus", function(){ try{ maybePullCloudState(); }catch(e){} });
+  /* 이미 켜 둔 PC 창·태블릿으로 돌아왔을 때 — 다른 기기 기록이 더 새로우면 조용히 반영 */
+  window.addEventListener("focus", function(){ try{ cloudSyncOnWake(); }catch(e){} });
+  window.addEventListener("online", function(){ try{ cloudSyncOnWake(); }catch(e){} });
 
   /* 오프라인에서도 열리도록 서비스 워커 등록 */
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
