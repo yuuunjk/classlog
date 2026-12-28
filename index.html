@@ -2238,6 +2238,32 @@ td,td.tl{font-size:15.5px}
   background:#FFFCF2;color:#7B6A43;font-family:inherit;font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
 .cn-snip:hover{background:#FFF4D2;border-color:#DEC878;color:#5C4608}
 .cn-snip:active{transform:translateY(1px)}
+/* v3.6.0 r27 — ⚙️ 상담 페이지 헤더 단추 하나 + 팝업에서 4칸 빠른체크 문구 한꺼번에 추가·삭제·기본값 복원 */
+.btn-mini.cn-chipbtn{background:#FFFDF6;border-color:#EBD9A5;color:#7C6320;padding:7px 10px;font-size:12.5px}
+.btn-mini.cn-chipbtn:hover{background:#FFF4D2;border-color:#E2C97A;color:#5C4608}
+#cnChipModal{z-index:61}   /* 안쪽 ‘기본값 복원’ 확인창(#confirmModal · z 62)이 위에 뜨도록 한 단계 아래 */
+#cnChipModal .mcard{width:min(620px,100%)}
+.cn-ce-body{display:flex;flex-direction:column;gap:9px}
+.cn-ce-sec{border:1px solid var(--line);background:#FFFDF6;border-radius:13px;padding:9px 10px 10px}
+.cn-ce-head{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.cn-ce-head b{font-size:13px;font-weight:700;color:#7A5E14}
+.cn-ce-head .n{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.cn-ce-list{display:flex;flex-direction:column;gap:4px}
+.cn-ce-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #F1E4C2;border-radius:10px;padding:5px 6px 5px 9px}
+.cn-ce-row .t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:400;color:var(--ink-2);line-height:1.4;word-break:keep-all}
+.cn-ce-row .x{flex:0 0 auto;width:24px;height:24px;border:1px solid #EEA9A3;background:#FDF0EF;color:#99352E;border-radius:8px;font-size:12px;line-height:1;padding:0;cursor:pointer}
+.cn-ce-row .x:hover{background:#FBE3DF}
+.cn-ce-empty{margin:0;padding:2px 1px 5px;font-size:12px;font-weight:400;color:var(--ink-4)}
+.cn-ce-add{display:flex;gap:5px;margin-top:6px}
+.cn-ce-add input{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-family:inherit;font-size:12.5px;font-weight:400;color:var(--ink)}
+.cn-ce-add input::placeholder{color:var(--ink-4)}
+.cn-ce-add input:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.cn-ce-add button{flex:0 0 auto;border:1px solid #E9D7A2;background:#FFF4D2;color:#7A5E14;border-radius:10px;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:400;cursor:pointer;white-space:nowrap}
+.cn-ce-add button:hover{background:#FFEFC0}
+@media (max-width:520px){
+  .cn-ce-sec{padding:8px 8px 9px}
+  .cn-ce-row .t{font-size:12px}
+}
 
 .c-parts{display:flex;flex-direction:column;margin-top:5px}
 .c-part{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:4px 0}
@@ -7249,6 +7275,7 @@ setTimeout(function(){
         <button class="fchip" data-ct="follow" type="button">📌 후속필요 0</button>
       </div>
       <div class="cn-acts">
+        <button class="btn-mini cn-chipbtn" id="counselChipEdit" type="button" title="상담 4칸 빠른체크 문구를 추가·삭제해요 (태블릿·폰 함께 동기화)">⚙️ 빠른체크</button>
         <button class="btn-mini cn-new cn-exp" id="counselExport" type="button" title="📊 엑셀 통계 · 🖨️ PDF 보고서 · 📤 나이스 업로드 중에 골라서 저장해요">📤 내보내기</button>
         <button class="btn-mini cn-new" id="counselNew" type="button">＋ 새 상담</button>
       </div>
@@ -8469,6 +8496,23 @@ setTimeout(function(){
     <div class="mfoot">
       <button class="btn-ghost" id="cnSpCancel" type="button">닫기</button>
       <button class="btn-primary" id="cnSpGo" type="button">🖨️ 인쇄 / PDF로 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ⚙️ 상담 빠른체크 편집 — 4칸 문구 한꺼번에 추가·삭제·기본값 복원 (v3.6.0 r27) ================= -->
+<div class="modal" id="cnChipModal" aria-hidden="true">
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="cnChipTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FFF3D2,#F7DF9F)">⚙️</div>
+      <div><h2 id="cnChipTitle">상담 빠른체크 편집</h2><p>상담 4칸(경위·의견·지도·추후) 아래 문구를 여기서 한꺼번에 추가·삭제해요 · 바꾸면 태블릿과 폰이 함께 바뀌어요</p></div>
+      <button class="mx" id="cnChipClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody cn-ce-body" id="cnChipBody"></div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="cnChipRestore" type="button">↩️ 기본값 복원</button>
+      <span style="flex:1 1 auto"></span>
+      <button class="btn-primary" id="cnChipDone" type="button">완료</button>
     </div>
   </div>
 </div>
@@ -12208,6 +12252,15 @@ var CounselStudentHtml = (function(){
     /* v2.8.0 — 급식 학교·NEIS 인증키는 비어 있을 때만 백업에서 채워요 */
     if(!DB.settings.school && remSettings.school && remSettings.school.code) DB.settings.school = remSettings.school;
     if(!DB.settings.neisKey && remSettings.neisKey) DB.settings.neisKey = String(remSettings.neisKey);
+    /* v3.6.0 r27 — ⚙️ 빠른체크 편집에서 바꾼 상담 4칸 문구도 미니 학급일지와 주고받아요 */
+    if(remSettings.counselChips && typeof remSettings.counselChips === "object" && !Array.isArray(remSettings.counselChips)){
+      DB.settings.counselChips = DB.settings.counselChips || {};
+      ["fact","voice","guide","plan"].forEach(function(k){
+        var arr = remSettings.counselChips[k];
+        if(!Array.isArray(arr)) return;
+        if(newer || !Array.isArray(DB.settings.counselChips[k])) DB.settings.counselChips[k] = arr.map(String);
+      });
+    }
     /* v3.6.0 r25 — ⚙️ 편집에서 바꾼 자주 쓰는 사유(경조사 abs_event 포함)도 미니 학급일지와 주고받아요 */
     if(remSettings.freqReasons && typeof remSettings.freqReasons === "object" && !Array.isArray(remSettings.freqReasons)){
       DB.settings.freqReasons = DB.settings.freqReasons || {};
@@ -15593,6 +15646,7 @@ var CounselStudentHtml = (function(){
   }
 
   function renderCounsel(){
+    try{ cnSnipsPaint(); }catch(e){}   /* v3.6.0 r27 — 동기화로 바뀐 빠른체크도 상담 화면에 바로 반영 */
     var all = counselSorted();
     var hit = all.filter(counselHit);
     var stuCnt = hit.filter(function(r){ return targetOfCounsel(r) === "student"; }).length;
@@ -16822,18 +16876,34 @@ var CounselStudentHtml = (function(){
       else if(n.tagName === "TEXTAREA"){ n.placeholder = L.ph[k]; n.setAttribute("aria-label", L.names[k]); }
     });
   }
-  /* v3.6.0 r26 — 상담 4칸 자주 쓰는 상용구 칩 (미니 학급일지와 같은 문구 · 원탭 이어 붙이기) */
-  var CN_SNIPPETS = [
+  /* v3.6.0 r26 — 상담 4칸 자주 쓰는 상용구 칩 (미니 학급일지와 같은 문구 · 원탭 이어 붙이기)
+     v3.6.0 r27 — ⚙️ 빠른체크 편집 팝업: DB.settings.counselChips 로 저장해 미니 학급일지와 드라이브로 동기화 */
+  var CN_SNIP_PRESETS = [
     ["수업 중 친구와 다툰 일이 있었음", "등교 시간이 늦어짐", "쉬는 시간에 다툼이 있었음", "수업 태도에 변화가 보임"],
     ["가정에서도 변화를 지켜보겠다고 하심", "학생이 속상했던 마음을 이야기함", "스스로 해결해 보고 싶다고 함", "가정 내 지도에 협조하기로 함"],
     ["학생과 개별 면담 진행", "가정 내 지도 협조 요청", "학부모님과 지속 소통하기로 함", "또래 갈등 해결 방법을 함께 연습함"],
     ["추후 경과 관찰 예정", "다음 주 다시 확인 예정", "2주 후 재상담 예정", "지속적으로 관찰하며 지원 예정"]
   ];
+  var CN_SNIP_KEYS = ["fact", "voice", "guide", "plan"];
+  var CN_SNIP_LABELS = ["경위", "의견", "지도", "추후"];
+  function cnSnipList(k){
+    var st = (DB.settings && DB.settings.counselChips) || {};
+    var key = CN_SNIP_KEYS[k];
+    if(key && Array.isArray(st[key])) return st[key].slice();
+    return (CN_SNIP_PRESETS[k] || []).slice();
+  }
+  function cnSnipSave(k, list){
+    if(!DB.settings) DB.settings = {};
+    if(!DB.settings.counselChips || typeof DB.settings.counselChips !== "object" || Array.isArray(DB.settings.counselChips)) DB.settings.counselChips = {};
+    DB.settings.counselChips[CN_SNIP_KEYS[k]] = (list || []).slice();
+    save();   /* r27 — 바꾼 빠른체크 목록도 미니 학급일지와 바로 주고받도록 드라이브 동기화에 실어요 */
+    cnSnipsPaint();
+  }
   function cnSnipsPaint(){
     var quad = $("#cQuad"); if(!quad) return;
     Array.prototype.forEach.call(quad.querySelectorAll(".cn-snips"), function(host){
       var k = Number(host.getAttribute("data-snip"));
-      host.innerHTML = (CN_SNIPPETS[k] || []).map(function(t){
+      host.innerHTML = cnSnipList(k).map(function(t){
         return '<button type="button" class="cn-snip" data-cnsnip="' + k + '" data-text="' + esc(t) + '" title="눌러서 이어 붙이기">＋ ' + esc(t) + '</button>';
       }).join("");
     });
@@ -16851,6 +16921,58 @@ var CounselStudentHtml = (function(){
     cnGrow(ta);
     try{ ta.focus(); ta.setSelectionRange(next.length, next.length); }catch(e){}
     try{ ta.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){}
+  }
+  /* v3.6.0 r27 — ⚙️ 상담 빠른체크 편집 팝업 (4칸 문구 한꺼번에 보기 · 추가 · 삭제 · 기본값 복원) */
+  function cnSnipEditPaint(){
+    var body = $("#cnChipBody"); if(!body) return;
+    body.innerHTML = CN_SNIP_KEYS.map(function(_, k){
+      var list = cnSnipList(k);
+      var rows = list.length ? list.map(function(t, i){
+        return '<div class="cn-ce-row"><span class="t">' + esc(t) + '</span>' +
+          '<button type="button" class="x" data-cnchipdel="' + k + '|' + i + '" aria-label="' + esc(t) + ' 삭제" title="삭제">✕</button></div>';
+      }).join("") : '<p class="cn-ce-empty">문구가 없어요 · 아래에서 추가해 주세요</p>';
+      return '<section class="cn-ce-sec">' +
+        '<div class="cn-ce-head"><b>' + CN_SNIP_LABELS[k] + '</b><span class="n">' + list.length + '개</span></div>' +
+        '<div class="cn-ce-list">' + rows + '</div>' +
+        '<div class="cn-ce-add"><input type="text" id="cnChipIn' + k + '" data-cnchipin="' + k + '" maxlength="60" placeholder="' + CN_SNIP_LABELS[k] + '에 넣을 새 문구" aria-label="' + CN_SNIP_LABELS[k] + ' 새 문구">' +
+        '<button type="button" data-cnchipadd="' + k + '">＋ 추가</button></div>' +
+      '</section>';
+    }).join("");
+  }
+  function cnSnipEditOpen(){
+    cnSnipEditPaint();
+    openModal("#cnChipModal");
+  }
+  function cnSnipAdd(k){
+    var inp = $("#cnChipIn" + k); if(!inp) return;
+    var v = String(inp.value || "").replace(/\s+/g, " ").trim();
+    if(!v){ inp.focus(); return; }
+    var list = cnSnipList(k);
+    if(list.indexOf(v) >= 0){ toast("‘" + v + "’ 는 이미 있어요."); inp.value = ""; inp.focus(); return; }
+    list.push(v);
+    cnSnipSave(k, list);
+    cnSnipEditPaint();
+    var ni = $("#cnChipIn" + k); if(ni) ni.focus();
+    toast(CN_SNIP_LABELS[k] + " 빠른체크에 ‘" + v + "’ 를 더했어요.");
+  }
+  function cnSnipDel(k, i){
+    var list = cnSnipList(k);
+    if(i < 0 || i >= list.length) return;
+    var name = list[i];
+    list.splice(i, 1);
+    cnSnipSave(k, list);
+    cnSnipEditPaint();
+    toast("‘" + name + "’ 를 빠른체크에서 지웠어요.");
+  }
+  function cnSnipRestoreDefaults(){
+    var d = {};
+    CN_SNIP_KEYS.forEach(function(key, k){ d[key] = CN_SNIP_PRESETS[k].slice(); });
+    if(!DB.settings) DB.settings = {};
+    DB.settings.counselChips = d;
+    save();
+    cnSnipsPaint();
+    cnSnipEditPaint();
+    toast("빠른체크를 기본 문구로 되돌렸어요.");
   }
   function cnQuadGet(){
     var o = {fact:"", voice:"", guide:"", plan:""}, quad = $("#cQuad");
@@ -26763,6 +26885,28 @@ var CounselStudentHtml = (function(){
     });
     /* 종류(방법)를 바꿔도 대상(학생/학부모)은 직접 고른 값을 그대로 둡니다 */
     if($("#counselNew")) $("#counselNew").addEventListener("click", function(){ openCounselForm(null); });
+    /* v3.6.0 r27 — ⚙️ 상담 빠른체크 편집 팝업 */
+    if($("#counselChipEdit")) $("#counselChipEdit").addEventListener("click", cnSnipEditOpen);
+    if($("#cnChipBody")){
+      $("#cnChipBody").addEventListener("click", function(e){
+        var d = e.target.closest("[data-cnchipdel]");
+        if(d){ var p = d.getAttribute("data-cnchipdel").split("|"); cnSnipDel(Number(p[0]), Number(p[1])); return; }
+        var a = e.target.closest("[data-cnchipadd]");
+        if(a){ cnSnipAdd(Number(a.getAttribute("data-cnchipadd"))); return; }
+      });
+      $("#cnChipBody").addEventListener("keydown", function(e){
+        if(e.key !== "Enter") return;
+        var inp = e.target.closest("[data-cnchipin]"); if(!inp) return;
+        e.preventDefault();
+        cnSnipAdd(Number(inp.getAttribute("data-cnchipin")));
+      });
+    }
+    if($("#cnChipClose")) $("#cnChipClose").addEventListener("click", function(){ closeModal("#cnChipModal"); });
+    if($("#cnChipDone")) $("#cnChipDone").addEventListener("click", function(){ closeModal("#cnChipModal"); });
+    if($("#cnChipModal")) $("#cnChipModal").addEventListener("click", function(e){ if(e.target === this) closeModal("#cnChipModal"); });
+    if($("#cnChipRestore")) $("#cnChipRestore").addEventListener("click", function(){
+      askConfirm("빠른체크 기본값 복원", "상담 4칸 빠른체크를 처음 기본 문구로 되돌려요. 지금 바꾼 문구는 사라져요.", function(){ cnSnipRestoreDefaults(); }, "복원", "↩️");
+    });
     /* v3.2.0 — 상담한 학생 여러 명 고르기 · 진술서 사진 */
     if($("#cWhoBox")) $("#cWhoBox").addEventListener("click", function(e){
       var b = e.target.closest("[data-cwho]");
@@ -28152,6 +28296,7 @@ var CounselStudentHtml = (function(){
       fieldHiTalk:fieldHiTalkText, fieldAccDays:fieldDaysOfRec,
       fieldUsed:fieldUsedDays, fieldSpanKey:fieldSpanKey, parseField:parseFieldRecord, mergeAtt:mergeAttList,
       stuMatches:stuMatchesQuery, hangulChosung:hangulChosung, cnAppendSnip:cnAppendSnip,
+      cnSnipList:cnSnipList, cnSnipEditOpen:cnSnipEditOpen, cnSnipRestoreDefaults:cnSnipRestoreDefaults,
       /* v3.6.0 r19 검증용 — 경조사(가족상·결혼) 안내 문구·양식 분기 */
       eventHiTalk:eventHiTalkText, eventKind:eventGuideKind, isEventGuide:isEventGuide,
       isFamilyBereavementReason:isFamilyBereavementReason, isMarriageEventReason:isMarriageEventReason,

@@ -16,7 +16,8 @@
 /* v3.6.0 r24 — ✏️ 지각·조퇴 출결 서류 표기 ‘확인서’ (진단서→확인서 · 확인서 제출 ✓/확인서 미제출 기록용 칩 · 서류 미제출에는 세지 않음 · 통합 보기·보관본·달력 🗂️ 반영) · 화면 버전 v3.6.0 유지, 캐시만 올림 */
 /* v3.6.0 r25 — ⚙️ 경조사 사유 칩 편집(추가·삭제 · 기본값 EVENT_REASON_PRESETS · 키 abs_event) · 기존 경조사 기록 수정 시 사유 칩/직접 입력 반영 · 자주 쓰는 사유 변경을 드라이브 동기화에 실어 미니 학급일지와 공유 · 화면 버전 v3.6.0 유지, 캐시만 올림 */
 /* v3.6.0 r26 — 🧮 체험학습 동기화/파싱 수정(출결 등록·수정이 드라이브로 자동 업로드 · 미니 r6 과 같은 파싱·수업일수 계산·중복 span 1회·excludedDates 차감·병합 보존) · 💬 상담 4칸 자주 쓰는 상용구 칩 · 🧒 출결·상담 학생 초성/번호 빠른 찾기 · 화면 버전 v3.6.0 유지, 캐시만 올림 */
-var CACHE = "classlog-v3.6.0-r26";
+/* v3.6.0 r27 — ⚙️ 상담 페이지 헤더 한 곳의 '⚙️ 빠른체크' 단추 → 팝업에서 4칸 빠른체크 문구 한꺼번에 추가·삭제·기본값 복원(DB.settings.counselChips · 미니 학급일지 r2 와 드라이브 양방향 동기화) · 화면 버전 v3.6.0 유지, 캐시만 올림 */
+var CACHE = "classlog-v3.6.0-r27";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",
