@@ -1655,6 +1655,61 @@ table.stu-table{min-width:1420px !important;}
 .fm-kind{display:flex;align-items:center;gap:6px;margin:0 0 2px}
 .fm-kind button{font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid #DFD2B5;background:#FFFDF8;color:#6B5B43;border-radius:999px;padding:5px 13px;cursor:pointer}
 .fm-kind button.on{background:#FFF0B8;border:1.5px solid #D4A92A;color:#593F00;font-weight:800}
+/* v3.6.0 r20 — 📋 교무수첩 › 안내 문구 보관함 */
+.nt-namebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFFBEE;border:1px solid #F4E6C4;border-radius:14px;padding:9px 12px;margin-bottom:12px}
+.nt-nlabel{font-size:13px;font-weight:800;color:#5B4E37;flex:0 0 auto}
+.nt-stu{height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);padding:0 8px;flex:0 1 190px;min-width:0;max-width:100%}
+.nt-name{height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);padding:0 10px;flex:1 1 150px;min-width:0;max-width:220px}
+.nt-stu:focus,.nt-name:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.nt-hint{flex:1 1 200px;font-size:12px;font-weight:600;color:var(--ink-3);min-width:0}
+.nt-wrap{display:grid;grid-template-columns:minmax(190px,236px) minmax(0,1fr);gap:12px;align-items:start}
+.nt-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nt-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;min-width:0;border:1px solid #EFE4C8;border-radius:12px;background:#fff;padding:9px 11px;font-family:inherit;cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s}
+.nt-item:hover{background:#FFFDF5;border-color:#E5D3A2}
+.nt-item.on{background:#FFF4D2;border-color:#D9A21C;box-shadow:0 0 0 2px rgba(224,166,42,.32)}
+.nt-ititle{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-imeta{font-size:11.5px;font-weight:600;color:var(--ink-3);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-empty{border:1px dashed #E6D5A6;border-radius:12px;background:#FFFDF7;padding:18px 12px;text-align:center;font-size:13px;font-weight:600;color:var(--ink-3);line-height:1.55}
+.nt-view{border:1px solid var(--line);border-radius:16px;background:#FFFEFA;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:9px}
+.nt-vhead{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.nt-vtitle{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+.nt-vtitle b{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.35;word-break:keep-all}
+.nt-cat{font-size:11.5px;font-weight:800;color:#7A6A4E;background:#FBF3DC;border:1px solid #F0E2BE;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.nt-vacts{display:flex;gap:4px;margin-left:auto;flex:0 0 auto}
+.nt-vacts .btn-mini{padding:0 9px}
+.nt-pre{margin:0;padding:13px 14px;border-radius:12px;background:#FBF6E9;border:1px solid #EADFC6;color:var(--ink);font-family:inherit;font-size:13.5px;line-height:1.68;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.nt-vfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nt-vhint{flex:1 1 140px;min-width:0;font-size:12px;font-weight:600;color:var(--ink-3)}
+.nt-copy{margin-left:auto;flex:0 0 auto}
+@media (max-width:760px){
+  .nt-wrap{grid-template-columns:1fr}
+  .nt-list{flex-direction:row;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .nt-list::-webkit-scrollbar{display:none}
+  .nt-item{flex:0 0 auto;width:auto;max-width:240px}
+  .nt-imeta{display:none}
+  .nt-view{padding:10px 11px}
+  .nt-pre{padding:11px 11px;font-size:13px}
+}
+#ntModal{position:fixed;inset:0;z-index:2200;background:rgba(45,35,10,.36);display:flex;align-items:center;justify-content:center;padding:18px;}
+#ntModal[hidden]{display:none !important;}
+#ntModal > .modal{position:static !important;display:block !important;opacity:1 !important;pointer-events:auto !important;background:#FFFCF3;border:1px solid var(--line);border-radius:18px;padding:16px 18px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(45,35,10,.22);max-height:92vh;overflow-y:auto;}
+#ntModal .m-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;text-align:left;margin-bottom:8px;width:100%}
+#ntModal .m-head>div:last-child{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nt-form{display:grid;grid-template-columns:1fr 160px;gap:8px;text-align:left}
+.nt-form label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nt-form label>span{font-size:12px;font-weight:800;color:#6B5B43}
+.nt-form label.full,.nt-form .nt-form-hint,.nt-form .nt-form-foot{grid-column:1/-1}
+.nt-form input,.nt-form textarea{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+.nt-form input{height:36px}
+.nt-form textarea{resize:vertical;line-height:1.62;min-height:180px}
+.nt-form input:focus,.nt-form textarea:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.nt-form-hint{font-size:12px;font-weight:600;color:#7A6A4E;background:#FFF7DE;border:1px solid #F2E3B8;border-radius:10px;padding:7px 10px;line-height:1.5}
+.nt-form-hint b{color:#6B4A00;font-weight:800}
+.nt-form-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:2px}
+@media (max-width:480px){
+  .nt-form{grid-template-columns:1fr}
+  #ntModal{padding:10px}
+}
 .hitok-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid #C9DDF3;background:#EEF4FC;color:#2E6296;
   border-radius:8px;padding:3px 7px;font-family:inherit;font-size:11px;font-weight:800;line-height:1.15;cursor:pointer;white-space:nowrap}
 .hitok-btn:hover{background:#E3EEFB;border-color:#AECEEC}
@@ -6036,8 +6091,9 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 }
 @media (max-width:480px){ .mm-card .mm-todo .lk{display:none} .mm-sk-prev>summary .thumb{width:120px;height:48px} }
 @media (max-width:430px){
-  .wt-top .seg-butter{width:100%;justify-content:space-between}
-  .wt-top .seg-butter button{padding:0 7px;font-size:12px;gap:4px}
+  /* v3.6.0 r20 — 교무수첩 탭이 다섯 개가 되어 폰에서는 5칸으로 나눠 한 줄에 다 보이게 */
+  .wt-top .seg-butter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:2px}
+  .wt-top .seg-butter button{padding:0 2px;font-size:11.5px;gap:2px;justify-content:center;min-width:0;overflow:hidden}
 }
 
 /* =====================================================================
@@ -7395,6 +7451,7 @@ setTimeout(function(){
         <button data-wt="meet" role="tab" aria-selected="false" type="button">🗣️ 회의</button>
         <button data-wt="bud" role="tab" aria-selected="false" type="button">💰 예산</button>
         <button data-wt="seat" role="tab" aria-selected="false" type="button">🪑 자리배치</button>
+        <button data-wt="msg" role="tab" aria-selected="false" type="button">📋 안내 문구</button>
       </div>
     </div>
     <div class="wt-pane on" data-wtpane="docs">
@@ -7742,6 +7799,29 @@ setTimeout(function(){
         </div>
       </section>
     </div>
+
+    <!-- 📋 안내 문구 — 자주 쓰는 안내·가정통신 문구 보관함 (v3.6.0 r20) -->
+    <div class="wt-pane" data-wtpane="msg">
+      <section class="card nt-card">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">📋</span>안내 문구 <span class="muted" id="ntCount">0개</span></div>
+          <div class="head-right">
+            <button class="btn-mini ghost" id="ntRestoreDefault" type="button" hidden>↺ 기본 문구 다시 불러오기</button>
+            <button class="btn-mini" id="ntAddBtn" type="button">＋ 문구 추가</button>
+          </div>
+        </div>
+        <div class="nt-namebar">
+          <span class="nt-nlabel">👤 학생</span>
+          <select id="ntStu" class="nt-stu" aria-label="학생 고르기"></select>
+          <input id="ntName" class="nt-name" type="text" maxlength="20" placeholder="이름 직접 입력 (예: 보연)" aria-label="안내 문구에 넣을 이름" autocomplete="off">
+          <span class="nt-hint">OO(이) 자리에 학생 이름이 받침에 맞게 들어가요 · 비우면 OO(이) 그대로</span>
+        </div>
+        <div class="nt-wrap">
+          <div class="nt-list" id="ntList" role="listbox" aria-label="안내 문구 목록"></div>
+          <div class="nt-view" id="ntView"></div>
+        </div>
+      </section>
+    </div>
   </section>
 
   <!-- ================= 7. 체크리스트 ================= -->
@@ -7929,6 +8009,26 @@ setTimeout(function(){
       </div>
     </div>
     <div id="fmBody" class="adm-body"></div>
+  </div>
+</div>
+
+<!-- v3.6.0 r20 — 📋 안내 문구 추가 · 수정 -->
+<div class="modal-bg" id="ntModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ntModalTitle">
+    <div class="m-head">
+      <div><h3 id="ntModalTitle">📋 안내 문구 추가</h3><p id="ntModalSub" style="margin:2px 0 0;font-size:10.5px;color:var(--ink-3)">자주 쓰는 안내 문구를 담아 두고 필요할 때 꺼내 쓰세요</p></div>
+      <div><button class="mx" id="ntModalX" type="button" aria-label="닫기">✕</button></div>
+    </div>
+    <div class="nt-form">
+      <label><span>제목</span><input id="ntTitleIn" type="text" maxlength="60" placeholder="예: 학교안전공제회 보상 청구 안내"></label>
+      <label><span>분류</span><input id="ntCatIn" type="text" maxlength="20" placeholder="예: 안전·보건"></label>
+      <label class="full"><span>본문</span><textarea id="ntBodyIn" rows="11" placeholder="안내 문구를 적어 주세요&#10;OO(이) 라고 쓰면 학생 이름이 들어가요."></textarea></label>
+      <div class="nt-form-hint">💡 본문에 <b>OO(이)</b> 라고 쓰면 학생 이름이 받침에 맞게 들어가요 — 보연 → <b>보연이</b>, 치우 → <b>치우</b></div>
+      <div class="nt-form-foot">
+        <button class="btn-ghost" id="ntCancel" type="button">취소</button>
+        <button class="btn-primary" id="ntSave" type="button">저장</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -11460,6 +11560,8 @@ var CounselStudentHtml = (function(){
       {id:"bc" + Date.now() + "3", name:"현장학습", amount:0}
     ];
   }
+  /* v3.6.0 r20 — 📋 교무수첩 › 안내 문구 보관함 (처음 한 번 기본 문구를 담아 둡니다) */
+  ensureNoticeTemplates();
   /* v2.9.2 — 체험학습 사유가 가족여행·친인척방문·견학·체험으로 바뀌었어요.
      예전 기본 목록을 그대로 쓰던 기기는 새 목록으로 옮깁니다(직접 고친 목록은 그대로). */
   (function(){
@@ -12082,6 +12184,8 @@ var CounselStudentHtml = (function(){
     /* v2.10.0 — 🗣️ 회의 기록 · 💰 예산도 새 기기로 따라와요 */
     mergeCloudMeetings(rem.meetings);
     mergeCloudBudget(rem.budget);
+    /* v3.6.0 r20 — 📋 안내 문구 보관함도 새 기기로 (수정·삭제 시각이 더 최근인 쪽이 이겨요) */
+    mergeCloudNoticeTemplates(rem.noticeTemplates);
     /* v2.11.0 — 🪑 자리배치 · 🚸 하교 배정도 새 기기로 (이 기기에 없을 때만) */
     /* v3.1.0 r8 — 새로 설치한 기기는 기본 예시 자리가 깔려 있어도 백업의 자리배치를 그대로 받습니다 */
     if(rem.seating && typeof rem.seating === "object" && (fresh || !(DB.seating && DB.seating.cur))) DB.seating = rem.seating;
@@ -12292,7 +12396,7 @@ var CounselStudentHtml = (function(){
     try{ s = JSON.parse(sessionStorage.getItem(UI_KEY) || "null"); }catch(e){ return UI; }
     if(!s || typeof s !== "object") return UI;
     if(UI_VIEWS[s.view]) UI.view = s.view;
-    if(/^(docs|meet|bud|seat)$/.test(String(s.wt))) UI.wt = s.wt;
+    if(/^(docs|meet|bud|seat|msg)$/.test(String(s.wt))) UI.wt = s.wt;
     if(/^[1-4]$/.test(String(s.seat))) UI.seat = Number(s.seat);
     if(/^(month|student|docs)$/.test(String(s.att))) UI.att = s.att;
     if(/^(doing|done)$/.test(String(s.ck))) UI.ck = s.ck;
@@ -18251,6 +18355,7 @@ var CounselStudentHtml = (function(){
     renderSyncNotes();
     try{ renderMeetings(); }catch(e){}
     try{ renderBudget(); }catch(e){}
+    try{ renderNotice(); }catch(e){}
   }
 
   /* ============================================================
@@ -18259,7 +18364,7 @@ var CounselStudentHtml = (function(){
   var wtTab = "docs";
   function setWtTab(t){
     var prevTab = wtTab;
-    wtTab = (t === "meet" || t === "bud" || t === "seat") ? t : "docs";
+    wtTab = (t === "meet" || t === "bud" || t === "seat" || t === "msg") ? t : "docs";
     uiSave({wt:wtTab});
     $$("#wtTabs button").forEach(function(b){
       var on = b.dataset.wt === wtTab;
@@ -18273,11 +18378,282 @@ var CounselStudentHtml = (function(){
       setTimeout(function(){ mmGrowAll(); if(MSK.open) mskFit(); }, 150);
     }
     if(wtTab === "bud") renderBudget();
+    if(wtTab === "msg") renderNotice();       /* v3.6.0 r20 — 📋 안내 문구 보관함 */
     if(wtTab === "seat" && typeof renderSeating === "function"){
       /* v3.3.0 r3 — 자리배치를 열 때마다 저장해 둔 📐 기본 틀(빈 책상·모둠)로 깔아 둡니다 */
       if(prevTab !== "seat" && typeof seatEnterBase === "function"){ try{ seatEnterBase(); }catch(e){} }
       renderSeating();
     }
+  }
+
+  /* ============================================================
+     v3.6.0 r20 — 📋 교무수첩 › 안내 문구 보관함
+     · 자주 쓰는 안내 문구를 담아 두고, 학생 이름을 골라 OO(이) 자리를 채워 복사해요.
+     · 받침이 있으면 '이'를 붙여요 (보연 → 보연이 → 보연이의 / 치우 → 치우 → 치우의).
+     · 명단에서 고르면 3글자 이상 이름은 성을 뺀 이름을 입력 칸에 채워 두고, 직접 고칠 수 있어요.
+     · DB.noticeTemplates 에 담아 기기 저장 · JSON 백업 · 드라이브 동기화를 함께 탑니다.
+       (지운 문구는 deleted 표시로 남겨 다른 기기에서 유령처럼 되살아나지 않게 해요)
+     ============================================================ */
+  var NT_DEFAULT_ID = "nt-schoolsafe-claim";
+  var NT_DEFAULT_TITLE = "학교안전공제회 보상 청구 안내";
+  var NT_DEFAULT_CAT = "안전·보건";
+  function noticeDefaultBody(){
+    return [
+      "안녕하세요?",
+      "학교안전공제회 보상 청구 및 서류 제출과 관련하여 안내드립니다.",
+      "",
+      "[자료 업로드 방법]",
+      "1. 학교안전공제회 홈페이지(https://www.schoolsafe.or.kr/school/login.do) 접속 → '학부모 로그인' 후 해당 내용 입력",
+      "2. 병원 진료 후 관련 서류(주민등록등본, 진단서, 통장사본, 진료비 영수증 등) 파일 업로드",
+      "",
+      "[유의 사항 안내]",
+      "• 공제 결정 통보는 학교로 공문으로 발송되며, 심사까지 대략 2~6개월 정도 소요됩니다.",
+      "• 제출하신 서류가 미비할 경우 공제회에서 추가 제출 안내가 갈 수 있습니다.",
+      "• 공제 심사 기준에 따라 청구하신 금액의 100%가 지급되지 않을 수 있습니다.",
+      "",
+      "OO(이)의 빠른 쾌유를 바라며, 진행 중 궁금하신 점이 있으시면 언제든 편하게 연락 주세요. 감사합니다."
+    ].join("\n");
+  }
+  /* ⚠️ DB를 처음 읽을 때(ensureNoticeTemplates)도 바로 불리므로 문자열을 그대로 씁니다
+     (위의 NT_DEFAULT_* 변수는 그 시점엔 아직 비어 있어요) */
+  function noticeDefaultTemplate(){
+    return {id:"nt-schoolsafe-claim", title:"학교안전공제회 보상 청구 안내", cat:"안전·보건", body:noticeDefaultBody(),
+            builtin:true, updatedAt:0, deleted:false, delAt:0};
+  }
+  function normNoticeTpl(t){
+    var o = (t && typeof t === "object") ? t : {};
+    return {
+      id: String(o.id || ("nt" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
+      title: String(o.title == null ? "" : o.title).trim() || "이름 없는 문구",
+      cat: String(o.cat == null ? "" : o.cat).trim(),
+      body: String(o.body == null ? "" : o.body),
+      builtin: !!o.builtin,
+      updatedAt: Number(o.updatedAt) || 0,
+      deleted: !!o.deleted,
+      delAt: Number(o.delAt) || 0
+    };
+  }
+  function ensureNoticeTemplates(){
+    if(!Array.isArray(DB.noticeTemplates)){
+      DB.noticeTemplates = [noticeDefaultTemplate()];
+      return;
+    }
+    DB.noticeTemplates = DB.noticeTemplates.filter(Boolean).map(normNoticeTpl);
+  }
+  function noticeLive(){
+    return (DB.noticeTemplates || []).filter(function(t){ return t && !t.deleted; });
+  }
+  function noticeHasDefault(){
+    return (DB.noticeTemplates || []).some(function(t){ return t && t.id === NT_DEFAULT_ID && !t.deleted; });
+  }
+  var ntSelId = "";
+  var ntEditId = "";
+  /* 한 글자 성씨 — 3글자 이상 이름을 직접 입력해도 성을 떼고 부르는 이름으로 바꿔요 (서아처럼 2글자는 그대로) */
+  var NT_SURNAMES = "김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편".split("");
+  function noticeGivenName(raw){
+    var s = String(raw == null ? "" : raw).trim().replace(/\s+/g, "");
+    if(!s) return "";
+    var chars = Array.from(s);
+    if(chars.length >= 3 && /^[가-힣]+$/.test(s) && NT_SURNAMES.indexOf(chars[0]) >= 0) s = chars.slice(1).join("");
+    return s;
+  }
+  function noticeHasBatchim(name){
+    var s = String(name || "");
+    if(!s) return false;
+    var code = s.charAt(s.length - 1).charCodeAt(0);
+    if(code < 0xAC00 || code > 0xD7A3) return false;
+    return ((code - 0xAC00) % 28) !== 0;
+  }
+  /* 문구 안의 OO(이) · OO 를 이름으로 바꿔요. 이름이 비면 원문 그대로. */
+  function noticeWithName(text, rawName){
+    var src = String(text == null ? "" : text);
+    var nm = noticeGivenName(rawName);
+    if(!nm) return src;
+    var rep = nm + (noticeHasBatchim(nm) ? "이" : "");
+    return src.replace(/OO\(이\)/g, rep).replace(/OO/g, rep);
+  }
+  function ntSelTemplate(){
+    var live = noticeLive();
+    if(!live.length) return null;
+    for(var i = 0; i < live.length; i++){ if(live[i].id === ntSelId) return live[i]; }
+    ntSelId = live[0].id;
+    return live[0];
+  }
+  function ntUpdatePreview(){
+    var tpl = ntSelTemplate();
+    var pre = $("#ntPreview");
+    if(!tpl || !pre) return;
+    var raw = $("#ntName") ? $("#ntName").value : "";
+    var nm = noticeGivenName(raw);
+    pre.textContent = noticeWithName(tpl.body, raw);
+    var hint = $("#ntHint");
+    if(hint) hint.textContent = nm
+      ? ("👤 " + nm + (noticeHasBatchim(nm) ? "이" : "") + " 이름으로 바꿔 보여요")
+      : "OO(이) 자리에 학생 이름이 들어가요 · 비우면 OO(이) 그대로";
+  }
+  function renderNotice(){
+    var listEl = $("#ntList"), viewEl = $("#ntView"), sel = $("#ntStu");
+    if(!listEl || !viewEl) return;
+    ensureNoticeTemplates();
+    var nameEl = $("#ntName");
+    var curName = nameEl ? nameEl.value : "";
+    if(sel){
+      var want = "";
+      if(curName){
+        var gn = noticeGivenName(curName);
+        (DB.students || []).forEach(function(s){
+          if(s && s.name && (noticeGivenName(s.name) === gn || String(s.name).trim() === String(curName).trim())) want = String(s.no);
+        });
+      }
+      var opts = '<option value="">학생 고르기</option>';
+      (DB.students || []).slice().sort(function(a, b){ return Number(a.no) - Number(b.no); }).forEach(function(s){
+        if(!s || !s.name) return;
+        opts += '<option value="' + esc(String(s.no)) + '">' + esc(s.no + ". " + s.name) + '</option>';
+      });
+      sel.innerHTML = opts;
+      sel.value = want;
+    }
+    var live = noticeLive();
+    if($("#ntCount")) $("#ntCount").textContent = live.length + "개";
+    if($("#ntRestoreDefault")) $("#ntRestoreDefault").hidden = noticeHasDefault();
+    var tpl = ntSelTemplate();
+    if(!live.length){
+      listEl.innerHTML = '<div class="nt-empty">보관한 안내 문구가 없어요.<br>＋ 문구 추가로 새 문구를 담아 두세요.</div>';
+      viewEl.innerHTML = '<div class="nt-empty">목록에서 문구를 고르거나 ＋ 문구 추가를 눌러 주세요.</div>';
+      return;
+    }
+    listEl.innerHTML = live.map(function(t){
+      var on = tpl && t.id === tpl.id;
+      var ex = String(t.body || "").split("\n").map(function(x){ return x.trim(); }).filter(Boolean)[0] || "";
+      return '<button class="nt-item' + (on ? " on" : "") + '" type="button" role="option" aria-selected="' + (on ? "true" : "false") + '" data-ntsel="' + esc(t.id) + '">' +
+        '<span class="nt-ititle">' + esc(t.title) + '</span>' +
+        '<span class="nt-imeta">' + esc((t.cat ? t.cat + " · " : "") + ex) + '</span>' +
+      '</button>';
+    }).join("");
+    if(!tpl) return;
+    var nm = noticeGivenName(curName);
+    viewEl.innerHTML =
+      '<div class="nt-vhead">' +
+        '<div class="nt-vtitle"><b>' + esc(tpl.title) + '</b>' + (tpl.cat ? '<span class="nt-cat">' + esc(tpl.cat) + '</span>' : '') + '</div>' +
+        '<div class="nt-vacts">' +
+          '<button class="btn-mini ghost" type="button" data-ntedit="' + esc(tpl.id) + '" title="문구 수정" aria-label="문구 수정">✏️</button>' +
+          '<button class="btn-mini danger" type="button" data-ntdel="' + esc(tpl.id) + '" title="문구 삭제" aria-label="문구 삭제">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+      '<pre class="nt-pre" id="ntPreview">' + esc(noticeWithName(tpl.body, curName)) + '</pre>' +
+      '<div class="nt-vfoot">' +
+        '<span class="nt-vhint" id="ntHint">' + (nm ? ("👤 " + esc(nm + (noticeHasBatchim(nm) ? "이" : "")) + " 이름으로 바꿔 보여요") : "OO(이) 자리에 학생 이름이 들어가요 · 비우면 OO(이) 그대로") + '</span>' +
+        '<button class="btn-primary nt-copy" id="ntCopy" type="button">📋 안내 문구 복사</button>' +
+      '</div>';
+  }
+  function openNoticeModal(id){
+    var box = $("#ntModal");
+    if(!box) return;
+    ntEditId = id || "";
+    var tpl = null;
+    if(ntEditId){
+      (DB.noticeTemplates || []).forEach(function(t){ if(t && t.id === ntEditId) tpl = t; });
+      if(!tpl) ntEditId = "";
+    }
+    if($("#ntModalTitle")) $("#ntModalTitle").textContent = ntEditId ? "✏️ 안내 문구 수정" : "📋 안내 문구 추가";
+    if($("#ntTitleIn")) $("#ntTitleIn").value = tpl ? tpl.title : "";
+    if($("#ntCatIn")) $("#ntCatIn").value = tpl ? (tpl.cat || "") : "";
+    if($("#ntBodyIn")) $("#ntBodyIn").value = tpl ? tpl.body : "";
+    box.hidden = false;
+    try{ setTimeout(function(){ if($("#ntTitleIn")) $("#ntTitleIn").focus(); }, 40); }catch(e){}
+  }
+  function closeNoticeModal(){
+    var box = $("#ntModal");
+    if(box) box.hidden = true;
+    ntEditId = "";
+  }
+  function saveNoticeModal(){
+    var title = String(($("#ntTitleIn") || {}).value || "").trim();
+    var cat = String(($("#ntCatIn") || {}).value || "").trim();
+    var body = String(($("#ntBodyIn") || {}).value || "");
+    if(!title){ toast("제목을 적어 주세요"); try{ $("#ntTitleIn").focus(); }catch(e){} return; }
+    if(!body.trim()){ toast("본문을 적어 주세요"); try{ $("#ntBodyIn").focus(); }catch(e){} return; }
+    var wasEdit = !!ntEditId;
+    var now = Date.now();
+    if(wasEdit){
+      (DB.noticeTemplates || []).forEach(function(t){
+        if(t && t.id === ntEditId){
+          t.title = title; t.cat = cat; t.body = body;
+          t.updatedAt = now; t.deleted = false; t.delAt = 0;
+          ntSelId = t.id;
+        }
+      });
+    } else {
+      var nt = {id:"nt" + now + "_" + Math.random().toString(36).slice(2, 6), title:title, cat:cat, body:body,
+                builtin:false, updatedAt:now, deleted:false, delAt:0};
+      ensureNoticeTemplates();
+      DB.noticeTemplates.push(nt);
+      ntSelId = nt.id;
+    }
+    save();
+    closeNoticeModal();
+    renderNotice();
+    toast(wasEdit ? "안내 문구를 고쳤어요" : "안내 문구를 담았어요");
+  }
+  function askDeleteNotice(id){
+    var tpl = null;
+    (DB.noticeTemplates || []).forEach(function(t){ if(t && t.id === id) tpl = t; });
+    if(!tpl || tpl.deleted) return;
+    askConfirm("안내 문구 삭제", "‘" + tpl.title + "’ 문구를 보관함에서 지워요.", function(){
+      tpl.deleted = true;
+      tpl.delAt = Date.now();
+      tpl.updatedAt = tpl.delAt;
+      if(ntSelId === tpl.id) ntSelId = "";
+      save();
+      renderNotice();
+      toast("안내 문구를 지웠어요");
+    }, "지우기");
+  }
+  function restoreDefaultNotice(){
+    ensureNoticeTemplates();
+    var now = Date.now();
+    var fresh = noticeDefaultTemplate();
+    fresh.updatedAt = now;
+    var cur = null;
+    DB.noticeTemplates.forEach(function(t){ if(t && t.id === NT_DEFAULT_ID) cur = t; });
+    if(cur){
+      cur.title = fresh.title; cur.cat = fresh.cat; cur.body = fresh.body; cur.builtin = true;
+      cur.deleted = false; cur.delAt = 0; cur.updatedAt = now;
+    } else {
+      DB.noticeTemplates.unshift(fresh);
+    }
+    ntSelId = NT_DEFAULT_ID;
+    save();
+    renderNotice();
+    toast("기본 문구를 다시 불러왔어요");
+  }
+  function copyNoticeText(){
+    var tpl = ntSelTemplate();
+    if(!tpl){ toast("복사할 문구를 골라 주세요"); return; }
+    var raw = $("#ntName") ? $("#ntName").value : "";
+    copyTextWithToast(noticeWithName(tpl.body, raw),
+      "안내 문구를 복사했어요", "복사하지 못했어요 · 문구를 길게 눌러 복사해 주세요");
+  }
+  function noticeTplStamp(t){
+    return Math.max(Number(t && t.updatedAt) || 0, Number(t && t.delAt) || 0);
+  }
+  /* 기기끼리 합칠 때 — 같은 id 는 더 최근에 고치거나 지운 쪽이 이겨요.
+     지운 기록(deleted)도 함께 옮겨 가서 다른 기기에서 되살아나지 않아요. */
+  function mergeCloudNoticeTemplates(rem){
+    if(!Array.isArray(rem)) return;
+    if(!Array.isArray(DB.noticeTemplates)) DB.noticeTemplates = [noticeDefaultTemplate()];
+    rem.forEach(function(r){
+      if(!r || !r.id) return;
+      var rr = normNoticeTpl(r);
+      var cur = null;
+      DB.noticeTemplates.forEach(function(t){ if(t && t.id === rr.id) cur = t; });
+      if(!cur){ DB.noticeTemplates.push(rr); return; }
+      if(noticeTplStamp(rr) > noticeTplStamp(cur)){
+        cur.title = rr.title; cur.cat = rr.cat; cur.body = rr.body;
+        cur.builtin = cur.builtin || rr.builtin;
+        cur.updatedAt = rr.updatedAt; cur.deleted = rr.deleted; cur.delAt = rr.delAt;
+      }
+    });
   }
 
   /* ---------- 🗣️ 회의 — 오늘 탭 💼 업무 메모 + 회의록 4칸(안건·논의·결정·후속 조치) ---------- */
@@ -24350,6 +24726,9 @@ var CounselStudentHtml = (function(){
     DB.info = {school:[], rooms:[], roomTable:[], jeonTable:[]};
     mergeCloudInfo(rem.info);
     DB.events = Array.isArray(rem.events) ? clone(rem.events) : [];
+    /* v3.6.0 r20 — 📋 안내 문구 보관함: 그 시점에 담겨 있던 문구로 (예전 백업에 없으면 지금 것 유지) */
+    if(Array.isArray(rem.noticeTemplates)) DB.noticeTemplates = rem.noticeTemplates.map(normNoticeTpl);
+    else ensureNoticeTemplates();
     DB.settings = keepSettings;          /* 잠금·웹앱 주소·NEIS 키는 지금 그대로 */
     DB.meta = keepMeta;
     /* 고른 시점이 이 기기보다 예전이어도 “이 기기가 최신”으로 찍어
@@ -25207,6 +25586,7 @@ var CounselStudentHtml = (function(){
         if($("#confirmModal").classList.contains("open")){ closeModal("#confirmModal"); return; }
         if($("#dayModal").classList.contains("open")){ closeDayModal(); return; }
         if($("#wizard").classList.contains("open")){ closeWizard(); return; }
+        if($("#ntModal") && !$("#ntModal").hidden){ closeNoticeModal(); return; }
         if($("#fieldMsgModal") && !$("#fieldMsgModal").hidden){ $("#fieldMsgModal").hidden = true; return; }
         if($("#attDayModal") && !$("#attDayModal").hidden){ $("#attDayModal").hidden = true; return; }
         $$(".modal.open").forEach(function(m){ closeModal("#" + m.id); });
@@ -26204,6 +26584,44 @@ var CounselStudentHtml = (function(){
     if($("#wtTabs")) $("#wtTabs").addEventListener("click", function(e){
       var b = e.target.closest("[data-wt]"); if(b) setWtTab(b.dataset.wt);
     });
+    /* v3.6.0 r20 — 📋 교무수첩 › 안내 문구 보관함 */
+    if($("#ntStu")) $("#ntStu").addEventListener("change", function(){
+      var v = this.value, s = null;
+      (DB.students || []).forEach(function(x){ if(String(x.no) === String(v)) s = x; });
+      if($("#ntName")) $("#ntName").value = s ? noticeGivenName(s.name) : "";
+      ntUpdatePreview();
+    });
+    if($("#ntName")) $("#ntName").addEventListener("input", function(){
+      var v = this.value, sel = $("#ntStu");
+      if(sel){
+        var want = "", gn = noticeGivenName(v);
+        if(gn){
+          (DB.students || []).forEach(function(x){
+            if(x && x.name && (noticeGivenName(x.name) === gn || String(x.name).trim() === String(v).trim())) want = String(x.no);
+          });
+        }
+        sel.value = want;
+      }
+      ntUpdatePreview();
+    });
+    if($("#ntList")) $("#ntList").addEventListener("click", function(e){
+      var b = e.target.closest("[data-ntsel]"); if(!b) return;
+      ntSelId = b.dataset.ntsel;
+      renderNotice();
+    });
+    if($("#ntView")) $("#ntView").addEventListener("click", function(e){
+      var ed = e.target.closest("[data-ntedit]");
+      if(ed){ openNoticeModal(ed.dataset.ntedit); return; }
+      var del = e.target.closest("[data-ntdel]");
+      if(del){ askDeleteNotice(del.dataset.ntdel); return; }
+      if(e.target.closest("#ntCopy")) copyNoticeText();
+    });
+    if($("#ntAddBtn")) $("#ntAddBtn").addEventListener("click", function(){ openNoticeModal(""); });
+    if($("#ntRestoreDefault")) $("#ntRestoreDefault").addEventListener("click", restoreDefaultNotice);
+    if($("#ntModal")) $("#ntModal").addEventListener("click", function(e){ if(e.target === this) closeNoticeModal(); });
+    if($("#ntModalX")) $("#ntModalX").addEventListener("click", closeNoticeModal);
+    if($("#ntCancel")) $("#ntCancel").addEventListener("click", closeNoticeModal);
+    if($("#ntSave")) $("#ntSave").addEventListener("click", saveNoticeModal);
     /* 🗣️ 회의록 — 4칸 쓰기 · 할 일 Enter 추가 · ✏️ 손메모 · 목록 */
     if($("#mtSearch")) $("#mtSearch").addEventListener("input", function(){ mtQ = this.value; renderMeetings(); });
     if($("#mtSaveBtn")) $("#mtSaveBtn").addEventListener("click", mmSaveMeeting);
@@ -27297,6 +27715,10 @@ var CounselStudentHtml = (function(){
       eventHiTalk:eventHiTalkText, eventKind:eventGuideKind, isEventGuide:isEventGuide,
       isFamilyBereavementReason:isFamilyBereavementReason, isMarriageEventReason:isMarriageEventReason,
       eventRunSpan:eventRunSpan,
+      /* v3.6.0 r20 검증용 — 📋 안내 문구 보관함 (이름 치환·병합) */
+      noticeWithName:noticeWithName, noticeGivenName:noticeGivenName, noticeHasBatchim:noticeHasBatchim,
+      noticeDefaultBody:noticeDefaultBody, mergeNoticeTemplates:mergeCloudNoticeTemplates,
+      renderNotice:renderNotice, noticeTemplates:function(){ return DB.noticeTemplates; },
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
     };
   }
