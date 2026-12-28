@@ -12177,12 +12177,12 @@ var CounselStudentHtml = (function(){
     if(Array.isArray(remInfo.roomTable) && remInfo.roomTable.length) DB.info.roomTable = normCloudSchedRows(remInfo.roomTable);
     if(Array.isArray(remInfo.jeonTable) && remInfo.jeonTable.length) DB.info.jeonTable = normCloudSchedRows(remInfo.jeonTable);
   }
-  function mergeCloudSettings(remSettings){
+  function mergeCloudSettings(remSettings, newer){
     if(!remSettings || typeof remSettings !== "object") return;
     DB.settings = DB.settings || {};
     /* 🔐 잠금 비번·패턴·잠금 방식(appLock·unlockMode)은 보안상 백업에 오르내리지 않아요 — 이 기기에만.
        각 기기 설정에서 같은 비번·패턴으로 맞춰 두면 돼요. (서버 stripSensitiveBackup_ 도 스트립) */
-    /* 🎨 폰(학급일지 미니)에서 바꾼 화면 톤·밤 모드도 이 기기에 따라와요 (2026-12-28 r23) */
+    /* 🎨 폰(미니 학급일지)에서 바꾼 화면 톤·밤 모드도 이 기기에 따라와요 (2026-12-28 r23) */
     if(/^(yellow|pink|lavender|blue|beige|gray)$/.test(String(remSettings.theme || ""))) DB.settings.theme = String(remSettings.theme);
     if(typeof remSettings.nightMode === "boolean") DB.settings.nightMode = remSettings.nightMode;
     if(Number(remSettings.lockMin) > 0) DB.settings.lockMin = Number(remSettings.lockMin);
@@ -12190,6 +12190,17 @@ var CounselStudentHtml = (function(){
     /* v2.8.0 — 급식 학교·NEIS 인증키는 비어 있을 때만 백업에서 채워요 */
     if(!DB.settings.school && remSettings.school && remSettings.school.code) DB.settings.school = remSettings.school;
     if(!DB.settings.neisKey && remSettings.neisKey) DB.settings.neisKey = String(remSettings.neisKey);
+    /* v3.6.0 r25 — ⚙️ 편집에서 바꾼 자주 쓰는 사유(경조사 abs_event 포함)도 미니 학급일지와 주고받아요 */
+    if(remSettings.freqReasons && typeof remSettings.freqReasons === "object" && !Array.isArray(remSettings.freqReasons)){
+      DB.settings.freqReasons = DB.settings.freqReasons || {};
+      Object.keys(remSettings.freqReasons).forEach(function(k){
+        if(!/^(abs_event|abs|late|early|field)$/.test(k)) return;
+        var arr = remSettings.freqReasons[k];
+        if(!Array.isArray(arr)) return;
+        /* 더 나중에 저장된 백업의 목록을 따르고, 이 기기에만 있는 목록은 남겨요 */
+        if(newer || !Array.isArray(DB.settings.freqReasons[k])) DB.settings.freqReasons[k] = arr.map(String);
+      });
+    }
     /* v2.9.2 — 학사일정(1학기 시작·여름방학식·2학기 개학식·종업·졸업식)도 드라이브 백업에 살아요 */
     if(remSettings.acad && typeof remSettings.acad === "object"){
       DB.settings.acad = DB.settings.acad || {};
@@ -12255,7 +12266,7 @@ var CounselStudentHtml = (function(){
 
     if(rem.dismissal && typeof rem.dismissal === "object" && !(DB.dismissal && DB.dismissal.afters && DB.dismissal.afters.length)) DB.dismissal = rem.dismissal;
     mergeCloudInfo(rem.info);
-    mergeCloudSettings(rem.settings);
+    mergeCloudSettings(rem.settings, newer || fresh);
     mergeCloudMeta(rem.meta);
     if(Array.isArray(rem.events) && rem.events.length && !(DB.events && DB.events.length)) DB.events = rem.events;
     DB.v = 2;
@@ -22342,31 +22353,39 @@ var CounselStudentHtml = (function(){
   }
 
   /* 자주 쓰는 사유 — 처음에는 기본 목록, 지우고 더한 것은 이 기기와 드라이브 백업에 남겨요 */
+  /* v3.6.0 r25 — 경조사(결석+경조사) 사유 칩도 ⚙️ 편집 가능 · 미니 학급일지와 같은 키(abs_event)로 저장해요 */
+  function reasonKey(){
+    return (wz.status === "abs" && wz.sub === "경조사") ? "abs_event" : wz.status;
+  }
   function freqReasons(status){
     var store = (DB.settings && DB.settings.freqReasons) || {};
-    return Array.isArray(store[status]) ? store[status].slice() : (REASONS[status] || []).slice();
+    if(Array.isArray(store[status])) return store[status].slice();
+    if(status === "abs_event") return EVENT_REASON_PRESETS.slice();
+    return (REASONS[status] || []).slice();
   }
   function saveFreqReasons(status, list){
     DB.settings.freqReasons = DB.settings.freqReasons || {};
     DB.settings.freqReasons[status] = list.slice();
-    save({ noSync: true });
+    save();   /* r25 — 바꾼 사유 목록도 미니 학급일지와 바로 주고받도록 드라이브 동기화에 실어요 */
   }
   function addFreqReason(){
     var inp = $("#wzAddInput");
     var v = (inp && inp.value || "").replace(/\s+/g, " ").trim();
     if(!v){ if(inp) inp.focus(); return; }
-    var list = freqReasons(wz.status);
+    var key = reasonKey();
+    var list = freqReasons(key);
     if(list.indexOf(v) >= 0){ toast("‘" + v + "’ 는 이미 있어요."); if(inp) inp.value = ""; return; }
     list.push(v);
-    saveFreqReasons(wz.status, list);
+    saveFreqReasons(key, list);
     wz.reason = v; wz.reasonCustom = "";
     if(inp) inp.value = "";
     renderWizard();
     toast("자주 쓰는 사유에 ‘" + v + "’ 를 더했어요.");
   }
   function removeFreqReason(name){
-    var list = freqReasons(wz.status).filter(function(x){ return x !== name; });
-    saveFreqReasons(wz.status, list);
+    var key = reasonKey();
+    var list = freqReasons(key).filter(function(x){ return x !== name; });
+    saveFreqReasons(key, list);
     if(wz.reason === name) wz.reason = "";
     renderWizard();
     toast("‘" + name + "’ 를 자주 쓰는 사유에서 지웠어요.");
@@ -22776,8 +22795,11 @@ var CounselStudentHtml = (function(){
     var tm = /^(\d)교시\s*(중|후)?$/.exec(String((m && m.time) || ""));
     wz.slot = m && m.time === "점심시간" ? "lunch" : (tm ? tm[1] : "");
     wz.mid = tm && tm[2] ? tm[2] : "";
-    wz.reason = m.reason || "";
-    wz.reasonCustom = "";
+    /* v3.6.0 r25 — 고칠 때도 사유 칩에 있으면 칩으로, 없으면 직접 입력칸에 그대로 보여요 */
+    var recReason = m.reason || "";
+    var inChips = !!recReason && wzPresets().list.indexOf(recReason) >= 0;
+    wz.reason = inChips ? recReason : "";
+    wz.reasonCustom = (recReason && !inChips) ? recReason : "";
     wz.docState = docStateOf(m);
     var f = (m.s === "field") ? parseFieldRecord(m) : null;
     if(f){
@@ -22914,8 +22936,8 @@ var CounselStudentHtml = (function(){
 
   function wzPresets(){
     if(wz.status === "abs" && wz.sub === "인정") return { list: ["독감", "코로나", "전염성 눈병"], fixed: true };
-    if(wz.status === "abs" && wz.sub === "경조사") return { list: EVENT_REASON_PRESETS.slice(), fixed: true };
-    return { list: freqReasons(wz.status), fixed: false };
+    /* v3.6.0 r25 — 경조사 사유 칩도 ⚙️ 편집(추가·삭제)할 수 있어요 (기본값 EVENT_REASON_PRESETS) */
+    return { list: freqReasons(reasonKey()), fixed: false };
   }
   function renderWzReasons(){
     var p = wzPresets();
@@ -27292,7 +27314,9 @@ var CounselStudentHtml = (function(){
       var prevStatus = wz.status;
       wz.status = b.dataset.s;
       if((SUBS[wz.status] || []).indexOf(wz.sub) < 0) wz.sub = "";
-      if(freqReasons(wz.status).indexOf(wz.reason) < 0) wz.reason = "";
+      /* r25 — 바뀐 구분·세부의 사유 칩 목록 기준으로 골라 둔 칩을 비워요 */
+      if(wz.reason && wzPresets().list.indexOf(wz.reason) < 0) wz.reason = "";
+      wz.editMode = false;
       /* v2.7.8 — 위에서 연속 기간을 골라 뒀으면 체험학습 기간 칸에도 그대로 담아요 */
       var fromTop = (wz.status === "field" && prevStatus !== "field" && !wz.editing);
       if(fromTop) wzFieldFromTopRange();
@@ -27304,8 +27328,9 @@ var CounselStudentHtml = (function(){
       var prevSub = wz.sub;
       wz.sub = (wz.sub === b.dataset.sub) ? "" : b.dataset.sub;
       if(wz.sub === "인정") wz.reason = "";
-      /* v3.6.0 r19 — 경조사 사유 칩은 경조사에서만 · 다른 세부로 바꾸면 그 칩은 비워요 */
-      if(wz.status === "abs" && (wz.sub === "경조사" || prevSub === "경조사") && EVENT_REASON_PRESETS.indexOf(wz.reason) >= 0) wz.reason = "";
+      /* v3.6.0 r25 — 경조사 사유 칩은 경조사에서만 · 다른 세부로 바꾸면 그 칩은 비워요 */
+      if(wz.reason && wzPresets().list.indexOf(wz.reason) < 0) wz.reason = "";
+      wz.editMode = false;
       renderWizard();
     });
     /* v2.8.0 — ‘여러 날 연속’ 토글 · 시작일/종료일 칸 */
@@ -27416,7 +27441,15 @@ var CounselStudentHtml = (function(){
       wz.reasonCustom = "";
       renderWizard();
     });
-    $("#wzReasonInput").addEventListener("input", function(){ wz.reasonCustom = this.value.trim(); renderWzSummary(); });
+    $("#wzReasonInput").addEventListener("input", function(){
+      wz.reasonCustom = this.value.trim();
+      /* r25 — 직접 입력하면 골라 둔 칩은 풀어요 */
+      if(wz.reasonCustom){
+        wz.reason = "";
+        $$("#wzReasons .wz2-rchip.on").forEach(function(el){ el.classList.remove("on"); el.setAttribute("aria-pressed", "false"); });
+      }
+      renderWzSummary();
+    });
     $("#wzReasonEdit").addEventListener("click", function(){
       wz.editMode = !wz.editMode;
       renderWzReasons();
