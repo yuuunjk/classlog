@@ -1651,9 +1651,15 @@ table.stu-table{min-width:1420px !important;}
 .fm-pre{margin:0;padding:11px 12px;border-radius:10px;background:#FBF6E9;border:1px solid #EADFC6;color:var(--ink);
   font-family:inherit;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .fm-copy{align-self:flex-end}
+/* v3.6.0 r19 — 경조사(가족상 · 결혼) 안내 문구 종류 전환 */
+.fm-kind{display:flex;align-items:center;gap:6px;margin:0 0 2px}
+.fm-kind button{font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid #DFD2B5;background:#FFFDF8;color:#6B5B43;border-radius:999px;padding:5px 13px;cursor:pointer}
+.fm-kind button.on{background:#FFF0B8;border:1.5px solid #D4A92A;color:#593F00;font-weight:800}
 .hitok-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid #C9DDF3;background:#EEF4FC;color:#2E6296;
   border-radius:8px;padding:3px 7px;font-family:inherit;font-size:11px;font-weight:800;line-height:1.15;cursor:pointer;white-space:nowrap}
 .hitok-btn:hover{background:#E3EEFB;border-color:#AECEEC}
+.hitok-btn.ev{border-color:#E8D2B0;background:#FFF5E4;color:#855418}
+.hitok-btn.ev:hover{background:#FDECD2;border-color:#DDBD8C}
 .att-doc .hitok-btn{margin-left:4px}
 
 /* v2.2.0: 헤더와 일지 본문 사이 간격 확보 */
@@ -14800,6 +14806,7 @@ var CounselStudentHtml = (function(){
           '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || STATUS[a.s].label)) + '</span>' +
           '<span style="margin-left:auto;display:flex;gap:8px;align-items:center">' +
             (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(srcDate) + '|' + a.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
+            eventBtnHtml(a, srcDate) +
             (a._isSpan ? '<button class="btn sm ghost" data-aexclude="' + srcDate + '|' + a.no + '|' + iso + '" type="button" title="이 날만 달력에서 제외">이날 제외</button>' : '') +
             '<button class="icon-btn" data-aedit="' + srcDate + '|' + a.no + '" type="button" title="수정">✏️</button>' +
             (a._isSpan ? '' : '<button class="icon-btn" data-adel="' + srcDate + '|' + a.no + '" type="button" title="전체 삭제">✕</button>') +
@@ -14879,6 +14886,7 @@ var CounselStudentHtml = (function(){
         '<td>' + renderDocCell(r) + '</td>' +
         '<td><span class="att-acts">' +
         (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(r.srcDate || r.date) + '|' + r.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
+        eventBtnHtml(r, r.srcDate || r.date) +
         '<button class="icon-btn" data-aedit="' + (r.srcDate || r.date) + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
         '<button class="icon-btn" data-adel="' + (r.srcDate || r.date) + '|' + r.no + '|' + r.date + '" type="button" title="' + (r.span ? "이 날만 빼기" : "삭제") + '" aria-label="' + (r.span ? "이 날만 빼기" : "삭제") + '">✕</button></span></td>' +
       '</tr>';
@@ -21901,9 +21909,12 @@ var CounselStudentHtml = (function(){
   }
   /* 등록·수정 직후 승인 문구 미리보기 팝업 (학생마다 카드 + 복사 버튼) */
   var fieldMsgItems = [];
+  var msgModalMode = "";          /* v3.6.0 r19 — field(하이톡 승인) | event(경조사 안내) */
   function openFieldMsgModal(items){
     var box = $("#fieldMsgModal"), body = $("#fmBody");
     if(!box || !body) return;
+    msgModalMode = "field";
+    if($("#fmTitle")) $("#fmTitle").textContent = "📋 하이톡 승인 문구";
     fieldMsgItems = (items || []).filter(function(it){
       return it && it.iso && it.no != null;
     });
@@ -21932,6 +21943,185 @@ var CounselStudentHtml = (function(){
   function closeFieldMsgModal(){
     var el = $("#fieldMsgModal");
     if(el) el.hidden = true;
+  }
+
+  /* ============================================================
+     v3.6.0 r19 — 📋 경조사 출석인정결석 안내 문구 (가족상 · 결혼)
+     · 결석(abs) + 경조사(sub) 일 때만
+     · 사유에 결혼/혼인/혼례 → 결혼 양식 · 부모/조부모/형제…상·장례·부고·별세·사망·조문 → 가족상 양식
+     · 사유가 비어 있으면 가족상 기본 + 팝업 안에서 가족상/결혼 전환
+     · 회갑·칠순처럼 상(喪)·결혼 어느 양식에도 맞지 않는 사유는 안내하지 않아요
+     · 기간은 같은 학생의 같은 사유 경조사가 이어진 수업일의 시작~끝과 그 일수
+     ============================================================ */
+  var EVENT_REASON_PRESETS = ["조부모상", "외조부모상", "부모상", "증조부모상", "외증조부모상", "형제·자매상", "형제·자매 결혼", "결혼"];
+  var EVENT_BEREAVE_RE = /(부모|조부모|외조부모|증조부모|외증조부모|형제|자매|가족|친족)상|장례|부고|별세|사망|조문/;
+  var EVENT_MARRIAGE_RE = /결혼|혼인|혼례/;
+  function eventReasonText(a){ return String((a && a.reason) || "").trim(); }
+  /* 자동으로 고를 양식 — marriage | bereavement | ""(양식 없음) */
+  function eventGuideKind(a){
+    var r = eventReasonText(a);
+    if(EVENT_MARRIAGE_RE.test(r)) return "marriage";
+    if(!r) return "bereavement";
+    if(EVENT_BEREAVE_RE.test(r)) return "bereavement";
+    return "";
+  }
+  function isEventGuide(a){
+    return !!(a && a.s === "abs" && a.sub === "경조사" && eventGuideKind(a));
+  }
+  function isFamilyBereavementReason(reason){
+    var r = String(reason || "").trim();
+    if(EVENT_MARRIAGE_RE.test(r)) return false;
+    if(!r) return true;
+    return EVENT_BEREAVE_RE.test(r);
+  }
+  function isMarriageEventReason(reason){
+    return EVENT_MARRIAGE_RE.test(String(reason || "").trim());
+  }
+  function eventBtnLabel(a){
+    return eventGuideKind(a) === "marriage" ? "📋 결혼 안내" : "📋 가족상 안내";
+  }
+  function eventBtnHtml(a, srcKey){
+    if(!isEventGuide(a)) return "";
+    return '<button class="hitok-btn ev" data-evopen="' + esc(srcKey) + '|' + a.no + '" type="button" title="경조사 안내 문구 보기·복사">' + eventBtnLabel(a) + '</button>';
+  }
+  /* 같은 학생 · 같은 사유 경조사가 이어진 수업일을 좌우로 이어 붙여 기간을 구합니다 */
+  function eventStepSchoolDay(key, dir){
+    var d = parseISO(key);
+    for(var i = 0; i < 120; i++){
+      d.setDate(d.getDate() + dir);
+      var k = iso(d);
+      if(isSchoolDayISO(k)) return k;
+    }
+    return null;
+  }
+  function eventSameRun(a, b){
+    if(!a || !b) return false;
+    if(a.s !== "abs" || b.s !== "abs") return false;
+    if(String(a.sub || "").trim() !== "경조사" || String(b.sub || "").trim() !== "경조사") return false;
+    if(eventReasonText(a) !== eventReasonText(b)) return false;
+    if(eventGuideKind(a) !== eventGuideKind(b)) return false;
+    return true;
+  }
+  function eventRunSpan(a, srcKey, no){
+    var key = srcKey || (a && a.date) || TODAY_ISO;
+    var start = key, end = key, n = 1, k, guard;
+    k = eventStepSchoolDay(key, -1); guard = 0;
+    while(k && guard < 60){
+      if(!eventSameRun(a, attMap(k).get(Number(no)))) break;
+      start = k; n++; guard++;
+      k = eventStepSchoolDay(k, -1);
+    }
+    k = eventStepSchoolDay(key, 1); guard = 0;
+    while(k && guard < 60){
+      if(!eventSameRun(a, attMap(k).get(Number(no)))) break;
+      end = k; n++; guard++;
+      k = eventStepSchoolDay(k, 1);
+    }
+    return {start: start, end: end, days: n};
+  }
+  function eventPeriodLine(sp){
+    return mmddDow(sp.start) + (sp.end && sp.end !== sp.start ? " ~ " + mmddDow(sp.end) : "") + " (" + sp.days + "일간)";
+  }
+  function eventHiTalkText(a, srcKey, no, kindOverride){
+    var rec = a || {};
+    var kind = (kindOverride === "marriage" || kindOverride === "bereavement") ? kindOverride : (eventGuideKind(rec) || "bereavement");
+    var sp = eventRunSpan(rec, srcKey, no != null ? no : rec.no);
+    var per = eventPeriodLine(sp);
+    var reason = eventReasonText(rec);
+    var reasonTxt = reason || (kind === "marriage" ? "(예: 형제·자매 결혼 등)" : "(예: 조부모상, 외조부모상, 부모상 등)");
+    if(kind === "marriage"){
+      return [
+        "<경조사 출석인정결석 안내>",
+        "기간 : " + per,
+        "사유 : " + reasonTxt,
+        "",
+        "────────────",
+        "▶ 제출 서류 (등교 시 실물 제출)",
+        "  • 청첩장 등",
+        "  ※ 사진 전송 불가, 학생 편으로 실물 제출",
+        "",
+        "▶ 출석인정 일수 안내",
+        "  • 형제, 자매, 부, 모 결혼 : 1일",
+        "  ※ 토/일요일, 재량휴업일, 공휴일은 일수 제외 (연속된 결석일만 인정)",
+        "  ※ 원격지일 경우 왕복 소요 일수 가산 가능",
+        "",
+        "▶ 하이클래스 등록",
+        "  • 하이클래스 '출결알리기' 메뉴에 결석 일정 업로드",
+        "────────────",
+        "",
+        "가족의 경사를 축하합니다."
+      ].join("\n");
+    }
+    return [
+      "<경조사 출석인정결석 안내>",
+      "기간 : " + per,
+      "사유 : " + reasonTxt,
+      "",
+      "────────────",
+      " 제출 서류 (등교 시 실물 제출)",
+      "  • 사망진단서(원본 또는 사본) 등",
+      "  ※ 사진 전송 불가, 학생 편으로 실물 제출",
+      "",
+      "▶ 출석인정 일수 안내",
+      "  • 부모, 조부모, 외조부모 : 5일",
+      "  • 증조부모, 외증조부모 / 형제·자매(배우자) : 3일",
+      "  ※ 토/일요일, 재량휴업일, 공휴일은 일수 제외 (연속된 결석일만 인정)",
+      "  ※ 원격지일 경우 왕복 소요 일수 가산 가능",
+      "",
+      "▶ 하이클래스 등록",
+      "  • 하이클래스 '출결알리기' 메뉴에 결석 일정 업로드",
+      "────────────",
+      "",
+      "삼가 고인의 명복을 빕니다."
+    ].join("\n");
+  }
+  function copyEventMsg(srcKey, no, kind){
+    var raw = attMap(String(srcKey)).get(Number(no));
+    if(!raw || !isEventGuide(raw)){
+      toast("경조사 기록을 찾지 못했어요.");
+      return;
+    }
+    copyTextWithToast(eventHiTalkText(raw, String(srcKey), Number(no), kind),
+      "경조사 안내 문구를 복사했어요", "복사하지 못했어요 · 문구를 길게 눌러 복사해 주세요");
+  }
+  var eventMsgItems = [], eventMsgKind = "bereavement";
+  function openEventMsgModal(items, kindOverride){
+    var box = $("#fieldMsgModal"), body = $("#fmBody");
+    if(!box || !body) return;
+    eventMsgItems = (items || []).filter(function(it){ return it && it.iso && it.no != null; });
+    if(!eventMsgItems.length) return;
+    var first = attMap(String(eventMsgItems[0].iso)).get(Number(eventMsgItems[0].no));
+    if(!first || !isEventGuide(first)) return;
+    msgModalMode = "event";
+    eventMsgKind = (kindOverride === "marriage" || kindOverride === "bereavement") ? kindOverride : (eventGuideKind(first) || "bereavement");
+    renderEventMsgModal();
+    box.hidden = false;
+  }
+  function renderEventMsgModal(){
+    var body = $("#fmBody");
+    if(!body) return;
+    var kind = eventMsgKind === "marriage" ? "marriage" : "bereavement";
+    if($("#fmTitle")) $("#fmTitle").textContent = kind === "marriage" ? "📋 경조사(결혼) 안내 문구" : "📋 경조사(가족상) 안내 문구";
+    var toggle = '<div class="fm-kind" role="group" aria-label="안내 문구 종류">' +
+      '<button type="button" data-evkind="bereavement" class="' + (kind === "bereavement" ? "on" : "") + '" aria-pressed="' + (kind === "bereavement") + '">가족상</button>' +
+      '<button type="button" data-evkind="marriage" class="' + (kind === "marriage" ? "on" : "") + '" aria-pressed="' + (kind === "marriage") + '">결혼</button>' +
+    '</div>';
+    var html = eventMsgItems.map(function(it){
+      var raw = attMap(String(it.iso)).get(Number(it.no));
+      if(!raw || !isEventGuide(raw)) return "";
+      var txt = eventHiTalkText(raw, String(it.iso), Number(it.no), kind);
+      var sp = eventRunSpan(raw, String(it.iso), Number(it.no));
+      var per = mmddDow(sp.start) + (sp.end !== sp.start ? " ~ " + mmddDow(sp.end) : "") + " · " + sp.days + "일간";
+      return '<div class="fm-card">' +
+        '<div class="fm-top"><b>' + esc(it.no + ". " + nameOf(it.no)) + '</b><span>' + esc(per) + '</span></div>' +
+        '<pre class="fm-pre">' + esc(txt) + '</pre>' +
+        '<button class="btn-mini fm-copy" type="button" data-evmsg="' + esc(it.iso) + '|' + it.no + '|' + kind + '">📋 안내 문구 복사</button>' +
+      '</div>';
+    }).join("");
+    body.innerHTML = toggle + (html || '<div class="dm-empty" style="padding:20px 0">경조사 기록을 찾지 못했어요.</div>');
+    if($("#fmSub")) $("#fmSub").textContent = eventMsgItems.length > 1
+      ? eventMsgItems.length + "명 · 학생마다 복사 버튼을 눌러 주세요"
+      : "복사해서 학부모님께 보내면 돼요";
   }
 
   function openWizard(opts){
@@ -22119,6 +22309,7 @@ var CounselStudentHtml = (function(){
 
   function wzPresets(){
     if(wz.status === "abs" && wz.sub === "인정") return { list: ["독감", "코로나", "전염성 눈병"], fixed: true };
+    if(wz.status === "abs" && wz.sub === "경조사") return { list: EVENT_REASON_PRESETS.slice(), fixed: true };
     return { list: freqReasons(wz.status), fixed: false };
   }
   function renderWzReasons(){
@@ -22487,10 +22678,15 @@ var CounselStudentHtml = (function(){
     var fieldItems = (wz.status === "field")
       ? wz.nos.map(function(no){ return {no: no, iso: wz.date}; })
       : [];
+    /* v3.6.0 r19 — 결석+경조사(가족상·결혼)는 저장 직후 안내 문구 팝업을 띄워요 */
+    var eventItems = (wz.status === "abs" && sub === "경조사" && eventGuideKind({reason: reason}))
+      ? wz.nos.map(function(no){ return {no: no, iso: dates[0] || wz.date}; })
+      : [];
     closeWizard();
     renderAll();
     toast(msg);
     if(fieldItems.length) openFieldMsgModal(fieldItems);
+    if(eventItems.length) openEventMsgModal(eventItems);
   }
 
   /* ============================================================
@@ -25078,12 +25274,26 @@ var CounselStudentHtml = (function(){
     if($("#fieldMsgModal")) $("#fieldMsgModal").addEventListener("click", function(e){ if(e.target === this) this.hidden = true; });
     if($("#fmClose")) $("#fmClose").addEventListener("click", closeFieldMsgModal);
     if($("#fmBody")) $("#fmBody").addEventListener("click", function(e){
+      var tk = e.target.closest("[data-evkind]");
+      if(tk){ eventMsgKind = tk.dataset.evkind === "marriage" ? "marriage" : "bereavement"; renderEventMsgModal(); return; }
+      var ev = e.target.closest("[data-evmsg]");
+      if(ev){
+        var ep = String(ev.dataset.evmsg).split("|");
+        copyEventMsg(ep[0], Number(ep[1]), ep[2]);
+        return;
+      }
       var b = e.target.closest("[data-hitok]"); if(!b) return;
       var p = String(b.dataset.hitok).split("|");
       copyFieldHiTalk(p[0], Number(p[1]));
     });
-    /* 📋 승인문구 — 출결 상세 · 출결 목록 · 학생 통합 보기 어디서 눌러도 복사 */
+    /* 📋 승인문구 · 경조사 안내 — 출결 상세 · 출결 목록 · 학생 통합 보기 어디서 눌러도 */
     document.addEventListener("click", function(e){
+      var evb = e.target.closest("[data-evopen]");
+      if(evb){
+        var ep = String(evb.dataset.evopen).split("|");
+        openEventMsgModal([{iso: ep[0], no: Number(ep[1])}]);
+        return;
+      }
       var b = e.target.closest("[data-hitok]");
       if(!b || (b.closest && b.closest("#fmBody"))) return;
       var p = String(b.dataset.hitok).split("|");
@@ -26413,8 +26623,11 @@ var CounselStudentHtml = (function(){
     });
     $("#wzSubs").addEventListener("click", function(e){
       var b = e.target.closest("[data-sub]"); if(!b) return;
+      var prevSub = wz.sub;
       wz.sub = (wz.sub === b.dataset.sub) ? "" : b.dataset.sub;
       if(wz.sub === "인정") wz.reason = "";
+      /* v3.6.0 r19 — 경조사 사유 칩은 경조사에서만 · 다른 세부로 바꾸면 그 칩은 비워요 */
+      if(wz.status === "abs" && (wz.sub === "경조사" || prevSub === "경조사") && EVENT_REASON_PRESETS.indexOf(wz.reason) >= 0) wz.reason = "";
       renderWizard();
     });
     /* v2.8.0 — ‘여러 날 연속’ 토글 · 시작일/종료일 칸 */
@@ -27080,6 +27293,10 @@ var CounselStudentHtml = (function(){
       /* v3.6.0 r18 검증용 — 누적 일수·승인 문구·학사일정 기준을 밖에서 확인 */
       events:DB.events,
       fieldHiTalk:fieldHiTalkText, fieldAccDays:fieldDaysOfRec,
+      /* v3.6.0 r19 검증용 — 경조사(가족상·결혼) 안내 문구·양식 분기 */
+      eventHiTalk:eventHiTalkText, eventKind:eventGuideKind, isEventGuide:isEventGuide,
+      isFamilyBereavementReason:isFamilyBereavementReason, isMarriageEventReason:isMarriageEventReason,
+      eventRunSpan:eventRunSpan,
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
     };
   }
@@ -27780,7 +27997,7 @@ var CounselStudentHtml = (function(){
     }
     var why = (whyTxt ? '<em title="' + esc(whyTxt) + '">' + esc(whyTxt) + "</em>" : '<span style="color:var(--ink-4)">—</span>') + tm;
     var kindLbl = (STATUS[b] && STATUS[b].label) || "출결";
-    var hitok = field ? '<button class="hitok-btn" type="button" data-hitok="' + esc(a.date) + '|' + a.no + '" title="하이톡 승인 문구 복사">📋 승인문구</button>' : "";
+    var hitok = field ? '<button class="hitok-btn" type="button" data-hitok="' + esc(a.date) + '|' + a.no + '" title="하이톡 승인 문구 복사">📋 승인문구</button>' : eventBtnHtml(a, a.date);
     return '<div class="att-row">' +
       '<span class="att-date">' + dateTxt + "</span>" +
       '<span class="att-days">' + daysTxt + "</span>" +
