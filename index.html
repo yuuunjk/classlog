@@ -2472,6 +2472,22 @@ tfoot td{font-weight:400}
 .brand p,
 .brand p b,
 #todayLabel{font-weight:400}
+/* v3.6.0 r22 — 오늘 일지 하루씩 날짜 넘기기 (‹ 날짜 › 오늘) — 헤더 날짜 줄 안에 나란히 */
+.brand p.brand-date{display:flex;align-items:center;gap:3px;min-height:22px;overflow:hidden}
+.brand-date .daynav-b{width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;padding:0;border:0;border-radius:7px;background:transparent;color:var(--ink-3);font-size:17px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit}
+.brand-date .daynav-b:hover{background:var(--butter-soft);color:var(--ink)}
+.brand-date .daynav-b:active{background:var(--butter)}
+.brand-date .daynav-b[hidden],.brand-date .daynav-t[hidden]{display:none}
+.brand-date .daynav-t{height:22px;flex:0 0 auto;padding:0 8px;margin-left:2px;border:1px solid var(--line);border-radius:999px;background:var(--butter-soft);color:var(--amber-deep);font-size:11.5px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;font-family:inherit}
+.brand-date .daynav-t:hover{background:var(--butter)}
+.brand-date .brand-dot{flex:0 0 auto;margin-left:1px}
+.brand-date #todayLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-date #clockLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){
+  .brand p.brand-date{gap:1px}
+  .brand-date .daynav-b{width:20px;height:20px;font-size:16px}
+  .brand-date .daynav-t{height:20px;padding:0 6px;margin-left:1px;font-size:11px}
+}
 .day .dn{font-weight:400}
 td.c-sum{font-weight:600}
 .stat b,
@@ -5396,7 +5412,9 @@ body.app-locked{overflow:hidden}
 /* 세로형(폰·세로 태블릿): 배지는 헤더 둘째 줄에 오른쪽 정렬 — 윗줄은 잠금·설정 단추 자리를 비워 둡니다 */
 @media (max-width:960px), (orientation:portrait){
   .top{padding-right:0;flex-wrap:wrap;align-items:center;row-gap:7px}
-  .brand{padding-right:196px}
+  /* v3.6.0 r22 — 빈 자리(잠금·설정 단추)는 제목 줄에만 비워 두고, 날짜 넘기기 줄은 전체 너비로 */
+  .brand{padding-right:0}
+  .brand-line{padding-right:196px}
   .top-dday{flex:1 1 100%;justify-content:flex-end;margin-left:0;min-width:0}
   .dday-group{max-width:100%}
 }
@@ -6768,7 +6786,15 @@ setTimeout(function(){
           <h1>학급일지</h1>
           <span class="class-badge" id="classBadge" title="반 이름 바꾸기">6학년 2반</span>
         </div>
-        <p><b id="todayLabel">—</b> · <span id="clockLabel">—</span></p>
+        <!-- v3.6.0 r22 — ‹ 날짜 › 오늘 : 오늘 탭에서 하루씩 넘겨 보기 -->
+        <p class="brand-date">
+          <button class="daynav-b" id="prevDayBtn" type="button" aria-label="전날 일지" title="전날">‹</button>
+          <b id="todayLabel">—</b>
+          <button class="daynav-b" id="nextDayBtn" type="button" aria-label="다음 날 일지" title="다음 날">›</button>
+          <button class="daynav-t" id="todayBackBtn" type="button" title="오늘 일지로 돌아가기" hidden>오늘</button>
+          <span class="brand-dot" aria-hidden="true">·</span>
+          <span id="clockLabel">—</span>
+        </p>
       </div>
     </div>
     <!-- 시안 — 🎓 D-day 배지는 헤더 오른쪽에, 가까운 날짜 순 2~4개 (관리는 ⚙️ 설정 › D-day) -->
@@ -6826,7 +6852,7 @@ setTimeout(function(){
           <div class="att3">
             <div class="att3-hero">
               <b id="att3Ratio">—</b>
-              <span>오늘 출석</span>
+              <span id="attHeroLbl">오늘 출석</span>
             </div>
             <div class="att3-side">
               <div class="att3-sum" id="att3Sum"></div>
@@ -6844,7 +6870,7 @@ setTimeout(function(){
 
         <section class="card sched-card">
           <div class="card-head">
-            <div class="card-title"><span class="ic">🕘</span>오늘 시간표 &amp; 진도</div>
+            <div class="card-title"><span class="ic">🕘</span><span id="schedTitle">오늘 시간표 &amp; 진도</span></div>
             <div class="head-right">
               <button class="btn-mini ghost" id="autoTimetableBtn" type="button">📥 자동 채우기</button>
               <button class="btn-mini ghost" id="subPeriodBtn" type="button" title="마지막 교시를 하나 뺍니다 (단축수업)">－ 교시</button>
@@ -6881,7 +6907,7 @@ setTimeout(function(){
         <div class="today-bottom">
           <section class="card notice-card">
             <div class="card-head" style="margin-bottom:6px">
-              <div class="card-title"><span class="ic">📢</span>오늘 알림장</div>
+              <div class="card-title"><span class="ic">📢</span><span id="noticeTitle">오늘 알림장</span></div>
               <div class="head-right">
                 <span class="todo-badge" id="noticeCount">3건</span>
                 <button class="link-btn" id="noticeCopy" type="button">복사</button>
@@ -6899,7 +6925,7 @@ setTimeout(function(){
 
           <section class="card todo-card">
             <div class="card-head" style="margin-bottom:6px">
-              <div class="card-title"><span class="ic">🔔</span>오늘 할 일</div>
+              <div class="card-title"><span class="ic">🔔</span><span id="taskTitle">오늘 할 일</span></div>
               <span class="todo-badge" id="taskCount">1 / 3</span>
             </div>
             <div class="scroll-shell" id="taskShell">
@@ -12458,6 +12484,7 @@ var CounselStudentHtml = (function(){
     if(name === "record") renderRecord();
     if(name === "eval"){ renderEval(); scheduleFitEval(); }   /* v3.5.0 r8 — 태블릿 가로: 평가 화면을 한 화면에 맞춤 */
     if(name === "today"){ updateScrollHints(); requestAnimationFrame(updateScrollHints); }
+    renderDayNav();   /* v3.6.0 r22 — 날짜 넘기기 버튼은 오늘 탭에서만 보이고, 다른 탭은 실제 오늘 날짜 그대로 */
     window.scrollTo({top:0, behavior:"auto"});
   }
 
@@ -12466,6 +12493,7 @@ var CounselStudentHtml = (function(){
      ============================================================ */
   function renderToday(){
     var tIso = todayViewISO();
+    var onToday = (tIso === TODAY_ISO);
     var c = attCounts(tIso);
     if($("#att3Ratio")) $("#att3Ratio").innerHTML = presentOf(c) + '<small>/' + DB.students.length + '</small>';
     if($("#att3Sum")){
@@ -12477,6 +12505,11 @@ var CounselStudentHtml = (function(){
         '<button class="att3-pill field" data-attf="field" type="button">체험학습 <b>' + c.field + '</b></button>';
     }
     $("#attTodayMuted").textContent = mdLabel(todayViewISO()) + " (" + DOW[parseISO(todayViewISO()).getDay()] + ")";
+    /* v3.6.0 r22 — 오늘이 아닌 날을 넘겨 볼 때는 제목도 그날 기준으로 */
+    if($("#attHeroLbl")) $("#attHeroLbl").textContent = onToday ? "오늘 출석" : "이 날 출석";
+    if($("#schedTitle")) $("#schedTitle").textContent = onToday ? "오늘 시간표 & 진도" : "그날 시간표 & 진도";
+    if($("#noticeTitle")) $("#noticeTitle").textContent = onToday ? "오늘 알림장" : "그날 알림장";
+    if($("#taskTitle")) $("#taskTitle").textContent = onToday ? "오늘 할 일" : "그날 할 일";
 
     /* v3.3.0 — 체험학습 기간처럼 여러 날 이어지는 기록도 그날그날 다 보이게 */
     var list = attEntriesForDate(tIso).slice();
@@ -12485,7 +12518,7 @@ var CounselStudentHtml = (function(){
       return SORDER.indexOf(a.s) - SORDER.indexOf(b.s);
     });
     if(!list.length){
-      $("#attChips").innerHTML = '<span class="chip-empty">오늘은 아직 특이사항이 없어요 · 기본 전원 출석 🌿</span>';
+      $("#attChips").innerHTML = '<span class="chip-empty">' + (onToday ? "오늘은" : "이 날은") + ' 아직 특이사항이 없어요 · 기본 전원 출석 🌿</span>';
     } else {
       $("#attChips").innerHTML = list.map(function(a){
         var label = STATUS[a.s].label + (a.time ? "(" + a.time + ")" : (a.sub ? "(" + a.sub + ")" : ""));
@@ -13139,12 +13172,12 @@ var CounselStudentHtml = (function(){
       '<b class="ev-tm' + (e.time ? "" : " ev-all") + '">' + esc(t) + '</b>' + esc(e.title) + '</a>';
   }
 
-  /* v3.2.0 — ‘다음 수업일 미리 보기’ 배지 */
+  /* v3.2.0 — ‘다음 수업일 미리 보기’ 배지 (v3.6.0 r22 — ‹ › 로 넘겨 보는 날짜일 때는 숨김) */
   function renderNextSchoolBar(){
     var bar = $("#nextSchoolBar");
     if(!bar) return;
     var pv = todayViewISO();
-    if(pv === TODAY_ISO){ bar.hidden = true; return; }
+    if(!todayIsNextPreview()){ bar.hidden = true; return; }
     bar.hidden = false;
     if($("#nextSchoolDay")) $("#nextSchoolDay").textContent = koDate(pv);
     if($("#nextSchoolWhy")) $("#nextSchoolWhy").textContent = "오늘은 " + noSchoolLabel(TODAY_ISO) + " · " + koDate(TODAY_ISO);
@@ -13153,22 +13186,24 @@ var CounselStudentHtml = (function(){
   }
 
   function renderTodayEvents(){
+    var pv = todayViewISO();
     var tom = tomorrowIso();
     var tomD = parseISO(tom);
-    var _pvDay = parseISO(todayViewISO());
-    var _pvPrev = todayIsPreview();
-    if($("#calTodayLbl")) $("#calTodayLbl").textContent = (_pvPrev ? "다음 수업일 · " : "오늘 · ") + mdLabel(todayViewISO()) + " (" + DOW[_pvDay.getDay()] + ")";
-    if($("#calTomLbl")) $("#calTomLbl").textContent = (_pvPrev ? "다음날 · " : "내일 · ") + mdLabel(tom) + " (" + DOW[tomD.getDay()] + ")";
+    var _pvDay = parseISO(pv);
+    var isToday = (pv === TODAY_ISO);
+    var isNext = todayIsNextPreview();
+    if($("#calTodayLbl")) $("#calTodayLbl").textContent = (isToday ? "오늘 · " : isNext ? "다음 수업일 · " : "선택한 날 · ") + mdLabel(pv) + " (" + DOW[_pvDay.getDay()] + ")";
+    if($("#calTomLbl")) $("#calTomLbl").textContent = (isToday ? "내일 · " : isNext ? "다음날 · " : "다음 날 · ") + mdLabel(tom) + " (" + DOW[tomD.getDay()] + ")";
 
-    var evs = DB.events.filter(function(e){ return e.date === todayViewISO(); }).sort(evSort);
+    var evs = DB.events.filter(function(e){ return e.date === pv; }).sort(evSort);
     $("#todayEvents").innerHTML = evs.length
       ? evs.map(evChip).join("")
-      : '<span class="ev none">' + (_pvPrev ? "이 날은" : "오늘은") + ' 업무 일정이 없어요</span>';
+      : '<span class="ev none">' + (isToday ? "오늘은" : "이 날은") + ' 업무 일정이 없어요</span>';
 
     var toms = DB.events.filter(function(e){ return e.date === tom; }).sort(evSort);
     $("#tomorrowEvents").innerHTML = toms.length
       ? toms.map(evChip).join("")
-      : '<span class="ev none">' + (_pvPrev ? "다음날은" : "내일") + ' 일정 없음</span>';
+      : '<span class="ev none">' + (isToday ? "내일" : "다음 날은") + ' 일정 없음</span>';
   }
 
   /* v2.7.10 — 오늘 알림장·할 일이 보이는 높이를 넘으면
@@ -13293,14 +13328,15 @@ var CounselStudentHtml = (function(){
     enableTaskDrag($("#taskList"), {
       rowSel: ".todo", idAttr: "data-i",
       onOrder: function(order){
-        var rec = ensureDay(todayViewISO());
+        var pv = todayViewISO();
+        var rec = ensureDay(pv);
         var next = applyTaskOrder(rec.tasks, order);
         if(!next) return;
         rec.tasks = next;
         save();
         renderWeek();
-        /* 주간·월간 팝업이 오늘을 열어 두었으면 그 안의 순서도 같이 */
-        if($("#dayModal").classList.contains("open") && dm.key === TODAY_ISO && dm.rec){
+        /* 주간·월간 팝업이 지금 보고 있는 날을 열어 두었으면 그 안의 순서도 같이 */
+        if($("#dayModal").classList.contains("open") && dm.key === pv && dm.rec){
           dm.rec.tasks = next.map(function(t){ return Object.assign({}, t); });
           dm.sig = dmSnapshot(dm.rec);
           renderDayModal();
@@ -13334,6 +13370,7 @@ var CounselStudentHtml = (function(){
 
   /* ---------------- 메모 (v2.8.1 — ✏️ 수업 필기 / 📝 생활 메모) ---------------- */
   var memo = {tool:"pen", color:"#4a4a4a", penOnly:true, textMode:false, drawn:false, tab:"class", pno:0};
+  var memoTextDirty = false;   /* v3.6.0 r22 — 글 메모 칸에 아직 저장하지 않은 입력이 있는지 */
   /* v2.8.3 — 색은 검 · 빨 · 파 순서, 기본은 진한 차콜 */
   var COLORS = ["#4a4a4a", "#C0392B", "#2F4D8A"];
 
@@ -13374,7 +13411,12 @@ var CounselStudentHtml = (function(){
   }
   function ensureMemoPeriod(){
     if(memo.tab !== "class") return memoPeriodObj();
-    if(!memoPeriodObj()) memo.pno = defaultPeriodNo();
+    if(!memoPeriodObj()){
+      /* v3.6.0 r22 — 날짜를 넘겨도 고르던 교시 번호가 그 날에도 있으면 그대로 둡니다 */
+      var ps = periodsToday(), keep = Number(memo.pno) || 0, has = false;
+      ps.forEach(function(p){ if(Number(p.p) === keep) has = true; });
+      if(!(keep && has)) memo.pno = defaultPeriodNo();
+    }
     return memoPeriodObj();
   }
   /* 교시별 수업 필기 — days[날짜].pnotes["1"] = {memo, strokes} */
@@ -13406,9 +13448,25 @@ var CounselStudentHtml = (function(){
     if(memo.tab === "work") return workNote(todayViewISO());
     return ensureDay(todayViewISO());
   }
+  /* v3.6.0 r22 — 읽기 전용 그릇. 날짜만 넘겨 볼 때는 아직 기록이 없는 날을 새로 만들지 않습니다 */
+  var NO_MEMO_STORE = {memo:"", strokes:null};
+  function memoStorePeek(){
+    if(memo.tab === "class") ensureMemoPeriod();
+    var k = todayViewISO();
+    if(memo.tab === "work"){
+      var rw = dayOf(k);
+      return (rw && rw.work && typeof rw.work === "object") ? rw.work : NO_MEMO_STORE;
+    }
+    if(memo.tab === "life") return dayOf(k) || NO_MEMO_STORE;
+    var r = dayOf(k);
+    if(!r || !r.pnotes || typeof r.pnotes !== "object") return NO_MEMO_STORE;
+    var p = memoPeriodObj();
+    var n = r.pnotes[String(p ? p.p : (memo.pno || 1))];
+    return (n && typeof n === "object") ? n : NO_MEMO_STORE;
+  }
 
   function renderMemo(){
-    var store = memoStore();
+    var store = memoStorePeek();
     var ta = $("#memoText");
     var val = store ? (store.memo || "") : "";
     if(ta && document.activeElement !== ta && ta.value !== val) ta.value = val;
@@ -13443,14 +13501,15 @@ var CounselStudentHtml = (function(){
       if(document.activeElement !== $("#memoProg")) $("#memoProg").value = p ? (p.prog || "") : "";
       $("#memoProg").disabled = !p;
     }
+    var memoToday = (todayViewISO() === TODAY_ISO);
     if($("#memoPeriodBadge")){
       /* 수업 필기 탭에서는 바로 아래 교시 딱지가 같은 정보를 보여 줍니다 */
       $("#memoPeriodBadge").hidden = isClass || isWork;
-      $("#memoPeriodBadge").textContent = isClass ? (p ? p.p + "교시" : "—") : (isWork ? "업무" : memoPeriodLabel());
+      $("#memoPeriodBadge").textContent = isClass ? (p ? p.p + "교시" : "—") : (isWork ? "업무" : (memoToday ? memoPeriodLabel() : "생활 메모"));
     }
     if($("#memoStamp")){
       $("#memoStamp").textContent = mdLabel(todayViewISO()) + " " + DOW[parseISO(todayViewISO()).getDay()] + " · " +
-        (isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : (isWork ? "업무 메모" : memoPeriodLabel()));
+        (isClass ? (p ? p.p + "교시 수업 필기" : "수업 필기") : (isWork ? "업무 메모" : (memoToday ? memoPeriodLabel() : "생활 메모")));
     }
   }
 
@@ -13558,8 +13617,9 @@ var CounselStudentHtml = (function(){
   /* ---------------- 필기 — 날짜별로 저장하고 다시 그립니다 ---------------- */
   var curStroke = null;
 
-  function memoStrokes(){
-    var st = memoStore();
+  function memoStrokes(peek){
+    var st = peek ? memoStorePeek() : memoStore();
+    if(peek) return Array.isArray(st.strokes) ? st.strokes : [];
     if(!Array.isArray(st.strokes)) st.strokes = [];
     return st.strokes;
   }
@@ -13655,7 +13715,7 @@ var CounselStudentHtml = (function(){
 
   function redrawStrokes(){
     if(!cv || !ctx) return;
-    paintStrokes(ctx, memoStrokes(), cv.clientWidth, cv.clientHeight);   /* v3.6.0 r9 — 획마다 매끄러운 한 경로 */
+    paintStrokes(ctx, memoStrokes(true), cv.clientWidth, cv.clientHeight);   /* v3.6.0 r9 — 획마다 매끄러운 한 경로 · r22 읽기 전용 */
   }
   /* v3.6.0 r9 — 형광펜은 그리는 동안에도 획 전체를 다시 그립니다 (한 프레임에 한 번만) */
   var hiLiveRaf = 0;
@@ -21714,13 +21774,57 @@ var CounselStudentHtml = (function(){
     }
     return from || TODAY_ISO;
   }
-  var _todayViewIso = "";
-  function todayViewISO(){
-    if(_todayViewIso) return _todayViewIso;
-    _todayViewIso = isNoSchoolISO(TODAY_ISO) ? nextSchoolDayISO(TODAY_ISO) : TODAY_ISO;
-    return _todayViewIso;
+  /* v3.6.0 r22 — 오늘 탭 하루씩 날짜 넘기기
+     · _activeISO 가 비어 있으면 예전 그대로 — 오늘, 쉬는 날이면 다음 수업일 미리 보기
+     · ‹ › 로 넘긴 날짜는 이 창을 쓰는 동안만 기억해요 (새로 열면 늘 오늘부터)
+     · 상단 시계·날씨와 다른 탭의 ‘오늘 기준’ 동작은 TODAY_ISO 그대로 둡니다 */
+  var _activeISO = "";
+  function todayBaseISO(){
+    return isNoSchoolISO(TODAY_ISO) ? nextSchoolDayISO(TODAY_ISO) : TODAY_ISO;
   }
+  function todayViewISO(){ return _activeISO || todayBaseISO(); }
   function todayIsPreview(){ return todayViewISO() !== TODAY_ISO; }
+  function todayIsNextPreview(){ return !_activeISO && isNoSchoolISO(TODAY_ISO); }
+  function todayLabelText(k){
+    var d = parseISO(k);
+    return d.getFullYear() + "년 " + koDate(k);
+  }
+  /* 헤더 날짜 줄 — 오늘 탭에서만 ‹ › 가 보이고, 오늘이 아닌 날을 볼 때만 ‘오늘’ 단추가 나와요 */
+  function renderDayNav(){
+    var onToday = (currentView === "today");
+    var pv = onToday ? todayViewISO() : TODAY_ISO;
+    var lbl = $("#todayLabel");
+    if(lbl) lbl.textContent = todayLabelText(pv);
+    var prev = $("#prevDayBtn"), next = $("#nextDayBtn"), back = $("#todayBackBtn");
+    if(prev) prev.hidden = !onToday;
+    if(next) next.hidden = !onToday;
+    if(back) back.hidden = !onToday || pv === TODAY_ISO;
+  }
+  /* 날짜를 넘기기 전에 지금 쓰던 글 메모를 저장하고 초점을 풀어 둡니다 */
+  function flushTodayMemo(){
+    try{
+      var ta = $("#memoText"), ae = document.activeElement;
+      if(ta && ae === ta){ ta.blur(); }
+      else if(ta && memoTextDirty){ memoStore().memo = ta.value; save(); memoTextDirty = false; }
+      if(ae && (ae.id === "memoPages" || ae.id === "memoProg")){ try{ ae.blur(); }catch(e){} }
+      if($("#memoSaved")) $("#memoSaved").textContent = "✓ 저장됨";
+    }catch(e){}
+  }
+  function setTodayViewISO(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return;
+    flushTodayMemo();
+    try{ redoStrokes = []; }catch(e){}
+    _activeISO = k;
+    if(currentView !== "today") showView("today");
+    renderToday();
+    renderDayNav();
+  }
+  function shiftTodayDay(delta){
+    var d = parseISO(todayViewISO());
+    d.setDate(d.getDate() + delta);
+    setTodayViewISO(iso(d));
+  }
+  function goTodayView(){ setTodayViewISO(TODAY_ISO); }
 
   function countSchoolDays(from, to){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(from || "")) || !/^\d{4}-\d{2}-\d{2}$/.test(String(to || ""))) return 0;
@@ -25046,12 +25150,28 @@ var CounselStudentHtml = (function(){
       t.addEventListener("click", function(){ showView(t.dataset.view); });
     });
 
+    /* v3.6.0 r22 — 오늘 탭 하루씩 날짜 넘기기 (버튼 클릭 위주 — 필기 캔버스 제스처와 충돌 없음) */
+    if($("#prevDayBtn")) $("#prevDayBtn").addEventListener("click", function(){ shiftTodayDay(-1); });
+    if($("#nextDayBtn")) $("#nextDayBtn").addEventListener("click", function(){ shiftTodayDay(1); });
+    if($("#todayBackBtn")) $("#todayBackBtn").addEventListener("click", function(){ goTodayView(); });
+    document.addEventListener("keydown", function(e){
+      if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if(currentView !== "today" || e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target;
+      if(t && t.closest && t.closest("input,textarea,select,[contenteditable='true'],[contenteditable='']")) return;
+      if(document.body.classList.contains("app-locked")) return;
+      if(document.querySelector(".modal.open,#fieldMsgModal:not([hidden]),#attDayModal:not([hidden]),#wizard.open")) return;
+      e.preventDefault();
+      shiftTodayDay(e.key === "ArrowRight" ? 1 : -1);
+    });
+
     /* 오늘: 출결 */
     $("#openCheckin").addEventListener("click", function(){ openWizard({date: todayViewISO()}); });
     if($("#att3Sum")) $("#att3Sum").addEventListener("click", function(e){
       var b = e.target.closest("[data-attf]"); if(!b) return;
       attFilter = b.dataset.attf;
-      attMonth = { y: Number(TODAY_ISO.slice(0,4)), m: Number(TODAY_ISO.slice(5,7)) - 1 };
+      var av = todayViewISO();   /* v3.6.0 r22 — 보고 있는 날짜의 달로 출결 탭을 엽니다 */
+      attMonth = { y: Number(av.slice(0,4)), m: Number(av.slice(5,7)) - 1 };
       saveCalMonth();
       showView("att");
     });
@@ -25330,18 +25450,29 @@ var CounselStudentHtml = (function(){
     });
     $("#textBtn").addEventListener("click", function(){
       memo.textMode = !memo.textMode;
-      if(!memo.textMode){ memoStore().memo = $("#memoText").value; save(); syncMemoTagsAfterSave(); }
+      if(!memo.textMode){
+        var v = $("#memoText").value, cur = memoStorePeek();
+        if(memoTextDirty || v || (cur && cur !== NO_MEMO_STORE)){
+          memoStore().memo = v; memoTextDirty = false; save(); syncMemoTagsAfterSave();
+        }
+      }
       renderMemoTools();
       if(memo.textMode) setTimeout(function(){ $("#memoText").focus(); }, 40);
     });
     $("#memoText").addEventListener("input", function(){
       memoStore().memo = this.value;
+      memoTextDirty = true;
       $("#memoSaved").textContent = "저장 전";
       renderTags();
     });
     $("#memoText").addEventListener("blur", function(){
-      memoStore().memo = this.value; save(); $("#memoSaved").textContent = "✓ 저장됨"; renderWeek();
-      syncMemoTagsAfterSave();   /* v2.12.0 — #학생이름 줄을 기록으로 바로 */
+      var cur = memoStorePeek();
+      var hasStore = !!(cur && cur !== NO_MEMO_STORE);
+      if(memoTextDirty || this.value || hasStore){
+        memoStore().memo = this.value; save(); memoTextDirty = false; renderWeek();
+        syncMemoTagsAfterSave();   /* v2.12.0 — #학생이름 줄을 기록으로 바로 */
+      }
+      $("#memoSaved").textContent = "✓ 저장됨";
     });
 
     /* v2.8.1 — 수업 필기 / 생활 메모 탭 · 교시별 쪽수·한 줄 진도 */
@@ -27613,7 +27744,7 @@ var CounselStudentHtml = (function(){
     if(document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(layoutRail);
     if(DB.settings.appLock) showAppLock();
     else if(String(DB.settings.pw || "") || String(DB.settings.pattern || "")) showAppLock();
-    $("#todayLabel").textContent = NOW_D.getFullYear() + "년 " + koDate(TODAY_ISO);
+    renderDayNav();   /* v3.6.0 r22 — 날짜 줄 · 전날/다음 날/오늘 단추 (새로 열면 늘 오늘) */
     renderCalState();
     $("#attSyncNote").textContent = "마지막 동기화 " + DB.meta.lastSync;
     renderSyncNotes();
