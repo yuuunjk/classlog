@@ -1678,9 +1678,9 @@ table.stu-table{min-width:1420px !important;}
 .nt-vacts{display:flex;gap:4px;margin-left:auto;flex:0 0 auto}
 .nt-vacts .btn-mini{padding:0 9px}
 .nt-pre{margin:0;padding:13px 14px;border-radius:12px;background:#FBF6E9;border:1px solid #EADFC6;color:var(--ink);font-family:inherit;font-size:13.5px;line-height:1.68;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-.nt-vfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.nt-vhint{flex:1 1 140px;min-width:0;font-size:12px;font-weight:600;color:var(--ink-3)}
-.nt-copy{margin-left:auto;flex:0 0 auto}
+/* v3.6.0 r21 — 미리보기 아래 설명 줄(.nt-vhint)을 덜어내 복사 버튼만 깔끔하게 우측 정렬 */
+.nt-vfoot{display:flex;align-items:center;justify-content:flex-end}
+.nt-copy{flex:0 0 auto}
 @media (max-width:760px){
   .nt-wrap{grid-template-columns:1fr}
   .nt-list{flex-direction:row;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -18484,12 +18484,7 @@ var CounselStudentHtml = (function(){
     var pre = $("#ntPreview");
     if(!tpl || !pre) return;
     var raw = $("#ntName") ? $("#ntName").value : "";
-    var nm = noticeGivenName(raw);
     pre.textContent = noticeWithName(tpl.body, raw);
-    var hint = $("#ntHint");
-    if(hint) hint.textContent = nm
-      ? ("👤 " + nm + (noticeHasBatchim(nm) ? "이" : "") + " 이름으로 바꿔 보여요")
-      : "OO(이) 자리에 학생 이름이 들어가요 · 비우면 OO(이) 그대로";
   }
   function renderNotice(){
     var listEl = $("#ntList"), viewEl = $("#ntView"), sel = $("#ntStu");
@@ -18531,7 +18526,6 @@ var CounselStudentHtml = (function(){
       '</button>';
     }).join("");
     if(!tpl) return;
-    var nm = noticeGivenName(curName);
     viewEl.innerHTML =
       '<div class="nt-vhead">' +
         '<div class="nt-vtitle"><b>' + esc(tpl.title) + '</b>' + (tpl.cat ? '<span class="nt-cat">' + esc(tpl.cat) + '</span>' : '') + '</div>' +
@@ -18542,7 +18536,6 @@ var CounselStudentHtml = (function(){
       '</div>' +
       '<pre class="nt-pre" id="ntPreview">' + esc(noticeWithName(tpl.body, curName)) + '</pre>' +
       '<div class="nt-vfoot">' +
-        '<span class="nt-vhint" id="ntHint">' + (nm ? ("👤 " + esc(nm + (noticeHasBatchim(nm) ? "이" : "")) + " 이름으로 바꿔 보여요") : "OO(이) 자리에 학생 이름이 들어가요 · 비우면 OO(이) 그대로") + '</span>' +
         '<button class="btn-primary nt-copy" id="ntCopy" type="button">📋 안내 문구 복사</button>' +
       '</div>';
   }
