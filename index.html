@@ -11844,6 +11844,10 @@ var CounselStudentHtml = (function(){
       var o = {no:Number(a.no), s:a.s || "att", sub:a.sub || "", reason:a.reason || ""};
       if(a.time != null && a.time !== "") o.time = a.time;
       if(a.docs && typeof a.docs === "object") o.docs = JSON.parse(JSON.stringify(a.docs));
+      /* v3.6.0 r18 — 체험학습 기간·일수·목적지도 백업 병합에서 잃지 않게 그대로 살립니다 */
+      ["fieldKind","fieldStart","fieldEnd","fieldDays","fieldDest"].forEach(function(k){
+        if(a[k] != null && a[k] !== "") o[k] = a[k];
+      });
       out.push(o);
       seen[Number(a.no)] = true;
     });
@@ -14322,8 +14326,7 @@ var CounselStudentHtml = (function(){
       if(k < b.start || k > b.end) return;
       ((DB.days[k] || {}).attendance || []).forEach(function(a){
         if(bucketOf(a.s, a.sub) !== "field") return;
-        var d = Number(a.fieldDays) > 0 ? Number(a.fieldDays)
-              : (String(a.sub || "").indexOf("반일") >= 0 ? 0.5 : 1);
+        var d = fieldDaysOfRec(a);      /* v3.6.0 r18 — sub 문구의 일수까지 읽어요 */
         var g = out[a.no] = out[a.no] || {total:0, up:0};
         g.total += d;
         if(k > TODAY_ISO) g.up += d;
@@ -21222,7 +21225,9 @@ var CounselStudentHtml = (function(){
   /* ============================================================
      v2.9.2 — 📅 학사일정 · 수업일수
      설정에서 1학기 시작일 · 여름방학식 · 2학기 개학식 · 종업·졸업식을 정하면
-     주말 · 공휴일 · 업무 캘린더의 재량휴업·휴업 일정을 빼고 학기별 수업일수를 세요.
+     주말 · 공휴일 · 설정에 입력한 재량휴업일을 빼고 학기별 수업일수를 세요.
+     v3.6.0 r18 — 학사일정은 설정에 직접 입력한 값만 기준으로 합니다(업무 캘린더 일정 제목으로
+     휴업일을 추측하지 않아요).
      ============================================================ */
   /* 매년 같은 양력 공휴일 */
   var KR_HOLIDAY_FIXED = {
@@ -21282,35 +21287,14 @@ var CounselStudentHtml = (function(){
     out.sort();
     return out;
   }
-  /* v3.6.0 r17 — 업무 캘린더의 ‘쉬는 날’ 판별을 정교하게
-     · 예전에는 제목에 ‘방학·재량·휴업…’이 들어가기만 하면 쉬는 날로 봐서
-       ‘겨울방학 안내’·‘방학 전 안전교육’·‘방학 중 돌봄 신청’ 같은 수업일 일정까지 빠졌어요.
-     · 수업일 행사·업무 키워드가 든 일정은 먼저 빼고, 학교가 쉬는 날임을 분명히
-       말하는 표현(방학/재량휴업일/학교장 재량/임시휴업/휴업일/개교기념일/공휴일)만 true 로 봐요. */
-  var CAL_CLOSED_SKIP = /방학식|개학식|입학식|종업식|졸업식|안내|교육|준비|계획|숙제|과제|신청|배부|조사|발송|모집|회의|협의|특강|캠프|돌봄|늘봄|방과후|설명회|가정통신문|행사|운영|점검|훈련|상담|알림|공지|제출|수집|프로그램|수업|시험|평가|연수|워크숍|발표|축제|체험|견학|봉사|기부|판매|마감|개방|이용|실시|참여|대상|일정|협조|문의|접수/;
-  function isCalendarClosedTitle(title){
-    var s = String(title || "").replace(/\s+/g, "");
-    if(!s) return false;
-    if(CAL_CLOSED_SKIP.test(s)) return false;
-    /* 단독 방학(여름·겨울·봄·단기·학년말) + 선택적 시작/기간/중 */
-    if(/^(?:여름|겨울|봄|단기|학년말)?방학(?:시작일?|기간|중일?|첫날|마지막날)?$/.test(s)) return true;
-    /* 재량휴업(일) · 학교장 재량 · 임시휴업(일) · 휴업일 · 개교기념일 · (임시/대체)공휴일 */
-    if(/(?:재량휴업일?|학교장재량|임시휴업일?|휴업일|개교기념일|(?:임시|대체)?공휴일)/.test(s)) return true;
-    if(/^휴업$/.test(s)) return true;
-    return false;
-  }
-  function isCalendarClosedDay(key){
-    return (DB.events || []).some(function(e){
-      if(!e || e.date !== key) return false;
-      return isCalendarClosedTitle(e.title);
-    });
-  }
+  /* v3.6.0 r18 — 학사일정은 설정에 직접 입력한 값(재량휴업일)만 기준으로 해요.
+     업무 캘린더(DB.events)의 일정 제목(‘방학’·‘휴업’ 등)으로 휴업일을 추측해 수업일에서
+     빼지 않습니다(r17 의 업무 캘린더 판별은 걷어 냄). */
   function isSchoolDayISO(key){
     var wd = parseISO(key).getDay();
     if(wd === 0 || wd === 6) return false;
     if(isHolidayISO(key)) return false;              /* 법정 공휴일 · 임시공휴일 */
     if(acadDays().indexOf(key) >= 0) return false;   /* 설정의 재량휴업일 */
-    if(isCalendarClosedDay(key)) return false;       /* 업무 캘린더의 재량·휴업·방학·개교기념·공휴일 */
     return true;
   }
   /* ============================================================
@@ -21329,8 +21313,7 @@ var CounselStudentHtml = (function(){
     /* 노동절(5/1) · 제헌절(7/17)은 학교 수업일인 때가 많아 ‘쉬는 날’로 보지 않아요 */
     if(fixed && fixed !== "노동절" && fixed !== "제헌절") return true;
     if(acadDays().indexOf(key) >= 0) return true;
-    if(isCalendarClosedDay(key)) return true;
-    return false;
+    return false;                                    /* v3.6.0 r18 — 업무 캘린더 제목으로 쉬는 날을 추측하지 않아요 */
   }
   function noSchoolLabel(key){
     if(acadDays().indexOf(key) >= 0) return "재량휴업일";
@@ -21340,7 +21323,6 @@ var CounselStudentHtml = (function(){
     var wd = parseISO(key).getDay();
     if(wd === 0) return "일요일";
     if(wd === 6) return "토요일";
-    if(isCalendarClosedDay(key)) return "휴업일";
     return "쉬는 날";
   }
   function nextNoSchoolISO(from){
@@ -21729,18 +21711,21 @@ var CounselStudentHtml = (function(){
     var sy = m >= 3 ? y : y - 1;
     return { start: sy + "-03-01", end: (sy + 1) + "-02-29" };
   }
+  /* v3.6.0 r18 — 누적 일수: fieldDays 속성이 없어도(백업 복원·옛 버전 기록) sub 문구의
+     ‘(2일간)’·‘반일체험(0.5일)’에서 fieldDaysOfRec 이 정확한 일수를 읽어 더해요.
+     번호는 문자열이 와도 Number 로 맞춰 비교합니다. */
   function calcFieldAccDays(no, refIso, excludeIso){
-    var b = schoolYearBounds(refIso), sum = 0;
+    var b = schoolYearBounds(refIso), sum = 0, noN = Number(no);
     Object.keys(DB.days).forEach(function(k){
       if(k < b.start || k > b.end || k === excludeIso) return;
       var arr = (DB.days[k] && DB.days[k].attendance) || [];
       arr.forEach(function(a){
-        if(a.no === no && bucketOf(a.s, a.sub) === "field"){
-          sum += (Number(a.fieldDays) > 0 ? Number(a.fieldDays) : 1);
+        if(Number(a.no) === noN && bucketOf(a.s, a.sub) === "field"){
+          sum += fieldDaysOfRec(a);
         }
       });
     });
-    return sum;
+    return Math.round(sum * 10) / 10;
   }
 
   /* 자주 쓰는 사유 — 처음에는 기본 목록, 지우고 더한 것은 이 기기와 드라이브 백업에 남겨요 */
@@ -22487,7 +22472,7 @@ var CounselStudentHtml = (function(){
       wz.nos.forEach(function(no){
         var sSub = sub;
         if(wz.status === "field"){
-          var acc = calcFieldAccDays(no, key, key) + extra.fieldDays;
+          var acc = Math.round((calcFieldAccDays(no, key, key) + extra.fieldDays) * 10) / 10;
           sSub = extra.fieldKind + " · " + (extra.fieldStart || "") + "~" + (extra.fieldEnd || "") + " (" + extra.fieldDays + "일간 · 누적 " + acc + "일)" + (extra.fieldDest ? " · " + extra.fieldDest : "");
         }
         setAttendance(key, no, wz.status, sSub, reason, extra, true, timeTxt);
@@ -27090,10 +27075,11 @@ var CounselStudentHtml = (function(){
       /* v3.3.0 검증용 — 연속일 출결이 날짜마다 펼쳐지는지 밖에서 확인할 수 있게 */
       attEntries:attEntriesForDate, attCounts:attCounts, attEffRows:allAttendanceEff,
       attExcludeDay:excludeAttDay, weekdaysBetween:weekdaysBetween,
-      fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, todayView:todayViewISO, saveDB:save,
-      /* v3.6.0 r17 검증용 — 업무 캘린더 휴업일 판별·하이톡 승인 문구를 밖에서 확인 */
-      events:DB.events, calendarClosed:isCalendarClosedTitle, calendarClosedDay:isCalendarClosedDay,
-      fieldHiTalk:fieldHiTalkText,
+      fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, noSchool:isNoSchoolISO, todayView:todayViewISO, saveDB:save,
+      attbRows:attbRows,
+      /* v3.6.0 r18 검증용 — 누적 일수·승인 문구·학사일정 기준을 밖에서 확인 */
+      events:DB.events,
+      fieldHiTalk:fieldHiTalkText, fieldAccDays:fieldDaysOfRec,
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
     };
   }
@@ -27772,7 +27758,7 @@ var CounselStudentHtml = (function(){
       var fe = parseShortDateToken(String(a.fieldEnd || "").trim()) || fs;
       if(fs && fe && fs !== fe) dateTxt = ssmMd(fs) + "<i>~</i>" + (fs.slice(0, 7) === fe.slice(0, 7) ? fe.slice(8) : ssmMd(fe));
       else if(fs) dateTxt = ssmMd(fs);
-      var fd = Number(a.fieldDays) > 0 ? Number(a.fieldDays) : (String(a.sub || "").indexOf("반일") >= 0 ? 0.5 : 1);
+      var fd = fieldDaysOfRec(a);      /* v3.6.0 r18 — sub 문구의 일수까지 읽어요 */
       daysTxt = fd === 0.5 ? "반일" : "<b>" + fd + "</b>일";
       whyTxt = a.fieldDest || "";
       subTxt = a.fieldKind || "전일체험";
