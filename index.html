@@ -2228,9 +2228,16 @@ td,td.tl{font-size:15.5px}
 .cn-seg button.on:hover{background:#3B3324}
 
 .cn-quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.cn-quad .cn-qcell{display:flex;flex-direction:column;gap:4px;min-width:0}
 .cn-quad .cn-fld{flex:none;min-width:0}
 .cn-quad .cn-fld>span{font-size:12px;font-weight:800;color:#8A6A15;letter-spacing:-.02em}
 .cn-quad textarea{min-height:58px;height:58px;line-height:1.45;padding:7px 9px;resize:none;overflow-y:hidden}
+/* v3.6.0 r26 — 상담 4칸 자주 쓰는 상용구 칩 (원탭 이어 붙이기 · 부담스럽지 않게 작은 점선 알약) */
+.cn-snips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cn-snip{display:inline-flex;align-items:center;height:22px;max-width:100%;padding:0 8px;border:1px dashed #E3D5B2;border-radius:999px;
+  background:#FFFCF2;color:#7B6A43;font-family:inherit;font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.cn-snip:hover{background:#FFF4D2;border-color:#DEC878;color:#5C4608}
+.cn-snip:active{transform:translateY(1px)}
 
 .c-parts{display:flex;flex-direction:column;margin-top:5px}
 .c-part{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:4px 0}
@@ -5716,6 +5723,12 @@ html[data-theme="night"] .tb-hint b{color:#B7AC92}
 .cn-fld>span b{color:#8A6004;font-weight:800}
 .cn-who-box{display:flex;flex-wrap:wrap;gap:4px;max-height:112px;overflow:auto;padding:6px;
   border:1px solid #D9C7A0;border-radius:10px;background:#FFFDF6;scrollbar-width:thin}
+/* v3.6.0 r26 — 상담 학생 빠른 찾기 (이름 · 초성 · 번호) */
+.cn-who-search{display:flex;align-items:center;gap:5px;border:1px solid #DFD2B5;background:#FFFDF8;border-radius:9px;padding:4px 9px;margin-bottom:5px}
+.cn-who-search span{font-size:12px;opacity:.75;flex:none}
+.cn-who-search input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:600;color:#2E261B;padding:2px 0}
+.cn-who-search input:focus{outline:none}
+.cn-who-search input::placeholder{color:#A99B7E;font-weight:500}
 .cn-wchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:999px;
   border:1px solid #EFE1BE;background:#FFFBEE;color:#5B5241;font-family:inherit;font-size:12.5px;font-weight:700;
   cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
@@ -7227,7 +7240,7 @@ setTimeout(function(){
     <div class="cn-toolbar">
       <div class="cn-search">
         <span aria-hidden="true">🔍</span>
-        <input id="cSearch" type="search" placeholder="학생 이름·내용 검색" aria-label="학생 이름·내용 검색" autocomplete="off">
+        <input id="cSearch" type="search" placeholder="학생 이름·초성·내용 검색" aria-label="학생 이름·초성·내용 검색" autocomplete="off">
       </div>
       <div class="filter-chips" id="counselTargetTabs">
         <button class="fchip on" data-ct="all" type="button">전체 0</button>
@@ -7268,6 +7281,7 @@ setTimeout(function(){
           <div class="row">
             <div class="cn-fld cn-who">
               <span>상담한 학생 <b id="cWhoN">0명</b><small id="cWhoHint" style="font-weight:600;color:#A2936F">여러 명을 한 번에 골라도 돼요</small></span>
+              <div class="cn-who-search"><span aria-hidden="true">🔍</span><input id="cWhoSearch" type="search" placeholder="이름 · 초성(ㄱㅈㅎ) · 번호로 찾기" aria-label="상담할 학생 찾기" autocomplete="off"></div>
               <div class="cn-who-box" id="cWhoBox" role="group" aria-label="상담한 학생 고르기"></div>
               <select id="cNo" aria-label="학생" hidden tabindex="-1"></select>
             </div>
@@ -7295,10 +7309,10 @@ setTimeout(function(){
             <label class="cn-fld"><span>날짜</span><input id="cDate" type="date" aria-label="날짜"></label>
           </div>
           <div class="cn-quad" id="cQuad">
-            <label class="cn-fld"><span data-k="0">경위</span><textarea data-k="0" rows="2" aria-label="경위"></textarea></label>
-            <label class="cn-fld"><span data-k="1">학생 의견</span><textarea data-k="1" rows="2" aria-label="학생 의견"></textarea></label>
-            <label class="cn-fld"><span data-k="2">지도 내용</span><textarea data-k="2" rows="2" aria-label="지도 내용"></textarea></label>
-            <label class="cn-fld"><span data-k="3">추후 계획</span><textarea data-k="3" rows="2" aria-label="추후 계획"></textarea></label>
+            <div class="cn-qcell"><label class="cn-fld"><span data-k="0">경위</span><textarea data-k="0" rows="2" aria-label="경위"></textarea></label><div class="cn-snips" data-snip="0"></div></div>
+            <div class="cn-qcell"><label class="cn-fld"><span data-k="1">학생 의견</span><textarea data-k="1" rows="2" aria-label="학생 의견"></textarea></label><div class="cn-snips" data-snip="1"></div></div>
+            <div class="cn-qcell"><label class="cn-fld"><span data-k="2">지도 내용</span><textarea data-k="2" rows="2" aria-label="지도 내용"></textarea></label><div class="cn-snips" data-snip="2"></div></div>
+            <div class="cn-qcell"><label class="cn-fld"><span data-k="3">추후 계획</span><textarea data-k="3" rows="2" aria-label="추후 계획"></textarea></label><div class="cn-snips" data-snip="3"></div></div>
           </div>
           <div class="cn-photo">
             <div class="cn-photo-head">
@@ -7341,7 +7355,7 @@ setTimeout(function(){
     <div class="rc-grid">
       <aside class="card rc-side">
         <div class="rc-side-head"><span class="ic">🧒</span>학생<span class="muted" id="rcStuCount">0명</span></div>
-        <label class="rc-search">🔍<input id="rcStuSearch" type="search" placeholder="이름 · 번호로 찾기" aria-label="학생 이름·번호 검색" autocomplete="off"></label>
+        <label class="rc-search">🔍<input id="rcStuSearch" type="search" placeholder="이름 · 초성 · 번호로 찾기" aria-label="학생 이름·초성·번호 검색" autocomplete="off"></label>
         <div class="rc-stu-list" id="rcStuList"></div>
       </aside>
 
@@ -7894,7 +7908,7 @@ setTimeout(function(){
           <span class="wz2-num">1</span><span class="wz2-ttl">학생 선택</span>
           <span class="wz2-hint" id="wzPickHint">여러 명 가능</span>
         </div>
-        <div class="wz2-search"><span>🔍</span><input id="wzSearch" type="text" placeholder="이름 · 번호 검색" aria-label="학생 검색"></div>
+        <div class="wz2-search"><span>🔍</span><input id="wzSearch" type="text" placeholder="이름 · 초성(ㄱㅈㅎ) · 번호 검색" aria-label="학생 검색"></div>
         <div class="wz2-stugrid" id="wzStudents"></div>
         <div class="wz2-picked" id="wzPicked"></div>
       </section>
@@ -11995,7 +12009,8 @@ var CounselStudentHtml = (function(){
     DB.students = local;
   }
   function mergeAttList(local, rem){
-    var out = [], seen = {};
+    var out = [], seen = {}, localByNo = {};
+    (local || []).forEach(function(a){ if(a && Number(a.no)) localByNo[Number(a.no)] = a; });
     (rem || []).forEach(function(a){
       if(!a || !Number(a.no)) return;
       /* v3.1.0 r8 — 서류 제출 표시(docs)와 지각·조퇴 시간(time)도 그대로 살립니다 */
@@ -12006,6 +12021,9 @@ var CounselStudentHtml = (function(){
       ["fieldKind","fieldStart","fieldEnd","fieldDays","fieldDest"].forEach(function(k){
         if(a[k] != null && a[k] !== "") o[k] = a[k];
       });
+      /* v3.6.0 r26 — 체험학습 ‘이 날만 빼기’(excludedDates)도 병합에서 보존 (미니 r6 과 같은 규칙) */
+      if(Array.isArray(a.excludedDates) && a.excludedDates.length) o.excludedDates = a.excludedDates.slice();
+      else if(localByNo[Number(a.no)] && Array.isArray(localByNo[Number(a.no)].excludedDates) && localByNo[Number(a.no)].excludedDates.length) o.excludedDates = localByNo[Number(a.no)].excludedDates.slice();
       out.push(o);
       seen[Number(a.no)] = true;
     });
@@ -12435,6 +12453,26 @@ var CounselStudentHtml = (function(){
   }
 
   /* ---------------- 공통 조회 ---------------- */
+  /* v3.6.0 r26 — 학생 빠른 찾기: 이름 · 초성(ㄱㅈㅎ) · 번호 */
+  function hangulChosung(str){
+    var s = String(str == null ? "" : str), CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", out = "";
+    for(var i = 0; i < s.length; i++){
+      var c = s.charCodeAt(i);
+      if(c >= 0xAC00 && c <= 0xD7A3) out += CHO.charAt(Math.floor((c - 0xAC00) / 588));
+      else out += s.charAt(i);
+    }
+    return out.toLowerCase();
+  }
+  function stuMatchesQuery(st, q){
+    q = String(q == null ? "" : q).replace(/\s+/g, "").toLowerCase();
+    if(!q) return true;
+    var name = String((st && st.name) || "").replace(/\s+/g, "").toLowerCase();
+    var no = String((st && st.no) != null ? st.no : "");
+    if(name.indexOf(q) >= 0) return true;
+    if(/^\d+$/.test(q) && no.indexOf(q) >= 0) return true;
+    if(/^[ㄱ-ㅎ]+$/.test(q) && hangulChosung(name).indexOf(q) >= 0) return true;
+    return false;
+  }
   function byNo(no){ for(var i=0;i<DB.students.length;i++){ if(DB.students[i].no === no) return DB.students[i]; } return null; }
   function nameOf(no){ var s = byNo(no); return s ? s.name : "?번"; }
   function dayOf(key){ return DB.days[key] || null; }
@@ -12504,7 +12542,8 @@ var CounselStudentHtml = (function(){
       it.fieldDest = extra.fieldDest || "";
     }
     rec.attendance.sort(function(a,b){ return a.no-b.no; });
-    if(!noSave) save({ noSync: true });
+    /* v3.6.0 r26 — setAttendance 한 번으로 끝나는 변경도 드라이브에 자동 업로드되도록 save() */
+    if(!noSave) save();
   }
   /* v3.3.0 — ‘수업일’ 기준(isSchoolDayISO): 주말·법정/임시 공휴일·재량휴업일·업무캘린더 휴업일은 빼요 */
   function schoolDaysOfMonth(y, m){
@@ -14623,12 +14662,15 @@ var CounselStudentHtml = (function(){
      · 학기 선택은 결석/지각/조퇴/서류에 적용하고, 체험학습은 연간 누적.
      ============================================================ */
   function attbFieldAcc(){
-    var b = schoolYearBounds(TODAY_ISO), out = {};
-    Object.keys(DB.days || {}).forEach(function(k){
+    var b = schoolYearBounds(TODAY_ISO), out = {}, seenSpan = {};
+    Object.keys(DB.days || {}).sort().forEach(function(k){
       if(k < b.start || k > b.end) return;
       ((DB.days[k] || {}).attendance || []).forEach(function(a){
         if(bucketOf(a.s, a.sub) !== "field") return;
-        var d = fieldDaysOfRec(a);      /* v3.6.0 r18 — sub 문구의 일수까지 읽어요 */
+        /* v3.6.0 r26 — 중복 기간은 한 번만 · excludedDates 차감 */
+        var sk = fieldSpanKey(a);
+        if(sk){ if(seenSpan[sk]) return; seenSpan[sk] = true; }
+        var d = fieldUsedDays(a);      /* v3.6.0 r18 — sub 문구의 일수까지 읽어요 */
         var g = out[a.no] = out[a.no] || {total:0, up:0};
         g.total += d;
         if(k > TODAY_ISO) g.up += d;
@@ -14984,8 +15026,12 @@ var CounselStudentHtml = (function(){
      없으면 세부 문구의 ‘26.12.08.~26.12.08.’ 을 읽어요 */
   function fieldSpanOf(a){
     if(!a) return null;
-    var s = parseShortDateToken(String(a.fieldStart || "").trim());
-    var e = parseShortDateToken(String(a.fieldEnd || "").trim()) || s;
+    var s = fieldIsoOf(a.fieldStart);
+    var e = fieldIsoOf(a.fieldEnd) || s;
+    if(!s){
+      var pr = parseFieldRecord(a);
+      if(pr){ s = pr.start; e = pr.end || pr.start; }
+    }
     if(s && e && e >= s) return {start: s, end: e};
     return null;
   }
@@ -15598,7 +15644,7 @@ var CounselStudentHtml = (function(){
     if(host){
       var list = DB.students.filter(function(s){
         if(!cSearchQ) return true;
-        if(String(s.name).toLowerCase().indexOf(cSearchQ) >= 0) return true;
+        if(stuMatchesQuery(s, cSearchQ)) return true;
         return hit.some(function(r){ return r.no === s.no; });
       });
       list.sort(function(a, b){ return a.no - b.no; });
@@ -16552,15 +16598,17 @@ var CounselStudentHtml = (function(){
   function cnWhoPaint(){
     var host = $("#cWhoBox");
     if(!host) return;
+    var wq = String(($("#cWhoSearch") && $("#cWhoSearch").value) || "").trim();
     if(!DB.students.length){
       host.innerHTML = '<span class="cn-wempty">학생 명단이 비어 있어요 · 학생기초자료에 먼저 넣어 주세요</span>';
     } else {
-      host.innerHTML = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).map(function(st){
+      var wlist = DB.students.slice().sort(function(a, b){ return a.no - b.no; }).filter(function(st){ return stuMatchesQuery(st, wq); });
+      host.innerHTML = wlist.length ? wlist.map(function(st){
         var on = !!cWhoSel[st.no];
         return '<button class="cn-wchip' + (on ? " on" : "") + '" type="button" data-cwho="' + st.no + '"' +
           ' aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(st.no + ". " + st.name) + '">' +
           '<b>' + st.no + '</b>' + esc(st.name) + '</button>';
-      }).join("");
+      }).join("") : '<span class="cn-wempty">‘' + esc(wq) + '’ 학생을 찾지 못했어요</span>';
     }
     var list = cnWhoList();
     if($("#cWhoN")) $("#cWhoN").textContent = list.length + "명";
@@ -16774,6 +16822,36 @@ var CounselStudentHtml = (function(){
       else if(n.tagName === "TEXTAREA"){ n.placeholder = L.ph[k]; n.setAttribute("aria-label", L.names[k]); }
     });
   }
+  /* v3.6.0 r26 — 상담 4칸 자주 쓰는 상용구 칩 (미니 학급일지와 같은 문구 · 원탭 이어 붙이기) */
+  var CN_SNIPPETS = [
+    ["수업 중 친구와 다툰 일이 있었음", "등교 시간이 늦어짐", "쉬는 시간에 다툼이 있었음", "수업 태도에 변화가 보임"],
+    ["가정에서도 변화를 지켜보겠다고 하심", "학생이 속상했던 마음을 이야기함", "스스로 해결해 보고 싶다고 함", "가정 내 지도에 협조하기로 함"],
+    ["학생과 개별 면담 진행", "가정 내 지도 협조 요청", "학부모님과 지속 소통하기로 함", "또래 갈등 해결 방법을 함께 연습함"],
+    ["추후 경과 관찰 예정", "다음 주 다시 확인 예정", "2주 후 재상담 예정", "지속적으로 관찰하며 지원 예정"]
+  ];
+  function cnSnipsPaint(){
+    var quad = $("#cQuad"); if(!quad) return;
+    Array.prototype.forEach.call(quad.querySelectorAll(".cn-snips"), function(host){
+      var k = Number(host.getAttribute("data-snip"));
+      host.innerHTML = (CN_SNIPPETS[k] || []).map(function(t){
+        return '<button type="button" class="cn-snip" data-cnsnip="' + k + '" data-text="' + esc(t) + '" title="눌러서 이어 붙이기">＋ ' + esc(t) + '</button>';
+      }).join("");
+    });
+  }
+  function cnAppendSnip(k, text){
+    var quad = $("#cQuad"); if(!quad) return;
+    var ta = quad.querySelector('textarea[data-k="' + k + '"]');
+    if(!ta) return;
+    var t = String(text || "").trim(); if(!t) return;
+    var cur = String(ta.value || "");
+    if(cur.indexOf(t) >= 0){ toast("이미 붙어 있어요"); try{ ta.focus(); }catch(e){} return; }
+    var lead = cur.replace(/\s+$/, "");
+    var next = lead ? (lead + " " + t) : t;
+    ta.value = next;
+    cnGrow(ta);
+    try{ ta.focus(); ta.setSelectionRange(next.length, next.length); }catch(e){}
+    try{ ta.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){}
+  }
   function cnQuadGet(){
     var o = {fact:"", voice:"", guide:"", plan:""}, quad = $("#cQuad");
     if(quad) Array.prototype.forEach.call(quad.querySelectorAll("textarea[data-k]"), function(ta){
@@ -16839,6 +16917,9 @@ var CounselStudentHtml = (function(){
       cnQuadSet(null);
       if($("#cFollow")) $("#cFollow").checked = false;
     }
+    cnSnipsPaint();
+    if($("#cWhoSearch")) $("#cWhoSearch").value = "";
+    cnWhoPaint();
     form.hidden = false;
     try{ form.scrollIntoView({ block: "nearest" }); }catch(e){}
     cnGrowAll();
@@ -17037,9 +17118,7 @@ var CounselStudentHtml = (function(){
     counselSorted().forEach(function(r){ if(r) ccounts[Number(r.no)] = (ccounts[Number(r.no)] || 0) + 1; });
     var all = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
     var q = String(recQ || "").trim();
-    var list = q ? all.filter(function(st){
-      return String(st.no) === q || String(st.name).indexOf(q) >= 0;
-    }) : all;
+    var list = q ? all.filter(function(st){ return stuMatchesQuery(st, q); }) : all;
     if($("#rcTotalNote")) $("#rcTotalNote").textContent = "누가 " + records().length + " · 상담 " + counselSorted().length;
     if($("#rcStuCount")) $("#rcStuCount").textContent = all.length + "명";
     if(recSelNo == null || !all.some(function(s){ return Number(s.no) === Number(recSelNo); })){
@@ -22338,15 +22417,23 @@ var CounselStudentHtml = (function(){
   /* v3.6.0 r18 — 누적 일수: fieldDays 속성이 없어도(백업 복원·옛 버전 기록) sub 문구의
      ‘(2일간)’·‘반일체험(0.5일)’에서 fieldDaysOfRec 이 정확한 일수를 읽어 더해요.
      번호는 문자열이 와도 Number 로 맞춰 비교합니다. */
-  function calcFieldAccDays(no, refIso, excludeIso){
-    var b = schoolYearBounds(refIso), sum = 0, noN = Number(no);
-    Object.keys(DB.days).forEach(function(k){
-      if(k < b.start || k > b.end || k === excludeIso) return;
+  /* v3.6.0 r26 — 미니 r6 과 같은 누적 계산: 같은 기간(span)이 여러 날에 중복 저장돼 있으면 한 번만,
+     excludedDates(‘이 날만 빼기’)로 뺀 날은 누적에서도 차감, 기간 기록은 기간 시작일로 학년도를 가려요. */
+  function calcFieldAccDays(no, refIso, excludeIso, excludeSpanKey){
+    var b = schoolYearBounds(refIso), sum = 0, noN = Number(no), seenSpan = {};
+    Object.keys(DB.days).sort().forEach(function(k){
+      if(k === excludeIso) return;
       var arr = (DB.days[k] && DB.days[k].attendance) || [];
       arr.forEach(function(a){
-        if(Number(a.no) === noN && bucketOf(a.s, a.sub) === "field"){
-          sum += fieldDaysOfRec(a);
-        }
+        if(Number(a.no) !== noN || bucketOf(a.s, a.sub) !== "field") return;
+        var sk = fieldSpanKey(a);
+        if(sk){
+          if(sk === excludeSpanKey || seenSpan[sk]) return;
+          var spStart = sk.split("|")[0];
+          if(spStart < b.start || spStart > b.end) return;
+          seenSpan[sk] = true;
+        } else if(k < b.start || k > b.end) return;
+        sum += fieldUsedDays(a);
       });
     });
     return Math.round(sum * 10) / 10;
@@ -22431,14 +22518,47 @@ var CounselStudentHtml = (function(){
     }
     return d.paper ? "submitted" : "none";
   }
+  /* v3.6.0 r26 — 미니 r6 과 같은 해석: ‘전일체험 ·’ 접두어가 없어도(옛 형식 · 동기화 기록),
+     ISO 날짜(2026-12-28)와 짧은 날짜(26.12.28.) 모두 읽고, 일수 표기가 없으면 "" 로 두어
+     fieldDaysOfRec 이 기간의 수업일 수로 셈합니다 */
+  var FIELD_RANGE_RE = /(\d{2,4})[.\-](\d{1,2})[.\-](\d{1,2})\.?\s*~\s*(\d{2,4})[.\-](\d{1,2})[.\-](\d{1,2})\.?/;
+  function fieldTokIso(y, m, d){
+    y = String(y || ""); if(y.length === 2) y = "20" + y;
+    var mm = Number(m), dd = Number(d), yy = Number(y);
+    if(!(yy >= 2000 && yy <= 2100 && mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return null;
+    return y + "-" + pad(mm) + "-" + pad(dd);
+  }
   function parseFieldRecord(a){
     var s = String((a && a.sub) || "");
-    var m = s.match(/^(전일체험|반일체험)\s*·\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)\s*~\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?)/);
-    if(!m) return null;
-    var days = (a && a.fieldDays != null && Number(a.fieldDays) > 0) ? String(a.fieldDays)
-             : ((/\(([\d.]+)일간/.exec(s) || [])[1] || "1");
+    var m = s.match(/^\s*(전일체험|반일체험)\s*·\s*/);
+    var kind = m ? m[1] : (s.indexOf("반일") >= 0 ? "반일체험" : "전일체험");
+    var body = m ? s.slice(m[0].length) : s;
+    var r = body.match(FIELD_RANGE_RE);
+    if(!r) return null;
+    var start = fieldTokIso(r[1], r[2], r[3]), end = fieldTokIso(r[4], r[5], r[6]);
+    if(!start || !end) return null;
+    var days = (a && Number(a.fieldDays) > 0) ? String(a.fieldDays)
+             : ((/\(\s*([\d.]+)\s*일간/.exec(s) || [])[1] || "");
     var dest = ((/\)\s*·\s*([^()]+)$/.exec(s) || [])[1] || "").trim();
-    return {kind: m[1], start: m[2], end: m[3], days: days, dest: dest};
+    return {kind: kind, start: start, end: end, days: days, dest: dest};
+  }
+  /* 같은 기간 기록이 여러 날에 중복 저장돼 있어도 누적은 한 번만 세게 기간 키를 만듭니다 */
+  function fieldSpanKey(a){
+    var sp = fieldSpanIsoOf(a, null);
+    if(!sp || !sp.start || !sp.end) return "";
+    return sp.start + "|" + sp.end;
+  }
+  /* 기간에서 뺀 날(excludedDates)은 누적에서도 덜어요 */
+  function fieldUsedDays(a){
+    var d = fieldDaysOfRec(a);
+    var ex = (a && Array.isArray(a.excludedDates)) ? a.excludedDates : [];
+    if(!ex.length) return d;
+    var sp = fieldSpanIsoOf(a, null);
+    if(!sp || !sp.start || !sp.end) return d;
+    var cut = 0;
+    ex.forEach(function(k){ if(k >= sp.start && k <= sp.end && isSchoolDayISO(k)) cut++; });
+    if(!cut) return d;
+    return Math.max(0, Math.round((d - cut) * 10) / 10);
   }
 
   /* ============================================================
@@ -22460,7 +22580,13 @@ var CounselStudentHtml = (function(){
     if(a && Number(a.fieldDays) > 0) return Number(a.fieldDays);
     var pr = parseFieldRecord(a);
     if(pr && Number(pr.days) > 0) return Number(pr.days);
-    if(a && (a.s === "early" || String(a.sub || "").indexOf("반일") >= 0)) return 0.5;
+    if(a && (a.s === "early" || String(a.sub || "").indexOf("반일") >= 0 || a.fieldKind === "반일체험")) return 0.5;
+    /* v3.6.0 r26 — 일수 표기가 없는 옛 기록은 기간의 수업일 수로 */
+    var sp = fieldSpanIsoOf(a, null);
+    if(sp && sp.start && sp.end && sp.end > sp.start){
+      var n = weekdaysBetween(sp.start, sp.end).length;
+      if(n > 0) return n;
+    }
     return 1;
   }
   function fieldSpanIsoOf(a, fallbackIso){
@@ -22488,7 +22614,8 @@ var CounselStudentHtml = (function(){
     period += "(" + fieldDayLabel(days) + "일간)";
     var noN = Number(no != null ? no : rec.no);
     var baseAcc = 0;
-    try{ baseAcc = calcFieldAccDays(noN, sIso, srcIso || sIso); }catch(e){ baseAcc = 0; }
+    /* v3.6.0 r26 — 복사하는 이 기록이 다른 날에도 중복 저장돼 있으면 같이 빼요(span 키) */
+    try{ baseAcc = calcFieldAccDays(noN, sIso, srcIso || sIso, fieldSpanKey(rec)); }catch(e){ baseAcc = 0; }
     var acc = Math.round((baseAcc + days) * 10) / 10;
     return [
       "<학교장허가 교외체험학습>",
@@ -22803,8 +22930,12 @@ var CounselStudentHtml = (function(){
     wz.docState = docStateOf(m);
     var f = (m.s === "field") ? parseFieldRecord(m) : null;
     if(f){
-      wz.fieldKind = f.kind; wz.fieldStart = f.start; wz.fieldEnd = f.end;
-      wz.fieldDays = f.days; wz.fieldDest = f.dest;
+      wz.fieldKind = f.kind;
+      /* v3.6.0 r26 — parseFieldRecord 가 ISO 날짜를 돌려줘도 위저드 칸은 짧은 날짜(26.12.28.) 모양으로 */
+      wz.fieldStart = f.start ? wzFmtShort(f.start) : "";
+      wz.fieldEnd = f.end ? wzFmtShort(f.end) : wz.fieldStart;
+      wz.fieldDays = (Number(f.days) > 0) ? String(Number(f.days)) : String(fieldDaysOfRec(m));
+      wz.fieldDest = f.dest;
     }
   }
 
@@ -22851,7 +22982,7 @@ var CounselStudentHtml = (function(){
     var q = (($("#wzSearch") && $("#wzSearch").value) || "").trim();
     var m = attMap(wz.date);
     var list = DB.students.filter(function(st){
-      return !q || st.name.indexOf(q) >= 0 || String(st.no) === q;
+      return stuMatchesQuery(st, q);
     });
     $("#wzStudents").innerHTML = list.map(function(st){
       var sel = wz.nos.indexOf(st.no) >= 0;
@@ -23297,7 +23428,7 @@ var CounselStudentHtml = (function(){
         setAttDocs(key, no, docs);
       });
     });
-    save({ noSync: true });
+    save();   /* v3.6.0 r26 — 예전 noSync 저장으로는 태블릿에서 새로 넣은 출결·체험학습이 드라이브에 안 올라갔어요 (미니 누적에서 빠짐) */
     var label = STATUS[wz.status].label;
     if(timeTxt) label += "(" + timeTxt + ")";
     var msg = n + "명 · " + label + (sub ? "(" + sub + ")" : "") + (dates.length > 1 ? " " + dates.length + "일치" : "") + (wz.editing ? " 로 고쳤어요." : " 기록했어요.");
@@ -26637,6 +26768,7 @@ var CounselStudentHtml = (function(){
       var b = e.target.closest("[data-cwho]");
       if(b) cnWhoToggle(b.getAttribute("data-cwho"));
     });
+    if($("#cWhoSearch")) $("#cWhoSearch").addEventListener("input", cnWhoPaint);
     if($("#cPhotoAdd")) $("#cPhotoAdd").addEventListener("click", function(){ if($("#cPhotoFile")) $("#cPhotoFile").click(); });
     if($("#cPhotoFile")) $("#cPhotoFile").addEventListener("change", function(){
       cnPhotoAdd(this.files);
@@ -26679,6 +26811,12 @@ var CounselStudentHtml = (function(){
     });
     if($("#cQuad")) $("#cQuad").addEventListener("input", function(e){
       if(e.target && e.target.tagName === "TEXTAREA") cnGrow(e.target);
+    });
+    if($("#cQuad")) $("#cQuad").addEventListener("click", function(e){
+      var sn = e.target.closest ? e.target.closest(".cn-snip") : null;
+      if(!sn) return;
+      e.preventDefault();
+      cnAppendSnip(Number(sn.getAttribute("data-cnsnip")), sn.getAttribute("data-text"));
     });
     window.addEventListener("resize", function(){ try{ cnGrowAll(); }catch(err){} });
     if($("#cCancel")) $("#cCancel").addEventListener("click", function(){ $("#counselForm").hidden = true; cEditId = null; });
@@ -27940,6 +28078,7 @@ var CounselStudentHtml = (function(){
        자료는 새로 받고 화면만 유지해요. 저장값이 이상하면 ‘오늘’로 돌아갑니다. */
     try{ uiApply(); }catch(e){}
     if($("#cDate")) $("#cDate").value = TODAY_ISO;
+    try{ cnSnipsPaint(); }catch(e){}   /* v3.6.0 r26 — 상담 4칸 상용구 칩 */
     save({ noSync: true });   /* v2.6.2 — 여기서 syncRev 를 찍으면 드라이브 백업을 못 불러와요 */
 
     /* 웹앱 주소가 이미 있으면 열 때 한 번 조용히 동기화 — 오늘 일정이 바로 떠요
@@ -28011,6 +28150,8 @@ var CounselStudentHtml = (function(){
       /* v3.6.0 r18 검증용 — 누적 일수·승인 문구·학사일정 기준을 밖에서 확인 */
       events:DB.events,
       fieldHiTalk:fieldHiTalkText, fieldAccDays:fieldDaysOfRec,
+      fieldUsed:fieldUsedDays, fieldSpanKey:fieldSpanKey, parseField:parseFieldRecord, mergeAtt:mergeAttList,
+      stuMatches:stuMatchesQuery, hangulChosung:hangulChosung, cnAppendSnip:cnAppendSnip,
       /* v3.6.0 r19 검증용 — 경조사(가족상·결혼) 안내 문구·양식 분기 */
       eventHiTalk:eventHiTalkText, eventKind:eventGuideKind, isEventGuide:isEventGuide,
       isFamilyBereavementReason:isFamilyBereavementReason, isMarriageEventReason:isMarriageEventReason,
@@ -28438,6 +28579,11 @@ var CounselStudentHtml = (function(){
     ".cn-seg button:hover{background:#2E2B24}" +
     ".cn-seg button.on{background:#3E4136;border-color:#4A4C41;color:#F6E3B4;box-shadow:none}" +
     ".cn-quad .cn-fld>span{color:#B7AC92}" +
+    ".cn-snip{background:#23261F;border-color:#4A4437;color:#CFC6B0}" +
+    ".cn-snip:hover{background:#2C2F26;border-color:#7E6A32;color:#F6E3B4}" +
+    ".cn-who-search{background:#1B1E24;border-color:#2C3038}" +
+    ".cn-who-search input{color:#D4D1C9}" +
+    ".cn-who-search input::placeholder{color:#858994}" +
     ".c-part+.c-part{border-top-color:#2A2E36}" +
     ".c-part .k{background:#2A2823;border-color:#3A362C;color:#D9C48E}" +
     ".c-part.par .k{background:#1F2A24;border-color:#28352D;color:#96B7A1}" +
@@ -28694,8 +28840,9 @@ var CounselStudentHtml = (function(){
     var b = bucketOf(a.s, a.sub), field = b === "field";
     var dateTxt = ssmMd(a.date), daysTxt = "—", whyTxt = "", subTxt = "", tm = "";
     if(field){
-      var fs = parseShortDateToken(String(a.fieldStart || "").trim());
-      var fe = parseShortDateToken(String(a.fieldEnd || "").trim()) || fs;
+      var fsp = fieldSpanIsoOf(a, a.date);
+      var fs = fsp.start || null;
+      var fe = fsp.end || fs;
       if(fs && fe && fs !== fe) dateTxt = ssmMd(fs) + "<i>~</i>" + (fs.slice(0, 7) === fe.slice(0, 7) ? fe.slice(8) : ssmMd(fe));
       else if(fs) dateTxt = ssmMd(fs);
       var fd = fieldDaysOfRec(a);      /* v3.6.0 r18 — sub 문구의 일수까지 읽어요 */
