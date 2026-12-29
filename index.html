@@ -1491,9 +1491,10 @@ input::-moz-placeholder, textarea::-moz-placeholder{color:#E5E5E5 !important;opa
 .cute-mode-tab.on{background:#fff;color:#2D261C;box-shadow:0 2px 8px rgba(170,130,30,.14);}
 
 .pat-wrap[hidden], .pin-wrap[hidden]{display:none !important;}
+/* v3.6.0 r31 — 패턴 격자를 20%가량 컴팩트하게 (236 → 192, 설정·학생 잠금 모달도 같은 크기) */
 .pat-box{
-  position:relative;width:236px;height:236px;margin:0 auto;
-  background:#FFFCF3;border:1.5px solid #F2E5BC;border-radius:24px;padding:22px;
+  position:relative;width:192px;height:192px;margin:0 auto;
+  background:#FFFCF3;border:1.5px solid #F2E5BC;border-radius:20px;padding:18px;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
 .pat-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
@@ -6664,8 +6665,9 @@ html[data-theme="night"] #appLock::before{background-image:radial-gradient(rgba(
 .clk-key.clk-key-del:active{box-shadow:0 2px 0 var(--clk-del-shadow);}
 
 /* 패턴 패드 */
+/* v3.6.0 r31 — 잠금화면 패턴 격자 축소(292 → 232, 약 20%) : 한 손으로 편하게 그리도록 */
 #appLock .pat-box{
-  position:relative; width:292px; height:292px; margin:13px auto 0; border-radius:32px;
+  position:relative; width:232px; height:232px; margin:13px auto 0; border-radius:26px;
   background:radial-gradient(circle at 50% 42%, var(--clk-pat-a) 0%, var(--clk-pat-b) 72%, var(--clk-pat-b) 100%);
   box-shadow:inset 0 0 0 2px var(--clk-pat-ring), 0 6px 16px -8px rgba(120,90,40,.22);
   touch-action:none; cursor:pointer;
@@ -6676,6 +6678,9 @@ html[data-theme="night"] #appLock::before{background-image:radial-gradient(rgba(
 #appLock .pat-dot span{width:26px; height:26px; border-radius:50%; background:var(--clk-pdot-bg); box-shadow:inset 0 0 0 3px var(--clk-pdot-ring), 0 3px 6px rgba(120,90,40,.16); pointer-events:none;}
 #appLock .pat-dot.on span{width:34px; height:34px; background:radial-gradient(circle at 35% 30%, var(--clk-dot-on-a), var(--clk-dot-on-b) 60%, var(--clk-dot-on-c)); box-shadow:inset 0 -2px 0 rgba(120,70,10,.22), 0 4px 10px var(--clk-dot-shadow);}
 .clk-patint{margin-top:10px; font-size:13px; font-weight:500; color:var(--clk-muted);}
+/* v3.6.0 r31 — 패턴 칸 높이를 비밀번호 칸과 같게 잡아 탭을 바꿔도 카드가 출렁이지 않게 */
+#appLock #appLockPatWrap{min-height:336px; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+#appLock #appLockPatWrap .pat-box{margin:0 auto;}
 
 .clk-err{min-height:20px; margin-top:4px; font-size:13.5px; font-weight:700; color:var(--clk-del-ink);}
 .clk-foot{
@@ -6712,7 +6717,8 @@ html[data-theme="night"] #appLock::before{background-image:radial-gradient(rgba(
   .clk-pad{grid-template-columns:repeat(3, 1fr); width:100%; max-width:350px; gap:8px; margin-top:10px;}
   .clk-key{height:56px; font-size:24px; border-radius:18px;}
   .clk-key.clk-key-soft,.clk-key.clk-key-del{font-size:13.5px;}
-  #appLock .pat-box{width:252px; height:252px; border-radius:28px;}
+  #appLock .pat-box{width:202px; height:202px; border-radius:22px;}
+  #appLock #appLockPatWrap{min-height:290px;}
   .clk-patint{margin-top:8px;}
   .clk-err{margin-top:3px;}
 }
@@ -6735,7 +6741,8 @@ html[data-theme="night"] #appLock::before{background-image:radial-gradient(rgba(
   .clk-dots{margin-top:10px; height:22px;}
   .clk-pad{grid-template-columns:repeat(3, 106px); gap:8px 8px; margin-top:10px; width:334px;}
   .clk-key{height:54px; font-size:25px; border-radius:18px;}
-  #appLock .pat-box{width:264px; height:264px;}
+  #appLock .pat-box{width:212px; height:212px; border-radius:24px;}
+  #appLock #appLockPatWrap{min-height:282px;}
   .clk-err{margin-top:3px;}
 }
 @media (max-width:600px){
@@ -6769,7 +6776,8 @@ html[data-theme="night"] #appLock::before{background-image:radial-gradient(rgba(
   .clk-key{height:52px; font-size:23px; border-radius:17px;}
   .clk-key.clk-key-soft,.clk-key.clk-key-del{font-size:13px;}
   .clk-key.clk-key-del svg{width:16px; height:16px;}
-  #appLock .pat-box{width:240px; height:240px; border-radius:28px;}
+  #appLock .pat-box{width:192px; height:192px; border-radius:22px;}
+  #appLock #appLockPatWrap{min-height:274px;}
   .clk-patint{margin-top:7px;}
   .clk-err{margin-top:2px; min-height:18px;}
 }
@@ -7230,7 +7238,7 @@ setTimeout(function(){
       </div>
       <div class="pat-wrap" id="stuPatWrap">
         <div class="pat-box" id="stuPatBox">
-          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stuPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stuPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
           <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
         </div>
         <p class="pat-empty-note" id="stuPatEmpty" hidden>⚙️ 설정에서 패턴을 먼저 등록해 주세요</p>
@@ -8917,7 +8925,7 @@ setTimeout(function(){
       </div>
       <div class="pat-wrap" id="stLockPatWrap">
         <div class="pat-box" id="stLockPatBox">
-          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stLockPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+          <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="stLockPatLine" points="" fill="none" stroke="#F5B82E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
           <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
         </div>
         <p class="pat-empty-note" id="stLockPatEmpty" hidden>⚙️ 설정에서 패턴을 먼저 등록해 주세요</p>
@@ -9182,7 +9190,7 @@ setTimeout(function(){
         <section class="clk-pane" id="appLockPatWrap" role="tabpanel" aria-label="패턴 입력" hidden>
           <div class="pat-box" id="appLockPatBox">
             <svg class="pat-svg" viewBox="0 0 236 236" aria-hidden="true">
-              <polyline id="appLockPatLine" points="" fill="none" stroke="var(--clk-pat-line)" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+              <polyline id="appLockPatLine" points="" fill="none" stroke="var(--clk-pat-line)" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
             </svg>
             <div class="pat-grid">
               <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
@@ -9211,7 +9219,7 @@ setTimeout(function(){
     <div class="cute-top"><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"><span id="patSetupTitle">패턴 등록</span><img class="daisy" src="icon-192.png?v=312" alt="" aria-hidden="true"></div>
     <p class="pat-step-lbl" id="patSetupStep">원하는 패턴을 그려 주세요 (4개 이상)</p>
     <div class="pat-box" id="patSetupBox">
-      <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="patSetupLine" points="" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
+      <svg class="pat-svg" viewBox="0 0 236 236"><polyline id="patSetupLine" points="" fill="none" stroke="#F5B82E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>
       <div class="pat-grid"><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div></div>
     </div>
     <p class="cute-lock-err" id="patSetupErr" role="alert"></p>
@@ -25891,14 +25899,20 @@ var CounselStudentHtml = (function(){
       }
       line.setAttribute("points", pts.join(" "));
     }
+    /* v3.6.0 r31 — 격자가 작아져도 점 사이에 손끝이 살짝 빗나가면 가까운 점을 잡도록,
+       칸(셀) 크기 기준 반경 안에서 ‘가장 가까운 점 하나’만 고릅니다. */
     function hitDot(x, y){
+      var br = box.getBoundingClientRect();
+      var cell = Math.min(br.width, br.height) / 3;
+      var limit = Math.max(26, cell * 0.46);
+      var best = -1, bestD = limit * limit;
       for(var i = 0; i < dots.length; i++){
         var r = dots[i].getBoundingClientRect();
         var cx = r.left + r.width/2, cy = r.top + r.height/2;
-        var rad = Math.max(24, r.width * 0.56);
-        if((x-cx)*(x-cx) + (y-cy)*(y-cy) <= rad*rad) return i;
+        var dd = (x-cx)*(x-cx) + (y-cy)*(y-cy);
+        if(dd <= bestD){ bestD = dd; best = i; }
       }
-      return -1;
+      return best;
     }
     function reset(){
       seq = []; drawing = false;
