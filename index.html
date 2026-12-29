@@ -1715,6 +1715,9 @@ table.stu-table{min-width:1420px !important;}
 .hitok-btn:hover{background:#E3EEFB;border-color:#AECEEC}
 .hitok-btn.ev{border-color:#E8D2B0;background:#FFF5E4;color:#855418}
 .hitok-btn.ev:hover{background:#FDECD2;border-color:#DDBD8C}
+/* v3.6.0 r30 — 🏥 법정감염병 안내 문구 버튼 */
+.hitok-btn.inf{border-color:#C6E3D0;background:#EEF8F1;color:#226A43}
+.hitok-btn.inf:hover{background:#E2F3E8;border-color:#A9D6BA}
 .att-doc .hitok-btn{margin-left:4px}
 
 /* v2.2.0: 헤더와 일지 본문 사이 간격 확보 */
@@ -7197,7 +7200,7 @@ setTimeout(function(){
         <div class="attb-tables" id="attbTables"></div>
         <div class="attb-list" id="attbList"></div>
         <div class="attb-foot">
-          <span>결석은 <b>질병 · 인정 · 기타</b>로 나눠 세요 · 서류는 남은 건수</span>
+          <span>결석은 <b>질병 · 법정전염병 · 기타</b>로 나눠 세요 · 서류는 남은 건수</span>
           <span id="attbSemNote">—</span>
         </div>
       </section>
@@ -11239,14 +11242,26 @@ var CounselStudentHtml = (function(){
     field:{label:"체험학습",short:"체"}
   };
   var SORDER = ["att","late","early","abs","field"];
+  /* v3.6.0 r30 — 결석 세부 구분 4종: 질병 · 경조사 · 법정전염병 · 미인정 (체험학습 포함 5종 체계)
+     · 옛 기록의 ‘병결’→질병 · ‘인정’→법정전염병 으로 안전하게 읽고 표시해요 */
   var SUBS = {
     att:[],
-    abs:["병결","경조사","인정","미인정"],
+    abs:["질병","경조사","법정전염병","미인정"],
     late:["병지각","경조사","미인정"],
     early:["병조퇴","경조사","미인정"],
     /* v2.9.2 — 체험학습 사유: 가족여행 · 친인척방문 · 견학 · 체험 */
     field:["가족여행","친인척방문","견학","체험"]
   };
+  function normSubName(sub){
+    var s = String(sub == null ? "" : sub).trim();
+    if(s === "병결") return "질병";
+    if(s === "인정") return "법정전염병";
+    return s;
+  }
+  function isLegalInfectSub(sub){
+    var s = String(sub == null ? "" : sub).trim();
+    return s === "법정전염병" || s === "인정";
+  }
   var REASONS = {
     att:[],
     abs:["고열","감기","기침","복통","장염","몸살","독감"],
@@ -11325,14 +11340,14 @@ var CounselStudentHtml = (function(){
      예시(둘러보기) 데이터 — 고정 날짜 대신 오늘을 기준으로 만듭니다
      ============================================================ */
   var DEMO_ATT = [
-    {back:0,  items:[[7,"abs","감기","병결"],[15,"field","가족여행","가족여행"]]},
+    {back:0,  items:[[7,"abs","감기","질병"],[15,"field","가족여행","가족여행"]]},
     {back:2,  items:[[16,"early","병원","병조퇴"],[18,"abs","가정사정","미인정"]]},
     {back:3,  items:[[12,"late","버스 지연","미인정"]]},
-    {back:4,  items:[[9,"abs","독감","병결"]]},
+    {back:4,  items:[[9,"abs","독감","질병"]]},
     {back:6,  items:[[19,"early","병원","병조퇴"]]},
     {back:7,  items:[[3,"late","버스 지연","미인정"]]},
     {back:9,  items:[[23,"late","병원","병지각"],[7,"early","치과","병조퇴"]]},
-    {back:11, items:[[20,"abs","병원","병결"]]},
+    {back:11, items:[[20,"abs","병원","질병"]]},
     {back:13, items:[[16,"abs","가정사정","미인정"],[10,"field","현장체험","현장체험"]]}
   ];
   var DEMO_MEMO = [
@@ -14863,9 +14878,10 @@ var CounselStudentHtml = (function(){
       if(!g) return;
       var b = bucketOf(r.s, r.sub);
       if(b === "abs"){
-        var sub = String(r.sub || "");
-        if(sub.indexOf("병") >= 0) g.sick++;
-        else if(sub === "인정") g.appr++;
+        /* v3.6.0 r30 — 질병(옛 병결) · 법정전염병(옛 인정) · 기타(경조사·미인정) */
+        var sub = normSubName(r.sub);
+        if(sub === "질병") g.sick++;
+        else if(sub === "법정전염병") g.appr++;
         else g.other++;
       } else if(b === "late") g.late++;
       else if(b === "early") g.early++;
@@ -14913,7 +14929,7 @@ var CounselStudentHtml = (function(){
         '<tr class="h1"><th rowspan="2" class="c-no">번호</th><th rowspan="2" class="c-nm">이름</th>' +
           '<th colspan="3" class="grp-abs">결석</th><th rowspan="2">지각</th><th rowspan="2">조퇴</th>' +
           '<th rowspan="2" class="c-fd">체험학습<span>연 20일</span></th><th rowspan="2">서류</th></tr>' +
-        '<tr class="h2"><th class="sub">질병</th><th class="sub">인정</th><th class="sub">기타</th></tr>' +
+        '<tr class="h2"><th class="sub">질병</th><th class="sub">법정전염병</th><th class="sub">기타</th></tr>' +
       '</thead>';
     var body = rows.map(function(r){
       return '<tr><td class="c-no">' + r.no + '</td>' +
@@ -14925,8 +14941,8 @@ var CounselStudentHtml = (function(){
   }
   function attbCardHtml(r){
     var chips = "";
-    if(r.sick) chips += '<span class="ch sick">병결 ' + r.sick + '</span>';
-    if(r.appr) chips += '<span class="ch appr">인정 ' + r.appr + '</span>';
+    if(r.sick) chips += '<span class="ch sick">질병 ' + r.sick + '</span>';
+    if(r.appr) chips += '<span class="ch appr">법정전염병 ' + r.appr + '</span>';
     if(r.other) chips += '<span class="ch other">기타 ' + r.other + '</span>';
     if(r.late) chips += '<span class="ch late">지각 ' + r.late + '</span>';
     if(r.early) chips += '<span class="ch early">조퇴 ' + r.early + '</span>';
@@ -15255,16 +15271,17 @@ var CounselStudentHtml = (function(){
     });
     return direct;
   }
-  /* v3.6.0 r29 — 기간 기록이면 구분 칸에 기간 줄을 붙여 보여 줘요 (체험학습과 같은 3줄 모양) */
+  /* v3.6.0 r30 — 기간 기록이면 구분 칸에 기간 줄을 붙여 보여 줘요 (체험학습과 같은 3줄 모양) */
   function attSubDisplay(r){
     var pp = r ? attPeriodOf(r) : null;
     if(pp && pp.end > pp.start){
       var n = pp.days ? pp.days.length : weekdaysBetween(pp.start, pp.end).length;
-      return formatSubHtml(String(r.sub || "") + " " + wzFmtShort(pp.start) + "~" + wzFmtShort(pp.end) + " (" + n + "일간)");
+      return formatSubHtml(String(normSubName(r.sub) || "") + " " + wzFmtShort(pp.start) + "~" + wzFmtShort(pp.end) + " (" + n + "일간)");
     }
-    return formatSubHtml(r ? r.sub : "");
+    return formatSubHtml(normSubName(r ? r.sub : ""));
   }
   function formatSubHtml(sub){
+    sub = normSubName(sub);
     if(!sub) return "—";
     var m = String(sub).match(/^(.+?)\s*(\d{2,4}\.\d{1,2}\.\d{1,2}\.?\s*~\s*\d{2,4}\.\d{1,2}\.\d{1,2}\.?)\s*(.*)$/);
     if(m){
@@ -15305,7 +15322,7 @@ var CounselStudentHtml = (function(){
          v3.6.0 r24 — 지각·조퇴는 기록용 확인서를 체크했을 때만 🗂️ */
       var tags = atts.slice(0, 3).map(function(a){
         var nm = nameOf(a.no);
-        var shortSub = (a.sub || STATUS[a.s].label).split(/\s+/)[0];
+        var shortSub = (normSubName(a.sub) || STATUS[a.s].label).split(/\s+/)[0];
         var bkt = bucketOf(a.s, a.sub), isLE = (bkt === "late" || bkt === "early");
         var docOk = isLE ? !!(a.docs && a.docs.paper) : !isDocMissing(a);
         var doneTxt = isLE ? "확인서 제출" : "서류까지 끝남";
@@ -15339,10 +15356,11 @@ var CounselStudentHtml = (function(){
         '<div class="adm-row-top">' +
           '<span class="bdg ' + a.s + '">' + STATUS[a.s].short + '</span>' +
           '<b>' + a.no + '번 ' + esc(nameOf(a.no)) + '</b>' +
-          '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (a.sub || STATUS[a.s].label)) + '</span>' +
+          '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(a.time ? STATUS[a.s].label + "(" + a.time + ")" : (normSubName(a.sub) || STATUS[a.s].label)) + '</span>' +
           '<span style="margin-left:auto;display:flex;gap:8px;align-items:center">' +
             (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(srcDate) + '|' + a.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
             eventBtnHtml(a, srcDate) +
+            infectBtnHtml(a, srcDate) +
             (a._isSpan ? '<button class="btn sm ghost" data-aexclude="' + srcDate + '|' + a.no + '|' + iso + '" type="button" title="이 날만 달력에서 제외">이날 제외</button>' : '') +
             '<button class="icon-btn" data-aedit="' + srcDate + '|' + a.no + '" type="button" title="수정">✏️</button>' +
             (a._isSpan ? '' : '<button class="icon-btn" data-adel="' + srcDate + '|' + a.no + '" type="button" title="전체 삭제">✕</button>') +
@@ -15423,6 +15441,7 @@ var CounselStudentHtml = (function(){
         '<td><span class="att-acts">' +
         (isFieldRow ? '<button class="hitok-btn" data-hitok="' + esc(r.srcDate || r.date) + '|' + r.no + '" type="button" title="하이톡 승인 문구 복사">📋 승인문구</button>' : '') +
         eventBtnHtml(r, r.srcDate || r.date) +
+        infectBtnHtml(r, r.srcDate || r.date) +
         '<button class="icon-btn" data-aedit="' + (r.srcDate || r.date) + '|' + r.no + '" type="button" title="수정" aria-label="수정">✏️</button>' +
         '<button class="icon-btn" data-adel="' + (r.srcDate || r.date) + '|' + r.no + '|' + r.date + '" type="button" title="' + (r.span ? "이 날만 빼기" : "삭제") + '" aria-label="' + (r.span ? "이 날만 빼기" : "삭제") + '">✕</button></span></td>' +
       '</tr>';
@@ -19004,21 +19023,62 @@ var CounselStudentHtml = (function(){
     var nm = noticeGivenName(rawName);
     if(!nm) return src;
     var rep = nm + (noticeHasBatchim(nm) ? "이" : "");
-    return src.replace(/OO\(이\)/g, rep).replace(/OO/g, rep);
+    /* v3.6.0 r30 — ‘OO(이)’ 와 ‘○○(이)’ 둘 다 이름으로 바꿔요 (법정감염병 안내 원문은 ○○ 사용) */
+    return src.replace(/OO\(이\)|○○\(이\)/g, rep).replace(/OO|○○/g, rep);
   }
   function ntSelTemplate(){
+    if(ntSelId === NT_INFECT_ID) return infectNoticeTemplate();
     var live = noticeLive();
-    if(!live.length) return null;
+    if(!live.length){ ntSelId = NT_INFECT_ID; return infectNoticeTemplate(); }
     for(var i = 0; i < live.length; i++){ if(live[i].id === ntSelId) return live[i]; }
     ntSelId = live[0].id;
     return live[0];
+  }
+  /* v3.6.0 r30 — 법정감염병 출석인정결석 안내: 보관함 맨 위에 늘 꺼내 쓰는 문구
+     · 최근 결석 › 법정전염병(옛 인정) 기록이 있으면 학생·기간·병명을 그 기록으로 맞춰요
+     · 없으면 사용자 원문 틀 그대로 (기간·병명·이름은 학생을 골라 채울 수 있어요) */
+  var NT_INFECT_ID = "__infect__";
+  function infectTemplateRawBody(){
+    return [
+      "<법정감염병 출석인정결석 안내>",
+      "기간 : ○/○(○) ~ (완치 시까지)",
+      "병명 : ",
+      "",
+      "────────────",
+      "▶ 제출 서류",
+      " 1. 학교 결석계",
+      " 2. 증빙서류 : 진단서, 진료확인서, 처방전 중 택 1",
+      "    ※ 병명과 격리(진료) 기간이 반드시 기재되어야 함.",
+      "     ※ 의심 증상일부터 완치일까지 출석인정 가능.",
+      "     ※ 사진 전송 불가, 학생 편으로 실물 제출.",
+      "",
+      "▶ 하이클래스 등록",
+      "  • 하이클래스 '출결알리기' 메뉴에 결석 일정 업로드",
+      "────────────",
+      "",
+      "○○(이)의 빠른 쾌유를 바랍니다."
+    ].join("\n");
+  }
+  function infectNoticeTemplate(){
+    var lr = latestInfectRec();
+    return {
+      id: NT_INFECT_ID, title: "법정감염병 출석인정결석 안내", cat: "출결",
+      body: lr ? infectHiTalkText(lr.rec, lr.iso, lr.no, true) : infectTemplateRawBody(),
+      who: lr ? nameOf(lr.no) : "",
+      builtin: true, virtual: true, updatedAt: 0, deleted: false, delAt: 0
+    };
+  }
+  function ntPreviewName(tpl, raw){
+    var s = String(raw == null ? "" : raw).trim();
+    if(!s && tpl && tpl.virtual && tpl.who) s = tpl.who;
+    return s;
   }
   function ntUpdatePreview(){
     var tpl = ntSelTemplate();
     var pre = $("#ntPreview");
     if(!tpl || !pre) return;
     var raw = $("#ntName") ? $("#ntName").value : "";
-    pre.textContent = noticeWithName(tpl.body, raw);
+    pre.textContent = noticeWithName(tpl.body, ntPreviewName(tpl, raw));
   }
   function renderNotice(){
     var listEl = $("#ntList"), viewEl = $("#ntView"), sel = $("#ntStu");
@@ -19046,29 +19106,31 @@ var CounselStudentHtml = (function(){
     if($("#ntCount")) $("#ntCount").textContent = live.length + "개";
     if($("#ntRestoreDefault")) $("#ntRestoreDefault").hidden = noticeHasDefault();
     var tpl = ntSelTemplate();
-    if(!live.length){
-      listEl.innerHTML = '<div class="nt-empty">보관한 안내 문구가 없어요.<br>＋ 문구 추가로 새 문구를 담아 두세요.</div>';
-      viewEl.innerHTML = '<div class="nt-empty">목록에서 문구를 고르거나 ＋ 문구 추가를 눌러 주세요.</div>';
-      return;
-    }
-    listEl.innerHTML = live.map(function(t){
+    var pin = infectNoticeTemplate();
+    var pinOn = !!(tpl && tpl.id === NT_INFECT_ID);
+    var pinHtml = '<button class="nt-item nt-pin' + (pinOn ? " on" : "") + '" type="button" role="option" aria-selected="' + (pinOn ? "true" : "false") + '" data-ntsel="' + NT_INFECT_ID + '">' +
+      '<span class="nt-ititle">🏥 ' + esc(pin.title) + '</span>' +
+      '<span class="nt-imeta">' + esc("출결 · " + (latestInfectRec() ? "최근 법정전염병 결석 자동 채움" : "결석 › 법정전염병 기록을 넣으면 자동 채움")) + '</span>' +
+    '</button>';
+    listEl.innerHTML = pinHtml + live.map(function(t){
       var on = tpl && t.id === tpl.id;
       var ex = String(t.body || "").split("\n").map(function(x){ return x.trim(); }).filter(Boolean)[0] || "";
       return '<button class="nt-item' + (on ? " on" : "") + '" type="button" role="option" aria-selected="' + (on ? "true" : "false") + '" data-ntsel="' + esc(t.id) + '">' +
         '<span class="nt-ititle">' + esc(t.title) + '</span>' +
         '<span class="nt-imeta">' + esc((t.cat ? t.cat + " · " : "") + ex) + '</span>' +
       '</button>';
-    }).join("");
+    }).join("") + (live.length ? "" : '<div class="nt-empty">보관한 안내 문구가 없어요.<br>＋ 문구 추가로 새 문구를 담아 두세요.</div>');
     if(!tpl) return;
     viewEl.innerHTML =
       '<div class="nt-vhead">' +
         '<div class="nt-vtitle"><b>' + esc(tpl.title) + '</b>' + (tpl.cat ? '<span class="nt-cat">' + esc(tpl.cat) + '</span>' : '') + '</div>' +
         '<div class="nt-vacts">' +
-          '<button class="btn-mini ghost" type="button" data-ntedit="' + esc(tpl.id) + '" title="문구 수정" aria-label="문구 수정">✏️</button>' +
-          '<button class="btn-mini danger" type="button" data-ntdel="' + esc(tpl.id) + '" title="문구 삭제" aria-label="문구 삭제">🗑️</button>' +
+          (tpl.virtual ? '' :
+            '<button class="btn-mini ghost" type="button" data-ntedit="' + esc(tpl.id) + '" title="문구 수정" aria-label="문구 수정">✏️</button>' +
+            '<button class="btn-mini danger" type="button" data-ntdel="' + esc(tpl.id) + '" title="문구 삭제" aria-label="문구 삭제">🗑️</button>') +
         '</div>' +
       '</div>' +
-      '<pre class="nt-pre" id="ntPreview">' + esc(noticeWithName(tpl.body, curName)) + '</pre>' +
+      '<pre class="nt-pre" id="ntPreview">' + esc(noticeWithName(tpl.body, ntPreviewName(tpl, curName))) + '</pre>' +
       '<div class="nt-vfoot">' +
         '<button class="btn-primary nt-copy" id="ntCopy" type="button">📋 안내 문구 복사</button>' +
       '</div>';
@@ -19158,7 +19220,7 @@ var CounselStudentHtml = (function(){
     var tpl = ntSelTemplate();
     if(!tpl){ toast("복사할 문구를 골라 주세요"); return; }
     var raw = $("#ntName") ? $("#ntName").value : "";
-    copyTextWithToast(noticeWithName(tpl.body, raw),
+    copyTextWithToast(noticeWithName(tpl.body, ntPreviewName(tpl, raw)),
       "안내 문구를 복사했어요", "복사하지 못했어요 · 문구를 길게 눌러 복사해 주세요");
   }
   function noticeTplStamp(t){
@@ -23179,6 +23241,157 @@ var CounselStudentHtml = (function(){
       : "복사해서 학부모님께 보내면 돼요";
   }
 
+  /* ============================================================
+     v3.6.0 r30 — 🏥 법정감염병 출석인정결석 안내 문구
+     · 결석(abs) + 법정전염병(sub, 옛 인정 포함)이고 사유가 감염병 관련(독감 · 코로나19 · 수두 · 전염성 눈병 등)
+       이거나 비어 있을 때 안내해요 (그 밖의 사유는 안내하지 않아요)
+     · 기간은 같은 학생 · 같은 사유 법정전염병 결석이 이어진 수업일의 시작~끝(기간 기록 포함)
+       하루면 ‘M/D(요일) ~ (완치 시까지)’ · 이어지는 여러 날이면 ‘M/D(요일) ~ M/D(요일) (N일간)’
+     · 병명은 사유에서 — ‘법정감염병(독감)’ → ‘독감’ · ‘법정감염병’만 있거나 비어 있으면 빈칸
+     · ○○(이)는 보관함과 같은 이름 도우미(noticeWithName)로 학생 이름(받침에 맞게 ‘이’)을 채워요
+     ============================================================ */
+  var INFECT_GENERIC_RE = /^(법정\s*감염병|감염병|법정감염|인정|출석인정|출석인정결석|결석)$/;
+  var INFECT_KEY_RE = /법정\s*감염병|감염|독감|인플루엔자|코로나|COVID|수두|유행성|이하선염|볼거리|홍역|풍진|백일해|결핵|성홍열|수족구|눈병|결막염|장염|노로|로타|RSV|폐렴|마이코|아데노|헤르판지나|칼리시|메르스|엠폭스|원숭이두창|뎅기|말라리아|간염|장티푸스|파라티푸스|세균성이질|콜레라|쯔쯔가무시|렙토스피라|브루셀라|탄저|광견병|파상풍|디프테리아|한센|공수병|규폐증|중증급성호흡기/;
+  function infectReasonText(a){ return String((a && a.reason) || "").trim(); }
+  function isInfectReason(reason){
+    var r = String(reason == null ? "" : reason).trim();
+    if(!r) return true;                                  /* 사유를 비워도 인정 결석이면 안내해요 */
+    if(INFECT_GENERIC_RE.test(r)) return true;
+    return INFECT_KEY_RE.test(r);
+  }
+  function isInfectGuide(a){
+    return !!(a && a.s === "abs" && isLegalInfectSub(a.sub) && isInfectReason(infectReasonText(a)));
+  }
+  /* 사유에서 병명만 — 법정감염병(독감) → 독감 · 법정감염병 - 수두 → 수두 · 법정감염병/빈칸 → "" */
+  function infectDiseaseName(a){
+    var r = infectReasonText(a);
+    if(!r) return "";
+    if(INFECT_GENERIC_RE.test(r)) return "";
+    var m = r.match(/^(?:법정\s*감염병|감염병)\s*[\(\[]\s*(.*?)\s*[\)\]]\s*$/);
+    if(m) return m[1].trim();
+    m = r.match(/^(?:법정\s*감염병|감염병)\s*[-:·\/]?\s*(.+)$/);
+    if(m) return m[1].trim();
+    return r;
+  }
+  function infectSameRun(a, b){
+    if(!a || !b) return false;
+    if(a.s !== "abs" || b.s !== "abs") return false;
+    if(!isLegalInfectSub(a.sub) || !isLegalInfectSub(b.sub)) return false;
+    if(infectReasonText(a) !== infectReasonText(b)) return false;
+    return isInfectReason(infectReasonText(a));
+  }
+  /* 같은 학생 · 같은 사유 인정 결석이 이어진 수업일을 좌우로 이어 붙여 기간을 구해요 */
+  function infectRunSpan(a, srcKey, no){
+    var key = srcKey || (a && a.date) || TODAY_ISO;
+    var start = key, end = key, n = 1, k, guard;
+    k = eventStepSchoolDay(key, -1); guard = 0;
+    while(k && guard < 60){
+      if(!infectSameRun(a, attEffMap(k).get(Number(no)))) break;
+      start = k; n++; guard++;
+      k = eventStepSchoolDay(k, -1);
+    }
+    k = eventStepSchoolDay(key, 1); guard = 0;
+    while(k && guard < 60){
+      if(!infectSameRun(a, attEffMap(k).get(Number(no)))) break;
+      end = k; n++; guard++;
+      k = eventStepSchoolDay(k, 1);
+    }
+    return {start: start, end: end, days: n};
+  }
+  function infectPeriodLine(sp){
+    /* 하루면 ‘M/D(요일) ~ (완치 시까지)’ · 이어지는 여러 날이면 ‘M/D(요일) ~ M/D(요일) (N일간)’ */
+    if(sp.end && sp.end !== sp.start && sp.days > 1)
+      return mmddDow(sp.start) + " ~ " + mmddDow(sp.end) + " (" + sp.days + "일간)";
+    return mmddDow(sp.start) + " ~ (완치 시까지)";
+  }
+  function infectCardPeriod(sp){
+    if(sp.end && sp.end !== sp.start && sp.days > 1)
+      return mmddDow(sp.start) + " ~ " + mmddDow(sp.end) + " · " + sp.days + "일간";
+    return mmddDow(sp.start) + " ~ 완치 시까지";
+  }
+  /* 원문 틀 그대로 (사용자 최신 문구 · 줄바꿈·들여쓰기·구분선 12자 유지) */
+  function infectHiTalkText(a, srcKey, no, keepPlaceholder){
+    var rec = a || {};
+    var n = no != null ? no : rec.no;
+    var sp = infectRunSpan(rec, srcKey, n);
+    var dis = infectDiseaseName(rec);
+    var tail = keepPlaceholder ? "○○(이)의 빠른 쾌유를 바랍니다."
+      : noticeWithName("○○(이)의 빠른 쾌유를 바랍니다.", nameOf(n));
+    return [
+      "<법정감염병 출석인정결석 안내>",
+      "기간 : " + infectPeriodLine(sp),
+      "병명 : " + dis,
+      "",
+      "────────────",
+      "▶ 제출 서류",
+      " 1. 학교 결석계",
+      " 2. 증빙서류 : 진단서, 진료확인서, 처방전 중 택 1",
+      "    ※ 병명과 격리(진료) 기간이 반드시 기재되어야 함.",
+      "     ※ 의심 증상일부터 완치일까지 출석인정 가능.",
+      "     ※ 사진 전송 불가, 학생 편으로 실물 제출.",
+      "",
+      "▶ 하이클래스 등록",
+      "  • 하이클래스 '출결알리기' 메뉴에 결석 일정 업로드",
+      "────────────",
+      "",
+      tail
+    ].join("\n");
+  }
+  function infectBtnHtml(a, srcKey){
+    if(!isInfectGuide(a)) return "";
+    return '<button class="hitok-btn inf" data-infopen="' + esc(srcKey) + '|' + a.no + '" type="button" title="법정감염병 안내 문구 보기·복사">🏥 감염병 안내</button>';
+  }
+  function latestInfectRec(){
+    var keys = Object.keys(DB.days || {}).sort().reverse();
+    for(var i = 0; i < keys.length; i++){
+      var arr = (DB.days[keys[i]] && DB.days[keys[i]].attendance) || [];
+      for(var j = 0; j < arr.length; j++){
+        if(arr[j] && isInfectGuide(arr[j])) return { iso: keys[i], no: Number(arr[j].no), rec: arr[j] };
+      }
+    }
+    return null;
+  }
+  function copyInfectMsg(srcKey, no){
+    var raw = attMap(String(srcKey)).get(Number(no));
+    if(!raw || !isInfectGuide(raw)){
+      toast("법정감염병 기록을 찾지 못했어요.");
+      return;
+    }
+    copyTextWithToast(infectHiTalkText(raw, String(srcKey), Number(no)),
+      "법정감염병 안내 문구를 복사했어요", "복사하지 못했어요 · 문구를 길게 눌러 복사해 주세요");
+  }
+  var infectMsgItems = [];
+  function openInfectMsgModal(items){
+    var box = $("#fieldMsgModal"), body = $("#fmBody");
+    if(!box || !body) return;
+    infectMsgItems = (items || []).filter(function(it){ return it && it.iso && it.no != null; });
+    if(!infectMsgItems.length) return;
+    msgModalMode = "infect";
+    renderInfectMsgModal();
+    box.hidden = false;
+  }
+  function renderInfectMsgModal(){
+    var body = $("#fmBody");
+    if(!body) return;
+    if($("#fmTitle")) $("#fmTitle").textContent = "🏥 법정감염병 출석인정결석 안내 문구";
+    var html = infectMsgItems.map(function(it){
+      var raw = attMap(String(it.iso)).get(Number(it.no));
+      if(!raw || !isInfectGuide(raw)) return "";
+      var txt = infectHiTalkText(raw, String(it.iso), Number(it.no));
+      var sp = infectRunSpan(raw, String(it.iso), Number(it.no));
+      var per = infectCardPeriod(sp);
+      return '<div class="fm-card">' +
+        '<div class="fm-top"><b>' + esc(it.no + ". " + nameOf(it.no)) + '</b><span>' + esc(per) + '</span></div>' +
+        '<pre class="fm-pre" data-infpre="' + esc(it.iso) + '|' + it.no + '">' + esc(txt) + '</pre>' +
+        '<button class="btn-mini fm-copy" type="button" data-infmsg="' + esc(it.iso) + '|' + it.no + '">📋 안내 문구 복사</button>' +
+      '</div>';
+    }).join("");
+    body.innerHTML = html || '<div class="dm-empty" style="padding:20px 0">법정감염병 기록을 찾지 못했어요.</div>';
+    if($("#fmSub")) $("#fmSub").textContent = infectMsgItems.length > 1
+      ? infectMsgItems.length + "명 · 학생마다 복사 버튼을 눌러 주세요"
+      : "복사해서 학부모님께 보내면 돼요";
+  }
+
   function openWizard(opts){
     opts = opts || {};
     wz.date = opts.date || TODAY_ISO;
@@ -23224,7 +23437,7 @@ var CounselStudentHtml = (function(){
   function fillFromRecord(m){
     wz.seq = false;
     wz.status = m.s || "abs";
-    wz.sub = m.sub || "";
+    wz.sub = normSubName(m.sub || "");   /* v3.6.0 r30 — 옛 병결·인정도 새 구분(질병·법정전염병)으로 불러와요 */
     var tm = /^(\d)교시\s*(중|후)?$/.exec(String((m && m.time) || ""));
     wz.slot = m && m.time === "점심시간" ? "lunch" : (tm ? tm[1] : "");
     wz.mid = tm && tm[2] ? tm[2] : "";
@@ -23377,7 +23590,8 @@ var CounselStudentHtml = (function(){
   }
 
   function wzPresets(){
-    if(wz.status === "abs" && wz.sub === "인정") return { list: ["독감", "코로나", "전염성 눈병"], fixed: true };
+    /* v3.6.0 r30 — 결석 › 법정전염병은 사유 프리셋(병명) · 직접 입력을 지원해요 */
+    if(wz.status === "abs" && isLegalInfectSub(wz.sub)) return { list: ["독감", "코로나19", "수두", "전염성 눈병"], fixed: true };
     /* v3.6.0 r25 — 경조사 사유 칩도 ⚙️ 편집(추가·삭제)할 수 있어요 (기본값 EVENT_REASON_PRESETS) */
     return { list: freqReasons(reasonKey()), fixed: false };
   }
@@ -23778,11 +23992,16 @@ var CounselStudentHtml = (function(){
     var eventItems = (wz.status === "abs" && sub === "경조사" && eventGuideKind({reason: reason}))
       ? wz.nos.map(function(no){ return {no: no, iso: dates[0] || wz.date}; })
       : [];
+    /* v3.6.0 r30 — 결석+법정전염병(옛 인정)은 저장 직후 법정감염병 안내 문구 팝업을 띄워요 */
+    var infectItems = (wz.status === "abs" && isLegalInfectSub(sub) && isInfectReason(reason))
+      ? wz.nos.map(function(no){ return {no: no, iso: dates[0] || wz.date}; })
+      : [];
     closeWizard();
     renderAll();
     toast(msg);
     if(fieldItems.length) openFieldMsgModal(fieldItems);
     if(eventItems.length) openEventMsgModal(eventItems);
+    if(infectItems.length) openInfectMsgModal(infectItems);
   }
 
   /* ============================================================
@@ -26438,12 +26657,24 @@ var CounselStudentHtml = (function(){
         copyEventMsg(ep[0], Number(ep[1]), ep[2]);
         return;
       }
+      var inf = e.target.closest("[data-infmsg]");
+      if(inf){
+        var ip = String(inf.dataset.infmsg).split("|");
+        copyInfectMsg(ip[0], Number(ip[1]));
+        return;
+      }
       var b = e.target.closest("[data-hitok]"); if(!b) return;
       var p = String(b.dataset.hitok).split("|");
       copyFieldHiTalk(p[0], Number(p[1]));
     });
-    /* 📋 승인문구 · 경조사 안내 — 출결 상세 · 출결 목록 · 학생 통합 보기 어디서 눌러도 */
+    /* 📋 승인문구 · 경조사 · 법정감염병 안내 — 출결 상세 · 출결 목록 · 학생 통합 보기 어디서 눌러도 */
     document.addEventListener("click", function(e){
+      var infb = e.target.closest("[data-infopen]");
+      if(infb){
+        var iop = String(infb.dataset.infopen).split("|");
+        openInfectMsgModal([{iso: iop[0], no: Number(iop[1])}]);
+        return;
+      }
       var evb = e.target.closest("[data-evopen]");
       if(evb){
         var ep = String(evb.dataset.evopen).split("|");
@@ -27850,7 +28081,7 @@ var CounselStudentHtml = (function(){
       var b = e.target.closest("[data-sub]"); if(!b) return;
       var prevSub = wz.sub;
       wz.sub = (wz.sub === b.dataset.sub) ? "" : b.dataset.sub;
-      if(wz.sub === "인정") wz.reason = "";
+      if(isLegalInfectSub(wz.sub)) wz.reason = "";
       /* v3.6.0 r25 — 경조사 사유 칩은 경조사에서만 · 다른 세부로 바꾸면 그 칩은 비워요 */
       if(wz.reason && wzPresets().list.indexOf(wz.reason) < 0) wz.reason = "";
       wz.editMode = false;
@@ -28546,6 +28777,10 @@ var CounselStudentHtml = (function(){
       eventHiTalk:eventHiTalkText, eventKind:eventGuideKind, isEventGuide:isEventGuide,
       isFamilyBereavementReason:isFamilyBereavementReason, isMarriageEventReason:isMarriageEventReason,
       eventRunSpan:eventRunSpan,
+      /* v3.6.0 r30 검증용 — 🏥 법정감염병 안내 문구 · 결석 5종 구분(질병·법정전염병) */
+      infectHiTalk:infectHiTalkText, isInfectGuide:isInfectGuide, infectDisease:infectDiseaseName,
+      infectRunSpan:infectRunSpan, infectReason:isInfectReason, latestInfectRec:latestInfectRec,
+      infectNotice:infectNoticeTemplate, normSub:normSubName, legalSub:isLegalInfectSub,
       /* v3.6.0 r20 검증용 — 📋 안내 문구 보관함 (이름 치환·병합) */
       noticeWithName:noticeWithName, noticeGivenName:noticeGivenName, noticeHasBatchim:noticeHasBatchim,
       noticeDefaultBody:noticeDefaultBody, mergeNoticeTemplates:mergeCloudNoticeTemplates,
@@ -29247,7 +29482,7 @@ var CounselStudentHtml = (function(){
         daysTxt = "<b>" + (psp.days ? psp.days.length : weekdaysBetween(pfs, pfe).length) + "</b>일";
       } else if(b === "abs") daysTxt = "<b>1</b>일";
       whyTxt = a.reason || "";
-      subTxt = a.sub || "";
+      subTxt = normSubName(a.sub) || "";
       if(a.time) tm = '<span class="tm">' + esc(a.time) + "</span>";
     }
     /* 서류제출여부 — 지각·조퇴는 확인서(기록용) · 누계의 미제출 건수와 똑같은 기준(isDocMissing) */
@@ -29265,7 +29500,7 @@ var CounselStudentHtml = (function(){
     }
     var why = (whyTxt ? '<em title="' + esc(whyTxt) + '">' + esc(whyTxt) + "</em>" : '<span style="color:var(--ink-4)">—</span>') + tm;
     var kindLbl = (STATUS[b] && STATUS[b].label) || "출결";
-    var hitok = field ? '<button class="hitok-btn" type="button" data-hitok="' + esc(a.date) + '|' + a.no + '" title="하이톡 승인 문구 복사">📋 승인문구</button>' : eventBtnHtml(a, a.date);
+    var hitok = field ? '<button class="hitok-btn" type="button" data-hitok="' + esc(a.date) + '|' + a.no + '" title="하이톡 승인 문구 복사">📋 승인문구</button>' : (eventBtnHtml(a, a.date) + infectBtnHtml(a, a.date));
     return '<div class="att-row">' +
       '<span class="att-date">' + dateTxt + "</span>" +
       '<span class="att-days">' + daysTxt + "</span>" +
