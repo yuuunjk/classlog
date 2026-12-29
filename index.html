@@ -2509,7 +2509,8 @@ tfoot td{font-weight:400}
 .brand p,
 .brand p b,
 #todayLabel{font-weight:400}
-/* v3.6.0 r22 — 오늘 일지 하루씩 날짜 넘기기 (‹ 날짜 › 오늘) — 헤더 날짜 줄 안에 나란히 */
+/* v3.6.0 r22 — 오늘 일지 하루씩 날짜 넘기기 (‹ 날짜 › 오늘) — 헤더 날짜 줄 안에 나란히
+   v3.6.0 r32 — 오늘이 아닌 날을 볼 때 복귀 단추 문구를 ‘오늘’ → ‘오늘로 이동’ 으로 명확하게 */
 .brand p.brand-date{display:flex;align-items:center;gap:3px;min-height:22px;overflow:hidden}
 .brand-date .daynav-b{width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;padding:0;border:0;border-radius:7px;background:transparent;color:var(--ink-3);font-size:17px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit}
 .brand-date .daynav-b:hover{background:var(--butter-soft);color:var(--ink)}
@@ -6849,12 +6850,12 @@ setTimeout(function(){
           <h1>학급일지</h1>
           <span class="class-badge" id="classBadge" title="반 이름 바꾸기">6학년 2반</span>
         </div>
-        <!-- v3.6.0 r22 — ‹ 날짜 › 오늘 : 오늘 탭에서 하루씩 넘겨 보기 -->
+        <!-- v3.6.0 r22 · r32 — ‹ 날짜 › 오늘로 이동 : 오늘 탭에서 하루씩 넘겨 보기 -->
         <p class="brand-date">
           <button class="daynav-b" id="prevDayBtn" type="button" aria-label="전날 일지" title="전날">‹</button>
           <b id="todayLabel">—</b>
           <button class="daynav-b" id="nextDayBtn" type="button" aria-label="다음 날 일지" title="다음 날">›</button>
-          <button class="daynav-t" id="todayBackBtn" type="button" title="오늘 일지로 돌아가기" hidden>오늘</button>
+          <button class="daynav-t" id="todayBackBtn" type="button" title="오늘 일지로 돌아가기" hidden>오늘로 이동</button>
           <span class="brand-dot" aria-hidden="true">·</span>
           <span id="clockLabel">—</span>
         </p>
