@@ -12085,6 +12085,8 @@ var CounselStudentHtml = (function(){
       /* v3.6.0 r26 — 체험학습 ‘이 날만 빼기’(excludedDates)도 병합에서 보존 (미니 r6 과 같은 규칙) */
       if(Array.isArray(a.excludedDates) && a.excludedDates.length) o.excludedDates = a.excludedDates.slice();
       else if(localByNo[Number(a.no)] && Array.isArray(localByNo[Number(a.no)].excludedDates) && localByNo[Number(a.no)].excludedDates.length) o.excludedDates = localByNo[Number(a.no)].excludedDates.slice();
+      /* v3.6.0 r29 — 수정으로 여러 날(기간)이 된 출결의 기간 정보도 보존 */
+      if(a.start && a.end){ o.start = a.start; o.end = a.end; if(Array.isArray(a.days)) o.days = a.days.slice(); }
       out.push(o);
       seen[Number(a.no)] = true;
     });
@@ -12337,6 +12339,7 @@ var CounselStudentHtml = (function(){
       days[k] = mergeCloudDay(days[k] || null, rem.days[k]);
     });
     DB.days = days;
+    try{ dedupeAttPeriods(); }catch(e){}
     mergeCloudCounsel(rem.counsel, fresh, newer);
     mergeCloudPhotos(rem.photos);
     mergeCloudChecks(rem.checks);
@@ -12583,6 +12586,62 @@ var CounselStudentHtml = (function(){
   }
   function presentOf(c){ return c.att + c.late + c.early + c.field; }
   function pct(a,b){ return b ? a/b*100 : 0; }
+  /* v3.6.0 r29 — 출결 수정에서 여러 날(기간) 변경 */
+  function removeAttRaw(key, no){
+    var rec = dayOf(key); if(!rec || !rec.attendance) return;
+    rec.attendance = rec.attendance.filter(function(a){ return Number(a.no) !== Number(no); });
+  }
+  /* 기간 기록(start~end·days)은 기간 첫 수업일에 한 건만 저장하고 날짜마다 펼쳐요 */
+  function attPeriodOf(a){
+    if(!a || !a.start || !a.end) return null;
+    var s = String(a.start), e = String(a.end);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e) || e < s) return null;
+    var days = Array.isArray(a.days) ? a.days.filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(String(k || "")); }) : weekdaysBetween(s, e);
+    return {start: s, end: e, days: days};
+  }
+  function setAttPeriod(key, no, period, excludedDates){
+    var rec = dayOf(key); if(!rec || !rec.attendance) return;
+    var it = null;
+    for(var i = 0; i < rec.attendance.length; i++){ if(Number(rec.attendance[i].no) === Number(no)){ it = rec.attendance[i]; break; } }
+    if(!it) return;
+    if(period && period.start && period.end && period.end > period.start){
+      it.start = period.start; it.end = period.end;
+      it.days = (period.days || weekdaysBetween(period.start, period.end)).slice();
+      if(Array.isArray(excludedDates) && excludedDates.length){
+        var ex = excludedDates.filter(function(k){ return k > period.start && k <= period.end; });
+        if(ex.length) it.excludedDates = ex; else delete it.excludedDates;
+      } else delete it.excludedDates;
+    } else {
+      delete it.start; delete it.end; delete it.days;
+      if(!Array.isArray(it.excludedDates) || !it.excludedDates.length) delete it.excludedDates;
+    }
+  }
+  /* v3.6.0 r29 — 다른 기기에서 옛 단일 기록과 기간 기록이 섞여 병합해도 중복이 남지 않게
+     기간 안의 같은 출결(옛 병결 등) 단일 기록을 기간 기록 쪽으로 정리해요 */
+  function dedupeAttPeriods(){
+    var spans = [];
+    Object.keys(DB.days || {}).forEach(function(k){
+      ((DB.days[k] && DB.days[k].attendance) || []).forEach(function(a){
+        if(!a || a.s === "field") return;
+        var pp = attPeriodOf(a);
+        if(pp) spans.push({no:Number(a.no), src:k, start:pp.start, end:pp.end, s:a.s, sub:a.sub || ""});
+      });
+    });
+    if(!spans.length) return;
+    spans.forEach(function(sp){
+      Object.keys(DB.days || {}).forEach(function(k){
+        if(k === sp.src || k < sp.start || k > sp.end) return;
+        var arr = (DB.days[k] && DB.days[k].attendance) || [];
+        for(var i = arr.length - 1; i >= 0; i--){
+          var b = arr[i];
+          if(!b) continue;
+          if(Number(b.no) !== sp.no) continue;
+          if(attPeriodOf(b)) continue;
+          if(String(b.s || "") === sp.s && String(b.sub || "") === sp.sub) arr.splice(i, 1);
+        }
+      });
+    });
+  }
   function setAttendance(key, no, s, sub, reason, extra, noSave, time){
     var rec = ensureDay(key);
     var i = -1;
@@ -15011,7 +15070,8 @@ var CounselStudentHtml = (function(){
         out.push({date:k, srcDate:a._srcDate || k, span:!!a._isSpan,
                   no:a.no, s:a.s, sub:a.sub, reason:a.reason, time:a.time || "", docs:a.docs || {},
                   fieldDays:a.fieldDays, fieldStart:a.fieldStart, fieldEnd:a.fieldEnd,
-                  fieldKind:a.fieldKind, fieldDest:a.fieldDest});
+                  fieldKind:a.fieldKind, fieldDest:a.fieldDest,
+                  start:a.start, end:a.end, days:a.days});
       });
     });
     out.sort(function(a,b){ return a.date === b.date ? a.no-b.no : (a.date < b.date ? 1 : -1); });
@@ -15156,6 +15216,9 @@ var CounselStudentHtml = (function(){
       var f = fieldSpanOf(a);
       if(f) return f;
     }
+    /* v3.6.0 r29 — 수정으로 기간이 바뀐 여러 날 결석·지각·조퇴 등 (start~end·days) */
+    var pp = attPeriodOf(a);
+    if(pp) return {start: pp.start, end: pp.end};
     return parseAttRange(a);
   }
   function attEntriesForDate(iso){
@@ -15191,6 +15254,15 @@ var CounselStudentHtml = (function(){
       });
     });
     return direct;
+  }
+  /* v3.6.0 r29 — 기간 기록이면 구분 칸에 기간 줄을 붙여 보여 줘요 (체험학습과 같은 3줄 모양) */
+  function attSubDisplay(r){
+    var pp = r ? attPeriodOf(r) : null;
+    if(pp && pp.end > pp.start){
+      var n = pp.days ? pp.days.length : weekdaysBetween(pp.start, pp.end).length;
+      return formatSubHtml(String(r.sub || "") + " " + wzFmtShort(pp.start) + "~" + wzFmtShort(pp.end) + " (" + n + "일간)");
+    }
+    return formatSubHtml(r ? r.sub : "");
   }
   function formatSubHtml(sub){
     if(!sub) return "—";
@@ -15344,8 +15416,8 @@ var CounselStudentHtml = (function(){
         '<td class="tl">' + esc(nameOf(r.no)) + '</td>' +
         '<td><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></td>' +
         '<td>' + (r.time && (r.s === "late" || r.s === "early")
-          ? '<span class="att-tm">' + esc(STATUS[r.s].label + "(" + r.time + ")") + '</span>' + (r.sub ? formatSubHtml(r.sub) : "")
-          : formatSubHtml(r.sub)) + '</td>' +
+          ? '<span class="att-tm">' + esc(STATUS[r.s].label + "(" + r.time + ")") + '</span>' + (r.sub ? attSubDisplay(r) : "")
+          : attSubDisplay(r)) + '</td>' +
         '<td class="tl">' + esc(r.reason || "—") + '</td>' +
         '<td>' + renderDocCell(r) + '</td>' +
         '<td><span class="att-acts">' +
@@ -22634,7 +22706,7 @@ var CounselStudentHtml = (function(){
      · ⚙️ 편집 : 자주 쓰는 사유를 지우고 더하기 (DB.settings.freqReasons · 드라이브 백업 포함)
      ============================================================ */
   var wz = {
-    date: TODAY_ISO, end: TODAY_ISO, seq: false,
+    date: TODAY_ISO, end: TODAY_ISO, seq: false, origDate: "",
     nos: [], status: "abs", sub: "", reason: "", reasonCustom: "",
     slot: "", mid: "",                       /* v3.1.0 ③ — 지각·조퇴 시간 (예: 2교시 중) */
     editMode: false, editing: false, docState: "none",
@@ -22722,7 +22794,7 @@ var CounselStudentHtml = (function(){
     return out;
   }
   function wzDates(){
-    if(wz.seq && !wz.editing && wz.status !== "field") return weekdaysBetween(wz.date, wz.end);
+    if(wz.seq && wz.status !== "field" && wz.end && wz.end >= wz.date) return weekdaysBetween(wz.date, wz.end);
     return [wz.date];
   }
   function mmddDow(key){
@@ -22990,13 +23062,13 @@ var CounselStudentHtml = (function(){
     var start = key, end = key, n = 1, k, guard;
     k = eventStepSchoolDay(key, -1); guard = 0;
     while(k && guard < 60){
-      if(!eventSameRun(a, attMap(k).get(Number(no)))) break;
+      if(!eventSameRun(a, attEffMap(k).get(Number(no)))) break;
       start = k; n++; guard++;
       k = eventStepSchoolDay(k, -1);
     }
     k = eventStepSchoolDay(key, 1); guard = 0;
     while(k && guard < 60){
-      if(!eventSameRun(a, attMap(k).get(Number(no)))) break;
+      if(!eventSameRun(a, attEffMap(k).get(Number(no)))) break;
       end = k; n++; guard++;
       k = eventStepSchoolDay(k, 1);
     }
@@ -23113,6 +23185,7 @@ var CounselStudentHtml = (function(){
     wz.end = wz.date;
     wz.seq = false;
     wz.editing = !!opts.editing;
+    wz.origDate = wz.editing ? wz.date : "";
     wz.nos = [];
     wz.status = "abs";
     wz.sub = "";
@@ -23129,7 +23202,7 @@ var CounselStudentHtml = (function(){
     wz.fieldDest = "";
     if(opts.no){
       wz.nos = [opts.no];
-      var m = attMap(wz.date).get(opts.no);
+      var m = attMap(wz.origDate || wz.date).get(opts.no);
       if(m) fillFromRecord(m);
     }
     var search = $("#wzSearch");
@@ -23149,6 +23222,7 @@ var CounselStudentHtml = (function(){
     document.body.style.overflow = "";
   }
   function fillFromRecord(m){
+    wz.seq = false;
     wz.status = m.s || "abs";
     wz.sub = m.sub || "";
     var tm = /^(\d)교시\s*(중|후)?$/.exec(String((m && m.time) || ""));
@@ -23168,13 +23242,18 @@ var CounselStudentHtml = (function(){
       wz.fieldEnd = f.end ? wzFmtShort(f.end) : wz.fieldStart;
       wz.fieldDays = (Number(f.days) > 0) ? String(Number(f.days)) : String(fieldDaysOfRec(m));
       wz.fieldDest = f.dest;
+    } else {
+      /* v3.6.0 r29 — 기존 여러 날 기록을 고칠 때도 기간(시작일~종료일)을 그대로 불러와요 */
+      var pp = attPeriodOf(m);
+      if(pp && pp.end > pp.start){ wz.seq = true; wz.date = pp.start; wz.end = pp.end; }
     }
   }
 
   function renderWizard(){
-    /* v2.8.0 — ‘여러 날 연속’ 토글 (2. 출결 · 세부 맨 아래) */
-    var canSeq = !wz.editing && wz.status !== "field";
+    /* v2.8.0 — ‘여러 날 연속’ 토글 (2. 출결 · 세부 맨 아래) · v3.6.0 r29 수정 때도 켜고 끌 수 있어요 */
+    var canSeq = wz.status !== "field";
     if(!canSeq) wz.seq = false;
+    if(wz.seq && wz.status === "field") wz.seq = false;
     if(wz.seq && (!wz.end || wz.end < wz.date)) wz.end = wz.date;
 
     var range = $("#wzSeqRange");
@@ -23190,8 +23269,8 @@ var CounselStudentHtml = (function(){
       sq.setAttribute("aria-checked", wz.seq ? "true" : "false");
       sq.setAttribute("aria-pressed", wz.seq ? "true" : "false");
       sq.disabled = !canSeq;
-      sq.title = wz.editing ? "기록 하나를 고칠 때는 여러 날을 쓸 수 없어요"
-               : wz.status === "field" ? "체험학습은 아래 기간 칸에서 정해요"
+      sq.title = wz.status === "field" ? "체험학습은 아래 기간 칸에서 정해요"
+               : wz.editing ? "켜면 이 기록을 시작일~종료일 여러 날 기록으로 바꿔요"
                : "같은 출결을 여러 날에 한 번에 등록해요";
     }
     var dates = wzDates();
@@ -23409,7 +23488,9 @@ var CounselStudentHtml = (function(){
     var hint = $("#wzFootHint");
     if(!wz.nos.length) hint.textContent = "학생을 고르면 등록할 수 있어요";
     else if(!dates.length) hint.textContent = "수업일이 없는 기간이라 등록할 날이 없어요";
-    else if(wz.editing) hint.textContent = "고친 내용으로 이 기록을 저장해요";
+    else if(wz.editing) hint.textContent = (wz.seq && dates.length > 1)
+      ? ("고친 내용을 " + dates.length + "일(" + mdLabel(dates[0]) + "~" + mdLabel(dates[dates.length - 1]) + ") 기록으로 저장해요")
+      : "고친 내용으로 이 기록을 저장해요";
     else hint.textContent = wz.nos.length + "명 · " + STATUS[wz.status].label + (tmTxt ? "(" + tmTxt + ")" : "") + " · " + dates.length + "일";
   }
 
@@ -23424,7 +23505,7 @@ var CounselStudentHtml = (function(){
   /* v2.7.10 — 위쪽 날짜 칸을 없애서, 미니 달력은 `2. 출결 · 세부` 의 체험학습 기간 칸에서만 열립니다 */
   function wzCalTargets(){
     if(wz.status === "field") return [["fstart","기간 시작"],["fend","기간 끝"]];
-    if(wz.seq && !wz.editing) return [["date","시작일"],["end","종료일"]];
+    if(wz.seq) return [["date","시작일"],["end","종료일"]];
     return [];
   }
   function wzCalIsoOf(tgt){
@@ -23439,7 +23520,7 @@ var CounselStudentHtml = (function(){
       if(fs && fe && fe < fs) fe = fs;
       return {s:fs, e:fe || fs};
     }
-    var s = wz.date, e = (wz.seq && !wz.editing && wz.end && wz.end >= s) ? wz.end : s;
+    var s = wz.date, e = (wz.seq && wz.status !== "field" && wz.end && wz.end >= s) ? wz.end : s;
     return {s:s, e:e};
   }
   function openWzCal(tgt, anchor){
@@ -23520,7 +23601,7 @@ var CounselStudentHtml = (function(){
     $("#wzCalHint").textContent = tgt === "end" ? "누르면 종료일이 바뀌어요"
       : tgt === "fend" ? "누르면 기간 마지막 날이 바뀌어요"
       : tgt === "fstart" ? "누르면 기간 첫날이 바뀌어요 · 이어서 마지막 날도 골라요"
-      : (wz.seq && !wz.editing ? "시작일을 누르면 종료일 골라지기로 넘어가요" : "누르면 날짜가 바뀌어요");
+      : (wz.seq ? "시작일을 누르면 종료일 골라지기로 넘어가요" : "누르면 날짜가 바뀌어요");
   }
   function wzCalPick(key){
     var tgt = wzCal.tgt || "date";
@@ -23563,7 +23644,7 @@ var CounselStudentHtml = (function(){
     if($("#wzEnd") && document.activeElement !== $("#wzEnd")) $("#wzEnd").value = wz.end;
     if(wz.status === "field") wzSyncFieldFromDate();
     renderWzSummary();
-    if(wz.seq && !wz.editing && wz.status !== "field"){
+    if(wz.seq && wz.status !== "field"){
       wzCal.tgt = "end";
       wzCal.anchor = $("#wzEndCal") || wzCal.anchor;
       renderWzCal();
@@ -23648,8 +23729,32 @@ var CounselStudentHtml = (function(){
       extra = { fieldKind: wz.fieldKind || "전일체험", fieldStart: wz.fieldStart, fieldEnd: wz.fieldEnd,
                 fieldDays: Math.max(0.5, Number(wz.fieldDays) || 1), fieldDest: wz.fieldDest };
     }
+    /* v3.6.0 r29 — 결석·지각·조퇴 등 여러 날은 기간 첫 수업일에 한 건(start~end · days)만 저장하고
+       날짜마다 펼쳐요. 수정할 때는 원래 날짜·기간에 남은 기록을 먼저 정리해 중복을 막아요 */
+    var isPeriod = (wz.status !== "field") && wz.seq && dates.length > 1;
+    var period = isPeriod ? { start: dates[0], end: dates[dates.length - 1], days: dates.slice() } : null;
+    var writeKeys = isPeriod ? [dates[0]] : dates;
+    var keepExclByNo = {};
+    if(wz.editing){
+      var origD = wz.origDate || wz.date;
+      wz.nos.forEach(function(no){
+        var old = attMap(origD).get(no);
+        if(old && Array.isArray(old.excludedDates) && old.excludedDates.length) keepExclByNo[no] = old.excludedDates.slice();
+        var kill = {}; kill[origD] = 1;
+        dates.forEach(function(dk){ kill[dk] = 1; });
+        if(old){
+          var op = attPeriodOf(old);
+          if(op){ (op.days || weekdaysBetween(op.start, op.end)).forEach(function(dk){ kill[dk] = 1; }); }
+        }
+        Object.keys(kill).forEach(function(dk){ removeAttRaw(dk, no); });
+      });
+    } else if(isPeriod){
+      wz.nos.forEach(function(no){
+        dates.slice(1).forEach(function(dk){ removeAttRaw(dk, no); });
+      });
+    }
     var n = wz.nos.length;
-    dates.forEach(function(key){
+    writeKeys.forEach(function(key){
       wz.nos.forEach(function(no){
         var sSub = sub;
         if(wz.status === "field"){
@@ -23658,6 +23763,7 @@ var CounselStudentHtml = (function(){
         }
         setAttendance(key, no, wz.status, sSub, reason, extra, true, timeTxt);
         setAttDocs(key, no, docs);
+        if(wz.status !== "field") setAttPeriod(key, no, period, period ? keepExclByNo[no] : null);
       });
     });
     save();   /* v3.6.0 r26 — 예전 noSync 저장으로는 태블릿에서 새로 넣은 출결·체험학습이 드라이브에 안 올라갔어요 (미니 누적에서 빠짐) */
@@ -27676,7 +27782,7 @@ var CounselStudentHtml = (function(){
       if(!no) return;
       if(wz.editing){
         wz.nos = [no];
-        var rec0 = attMap(wz.date).get(no);
+        var rec0 = attMap(wz.origDate || wz.date).get(no);
         if(rec0) fillFromRecord(rec0);
       } else {
         var i = wz.nos.indexOf(no);
@@ -28423,6 +28529,7 @@ var CounselStudentHtml = (function(){
       exportArchive:exportArchiveHtml,
       /* v3.3.0 검증용 — 연속일 출결이 날짜마다 펼쳐지는지 밖에서 확인할 수 있게 */
       attEntries:attEntriesForDate, attCounts:attCounts, attEffRows:allAttendanceEff,
+      attPeriod:attPeriodOf, dedupePeriods:dedupeAttPeriods,
       attExcludeDay:excludeAttDay, weekdaysBetween:weekdaysBetween,
       fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, noSchool:isNoSchoolISO, todayView:todayViewISO, saveDB:save,
       /* v3.6.0 r28 검증용 — 공휴일 주간일지 칸·직전 수업일 도우미 */
@@ -29133,7 +29240,12 @@ var CounselStudentHtml = (function(){
       whyTxt = a.fieldDest || "";
       subTxt = a.fieldKind || "전일체험";
     } else {
-      if(b === "abs") daysTxt = "<b>1</b>일";
+      var psp = attPeriodOf(a);
+      if(psp && psp.end > psp.start){
+        var pfs = psp.start, pfe = psp.end;
+        dateTxt = ssmMd(pfs) + "<i>~</i>" + (pfs.slice(0, 7) === pfe.slice(0, 7) ? pfe.slice(8) : ssmMd(pfe));
+        daysTxt = "<b>" + (psp.days ? psp.days.length : weekdaysBetween(pfs, pfe).length) + "</b>일";
+      } else if(b === "abs") daysTxt = "<b>1</b>일";
       whyTxt = a.reason || "";
       subTxt = a.sub || "";
       if(a.time) tm = '<span class="tm">' + esc(a.time) + "</span>";
