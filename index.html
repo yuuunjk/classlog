@@ -6342,6 +6342,19 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   #view-eval .ev-rost{flex:0 0 auto;min-height:0;align-content:start;overflow:visible}
 }
 
+/* =====================================================================
+   v3.6.0 r28 — 🗓️ 주간일지 공휴일·비수업일 칸
+   · 월~금 공휴일에는 ‘전원 출석’·빈 시간표·일지 쓰기 대신 깔끔한 휴일 칸만
+   · 손으로 쓴 기록이 있는 공휴일은 머리에 공휴일 이름 딱지만 붙여 그대로 보여 줌
+   ===================================================================== */
+.wday.holiday{background:#FAF6EA;border:1px dashed #E3D6B2;color:var(--ink-4);cursor:default;justify-content:flex-start}
+.wday.holiday:hover{box-shadow:none;transform:none}
+.wd-hol{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px 14px;text-align:center;min-width:0}
+.wd-hol .hol-ic{font-size:20px;line-height:1;opacity:.8}
+.wd-hol .hol-b{font-size:13.5px;font-weight:700;color:#7A5A12;background:#FBEFC9;border:1px solid #EFDBA0;border-radius:999px;padding:2px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-hol .hol-tx{font-size:13px;font-weight:600;color:#7A6F58;line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.wd-head .hol-b{font-size:12.5px;font-weight:700;color:#7A5A12;background:#FBEFC9;border:1px solid #EFDBA0;border-radius:999px;padding:1px 7px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 <style id="lockCss">
 /* ===== 학급일지 5색 파스텔 톤 + 나이트 모드 (앱 THEMES 값 그대로) ===== */
@@ -11375,6 +11388,10 @@ var CounselStudentHtml = (function(){
   function periodsFor(key){
     var d = parseISO(key), dow = d.getDay();
     if(dow === 0 || dow === 6) return [];
+    /* v3.6.0 r28 — 공휴일·재량휴업일에는 기본 시간표를 만들지 않아요
+       (DB 가 아직 없는 첫 예시 자료 만들기 때는 공휴일 표가 없으므로 건너뜁니다) */
+    if(typeof KR_HOLIDAY_FIXED !== "undefined" && DB && DB.settings &&
+       (isHolidayISO(key) || acadDays().indexOf(key) >= 0)) return [];
     var subs = WEEK_SUBJECTS[dow] || WEEK_SUBJECTS[1];
     var seedDay = d.getDate();
     return subs.map(function(sub, i){
@@ -14302,6 +14319,27 @@ var CounselStudentHtml = (function(){
     return "";
   }
 
+  /* v3.6.0 r28 — 그 날 일지에 보여 줄 기록이 하나라도 있는지 (공휴일 칸을 고를 때 씀) */
+  function dayHasData(rec){
+    if(!rec) return false;
+    if((rec.periods || []).length) return true;
+    if((rec.notices || []).length) return true;
+    if((rec.tasks || []).length) return true;
+    if(String(rec.memo || "").trim()) return true;
+    if(hasVisibleStrokes(rec.strokes)) return true;
+    if((rec.attendance || []).length) return true;
+    if(String(rec.journal || "").trim()) return true;
+    if(rec.work && (String(rec.work.memo || "").trim() || hasVisibleStrokes(rec.work.strokes))) return true;
+    if(rec.pnotes && typeof rec.pnotes === "object"){
+      for(var k in rec.pnotes){
+        if(!Object.prototype.hasOwnProperty.call(rec.pnotes, k)) continue;
+        var n = rec.pnotes[k];
+        if(n && (String(n.memo || "").trim() || hasVisibleStrokes(n.strokes))) return true;
+      }
+    }
+    return false;
+  }
+
   function renderWeek(){
     var ds = weekDates(weekOffset);
     var first = parseISO(ds[0]), last = parseISO(ds[4]);
@@ -14320,11 +14358,23 @@ var CounselStudentHtml = (function(){
       var rec = dayOf(key);
       var atts = attEntriesForDate(key);      /* v3.3.0 — 체험학습 기간 같은 여러 날 기록도 그날그날 */
       var isToday = key === TODAY_ISO;
-      var h = '<article class="wday' + (isToday ? " today" : "") + ((rec || atts.length) ? "" : " empty") + '" data-date="' + key + '">' +
+      /* v3.6.0 r28 — 월~금 공휴일·비수업일: 저장된 일지가 없으면 깔끔한 휴일 칸만 보여 주고
+         일지를 자동으로 만들거나 채우지 않아요. 손으로 쓴 기록이 있으면 그대로 보여 줍니다 */
+      var holName = holidayWeekdayLabel(key);
+      var holOnly = !!holName && !dayHasData(rec) && !atts.length;
+      var h = '<article class="wday' + (isToday ? " today" : "") +
+        (holOnly ? " holiday" : ((rec || atts.length) ? "" : " empty")) + '" data-date="' + key + '"' +
+        (holOnly ? ' data-holiday="' + esc(holName) + '" aria-label="' + esc(koDate(key) + " · " + holName + " · 일지 없음") + '"' : '') + '>' +
         '<div class="wd-head">' +
           '<span class="d' + (d.getDay()===0 ? " sun" : "") + '">' + DOW[d.getDay()] + ' <small>' + (d.getMonth()+1) + "/" + d.getDate() + '</small></span>' +
           (isToday ? '<span class="today-b">오늘</span>' : '') +
+          ((holName && !holOnly) ? '<span class="hol-b" title="' + esc(holName) + '">' + esc(holName) + '</span>' : '') +
         '</div>';
+      if(holOnly){
+        return h + '<div class="wd-hol"><span class="hol-ic" aria-hidden="true">🌿</span>' +
+          '<span class="hol-b">' + esc(holName) + '</span>' +
+          '<span class="hol-tx">' + esc(holidayKindISO(key)) + '이라 일지를 쓰지 않아요</span></div></article>';
+      }
       if(!rec && !atts.length){
         return h + '<div class="dm-empty" style="padding:8px 2px;text-align:center">일지가 없어요<br><button class="link-btn" data-edit="' + key + '" type="button">＋ 일지 쓰기</button></div></article>';
       }
@@ -14469,12 +14519,18 @@ var CounselStudentHtml = (function(){
   }
 
   function openDayModal(key){
+    var hol = holidayWeekdayLabel(key);
+    var base = dayOf(key);
+    /* v3.6.0 r28 — 공휴일·비수업일에 저장된 기록이 없으면 일지를 만들지 않아요 */
+    if(hol && !dayHasData(base) && !attEntriesForDate(key).length){
+      toast(koDate(key) + "은 " + hol + "이라 일지가 없어요.");
+      return;
+    }
     dm.key = key;
     dm.skip = false;
-    var base = dayOf(key);
     dm.rec = base ? clone(base) : blankDay();
     dm.rec.periods = normPeriods(dm.rec.periods);
-    if(!dm.rec.periods.length) dm.rec.periods = normPeriods(periodsFor(key));
+    if(!dm.rec.periods.length && !hol) dm.rec.periods = normPeriods(periodsFor(key));
     dm.sig = dmSnapshot(dm.rec);
     $("#dmTitle").textContent = koDate(key) + " 일지";
     $("#dmSub").textContent = key === TODAY_ISO ? "오늘 일지 · 여기서 고치면 오늘 화면에도 바로 반영돼요" : "시간표·진도·메모·알림장·할 일·출결을 여기서 고칩니다";
@@ -14546,7 +14602,10 @@ var CounselStudentHtml = (function(){
           '<em data-dmx="' + a._srcDate + '|' + a.no + '|' + dm.key + '" role="button" aria-label="이 날만 빼기" title="이 날만 빼기">↔</em></span>';
       }).join("") + '</div>' : '<div class="dm-empty">특이사항 없음 · 전원 출석</div>') + '</div>';
 
-    h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right"><button class="link-btn" data-dm="autofill" type="button">📥 자동 채우기</button> <button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
+    /* v3.6.0 r28 — 공휴일 날짜 팝업에는 자동 채우기 버튼을 두지 않아요 */
+    h += '<div class="dm-sec"><h3>🕘 시간표 · 진도 <span class="right">' +
+      (holidayWeekdayLabel(dm.key) ? '' : '<button class="link-btn" data-dm="autofill" type="button">📥 자동 채우기</button> ') +
+      '<button class="link-btn" data-dm="subp" type="button">－ 교시</button> <button class="link-btn" data-dm="addp" type="button">＋ 교시</button></span></h3>';
     h += r.periods.length ? r.periods.map(function(p, i){
       return '<div class="dm-row" data-i="' + i + '"><span class="pn">' + p.p + '</span>' +
         '<input data-k="sub" type="text" value="' + esc(p.sub) + '" placeholder="과목" aria-label="' + p.p + '교시 과목">' +
@@ -15022,17 +15081,21 @@ var CounselStudentHtml = (function(){
     '</div>';
   }
 
+  /* v3.6.0 r28 — 2026년 개정(2026-05-01 시행)으로 노동절(5/1)·제헌절(7/17)도 공휴일이 되어
+     2026~2027학년도 공휴일·대체공휴일을 빠짐없이 채웠습니다 (2027학년도 끝 2028-02 설날까지) */
   var KR_HOLIDAYS = {
     "2025-01-01":1,"2025-01-28":1,"2025-01-29":1,"2025-01-30":1,"2025-03-01":1,"2025-03-03":1,
     "2025-05-05":1,"2025-05-06":1,"2025-06-06":1,"2025-08-15":1,"2025-10-03":1,"2025-10-05":1,
     "2025-10-06":1,"2025-10-07":1,"2025-10-08":1,"2025-10-09":1,"2025-12-25":1,
     "2026-01-01":1,"2026-02-16":1,"2026-02-17":1,"2026-02-18":1,"2026-03-01":1,"2026-03-02":1,
-    "2026-05-05":1,"2026-05-24":1,"2026-05-25":1,"2026-06-03":1,"2026-06-06":1,"2026-08-15":1,
-    "2026-08-17":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,"2026-10-03":1,"2026-10-05":1,
-    "2026-10-09":1,"2026-12-25":1,
+    "2026-05-01":1,"2026-05-05":1,"2026-05-24":1,"2026-05-25":1,"2026-06-03":1,"2026-06-06":1,
+    "2026-07-17":1,"2026-08-15":1,"2026-08-17":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,
+    "2026-10-03":1,"2026-10-05":1,"2026-10-09":1,"2026-12-25":1,
     "2027-01-01":1,"2027-02-06":1,"2027-02-07":1,"2027-02-08":1,"2027-02-09":1,"2027-03-01":1,
-    "2027-05-05":1,"2027-05-13":1,"2027-06-06":1,"2027-08-15":1,"2027-08-16":1,"2027-09-14":1,
-    "2027-09-15":1,"2027-09-16":1,"2027-10-03":1,"2027-10-04":1,"2027-10-09":1,"2027-10-11":1,"2027-12-25":1
+    "2027-05-01":1,"2027-05-03":1,"2027-05-05":1,"2027-05-13":1,"2027-06-06":1,"2027-07-17":1,"2027-07-19":1,
+    "2027-08-15":1,"2027-08-16":1,"2027-09-14":1,"2027-09-15":1,"2027-09-16":1,"2027-10-03":1,"2027-10-04":1,
+    "2027-10-09":1,"2027-10-11":1,"2027-12-25":1,"2027-12-27":1,
+    "2028-01-01":1,"2028-01-26":1,"2028-01-27":1,"2028-01-28":1
   };
   function isHolidayOrWeekend(iso){
     var d = parseISO(iso);
@@ -19227,18 +19290,21 @@ var CounselStudentHtml = (function(){
           todos.map(function(t){
             var done = mmTodoState(m, t);
             if(done) doneN++;
-            var link = mmDueOK(t.due);
+            /* v3.6.0 r28 — 공휴일·비수업일 마감은 일지로 속지 않아요 */
+            var link = mmDueOK(t.due) && isSchoolDayISO(t.due);
+            var dueOff = mmDueOK(t.due) ? "공휴일 · 일지 없음" : "마감일정 없음";
             return '<div class="mm-todo' + (done ? " done" : "") + '">' +
               '<button class="cb' + (done ? " on" : "") + '" type="button" data-mmtoggle="' + esc(m.id + "|" + t.id) + '" aria-pressed="' + done + '" aria-label="' + esc(t.t) + ' 완료">' + (done ? "✓" : "") + '</button>' +
               '<span class="tx" title="' + esc(t.t) + '">' + esc(t.t) + '</span>' +
               '<span class="rr"><span class="due">📅 ' + esc(mmNoDate(t.due)) + '</span>' +
-              '<span class="lk' + (link ? "" : " off") + '">' + (link ? (done ? "완료" : "일지 연동") : "마감일정 없음") + '</span></span></div>';
+              '<span class="lk' + (link ? "" : " off") + '">' + (link ? (done ? "완료" : "일지 연동") : dueOff) + '</span></span></div>';
           }).join("") + '</div></div></div>';
         var dues = [];
-        todos.forEach(function(t){ if(mmDueOK(t.due) && dues.indexOf(t.due) < 0) dues.push(t.due); });
+        todos.forEach(function(t){ if(mmDueOK(t.due) && isSchoolDayISO(t.due) && dues.indexOf(t.due) < 0) dues.push(t.due); });
         dues.sort();
         if(dues.length){
-          h += '<div class="mm-link">🔗 오늘·주간 일지 할 일 ' + todos.length + '개 · ' + dues.map(mmNoDate).join(" · ") +
+          var linkedN = todos.filter(function(t){ return mmDueOK(t.due) && isSchoolDayISO(t.due); }).length;
+          h += '<div class="mm-link">🔗 오늘·주간 일지 할 일 ' + linkedN + '개 · ' + dues.map(mmNoDate).join(" · ") +
             (doneN ? ' · ' + doneN + '개 완료' : '') + '</div>';
         }
       }
@@ -19571,6 +19637,8 @@ var CounselStudentHtml = (function(){
     if(!Array.isArray(DB.meetings)) DB.meetings = [];
     (m.todos || []).forEach(function(t){
       if(!mmDueOK(t.due)) return;
+      /* v3.6.0 r28 — 공휴일·주말·재량휴업일에는 일지를 만들지 않아요 (회의록 안 할 일로만 남아요) */
+      if(!isSchoolDayISO(t.due)) return;
       var rec = DB.days[t.due] || blankDay();
       DB.days[t.due] = rec;
       if(!Array.isArray(rec.tasks)) rec.tasks = [];
@@ -19610,7 +19678,8 @@ var CounselStudentHtml = (function(){
     m.files = clone(mmFiles);
     mmSyncTodos(m);
     save();
-    var sent = m.todos.filter(function(t){ return mmDueOK(t.due); });
+    var sent = m.todos.filter(function(t){ return mmDueOK(t.due) && isSchoolDayISO(t.due); });
+    var holDue = m.todos.filter(function(t){ return mmDueOK(t.due) && !isSchoolDayISO(t.due); });
     var dues = [];
     sent.forEach(function(t){ if(dues.indexOf(t.due) < 0) dues.push(t.due); });
     dues.sort();
@@ -19619,7 +19688,8 @@ var CounselStudentHtml = (function(){
     mtHideEditor();                       /* 저장하면 쓰기 칸은 접혀 깔끔한 목록으로 돌아갑니다 */
     renderMeetings(); renderTasks(); renderWeek();
     try{ mfGc(); }catch(e){}
-    toast("🗣️ 회의록을 저장했어요" + (sent.length ? " · 할 일 " + sent.length + "개를 " + dues.map(mmNoDate).join(" · ") + " 일지로 보냈어요" : "."));
+    toast("🗣️ 회의록을 저장했어요" + (sent.length ? " · 할 일 " + sent.length + "개를 " + dues.map(mmNoDate).join(" · ") + " 일지로 보냈어요" : ".") +
+          (holDue.length ? " · 공휴일 " + holDue.length + "개는 일지에 넣지 않았어요" : ""));
   }
   function mmInitDraft(){
     if($("#mtDate") && !$("#mtDate").value) $("#mtDate").value = TODAY_ISO;
@@ -22016,13 +22086,21 @@ var CounselStudentHtml = (function(){
     "06-06":"현충일", "07-17":"제헌절", "08-15":"광복절", "10-03":"개천절",
     "10-09":"한글날", "12-25":"성탄절"
   };
-  /* 음력 연휴 · 대체공휴일 · 선거일 — 2026학년도 기준 (다른 해는 양력 공휴일만 자동 적용) */
+  /* 음력 연휴 · 대체공휴일 · 선거일 — 2026~2027학년도 기준 (다른 해는 양력 공휴일만 자동 적용)
+     v3.6.0 r28 — 2026년 개정으로 공휴일이 된 노동절·제헌절의 대체공휴일과 2027년 대체공휴일,
+     2027학년도 끝(2028-02) 설날까지 채웠어요 */
   var KR_HOLIDAY_DATE = {
     "2026-02-16":"설날 연휴", "2026-02-17":"설날", "2026-02-18":"설날 연휴",
     "2026-03-02":"대체공휴일(삼일절)", "2026-05-24":"부처님오신날", "2026-05-25":"대체공휴일(부처님오신날)",
     "2026-06-03":"전국동시지방선거일", "2026-08-17":"대체공휴일(광복절)",
-    "2026-09-24":"추석 연휴", "2026-09-25":"추석", "2026-10-05":"대체공휴일(개천절)",
-    "2027-01-01":"신정"
+    "2026-09-24":"추석 연휴", "2026-09-25":"추석", "2026-09-26":"추석 연휴", "2026-10-05":"대체공휴일(개천절)",
+    "2027-01-01":"신정",
+    "2027-02-06":"설날 연휴", "2027-02-07":"설날", "2027-02-08":"설날 연휴", "2027-02-09":"대체공휴일(설날)",
+    "2027-05-03":"대체공휴일(노동절)", "2027-05-13":"부처님오신날", "2027-07-19":"대체공휴일(제헌절)",
+    "2027-08-16":"대체공휴일(광복절)",
+    "2027-09-14":"추석 연휴", "2027-09-15":"추석", "2027-09-16":"추석 연휴",
+    "2027-10-04":"대체공휴일(개천절)", "2027-10-11":"대체공휴일(한글날)", "2027-12-27":"대체공휴일(성탄절)",
+    "2028-01-26":"설날 연휴", "2028-01-27":"설날", "2028-01-28":"설날 연휴"
   };
   /* 3월~2월이 한 학년도 — 오늘이 1·2월이면 지난해 3월부터가 이번 학년도 */
   function acadYearBase(){
@@ -22046,9 +22124,13 @@ var CounselStudentHtml = (function(){
     "2025-06-03":"임시공휴일(대통령선거)"
   };
   function isHolidayISO(key){
-    /* 달력(출결)에 쓰는 2025~2027 법정 공휴일 표까지 함께 봐요 — 일요일·대체·선거일도 빠짐없이 */
-    var fromTable = (typeof KR_HOLIDAYS !== "undefined" && KR_HOLIDAYS[key]) ? "공휴일" : "";
-    return KR_HOLIDAY_DATE[key] || KR_HOLIDAY_TEMP[key] || KR_HOLIDAY_FIXED[String(key).slice(5)] || fromTable || "";
+    /* 달력(출결)에 쓰는 2025~2028 법정 공휴일 표까지 함께 봐요 — 일요일·대체·선거일도 빠짐없이 */
+    var k = String(key || "");
+    var fromTable = (typeof KR_HOLIDAYS !== "undefined" && KR_HOLIDAYS[k]) ? "공휴일" : "";
+    var fixed = KR_HOLIDAY_FIXED[k.slice(5)] || "";
+    /* v3.6.0 r28 — 노동절(5/1)·제헌절(7/17)은 2026년 개정으로 공휴일이 됐어요. 그 전 해에는 수업일 */
+    if((k.slice(5) === "05-01" || k.slice(5) === "07-17") && Number(k.slice(0, 4)) < 2026) fixed = "";
+    return KR_HOLIDAY_DATE[k] || KR_HOLIDAY_TEMP[k] || fixed || fromTable || "";
   }
   /* v2.10.0 — 학교가 정한 재량휴업일 (설정에 쉼표로 여러 날) */
   function acadDays(){
@@ -22091,8 +22173,11 @@ var CounselStudentHtml = (function(){
     if(wd === 0 || wd === 6) return true;
     if(KR_HOLIDAYS[key] || KR_HOLIDAY_DATE[key] || KR_HOLIDAY_TEMP[key]) return true;
     var fixed = KR_HOLIDAY_FIXED[String(key).slice(5)];
-    /* 노동절(5/1) · 제헌절(7/17)은 학교 수업일인 때가 많아 ‘쉬는 날’로 보지 않아요 */
-    if(fixed && fixed !== "노동절" && fixed !== "제헌절") return true;
+    /* v3.6.0 r28 — 노동절(5/1)·제헌절(7/17)은 2026년 개정으로 공휴일이 됐어요. 2025년까지는 수업일 */
+    if(fixed){
+      if((fixed === "노동절" || fixed === "제헌절") && Number(String(key).slice(0, 4)) < 2026) return false;
+      return true;
+    }
     if(acadDays().indexOf(key) >= 0) return true;
     return false;                                    /* v3.6.0 r18 — 업무 캘린더 제목으로 쉬는 날을 추측하지 않아요 */
   }
@@ -22105,6 +22190,31 @@ var CounselStudentHtml = (function(){
     if(wd === 0) return "일요일";
     if(wd === 6) return "토요일";
     return "쉬는 날";
+  }
+  /* v3.6.0 r28 — 주간일지 공휴일 칸·자동 입력 차단에 쓰는 도우미
+     · holidayWeekdayLabel(key): 월~금 중 비수업일(공휴일·대체공휴일·선거일·임시공휴일·재량휴업일)이면 그 이름, 아니면 ""
+     · holidayKindISO(key): 그 비수업일의 종류 말(‘공휴일’ / ‘재량휴업일’)
+     · prevSchoolDayISO(key): 직전 수업일 — ‘다음 수업일 준비물’을 전날 알림장에 넣을 때 씀 */
+  function holidayWeekdayLabel(key){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(key || ""))) return "";
+    var wd = parseISO(key).getDay();
+    if(wd === 0 || wd === 6) return "";
+    if(!isNoSchoolISO(key)) return "";
+    return noSchoolLabel(key);
+  }
+  function isHolidayWeekdayISO(key){ return !!holidayWeekdayLabel(key); }
+  function holidayKindISO(key){
+    if(!holidayWeekdayLabel(key)) return "";
+    return acadDays().indexOf(key) >= 0 ? "재량휴업일" : "공휴일";
+  }
+  function prevSchoolDayISO(key){
+    var d = parseISO(key || TODAY_ISO);
+    for(var i = 0; i < 60; i++){
+      d.setDate(d.getDate() - 1);
+      var k = iso(d);
+      if(isSchoolDayISO(k)) return k;
+    }
+    return "";
   }
   function nextNoSchoolISO(from){
     return isNoSchoolISO(from);
@@ -23980,7 +24090,7 @@ var CounselStudentHtml = (function(){
     for(var i = 0; i < 5; i++){
       var key = iso(new Date(parseISO(monday).getTime() + i * 86400000));
       var items = (map && map[monotone[i]]) ? map[monotone[i]].slice() : [];
-      days.push({key:key, dow:monotone[i], items:items, protected:dayManualProtected(key)});
+      days.push({key:key, dow:monotone[i], items:items, protected:dayManualProtected(key), holiday:holidayWeekdayLabel(key)});
     }
     return {days:days};
   }
@@ -24099,7 +24209,8 @@ var CounselStudentHtml = (function(){
       });
       var nDay = 0, nPer = 0;
       weeks.forEach(function(w){
-        w.week.days.forEach(function(x){ if(x.items.length){ nDay++; nPer += x.items.length; } });
+        /* v3.6.0 r28 — 공휴일·비수업일은 채울 날에서 빼요 */
+        w.week.days.forEach(function(x){ if(x.items.length && !holidayWeekdayLabel(x.key)){ nDay++; nPer += x.items.length; } });
       });
       if(weeks.length > 1){
         $("#atStatus").innerHTML = "✓ <b>" + esc(fileName) + "</b> · " + kindTxt + " · <b>" + weeks.length + "개 주</b> · 총 " +
@@ -24113,14 +24224,17 @@ var CounselStudentHtml = (function(){
       $("#atPreview").innerHTML = weeks.map(function(w){
         var head = weeks.length > 1 ? '<div class="file-week">📅 ' + esc(w.label) + '</div>' : '';
         return head + w.week.days.map(function(day){
-          return '<div class="file-row"><span class="kind' + (day.items.length ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
-            (day.items.length
-              ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(day.items.map(function(it){ return it.sub; }).join(" · ")) +
-                (day.protected ? ' <span class="sr-note">· 손으로 고친 날이라 그대로 둬요</span>' : '')
-              : '<span class="sr-note">' + esc(mdLabel(day.key)) + ' · 표에 이 요일 칸이 없어요</span>') + '</span></div>';
+          var holLbl = holidayWeekdayLabel(day.key);
+          return '<div class="file-row"><span class="kind' + (day.items.length && !holLbl ? "" : " other") + '">' + day.dow + '</span><span class="fn">' +
+            (holLbl
+              ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(holLbl) + ' <span class="sr-note">· ' + (day.items.length ? '공휴일이라 건너뜀' : '공휴일') + '</span>'
+              : day.items.length
+                ? '<b>' + esc(mdLabel(day.key)) + '</b> · ' + esc(day.items.map(function(it){ return it.sub; }).join(" · ")) +
+                  (day.protected ? ' <span class="sr-note">· 손으로 고친 날이라 그대로 둬요</span>' : '')
+                : '<span class="sr-note">' + esc(mdLabel(day.key)) + ' · 표에 이 요일 칸이 없어요</span>') + '</span></div>';
         }).join("");
       }).join("");
-      $("#atApply").disabled = !weeks.some(function(w){ return w.week.days.some(function(x){ return x.items.length && !x.protected; }); });
+      $("#atApply").disabled = !weeks.some(function(w){ return w.week.days.some(function(x){ return x.items.length && !x.protected && !holidayWeekdayLabel(x.key); }); });
     });
   }
 
@@ -24133,41 +24247,57 @@ var CounselStudentHtml = (function(){
     return (p && (p.today && p.today.length ? p.today : p.items)) || [];
   }
 
-  /* v3.1.0 ⑬ — 하루(또는 한 주)의 시간표·진도를 넣고, 준비물·안내는 그 날 알림장에 */
+  /* v3.6.0 r28 — 준비물·안내는 그 날(다음 수업일)이 아니라 ‘직전 수업일’ 알림장에
+     · 월요일 알림장에 화요일 준비물 · 금요일 알림장에 다음 주 월요일 준비물
+     · 중간에 공휴일·주말·재량휴업일이 있으면 건너뛴 직전 수업일(prevSchoolDayISO)에 들어가요 */
+  function addPrepNoticesFor(key, items){
+    var prevKey = prevSchoolDayISO(key);
+    if(!prevKey) return {added:0, prevKey:""};
+    var prevRec = ensureDay(prevKey);
+    if(!Array.isArray(prevRec.notices)) prevRec.notices = [];
+    var added = 0;
+    (items || []).forEach(function(it){
+      var note = String(it && it.note || "").trim();
+      if(!note) return;
+      var tx = String(it.sub || "") + " · " + note;
+      if(!prevRec.notices.some(function(n){ return n && n.t === tx; })){ prevRec.notices.push({t:tx, due:""}); added++; }
+    });
+    return {added:added, prevKey:prevKey};
+  }
+  /* v3.1.0 ⑬ — 하루(또는 한 주)의 시간표·진도를 넣고, 준비물·안내는 직전 수업일 알림장에
+     v3.6.0 r28 — 공휴일·주말·재량휴업일에는 시간표도 알림장도 자동으로 만들지 않아요 */
   function fillDayItems(key, items, meta){
     meta = meta || {};
+    if(!isSchoolDayISO(key)) return {n:0, added:0, prevKey:"", skipped:1};
     var rec = ensureDay(key);
     rec.periods = items.slice(0, TIME.length).map(function(it, i){
       return {p:i+1, sub:it.sub, pages:cleanPages(it.pages), prog:String(it.content || "").trim(),
               t1:TIME[i][0], t2:TIME[i][1]};
     });
-    var added = 0;
-    items.forEach(function(it){
-      var note = String(it.note || "").trim();
-      if(!note) return;
-      var tx = it.sub + " · " + note;
-      if(!rec.notices.some(function(n){ return n.t === tx; })){ rec.notices.push({t:tx, due:""}); added++; }
-    });
+    var prep = addPrepNoticesFor(key, items);
     DB.meta.dayAuto = DB.meta.dayAuto || {};
     DB.meta.dayAuto[key] = periodsSig(rec.periods);
     if(meta.force){
       delete DB.meta.manualTimetable;
       if(DB.meta.manualDays) delete DB.meta.manualDays[key];
     }
-    return {n:rec.periods.length, added:added};
+    return {n:rec.periods.length, added:prep.added, prevKey:prep.prevKey};
   }
   function fillToday(items, meta){
     meta = meta || {};
     var r = fillDayItems(TODAY_ISO, items, meta);
+    if(r.skipped) return r;                 /* v3.6.0 r28 — 오늘이 공휴일·비수업일이면 채우지 않아요 */
     DB.meta.timetableAuto = {date:TODAY_ISO, file:meta.file || "", n:r.n, sig:periodsSig(dayOf(TODAY_ISO) && dayOf(TODAY_ISO).periods), at:Date.now()};
     save();
     renderToday(); renderWeek();
     return r;
   }
   function fillWeek(week, meta){
-    var out = {days:0, n:0, added:0, skipped:0};
+    var out = {days:0, n:0, added:0, skipped:0, holidays:0};
     (week.days || []).forEach(function(day){
       if(!day.items.length) return;
+      /* v3.6.0 r28 — 공휴일·비수업일은 시간표·준비물 어느 것도 채우지 않아요 */
+      if(!isSchoolDayISO(day.key)){ out.holidays++; return; }
       if(day.protected && !(meta && meta.force)){ out.skipped++; return; }
       var r = fillDayItems(day.key, day.items, meta);
       out.days++; out.n += r.n; out.added += r.added;
@@ -24234,7 +24364,7 @@ var CounselStudentHtml = (function(){
         var didFill = false;
         for(var q = 0; q < inWin.length; q++){
           var w = inWin[q];
-          if(!w.week.days.some(function(x){ return x.items.length && !x.protected; })) continue;
+          if(!w.week.days.some(function(x){ return x.items.length && !x.protected && isSchoolDayISO(x.key); })) continue;   /* v3.6.0 r28 — 공휴일 칸밖에 없는 주는 건너뜀 */
           var seen = DB.meta.timetableWeeks[w.monday];
           if(seen && seen.file === fileName && String(seen.updated || "") === String(updated)) continue;
           var r = fillWeek(w.week, {file:fileName, monday:w.monday, updated:updated});
@@ -24263,21 +24393,23 @@ var CounselStudentHtml = (function(){
 
   function applyAutoTimetable(){
     var weeks = (auto.parsed && auto.parsed.weeks) || [];
-    if(!weeks.length || !weeks.some(function(w){ return w.week.days.some(function(d){ return d.items.length; }); })){
+    if(!weeks.length || !weeks.some(function(w){ return w.week.days.some(function(d){ return d.items.length && isSchoolDayISO(d.key); }); })){
       toast("먼저 .hwpx 주간학습안내를 골라 주세요.");
       return;
     }
     /* v3.6.0 r12 — 표가 여러 개면 모든 주(1쪽·2쪽)의 교시를 각 날짜에 채우고,
-       손으로 고친 날(protected)은 미리보기 안내대로 그대로 둡니다 */
+       손으로 고친 날(protected)은 미리보기 안내대로 그대로 둡니다
+       v3.6.0 r28 — 공휴일·비수업일은 건너뛰고, 준비물·안내는 직전 수업일 알림장에 들어갑니다 */
     var fileName = auto.file ? auto.file.name : "";
-    var tot = {days:0, n:0, added:0, skipped:0};
+    var tot = {days:0, n:0, added:0, skipped:0, holidays:0};
     weeks.forEach(function(w){
       var r = fillWeek(w.week, {file:fileName, monday:w.monday});
-      tot.days += r.days; tot.n += r.n; tot.added += r.added; tot.skipped += r.skipped;
+      tot.days += r.days; tot.n += r.n; tot.added += r.added; tot.skipped += r.skipped; tot.holidays += (r.holidays || 0);
     });
     closeModal("#autoModal");
     toast((weeks.length > 1 ? weeks.length + "개 주 · " : "") + "시간표를 " + tot.days + "일 · " + tot.n + "교시 채웠어요" +
           (tot.added ? " · 준비물·안내 " + tot.added + "건" : "") +
+          (tot.holidays ? " · 공휴일 " + tot.holidays + "일은 건너뜀" : "") +
           (tot.skipped ? " · 손으로 고친 " + tot.skipped + "일은 그대로" : "") + ".");
   }
 
@@ -25953,12 +26085,14 @@ var CounselStudentHtml = (function(){
         return;
       }
       var card = e.target.closest(".wday[data-date]");
-      if(card) openDayModal(card.dataset.date);
+      /* v3.6.0 r28 — 공휴일 칸은 일지가 없으니 눌러도 열지 않아요 */
+      if(card && !card.classList.contains("holiday")) openDayModal(card.dataset.date);
     });
     $("#weekDays").addEventListener("change", function(e){
       var inp = e.target.closest("[data-memo]");
       if(!inp) return;
       var key = inp.dataset.memo;
+      if(holidayWeekdayLabel(key)) return;   /* v3.6.0 r28 — 공휴일에는 메모를 저장하지 않아요 */
       var rec = ensureDay(key);
       rec.memo = inp.value.trim();
       save(); renderMonth();
@@ -26009,6 +26143,8 @@ var CounselStudentHtml = (function(){
         collectDayModal();
         var act = b.dataset.dm;
         if(act === "autofill"){
+          var holHere = holidayWeekdayLabel(dm.key || TODAY_ISO);
+          if(holHere){ toast(koDate(dm.key || TODAY_ISO) + "은 " + holHere + "이라 시간표를 자동으로 채우지 않아요."); return; }
           var url = sheetUrl();
           if(!url){ toast("⚙️ 먼저 관리·백업에서 웹앱 주소를 연결해 주세요"); return; }
           toast("📥 주간학습안내에서 시간표를 가져오는 중…");
@@ -26031,13 +26167,12 @@ var CounselStudentHtml = (function(){
             dm.rec.periods = list.slice(0, TIME.length).map(function(it, i){
               return {p:i+1, sub:it.sub, pages:cleanPages(it.pages), prog:String(it.content || "").trim(), t1:TIME[i][0], t2:TIME[i][1]};
             });
-            list.forEach(function(it){
-              var note = String(it.note || "").trim(); if(!note) return;
-              var tx = it.sub + " · " + note;
-              if(!dm.rec.notices.some(function(n){ return n.t === tx; })) dm.rec.notices.push({t:tx, due:""});
-            });
+            /* v3.6.0 r28 — 준비물·안내는 이 날이 아니라 ‘직전 수업일’ 알림장에 넣어요 */
+            var prepAdd = addPrepNoticesFor(dm.key || TODAY_ISO, list);
+            if(prepAdd.added) save();
             renderDayModal();
-            toast("📥 " + dow + "요일 시간표 " + dm.rec.periods.length + "교시를 채웠어요!");
+            toast("📥 " + dow + "요일 시간표 " + dm.rec.periods.length + "교시를 채웠어요!" +
+              (prepAdd.added ? " · 준비물 " + prepAdd.added + "건은 " + koDate(prepAdd.prevKey) + " 알림장에 넣었어요" : ""));
           });
           return;
         }
@@ -28290,6 +28425,9 @@ var CounselStudentHtml = (function(){
       attEntries:attEntriesForDate, attCounts:attCounts, attEffRows:allAttendanceEff,
       attExcludeDay:excludeAttDay, weekdaysBetween:weekdaysBetween,
       fieldAcc:calcFieldAccDays, schoolDay:isSchoolDayISO, noSchool:isNoSchoolISO, todayView:todayViewISO, saveDB:save,
+      /* v3.6.0 r28 검증용 — 공휴일 주간일지 칸·직전 수업일 도우미 */
+      holidayWeekday:holidayWeekdayLabel, holidayKind:holidayKindISO, prevSchoolDay:prevSchoolDayISO, fillDay:fillDayItems,
+      addPrepNotices:addPrepNoticesFor, dayHasData:dayHasData,
       attbRows:attbRows,
       /* v3.6.0 r18 검증용 — 누적 일수·승인 문구·학사일정 기준을 밖에서 확인 */
       events:DB.events,
