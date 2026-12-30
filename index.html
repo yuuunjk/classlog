@@ -4324,6 +4324,12 @@ body[data-theme="night"] .rail-tool.rail-night:hover,body[data-theme="night"] .r
 .att-doc-row .adr-why{font-size:12px;color:var(--ink-3);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .att-doc-row .doc-pills{margin-left:auto}
 .att-doc-empty{padding:26px 14px;text-align:center;font-size:13.5px;color:var(--ink-3);font-weight:600}
+/* v3.6.0 r34 — 방금 체크해 완료된 줄은 화면에서 바로 사라지지 않고 그 자리에 남아요(은은한 구분) */
+.att-doc-row.kept{background:#F6FBF5}
+.att-doc-row.kept .adr-date,.att-doc-row.kept .adr-no,.att-doc-row.kept .adr-nm,.att-doc-row.kept .adr-st,.att-doc-row.kept .adr-why{opacity:.62}
+.adr-keep{font-size:11px;font-weight:800;color:#3E7A4E;background:#EAF6EC;border:1px solid #BFE0C8;border-radius:999px;padding:1px 7px;flex:0 0 auto;white-space:nowrap}
+.edit-table tr.doc-kept{background:#F6FBF5}
+.edit-table tr.doc-kept td:nth-child(-n+6){opacity:.62}
 #attStudentTotals{max-height:322px;overflow:auto;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
 #attStudentTotals::-webkit-scrollbar{width:7px}
 #attStudentTotals::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px}
@@ -6360,6 +6366,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .wd-hol .hol-tx{font-size:13px;font-weight:600;color:#7A6F58;line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
 .wd-head .hol-b{font-size:12.5px;font-weight:700;color:#7A5A12;background:#FBEFC9;border:1px solid #EFDBA0;border-radius:999px;padding:1px 7px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 
+/* v3.6.0 r34 — 📋 출결 서류 체크 목록에서 방금 체크한 줄을 화면에 잠시 유지(완료 숨기기) · 자세한 CSS 는 .att-doc-row.kept */
 /* =====================================================================
    v3.6.0 r33 — 📐 오늘 탭 오른쪽 열을 1열 스택으로 (태블릿 가로 1081px~)
    · 오늘 알림장 → 오늘 할 일 → 수업·생활·업무 메모 (알림장·할 일은 위아래 풀폭, 메모는 낮은 높이)
@@ -7185,6 +7192,7 @@ setTimeout(function(){
         <div class="roster-tools" style="margin-bottom:8px">
           <label class="field-search">🔍<input id="attSearch" type="text" placeholder="이름 · 번호로 찾기" aria-label="출결 검색"></label>
           <span class="sr-note" id="attCountNote">총 28건</span>
+          <button class="btn-mini ghost" id="attNodocHide" type="button" hidden title="방금 체크해 남겨 둔 줄을 정리합니다">완료 숨기기</button>
         </div>
         <div class="table-wrap">
           <table class="edit-table">
@@ -7251,7 +7259,7 @@ setTimeout(function(){
       <section class="card">
         <div class="card-head">
           <div class="card-title"><span class="ic">📋</span>서류 미제출 <span class="muted" id="attDocsNote">학년도 전체</span></div>
-          <div class="head-right"><span class="badge-soft" id="attDocsCountChip">0건</span></div>
+          <div class="head-right"><button class="btn-mini ghost" id="attDocsHide" type="button" hidden title="방금 체크해 남겨 둔 줄을 정리합니다">완료 숨기기</button><span class="badge-soft" id="attDocsCountChip">0건</span></div>
         </div>
         <div id="attDocsList"></div>
       </section>
@@ -12811,6 +12819,7 @@ var CounselStudentHtml = (function(){
 
   function showView(name){
     if(!name) return;
+    if(name !== "att") attDocsKeepClear();   /* v3.6.0 r34 — 다른 탭으로 옮기면 서류 유지 목록 정리 */
     if(currentView === "students" && name !== "students" && stuUnlocked) lockStudents(true);
     currentView = name;
     /* v2.6.4 — 당겨서 새로고침해도 보던 탭을 그대로 열어요 (v3.7.0 r5: sessionStorage) */
@@ -14866,7 +14875,9 @@ var CounselStudentHtml = (function(){
     return {from: sy + "-03-01", to: (sy + 1) + "-02-28"};
   }
   function setAttView(v){
-    attView = (v === "docs") ? "docs" : (v === "student") ? "student" : "month";
+    var nv = (v === "docs") ? "docs" : (v === "student") ? "student" : "month";
+    if(nv !== attView) attDocsKeepClear();   /* v3.6.0 r34 — 보기를 옮기면 유지 목록을 비워요 */
+    attView = nv;
     uiSave({att:attView});
     var mv = $("#attMonthView"), dv = $("#attDocsView"), sv = $("#attStuView");
     if(mv) mv.hidden = attView !== "month";
@@ -15031,10 +15042,21 @@ var CounselStudentHtml = (function(){
   function mmddDot(iso){
     return Number(String(iso).slice(5, 7)) + "." + Number(String(iso).slice(8, 10));
   }
-  function attDocsRows(){
+  /* v3.6.0 r34 — 출결 서류를 체크해도 그 줄이 화면에서 즉시 사라지지 않아요
+     · 지금 화면(서류 미제출 보기 또는 출결 목록의 ‘서류 미제출’ 필터)에서 누른 줄의 키(srcDate|no)를
+       잠시 유지 목록(attDocsKeep)에 올려 두어, 결석은 증빙미제출→증빙완료→학부모확인서→증빙불필요,
+       체험학습은 신청서/보고서를 잘못 눌렀을 때 바로 되돌릴 수 있어요.
+     · 미제출 건수 배지·필터 숫자는 실제 미제출(isDocMissing)만 세요.
+     · 보기를 옮기거나 필터·탭을 바꾸거나 ‘완료 숨기기’를 누르면 유지 목록을 비워요. */
+  var attDocsKeep = {};
+  function attDocsKeepClear(){ attDocsKeep = {}; }
+  function attDocsKeyOf(r){ return (r.srcDate || r.date) + "|" + r.no; }
+  function attDocsKept(r){ return !!attDocsKeep[attDocsKeyOf(r)]; }
+  function attDocsRows(onlyMissing){
     var b = schoolYearBounds(TODAY_ISO);
     return allAttendance().filter(function(r){
-      return r.date >= b.start && r.date <= b.end && isDocMissing(r);
+      if(r.date < b.start || r.date > b.end) return false;
+      return onlyMissing ? isDocMissing(r) : (isDocMissing(r) || attDocsKept(r));
     }).sort(function(a, c){
       return a.date === c.date ? a.no - c.no : (a.date < c.date ? 1 : -1);
     });
@@ -15043,10 +15065,13 @@ var CounselStudentHtml = (function(){
     var host = $("#attDocsList");
     if(!host) return;
     var rows = attDocsRows();
+    var missN = rows.filter(isDocMissing).length;
+    var keptN = rows.length - missN;
     var b = schoolYearBounds(TODAY_ISO), sy = b.start.slice(0,4);
-    if($("#attDocsN")) $("#attDocsN").textContent = rows.length;
-    if($("#attDocsCountChip")) $("#attDocsCountChip").textContent = rows.length + "건";
-    if($("#attDocsNote")) $("#attDocsNote").textContent = sy + "학년도 전체 · 서류가 남은 기록만";
+    if($("#attDocsN")) $("#attDocsN").textContent = attDocsRows(true).length;
+    if($("#attDocsCountChip")) $("#attDocsCountChip").textContent = missN + "건";
+    if($("#attDocsNote")) $("#attDocsNote").textContent = sy + "학년도 전체 · " + (keptN ? "방금 체크한 " + keptN + "건은 그 자리에 남겨 두었어요" : "서류가 남은 기록만");
+    if($("#attDocsHide")) $("#attDocsHide").hidden = !keptN;
     if(!rows.length){
       host.innerHTML = '<div class="att-doc-empty">🎉 서류가 남은 기록이 없어요. 모두 끝났어요!</div>';
       return;
@@ -15059,22 +15084,25 @@ var CounselStudentHtml = (function(){
     });
     host.innerHTML = groups.map(function(g){
       var mm = Number(g.ym.slice(5,7));
+      var gMiss = g.list.filter(isDocMissing).length;
       return '<div class="att-doc-month">' +
-        '<div class="att-doc-mh"><span>🗓️ ' + g.ym.slice(0,4) + '년 ' + mm + '월</span><span class="n">' + g.list.length + '건</span></div>' +
+        '<div class="att-doc-mh"><span>🗓️ ' + g.ym.slice(0,4) + '년 ' + mm + '월</span><span class="n">' + gMiss + '건</span></div>' +
         g.list.map(function(r){
-          return '<div class="att-doc-row">' +
+          var kept = !isDocMissing(r);
+          return '<div class="att-doc-row' + (kept ? " kept" : "") + '">' +
             '<span class="adr-date">' + mdLabel(r.date) + ' (' + DOW[parseISO(r.date).getDay()] + ')</span>' +
             '<span class="adr-no">' + r.no + '</span>' +
             '<span class="adr-nm">' + esc(nameOf(r.no)) + '</span>' +
             '<span class="adr-st"><span class="bdg ' + r.s + '">' + STATUS[r.s].short + '</span></span>' +
             '<span class="adr-why">' + esc((r.sub || STATUS[r.s].label) + (r.reason ? ' · ' + r.reason : '')) + '</span>' +
+            (kept ? '<span class="adr-keep">✓ 완료</span>' : '') +
             renderDocCell(r) +
           '</div>';
         }).join("") +
       '</div>';
     }).join("");
   }
-  function toggleAttDoc(key){
+  function toggleAttDoc(key, noPin){
     var parts = String(key || "").split("|");
     var rec = dayOf(parts[0]);
     var no = Number(parts[1]), field = parts[2];
@@ -15087,6 +15115,10 @@ var CounselStudentHtml = (function(){
       item.docs.proof = ord[(ord.indexOf(item.docs.proof || "none") + 1) % ord.length];
     } else {
       item.docs[field] = !item.docs[field];
+    }
+    /* v3.6.0 r34 — 지금 화면(서류 미제출 보기 · 서류 미제출 필터)에서 누른 줄은 즉시 사라지지 않게 잠시 유지 */
+    if(!noPin && (attView === "docs" || (attView === "month" && attFilter === "nodoc"))){
+      attDocsKeep[parts[0] + "|" + no] = true;
     }
     save();
     return true;
@@ -15455,11 +15487,13 @@ var CounselStudentHtml = (function(){
       }).join("");
 
     var list = thisMonth.filter(function(r){
-      if(attFilter === "nodoc"){ if(!isDocMissing(r)) return false; }
+      if(attFilter === "nodoc"){ if(!isDocMissing(r) && !attDocsKept(r)) return false; }   /* v3.6.0 r34 — 방금 체크한 줄은 남겨 둠 */
       else if(attFilter !== "all" && bucketOf(r.s, r.sub) !== attFilter) return false;
       if(attQuery && String(r.no) !== attQuery && nameOf(r.no).indexOf(attQuery) < 0) return false;
       return true;
     });
+    /* v3.6.0 r34 — 서류 미제출 필터에서 방금 체크해 남겨 둔 줄이 있을 때만 ‘완료 숨기기’ 단추 */
+    if($("#attNodocHide")) $("#attNodocHide").hidden = !(attFilter === "nodoc" && list.some(function(r){ return !isDocMissing(r); }));
     $("#attCountNote").textContent = "총 " + list.length + "건";
     var pageCount = attPageSize > 0 ? Math.max(1, Math.ceil(list.length / attPageSize)) : 1;
     if(attPage > pageCount) attPage = pageCount;
@@ -15468,7 +15502,9 @@ var CounselStudentHtml = (function(){
     var shown = attPageSize > 0 ? list.slice(pageFrom, pageFrom + attPageSize) : list;
     $("#attBody").innerHTML = shown.length ? shown.map(function(r, i){
       var isFieldRow = (bucketOf(r.s, r.sub) === "field");
-      return '<tr data-ai="' + i + '">' +
+      /* v3.6.0 r34 — 서류 미제출 필터에서 방금 체크해 완료된 줄은 남겨 두고 은은하게 구분 */
+      var keptRow = (attFilter === "nodoc" && !isDocMissing(r));
+      return '<tr' + (keptRow ? ' class="doc-kept"' : '') + ' data-ai="' + i + '">' +
         '<td class="ro">' + mdLabel(r.date) + (r.span ? ' <span title="' + esc(mdLabel(r.srcDate) + "부터 이어지는 기록") + '" style="color:var(--ink-3);font-size:10px">↔</span>' : '') + '</td>' +
         '<td class="ro">' + r.no + '</td>' +
         '<td class="tl">' + esc(nameOf(r.no)) + '</td>' +
@@ -15504,8 +15540,8 @@ var CounselStudentHtml = (function(){
     /* v2.12.0 — 학생별 누계는 ‘👦 학생별’ 보기로 옮겼어요 (일자별 화면의 작은 카드는 중복이라 뺐습니다) */
     if($("#attbTables")) renderAttb();
 
-    /* 서류 미제출 전체 건수 — 보기 전환 버튼에 늘 보이게 */
-    if($("#attDocsN")) $("#attDocsN").textContent = attDocsRows().length;
+    /* 서류 미제출 전체 건수 — 보기 전환 버튼에 늘 보이게 (실제 미제출만 셈) */
+    if($("#attDocsN")) $("#attDocsN").textContent = attDocsRows(true).length;
     if(attView === "docs") renderAttDocs();
   }
 
@@ -26637,16 +26673,17 @@ var CounselStudentHtml = (function(){
     /* 출결 기록 */
     $("#attFilters").addEventListener("click", function(e){
       var b = e.target.closest("[data-f]"); if(!b) return;
+      if(attFilter !== b.dataset.f) attDocsKeepClear();   /* v3.6.0 r34 — 필터를 바꾸면 유지 목록 정리 */
       attFilter = b.dataset.f; attPage = 1; renderAtt();
     });
     $("#attSearch").addEventListener("input", function(){ attQuery = this.value.trim(); attPage = 1; renderAtt(); });
     if($("#attCalPrev")) $("#attCalPrev").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      attPage = 1; saveCalMonth(); renderAtt();
+      attDocsKeepClear(); attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attCalNext")) $("#attCalNext").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
-      attPage = 1; saveCalMonth(); renderAtt();
+      attDocsKeepClear(); attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attCalGrid")) $("#attCalGrid").addEventListener("click", function(e){
       var c = e.target.closest("[data-attdate]"); if(!c) return;
@@ -26662,7 +26699,7 @@ var CounselStudentHtml = (function(){
     if($("#admBody")) $("#admBody").addEventListener("click", function(e){
       var dc = e.target.closest("[data-doc]");
       if(dc){
-        if(toggleAttDoc(dc.dataset.doc)){ renderAtt(); openAttDayModal(admDate); }
+        if(toggleAttDoc(dc.dataset.doc, true)){ renderAtt(); openAttDayModal(admDate); }   /* v3.6.0 r34 — 날짜 팝업은 유지 목록에 올리지 않아요 */
         return;
       }
       var ex = e.target.closest("[data-aexclude]");
@@ -26734,11 +26771,11 @@ var CounselStudentHtml = (function(){
     });
     if($("#attPrevM")) $("#attPrevM").addEventListener("click", function(){
       attMonth.m--; if(attMonth.m < 0){ attMonth.m = 11; attMonth.y--; }
-      attPage = 1; saveCalMonth(); renderAtt();
+      attDocsKeepClear(); attPage = 1; saveCalMonth(); renderAtt();
     });
     if($("#attNextM")) $("#attNextM").addEventListener("click", function(){
       attMonth.m++; if(attMonth.m > 11){ attMonth.m = 0; attMonth.y++; }
-      attPage = 1; saveCalMonth(); renderAtt();
+      attDocsKeepClear(); attPage = 1; saveCalMonth(); renderAtt();
     });
     /* v2.10.0 — 보기 전환 · 학기 필터 · 서류 미제출 목록 안에서 서류 상태 바꾸기 */
     if($("#attViewSeg")) $("#attViewSeg").addEventListener("click", function(e){
@@ -26762,6 +26799,9 @@ var CounselStudentHtml = (function(){
       var dc = e.target.closest("[data-doc]");
       if(dc){ if(toggleAttDoc(dc.dataset.doc)) renderAtt(); }
     });
+    /* v3.6.0 r34 — 방금 체크해 남겨 둔 ‘완료’ 줄을 원할 때 한 번에 정리 */
+    if($("#attDocsHide")) $("#attDocsHide").addEventListener("click", function(){ attDocsKeepClear(); renderAttDocs(); });
+    if($("#attNodocHide")) $("#attNodocHide").addEventListener("click", function(){ attDocsKeepClear(); renderAtt(); });
     if($("#attPager")) $("#attPager").addEventListener("click", function(e){
       var b = e.target.closest("[data-pg]");
       if(!b || b.disabled) return;
