@@ -6425,7 +6425,7 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 
 /* =====================================================================
    v3.7.0 — 🏫 특별실 규칙 · 교시별 특별실 배지
-   ① 헤더 요약(기본 시간표 · 🏃 운동장 2교시) · ② 교시 줄 과목 옆 배지
+   ① 헤더 요약(기본 시간표 · 🏟️ 체육관 2교시) · ② 교시 줄 과목 옆 배지
    ③ 특별실 규칙 목록/추가·수정 모달
    ===================================================================== */
 /* ① 헤더 요약 — 누르면 특별실 규칙 관리 */
@@ -13845,18 +13845,21 @@ var CounselStudentHtml = (function(){
        - months  : [1..12]         (비면 모든 달)
        - dates   : ["YYYY-MM-DD"]  (있으면 그 날짜에만 적용 — 요일·반복·학기·월 조건은 보지 않음)
      ============================================================ */
+  /* v3.7.0 r3 — 🏫 기본 특별실 칩 7종 (사용자 지정 순서 그대로: 체육관 · 운동장 · 음악실 · 도서관 · 전담실 · 시청각실 · 컴퓨터실) */
   var SROOM_PRESETS = [
+    {key:"gym",        label:"체육관",   emoji:"🏟️"},
     {key:"playground", label:"운동장",   emoji:"🏃"},
-    {key:"auditorium", label:"강당",     emoji:"🏟️"},
-    {key:"science",    label:"과학실",   emoji:"🔬"},
     {key:"music",      label:"음악실",   emoji:"🎵"},
-    {key:"art",        label:"미술실",   emoji:"🎨"},
-    {key:"library",    label:"도서실",   emoji:"📚"},
+    {key:"library",    label:"도서관",   emoji:"📚"},
+    {key:"jeondam",    label:"전담실",   emoji:"🏫"},
+    {key:"av",         label:"시청각실", emoji:"📽️"},
     {key:"computer",   label:"컴퓨터실", emoji:"💻"}
   ];
+  /* 시트 '전담 및 특별실' 에 옛 이름(도서실)이 적혀 있어도 도서관 칩 이모지로 이어 줘요 */
+  var SROOM_LABEL_ALIAS = {"도서실":"library"};
   var SROOM_DOW = ["월","화","수","목","금"];
   /* v3.7.0 r1 — 🧵 사용자가 직접 추가한 특별실 칩(DB.settings.sroomPresets: [{id, name, emoji}]) */
-  var SROOM_CHIP_EMOJIS = ["🏫","🧵","🎨","🔬","💻","📚","🎵","🏃","🍳","🗣️","🧪","⚽","🌱","🏛️"];
+  var SROOM_CHIP_EMOJIS = ["🏫","🏟️","🏃","🎵","📚","📽️","💻","🧵","🎨","🔬","🍳","🗣️","🧪","⚽","🌱","🏛️"];
   function sroomRules(){
     if(!DB.settings) DB.settings = {};
     if(!Array.isArray(DB.settings.sroomRules)) DB.settings.sroomRules = [];
@@ -14029,6 +14032,11 @@ var CounselStudentHtml = (function(){
     var n = String(name || "").replace(/\s+/g, "").trim();
     if(!n) return null;
     var all = sroomAllPresets();
+    for(var al in SROOM_LABEL_ALIAS){
+      if(n === al || n.indexOf(al) >= 0){
+        for(var ai = 0; ai < all.length; ai++) if(all[ai].key === SROOM_LABEL_ALIAS[al]) return all[ai];
+      }
+    }
     for(var i = 0; i < all.length; i++){
       var p = all[i], lbl = String(p.label || "").replace(/\s+/g, "");
       if(!lbl) continue;
