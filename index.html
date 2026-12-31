@@ -6370,12 +6370,12 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 /* =====================================================================
    v3.6.0 r33 — 📐 오늘 탭 오른쪽 열을 1열 스택으로 (태블릿 가로 1081px~)
    · 오늘 알림장 → 오늘 할 일 → 수업·생활·업무 메모 (알림장·할 일은 위아래 풀폭, 메모는 낮은 높이)
-   · 왼쪽(출결·날씨·시간표·업무 캘린더)은 그대로, 오른쪽 열 가로를 1 : 1.2 로 넓혀 알림장·할 일을 읽기 편하게
+   · 왼쪽(출결·날씨·시간표·업무 캘린더) / 오른쪽 열 2단 — r2부터 왼쪽(시간표)을 넓히고 오른쪽(알림장·할 일·메모)을 살짝 줄임 (약 56 : 44)
    · 세로(≤1080)·폰(≤760) 레이아웃과 왼쪽 세로 레일은 바꾸지 않음
    ===================================================================== */
 @media (min-width:1081px){
-  /* 오른쪽 열에 가로 여유 (1 : 1.2) */
-  #view-today .today-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:calc(100vh - 103px)}
+  /* r2 — 특별실 칩이 들어와도 시간표가 넉넉하도록 왼쪽 열 확장 (1.28 : 1 ≈ 56 : 44), 오른쪽(알림장·할 일·메모)은 살짝 축소 */
+  #view-today .today-grid{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);min-height:calc(100vh - 103px)}
   /* 알림장·할 일을 2열 → 1열(위아래 풀폭) */
   #view-today .today-bottom{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:0}
   #view-today .notice-card,#view-today .todo-card{min-height:0;padding:8px 14px}
@@ -6396,6 +6396,31 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   #view-today .memo-card .memo-stage{height:auto !important;min-height:0 !important;flex:1 1 auto}
   /* 🔍 크게 보기(zoomed)일 때는 예전 높이 계산 그대로 — 위 규칙(height:auto)이 덮지 않게 */
   #view-today .memo-card.zoomed .memo-stage{height:calc(100vh - 205px) !important;min-height:160px !important;flex:1 1 auto}
+}
+
+/* =====================================================================
+   v3.7.0 r2 — 📐 태블릿 가로 오늘 탭: 왼쪽(시간표) 열 확장에 맞춰 오른쪽(알림장·할 일·메모) 열이 좁아져도
+   · 메모 도구 모음(펜·형광펜·지우개·되돌리기·비우기·S펜·색·굵기·텍스트)이 한 줄에 그대로 들어가게 여백만 살짝 조임
+   · 메모 카드 머리(제목 · 저장됨 · 크게 보기 · 저장 · 저장함)도 한 줄 유지 — 버튼 여백·간격만 조금 줄임(글자 크기는 그대로)
+   · 1081px 미만(태블릿 세로·폰)과 왼쪽 세로 레일은 건드리지 않음
+   ===================================================================== */
+@media (min-width:1081px){
+  #view-today .memo-tools{gap:4px}
+  #view-today .memo-tools .tool{padding:4px 1px}
+  #view-today .memo-tools .tool-div{margin:2px 0}
+  #view-today .memo-tools .tool.arrow{padding:4px 4px}
+  #view-today .memo-tools .tool.psz{padding:4px 2px}
+  #view-today .memo-tools .tool.psz svg{width:13px}
+  #view-today .memo-tools .cdot{width:11px;height:11px}
+  #view-today .memo-tools .color-dots{gap:2px}
+  #view-today .memo-tools .tool-color{padding:0}
+  #view-today .memo-tools .tool-size{gap:0}
+  #view-today .memo-tools .tool.text-toggle{padding:4px 4px}
+  #view-today .memo-card>.card-head{gap:8px}
+  #view-today .memo-card>.card-head .head-right{gap:4px}
+  #view-today .memo-card>.card-head .btn-mini{padding:5px 6px;font-size:12.5px}
+  /* 과목 이름이 줄어 ‘동…’처럼 잘리지 않게 — 과목 칸은 글자폭만큼, 남는 폭은 한 줄 진도 칸이 가짐 */
+  #view-today .memo-head .mh-subj{flex:0 0 auto}
 }
 
 /* =====================================================================
