@@ -2521,21 +2521,24 @@ tfoot td{font-weight:400}
 .brand-date .brand-dot{flex:0 0 auto;margin-left:1px}
 .brand-date #todayLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-date #clockLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* v3.7.0 r4 — 📅 오늘(일일 일지) 헤더 날짜 줄 옆 수업일수 기준 디데이 배지
-   주간일지 수업일수 바와 같은 schoolDayInfo() 숫자를 그대로 씀 · 오늘 탭에서만 보이고 일정이 없으면 숨김 */
-.brand-date .sdd-chip{display:inline-flex;align-items:center;gap:4px;height:20px;flex:0 0 auto;margin-left:3px;
+/* v3.7.0 r5 — 📅 오늘(일일 일지) 수업일수 기준 디데이 배지: 헤더 오른쪽 상단 (r4 날짜 줄 옆 → 자리 이동 · D-30부터 자동 표시)
+   · 가로형: 상단 헤더 줄(.top) 맨 오른쪽 끝 — 🎓 D-day 묶음이 있으면 그 오른쪽, 없으면 헤더 끝. 높이 22px 로 헤더 높이 그대로
+   · 세로형(폰·세로 태블릿): 날짜 줄(.brand-date) 맨 오른쪽 끝 — 잠금·설정 버튼 아래라 겹치지 않음
+   주간일지 수업일수 바와 같은 schoolDayInfo() 숫자를 그대로 씀 · 오늘 탭에서만 보이고 남은 수업일이 30을 넘으면 숨김 */
+.sdd-chip{display:inline-flex;align-items:center;gap:4px;height:22px;flex:0 0 auto;
   padding:0 8px 0 7px;border:1px solid #F2DFA2;border-radius:999px;background:#FFF3CE;color:#7C6320;
   font-size:11px;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.brand-date .sdd-chip[hidden]{display:none}
-.brand-date .sdd-chip .sdd-ic{font-size:11px;line-height:1;flex:0 0 auto}
-.brand-date .sdd-chip .sdd-tx{flex:0 0 auto}
-.brand-date .sdd-chip .sdd-n{margin-left:1px;padding:2px 5px;border-radius:999px;background:#FFE7A6;color:#7A5309;font-size:10.5px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
+.sdd-chip[hidden]{display:none}
+.sdd-chip .sdd-ic{font-size:11px;line-height:1;flex:0 0 auto}
+.sdd-chip .sdd-tx{flex:0 0 auto}
+.sdd-chip .sdd-n{margin-left:1px;padding:2px 5px;border-radius:999px;background:#FFE7A6;color:#7A5309;font-size:10.5px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
+.top > .sdd-chip{margin-left:0}
+.brand-date .sdd-chip{height:19px;margin-left:auto;padding:0 6px 0 5px;font-size:10.5px}
+.brand-date .sdd-chip .sdd-n{font-size:10px;padding:1px 4px}
 @media (max-width:560px){
   .brand p.brand-date{gap:1px;flex-wrap:wrap;row-gap:3px}
   .brand-date .daynav-b{width:20px;height:20px;font-size:16px}
   .brand-date .daynav-t{height:20px;padding:0 6px;margin-left:1px;font-size:11px}
-  .brand-date .sdd-chip{height:19px;padding:0 6px 0 5px;font-size:10.5px;margin-left:2px}
-  .brand-date .sdd-chip .sdd-n{font-size:10px;padding:1px 4px}
 }
 .day .dn{font-weight:400}
 td.c-sum{font-weight:600}
@@ -5468,7 +5471,9 @@ body.app-locked{overflow:hidden}
 @media (max-width:960px), (orientation:portrait){
   .top{padding-right:0;flex-wrap:wrap;align-items:center;row-gap:7px}
   /* v3.6.0 r22 — 빈 자리(잠금·설정 단추)는 제목 줄에만 비워 두고, 날짜 넘기기 줄은 전체 너비로 */
-  .brand{padding-right:0}
+  /* v3.7.0 r5 — 수업일수 디데이 배지가 날짜 줄 맨 오른쪽 끝에 앉도록 브랜드 칸을 전체 너비로 */
+  .brand{flex:1 1 100%;padding-right:0}
+  .brand-txt{flex:1 1 auto;min-width:0}
   .brand-line{padding-right:196px}
   .top-dday{flex:1 1 100%;justify-content:flex-end;margin-left:0;min-width:0}
   .dday-group{max-width:100%}
@@ -7200,13 +7205,13 @@ setTimeout(function(){
           <button class="daynav-t" id="todayBackBtn" type="button" title="오늘 일지로 돌아가기" hidden>오늘로 이동</button>
           <span class="brand-dot" aria-hidden="true">·</span>
           <span id="clockLabel">—</span>
-          <!-- v3.7.0 r4 — 📅 수업일수 기준 디데이 (주간일지 수업일수 바와 같은 계산 · 오늘 탭에서만) -->
-          <span class="sdd-chip" id="sddChip" role="status" hidden></span>
         </p>
       </div>
     </div>
     <!-- 시안 — 🎓 D-day 배지는 헤더 오른쪽에, 가까운 날짜 순 2~4개 (관리는 ⚙️ 설정 › D-day) -->
     <div class="top-dday" id="ddayStrip" role="group" aria-label="D-day"></div>
+    <!-- v3.7.0 r5 — 📅 수업일수 기준 디데이 배지: 헤더 오른쪽 상단 (가로형은 이 자리 그대로, 세로형은 스크립트가 날짜 줄 오른쪽 끝으로 옮김) -->
+    <span class="sdd-chip" id="sddChip" role="status" hidden></span>
   </header>
 
   <!-- v2.9.2 — 오른쪽 세로 메뉴: 화면 위·아래 끝까지 풀높이, 맨 위에 🔒 잠금 · ⚙️ 설정 -->
@@ -23395,7 +23400,7 @@ var CounselStudentHtml = (function(){
     if(prev) prev.hidden = !onToday;
     if(next) next.hidden = !onToday;
     if(back) back.hidden = !onToday || pv === TODAY_ISO;
-    renderSchoolDdayChip();   /* v3.7.0 r4 — 오늘 탭에서만 보이는 수업일수 디데이 배지 */
+    renderSchoolDdayChip();   /* v3.7.0 r4·r5 — 오늘 탭에서만 보이는 수업일수 디데이 배지 (헤더 오른쪽 상단) */
   }
   /* 날짜를 넘기기 전에 지금 쓰던 글 메모를 저장하고 초점을 풀어 둡니다 */
   function flushTodayMemo(){
@@ -23445,13 +23450,14 @@ var CounselStudentHtml = (function(){
     return {A:A, s1N:s1N, s2N:s2N, s1Done:s1Done, s2Done:s2Done, phase:phase, remain:remain};
   }
   /* ============================================================
-     v3.7.0 r4 — 📅 수업일수 기준 디데이 (오늘 탭 헤더 날짜 줄 옆 배지)
+     v3.7.0 r4·r5 — 📅 수업일수 기준 디데이 (오늘 탭 헤더 오른쪽 상단 배지)
      주간일지 수업일수 바(renderSchoolDayBar)와 같은 schoolDayInfo() · acadDates() 를 그대로 쓰므로
      숫자가 주간일지와 항상 같습니다.
      · 1학기 중 : 여름방학식까지 남은 수업일 = s1N - s1Done (주간일지 1학기 ‘남은 N일’)
      · 2학기 중 : 종업·졸업까지 남은 수업일 = s2N - s2Done (주간일지 2학기 ‘남은 N일’ = ‘전체 남은 수업 N일’)
      · 방학·개학 전 : 종업·졸업까지 전체 남은 수업일 = remain (주간일지 ‘전체 남은 수업 N일’)
      · 학년도가 끝난 뒤(after) · 수업일수가 0이면 배지를 숨깁니다.
+     · v3.7.0 r5 — 수업일 기준 D-30부터 자동 표시: 남은 수업일이 0~30일일 때만 보이고 30일을 넘으면 숨깁니다.
      ============================================================ */
   function schoolDayDday(){
     var s = schoolDayInfo(), A = s.A;
@@ -23467,11 +23473,22 @@ var CounselStudentHtml = (function(){
       label = "종업·졸업까지 수업"; icon = "🏁"; target = A.end;
       tip = "종업·졸업 " + koDateTight(target) + " · 전체 남은 수업 " + n + "일";
     }
+    /* v3.7.0 r5 — 수업일 기준 D-30부터만 (0 <= 남은 수업일 <= 30), 31일 이상 남으면 숨김 */
+    if(!(n >= 0 && n <= 30)) return null;
     return {n:n, label:label, icon:icon, target:target, tip:tip, phase:s.phase};
+  }
+  /* v3.7.0 r5 — 배지 자리: 가로형은 헤더 줄 맨 오른쪽 끝(header.top), 세로형은 날짜 줄 맨 오른쪽 끝(.brand-date) */
+  var _sddMQ = null;
+  try{ _sddMQ = window.matchMedia("(max-width:960px), (orientation:portrait)"); }catch(e){}
+  function placeSchoolDdayChip(el){
+    var portrait = !!(_sddMQ && _sddMQ.matches);
+    var host = portrait ? document.querySelector(".brand-date") : document.querySelector("header.top");
+    if(host && el.parentNode !== host) host.appendChild(el);
   }
   function renderSchoolDdayChip(){
     var el = $("#sddChip");
     if(!el) return;
+    placeSchoolDdayChip(el);
     var info = null;
     try{ info = schoolDayDday(); }catch(e){ info = null; }
     var show = !!info && (typeof currentView === "undefined" || currentView === "today");
@@ -23482,6 +23499,11 @@ var CounselStudentHtml = (function(){
       '<span class="sdd-tx">' + info.label + '</span><b class="sdd-n">' + lab + '</b>';
     el.title = info.tip;
     el.setAttribute("aria-label", info.label + " " + lab + " · " + info.tip);
+  }
+  if(_sddMQ){
+    var _sddMQH = function(){ try{ renderSchoolDdayChip(); }catch(e){} };
+    if(_sddMQ.addEventListener) _sddMQ.addEventListener("change", _sddMQH);
+    else if(_sddMQ.addListener) _sddMQ.addListener(_sddMQH);
   }
   function renderSchoolDayBar(){
     renderSchoolDdayChip();
@@ -30192,9 +30214,9 @@ var CounselStudentHtml = (function(){
     ".dday-item .dd-n{background:#3A3220;border-color:#4A3F27;color:#E9C97A}" +
     ".dday-item:hover .dd-n{background:#443A24;border-color:#574A2C;color:#F0D48A}" +
     ".dday-sep{background:#2E323B}" +
-    /* v3.7.0 r4 — 헤더 수업일수 디데이 배지: 밤에도 눈부시지 않은 어두운 버터 알약 */
-    ".brand-date .sdd-chip{background:#25231E;border-color:#322F27;color:#C7BC9E}" +
-    ".brand-date .sdd-chip .sdd-n{background:#3A3220;color:#E9C97A}" +
+    /* v3.7.0 r4·r5 — 헤더 수업일수 디데이 배지: 밤에도 눈부시지 않은 어두운 버터 알약 */
+    ".sdd-chip{background:#25231E;border-color:#322F27;color:#C7BC9E}" +
+    ".sdd-chip .sdd-n{background:#3A3220;color:#E9C97A}" +
     /* ── 탭·레일 ── */
     ".tabs{background:#1B1E24;border-color:#252931}" +
     ".tab{color:#9DA0A8}.tab:hover{background:#22252C;color:#CFCBC2}" +
