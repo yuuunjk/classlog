@@ -6418,18 +6418,27 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .sr-sum .sr-room{color:#2C6650;font-weight:800}
 .sr-sum .pb-e{font-size:11px}
 
-/* ② 교시 줄 — 과목 옆 인라인 배지 (전담 · 특별실) */
+/* ② 교시 줄 — 과목 옆 인라인 배지 (특별실 · 전담 칩) */
 .period .p-subwrap .p-subline{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:1px 4px;min-width:0;overflow:hidden;white-space:nowrap}
 .period .p-subline .p-sub{flex:0 1 auto;min-width:0}
 .period .p-subline .p-edit{flex:1 1 auto;width:auto;min-width:44px}
-.p-badge{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;height:19px;padding:0 6px;border-radius:999px;border:1px solid transparent;
+.p-badge{display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:0 0 auto;height:19px;padding:0 6px;border-radius:999px;border:1px solid transparent;
   font-size:11px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.03em}
 .p-badge .pb-e{font-size:10.5px;line-height:1}
 .p-badge.jd{background:#EEEAF8;border-color:#C9BFE8;color:#54459A}
 .p-badge.sr{background:#E8F1FB;border-color:#B9D4EF;color:#2B5F94}
-/* 배지가 있는 날은 과목 칸을 조금 넓혀 배지까지 한 줄에 (모든 줄 같은 폭 → 쪽수·진도 시작선 유지) */
+/* v3.7.0 r1 — 배지 세로 줄맞춤
+   배지가 있는 줄(.hb)은 과목 칸을 고정 슬롯 58px(한글 4글자까지)로 잡고, 그 오른쪽(+4px)에서 배지가 시작해요.
+   그래서 과목이 2글자(수학·독서)든 3글자(동아리·창체)든 4글자(과학탐구)든 배지 왼쪽 x가 언제나 같아요.
+   5글자 이상은 슬롯 안에서 말줄임(…) — 배지 자리는 그대로 지킵니다. 배지가 2개면 둘째 배지는 배지 칸 안에서 줄바꿈. */
+.period.hb .p-subline{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;column-gap:4px;row-gap:1px}
+.period.hb .p-subline .p-sub{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.period.hb .p-subline .p-bds{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:1px 4px;min-width:0}
+.period.hb .p-subline .p-edit{grid-column:1 / -1;width:100%;min-width:0}
+/* 배지가 있는 날 — 교시 줄·점심 줄·하교 줄이 모두 같은 열 폭(과목 132px: 슬롯 58 + 간격 4 + 배지 68 = 130)을 써서
+   과목 · 배지 · (쪽수) · 진도(수업 내용) · 오늘 급식 보기 · 시간이 모든 줄에서 세로 일직선으로 맞습니다. */
 @media (min-width:901px){
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row){grid-template-columns:24px 108px 78px minmax(0,1fr) 46px 20px !important}
+  .periods.has-srm .period{grid-template-columns:24px 132px 76px minmax(0,1fr) 44px 20px !important}
   .sched-card .card-head{flex-wrap:nowrap}
   .sched-card .card-title{flex:0 0 auto;white-space:nowrap}
   .sched-card .head-right{flex:1 1 auto;justify-content:flex-end;min-width:0;gap:4px}
@@ -6438,23 +6447,65 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
   .sr-sum.has{height:auto;padding:2px 2px 0}
 }
 @media (min-width:621px) and (max-width:900px){
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row){grid-template-columns:24px 104px 58px minmax(0,1fr) 44px 18px !important}
+  .periods.has-srm .period{grid-template-columns:24px 132px 58px minmax(0,1fr) 44px 18px !important}
 }
-/* 폰 — 배지가 있는 날은 과목+배지 줄 / 쪽수·진도 줄 두 줄로 */
+/* 2단으로 좁아지는 데스크톱 창(1081~1180px — 왼쪽 카드가 ~410px)에서는 과목 칸을 108px·슬롯 44px로 줄여
+   진도(수업 내용) 칸을 지켜요. 2·3글자 과목 배지 정렬은 그대로(배지 왼쪽 x = 줄 왼쪽 + 48px). */
+@media (min-width:1081px) and (max-width:1180px){
+  .periods.has-srm .period{grid-template-columns:24px 108px 76px minmax(0,1fr) 44px 20px !important}
+  .period.hb .p-subline{grid-template-columns:44px minmax(0,1fr)}
+}
+/* 폰 — 배지가 있는 날은 과목+배지 줄 / 쪽수·진도 줄 두 줄로.
+   과목+배지 칸(2~3열)과 쪽수 칸(2열)을 고정해 진도·오늘 급식 보기 시작선이 모든 줄에서 같아요. */
 @media (max-width:620px){
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row){grid-template-columns:20px auto minmax(0,1fr) auto 16px !important;
-    grid-template-areas:"no sub . time x" "no pages prog prog x";column-gap:5px !important;row-gap:1px !important;align-items:center !important}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .p-no{grid-area:no;align-self:start}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .p-subwrap .p-subline{grid-area:sub}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .p-subwrap .p-pages{grid-area:pages;text-align:left}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .p-prog{grid-area:prog}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .p-time{grid-area:time;align-self:start}
-  .periods.has-srm .period:not(.lunch-row):not(.dismissal-row) .rowx{grid-area:x;align-self:start}
+  .periods.has-srm .period{grid-template-columns:20px 54px 80px minmax(0,1fr) auto 16px !important;
+    grid-template-areas:"no sub sub . time x" "no pages prog prog prog x";column-gap:5px !important;row-gap:1px !important;align-items:center !important}
+  .periods.has-srm .period .p-no{grid-area:no;align-self:start}
+  .periods.has-srm .period .p-subwrap .p-subline{grid-area:sub}
+  .periods.has-srm .period .p-subwrap > .p-sub{grid-area:sub}
+  .periods.has-srm .period .p-subwrap .p-pages{grid-area:pages;text-align:left}
+  .periods.has-srm .period .p-prog{grid-area:prog}
+  .periods.has-srm .period .p-time{grid-area:time;align-self:start}
+  .periods.has-srm .period .rowx{grid-area:x;align-self:start}
+  /* 점심 줄 — 교시 줄과 같은 6칸: 🍱 · 점심 · 오늘 급식 보기(진도와 같은 시작선) · 시간 · 빈칸 */
+  .periods.has-srm .period.lunch-row{grid-template-areas:"no sub open open time x" !important}
+  .periods.has-srm .period.lunch-row .p-subwrap .p-pages{display:none}
+  .periods.has-srm .period.lunch-row .lr-open{grid-area:open;justify-self:start;align-self:center}
+  .periods.has-srm .period.lunch-row .lr-x{grid-area:x}
+  .periods.has-srm .period.lunch-row .p-time{grid-area:time;align-self:center}
 }
 
 /* ③ 특별실 규칙 목록 · 추가/수정 모달 */
 #sroomModal .mcard{width:min(560px,100%)}
 #sroomFormModal .mcard{width:min(680px,100%);max-height:min(92vh,840px)}
+/* v3.7.0 r1 — 🧵 특별실 칩 직접 추가·수정·삭제 */
+.srf-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.srf-chipmanage{margin-left:auto;height:26px;padding:0 9px;border:1px solid #E5D8BC;background:#FFFDF6;border-radius:999px;
+  font-family:inherit;font-size:11.5px;font-weight:800;color:#6B5B39;cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+.srf-chipmanage:hover{background:#FFF4D2;border-color:#E2C97A}
+.srf-chipmanage.on{background:#E7F0EA;border-color:#9CC9AE;color:#2C6650}
+.srf-chip.srf-chip-add{border-style:dashed;border-color:#CDBE9C;background:#FFFDF6;color:#7A6A48;padding:0 10px}
+.srf-chip.srf-chip-add:hover{background:#FFF4D2;border-color:#E2C97A}
+.srf-ct{display:inline-flex;align-items:center;gap:2px;padding:0 2px 0 0;border:1px dashed transparent;border-radius:14px}
+.srf-manage .srf-ct{border-color:#D9CBA8;background:#FFFCF3}
+.srf-ct-btn{flex:0 0 auto;width:23px;height:23px;border:1px solid #E5D8BC;border-radius:50%;background:#fff;font-size:11px;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center;color:#5C5140}
+.srf-ct-btn:hover{background:#FFF4D2;border-color:#E2C97A}
+.srf-ct-btn.x{color:#99352E}
+.srf-ct-btn.x:hover{background:#FBE3DF;border-color:#E7B7B0}
+.srf-ct .srf-chip{border-radius:12px}
+.srf-chipnote{margin-top:6px;font-size:11.5px;font-weight:600;color:#9A8C72;line-height:1.45}
+.srf-chipadd{margin-top:7px;padding:8px 10px 9px;border:1px dashed #DCCFAE;border-radius:12px;background:#FFFCF3}
+.srf-chipadd[hidden],.srf-chipnote[hidden]{display:none}
+.srf-chipadd-lbl{display:flex;align-items:baseline;gap:5px;margin-bottom:5px}
+.srf-chipadd-lbl small{font-size:11.5px;font-weight:600;color:#9A8C72;margin-left:0}
+.srf-chipadd-row{display:flex;align-items:center;gap:5px;margin-top:6px;min-width:0}
+.srf-chip-name{flex:1 1 auto;min-width:0;width:auto;margin-top:0;height:33px;font-size:13px}
+.srf-chip-save,.srf-chip-cancel{flex:0 0 auto;height:33px}
+#srfChipEmojis{gap:4px}
+.srf-emoji-chip{display:inline-grid;place-items:center;min-width:31px;height:29px;padding:0 6px;border:1px solid #E5D8BC;background:#fff;border-radius:9px;
+  font-family:inherit;font-size:14px;font-weight:700;color:#5C5140;cursor:pointer;line-height:1}
+.srf-emoji-chip.on{background:#E7F0EA;border-color:#9CC9AE;box-shadow:inset 0 0 0 1px #9CC9AE}
+.srf-emoji-chip.none{font-size:11.5px;padding:0 8px;color:#7A6A48}
 .srm-list{display:flex;flex-direction:column;gap:7px}
 .srm-empty{padding:18px 10px;text-align:center;font-size:13.5px;font-weight:600;color:var(--ink-3);line-height:1.6;background:#FFFCF3;border:1px dashed var(--line);border-radius:13px}
 .srm-empty b{color:#6B5B39;font-weight:800}
@@ -8415,8 +8466,18 @@ setTimeout(function(){
     </div>
     <div class="mbody srf-body">
       <div class="srf-sec">
-        <div class="srf-lbl">특별실</div>
+        <div class="srf-lbl srf-lbl-row"><span>특별실</span><button class="srf-chipmanage" id="srfChipManage" type="button" aria-pressed="false" title="내가 추가한 칩 수정·삭제">✏️ 칩 관리</button></div>
         <div class="srf-chips" id="srfRooms"></div>
+        <div class="srf-chipnote" id="srfChipNote" hidden>✏️ · ✕ 는 내가 추가한 칩에만 보여요 · 기본 7종은 그대로</div>
+        <div class="srf-chipadd" id="srfChipAddRow" hidden>
+          <div class="srf-lbl srf-chipadd-lbl" id="srfChipAddTitle">새 칩 만들기</div>
+          <div class="srf-chips" id="srfChipEmojis"></div>
+          <div class="srf-chipadd-row">
+            <input class="srf-input srf-chip-name" id="srfChipName" type="text" maxlength="12" placeholder="이름 (예: 가사실 · 어학실 · 전담)" autocomplete="off" aria-label="특별실 칩 이름">
+            <button class="srf-addbtn srf-chip-save" id="srfChipOk" type="button">추가</button>
+            <button class="srf-addbtn srf-chip-cancel" id="srfChipCancel" type="button">취소</button>
+          </div>
+        </div>
         <input class="srf-input" id="srfCustom" type="text" maxlength="16" placeholder="직접 입력 (예: 가사실 · 어학실)" autocomplete="off" aria-label="특별실 직접 입력">
       </div>
       <div class="srf-sec">
@@ -11997,6 +12058,7 @@ var CounselStudentHtml = (function(){
   if(!DB.settings.unlockMode) DB.settings.unlockMode = "both";
   if(typeof DB.settings.pattern !== "string") DB.settings.pattern = "";
   if(!Array.isArray(DB.settings.sroomRules)) DB.settings.sroomRules = [];   /* v3.7.0 — 🏫 특별실 규칙 */
+  if(!Array.isArray(DB.settings.sroomPresets)) DB.settings.sroomPresets = [];   /* v3.7.0 r1 — 🧵 사용자가 추가한 특별실 칩 */
   if(!DB.meta.rosterSheet) DB.meta.rosterSheet = SHEET_ROSTER;
   if(!DB.meta.infoSheet) DB.meta.infoSheet = SHEET_INFO;
   if(DB.meta.appUrl == null) DB.meta.appUrl = "";
@@ -12667,6 +12729,12 @@ var CounselStudentHtml = (function(){
       var remoteSroom = remSettings.sroomRules.map(normSroomRule).filter(Boolean);
       var localSroom = (Array.isArray(DB.settings.sroomRules) ? DB.settings.sroomRules : []).map(normSroomRule).filter(Boolean);
       if(newer || fresh || !localSroom.length) DB.settings.sroomRules = remoteSroom;
+    }
+    /* v3.7.0 r1 — 🧵 사용자가 추가한 특별실 칩도 백업과 새 기기로 따라와요 */
+    if(Array.isArray(remSettings.sroomPresets)){
+      var remoteChips = remSettings.sroomPresets.map(normSroomPreset).filter(Boolean);
+      var localChips = (Array.isArray(DB.settings.sroomPresets) ? DB.settings.sroomPresets : []).map(normSroomPreset).filter(Boolean);
+      if(newer || fresh || !localChips.length) DB.settings.sroomPresets = remoteChips;
     }
   }
   function mergeCloudMeta(remMeta){
@@ -13762,12 +13830,48 @@ var CounselStudentHtml = (function(){
     {key:"computer",   label:"컴퓨터실", emoji:"💻"}
   ];
   var SROOM_DOW = ["월","화","수","목","금"];
+  /* v3.7.0 r1 — 🧵 사용자가 직접 추가한 특별실 칩(DB.settings.sroomPresets: [{id, name, emoji}]) */
+  var SROOM_CHIP_EMOJIS = ["🏫","🧵","🎨","🔬","💻","📚","🎵","🏃","🍳","🗣️","🧪","⚽","🌱","🏛️"];
   function sroomRules(){
     if(!DB.settings) DB.settings = {};
     if(!Array.isArray(DB.settings.sroomRules)) DB.settings.sroomRules = [];
     return DB.settings.sroomRules;
   }
+  function normSroomPreset(c){
+    if(!c || typeof c !== "object") return null;
+    var name = String(c.name || "").trim().replace(/\s+/g, " ").slice(0, 12);
+    if(!name) return null;
+    var emoji = (typeof c.emoji === "string") ? c.emoji.trim().slice(0, 8) : "🏫";
+    return {id: String(c.id || ("sp" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5))), name: name, emoji: emoji};
+  }
+  function sroomCustomPresets(){
+    if(!DB.settings) DB.settings = {};
+    if(!Array.isArray(DB.settings.sroomPresets)) DB.settings.sroomPresets = [];
+    var arr = DB.settings.sroomPresets, seen = {}, out = [];
+    arr.forEach(function(c){
+      var n = normSroomPreset(c);
+      if(n && !seen[n.id]){ seen[n.id] = 1; out.push(n); }
+    });
+    /* 배열 참조는 그대로 두고 내용만 정리해요 (다른 곳에서 잡은 목록에 push 해도 DB 에 반영) */
+    arr.length = 0;
+    Array.prototype.push.apply(arr, out);
+    return arr;
+  }
+  /* 기본 7종 + 내가 추가한 칩 — 모두 {key, label, emoji, custom} 모양 */
+  function sroomAllPresets(){
+    var out = SROOM_PRESETS.map(function(p){ return {key:p.key, label:p.label, emoji:p.emoji, custom:false}; });
+    sroomCustomPresets().forEach(function(c){
+      out.push({key:"c:" + c.id, label:c.name, emoji:c.emoji, custom:true, id:c.id});
+    });
+    return out;
+  }
   function sroomPreset(key){
+    key = String(key || "");
+    if(key.indexOf("c:") === 0){
+      var id = key.slice(2), hit = null;
+      sroomCustomPresets().forEach(function(c){ if(c.id === id) hit = c; });
+      return hit ? {key:"c:" + hit.id, label:hit.name, emoji:hit.emoji, custom:true, id:hit.id} : null;
+    }
     for(var i = 0; i < SROOM_PRESETS.length; i++) if(SROOM_PRESETS[i].key === key) return SROOM_PRESETS[i];
     return null;
   }
@@ -13870,7 +13974,8 @@ var CounselStudentHtml = (function(){
     return best;
   }
   function sroomPlain(v){ return String(v == null ? "" : v).replace(/\*\*/g, "").replace(/[\uE000\uE001]/g, "").trim(); }
-  /* 시트 '전담 및 특별실' › 특별실 사용 시간표(roomTable) — 그 날 그 교시에 적힌 특별실 */
+  /* 시트 '전담 및 특별실' › 특별실 사용 시간표(roomTable) — 그 날 그 교시에 적힌 특별실.
+     v3.7.0 r1 — 이름에 ‘전담’이 들어간 줄은 특별실 배지로 쓰지 않아요 (전담은 자동으로 붙이지 않고, ＋ 칩 추가 › 전담 칩으로 직접 붙여요) */
   function sroomSheetRooms(key){
     var out = {};
     var di = sroomDowIdx(key); if(di < 0) return out;
@@ -13878,8 +13983,9 @@ var CounselStudentHtml = (function(){
     rows.forEach(function(row){
       if(!row) return;
       var name = sroomPlain(row.name);
+      if(!name || /전담/.test(name)) return;
       var cell = sroomPlain((row.days || [])[di]);
-      if(!name || !cell) return;
+      if(!cell) return;
       var ps = [], re = /(\d+(?:\s*[·,.\/~]\s*\d+)*)\s*교시/g, m;
       while((m = re.exec(cell))){
         m[1].split(/\D+/).forEach(function(x){ var n = Number(x); if(n >= 1 && n <= 8 && ps.indexOf(n) < 0) ps.push(n); });
@@ -13897,9 +14003,11 @@ var CounselStudentHtml = (function(){
   function sroomPresetByName(name){
     var n = String(name || "").replace(/\s+/g, "").trim();
     if(!n) return null;
-    for(var i = 0; i < SROOM_PRESETS.length; i++){
-      var p = SROOM_PRESETS[i];
-      if(n === p.label || n.indexOf(p.label) >= 0) return p;
+    var all = sroomAllPresets();
+    for(var i = 0; i < all.length; i++){
+      var p = all[i], lbl = String(p.label || "").replace(/\s+/g, "");
+      if(!lbl) continue;
+      if(n === lbl || n.indexOf(lbl) >= 0) return p;
     }
     return null;
   }
@@ -13916,7 +14024,9 @@ var CounselStudentHtml = (function(){
     }
     return "";
   }
-  /* 그 날짜·교시에 보여 줄 배지 — 규칙이 있으면 규칙, 없으면 시트 특별실 표 · 전담 표 */
+  /* 그 날짜·교시에 보여 줄 배지 — 내가 만든 특별실 규칙이 있으면 규칙, 없으면 시트 특별실 표만.
+     v3.7.0 r1 — 시트 전담수업 시간표(jeonTable)에서 [전담] 배지를 자동으로 읽지 않아요.
+     (시간표 칸이 어긋나 엉뚱한 교시에 붙던 문제 · 전담은 ＋ 칩 추가로 ‘전담’ 칩을 만들어 원하는 교시에만 붙여요) */
   function sroomBadgeAt(key, p){
     var sr = null;
     var r = sroomRuleFor(key, p);
@@ -13925,8 +14035,7 @@ var CounselStudentHtml = (function(){
       var sh = sroomSheetRooms(key)[p];
       if(sh) sr = sh;
     }
-    var jd = sroomSheetJeon(key, p);
-    return {jd: jd || "", sr: sr};
+    return {jd: "", sr: sr};
   }
   function sroomBadgeHtml(b){
     var html = "";
@@ -14019,11 +14128,48 @@ var CounselStudentHtml = (function(){
   function sroomChip(attrs, on, label){
     return '<button class="srf-chip' + (on ? " on" : "") + '" type="button" aria-pressed="' + (on ? "true" : "false") + '" ' + attrs + '>' + label + '</button>';
   }
+  /* v3.7.0 r1 — 🧵 특별실 칩 추가·수정·삭제 UI 상태 */
+  var srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+  var srfChipManage = false;
+  function sroomRenderChipAdd(){
+    var row = $("#srfChipAddRow"), em = $("#srfChipEmojis");
+    if($("#srfChipManage")){
+      $("#srfChipManage").classList.toggle("on", srfChipManage);
+      $("#srfChipManage").setAttribute("aria-pressed", srfChipManage ? "true" : "false");
+    }
+    if($("#srfChipNote")) $("#srfChipNote").hidden = !srfChipManage;
+    if(!row) return;
+    row.hidden = !srfChipUI.open;
+    if(!srfChipUI.open) return;
+    if($("#srfChipAddTitle")) $("#srfChipAddTitle").innerHTML = srfChipUI.editId
+      ? "칩 수정 <small>이름 · 이모지를 바꿉니다</small>"
+      : "새 칩 만들기 <small>이모지는 골라도 되고, 안 고르면 🏫</small>";
+    if(em){
+      em.innerHTML = SROOM_CHIP_EMOJIS.map(function(e){
+        var on = srfChipUI.emoji === e;
+        return '<button class="srf-emoji-chip' + (on ? " on" : "") + '" type="button" data-srfemoji="' + e + '" aria-label="이모지 ' + e + '" aria-pressed="' + (on ? "true" : "false") + '">' + e + '</button>';
+      }).join("") + '<button class="srf-emoji-chip none' + (srfChipUI.emoji === "" ? " on" : "") + '" type="button" data-srfemoji="" aria-pressed="' + (srfChipUI.emoji === "" ? "true" : "false") + '">이모지 없음</button>';
+    }
+    if($("#srfChipOk")) $("#srfChipOk").textContent = srfChipUI.editId ? "저장" : "추가";
+    if($("#srfChipName") && document.activeElement !== $("#srfChipName")) $("#srfChipName").value = srfChipUI.name || "";
+  }
   function sroomRenderForm(){
     var d = srfDraft; if(!d) return;
-    $("#srfRooms").innerHTML = SROOM_PRESETS.map(function(p){
-      return sroomChip('data-sroom="' + p.key + '"', d.preset === p.key, '<span class="pb-e">' + p.emoji + '</span> ' + p.label);
-    }).join("");
+    /* 고른 칩이 사라졌으면(칩 삭제 등) 선택을 풀어요 */
+    if(d.preset && !sroomPreset(d.preset)) d.preset = "";
+    $("#srfRooms").innerHTML = sroomAllPresets().map(function(p){
+      var label = (p.emoji ? '<span class="pb-e">' + esc(p.emoji) + '</span> ' : '') + esc(p.label);
+      var chip = sroomChip('data-sroom="' + esc(p.key) + '"', d.preset === p.key, label);
+      if(p.custom && srfChipManage){
+        return '<span class="srf-ct" data-cid="' + esc(p.id) + '">' + chip +
+          '<button class="srf-ct-btn" type="button" data-srfchipedit="' + esc(p.id) + '" aria-label="' + esc(p.label) + ' 칩 수정" title="칩 수정">✏️</button>' +
+          '<button class="srf-ct-btn x" type="button" data-srfchipdel="' + esc(p.id) + '" aria-label="' + esc(p.label) + ' 칩 삭제" title="칩 삭제">✕</button>' +
+        '</span>';
+      }
+      return chip;
+    }).join("") + '<button class="srf-chip srf-chip-add' + ((srfChipUI.open && !srfChipUI.editId) ? " on" : "") + '" type="button" data-srfchipadd="1" aria-label="특별실 칩 추가">＋ 칩 추가</button>';
+    if($("#srfRooms")) $("#srfRooms").classList.toggle("srf-manage", srfChipManage);
+    sroomRenderChipAdd();
     $("#srfPeriods").innerHTML = [1,2,3,4,5,6,7,8].map(function(n){
       return sroomChip('data-srfp="' + n + '"', d.periods.indexOf(n) >= 0, n + "교시");
     }).join("");
@@ -14051,14 +14197,72 @@ var CounselStudentHtml = (function(){
     $("#srfTitle").textContent = d.id ? "특별실 규칙 수정" : "특별실 규칙 추가";
     $("#srfSave").textContent = d.id ? "저장" : "추가";
   }
+  /* 칩 추가/수정 저장 — 새 칩은 바로 목록에 남고 자동으로 선택해요 */
+  function sroomChipSave(){
+    var nameInp = $("#srfChipName");
+    var raw = String((nameInp ? nameInp.value : srfChipUI.name) || "").trim().replace(/\s+/g, " ");
+    if(!raw){ toast("칩 이름을 적어 주세요 (예: 가사실 · 전담)"); if(nameInp) nameInp.focus(); return; }
+    var name = raw.slice(0, 12), emoji = srfChipUI.emoji || "";
+    var list = sroomCustomPresets();
+    var editId = srfChipUI.editId || "";
+    /* 같은 이름의 칩이 이미 있으면 새로 만들지 않고 그 칩을 골라요 */
+    var dup = null;
+    sroomAllPresets().forEach(function(p){ if(!dup && p.label === name && p.key !== "c:" + editId) dup = p; });
+    if(dup){
+      if(srfDraft){ srfDraft.preset = dup.key; srfDraft.custom = ""; if($("#srfCustom")) $("#srfCustom").value = ""; }
+      srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+      sroomRenderForm();
+      toast("이미 ‘" + name + "’ 칩이 있어요 · 그 칩을 골랐어요");
+      return;
+    }
+    if(editId){
+      var hit = null;
+      list.forEach(function(c){ if(c.id === editId) hit = c; });
+      if(!hit){ srfChipUI = {open:false, editId:null, emoji:"🏫", name:""}; sroomRenderForm(); return; }
+      hit.name = name; hit.emoji = emoji;
+      /* 이 칩으로 만든 규칙의 이름·이모지도 같이 맞춰요 (규칙 자체는 그대로) */
+      var touched = false;
+      sroomRules().forEach(function(r){ if(r.preset === "c:" + hit.id){ r.room = name; r.emoji = emoji; touched = true; } });
+      if(srfDraft && srfDraft.preset === "c:" + hit.id){ srfDraft.room = name; srfDraft.emoji = emoji; }
+      save();
+      srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+      sroomRenderForm();
+      if(touched) try{ renderToday(); }catch(e){}
+      if($("#sroomModal") && $("#sroomModal").classList.contains("open")) renderSroomList();
+      toast("칩을 수정했어요 · " + (emoji ? emoji + " " : "") + name);
+      return;
+    }
+    var rec = {id: "sp" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, emoji: emoji};
+    list.push(rec);
+    save();
+    if(srfDraft){ srfDraft.preset = "c:" + rec.id; srfDraft.custom = ""; if($("#srfCustom")) $("#srfCustom").value = ""; }
+    srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+    sroomRenderForm();
+    toast("칩을 추가했어요 · " + (emoji ? emoji + " " : "") + name);
+  }
+  /* 칩 삭제 — 이미 만든 규칙·배지는 그대로 남아요 */
+  function sroomChipDelete(id){
+    var list = sroomCustomPresets(), hit = null;
+    list.forEach(function(c){ if(c.id === id) hit = c; });
+    if(!hit) return;
+    DB.settings.sroomPresets = list.filter(function(c){ return c.id !== id; });
+    if(srfDraft && srfDraft.preset === "c:" + id){ srfDraft.preset = ""; srfDraft.custom = hit.name; if($("#srfCustom")) $("#srfCustom").value = hit.name; }
+    if(srfChipUI.editId === id){ srfChipUI = {open:false, editId:null, emoji:"🏫", name:""}; }
+    save();
+    sroomRenderForm();
+    toast("‘" + hit.name + "’ 칩을 지웠어요 · 이미 만든 규칙·배지는 그대로 남아요");
+  }
   function openSroomForm(id){
     var y = (typeof acadYearBase === "function" ? acadYearBase() : new Date().getFullYear());
     var rule = null;
     if(id) sroomRules().forEach(function(r){ if(r.id === id) rule = r; });
     var baseKey = todayViewISO();
+    srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+    srfChipManage = false;
+    var hasPre = !!(rule && rule.preset && sroomPreset(rule.preset));
     srfDraft = rule ? {
-      id: rule.id, preset: rule.preset || "", room: rule.room || "", emoji: rule.emoji || "",
-      custom: (!rule.preset && rule.room) ? rule.room : "",
+      id: rule.id, preset: hasPre ? rule.preset : "", room: rule.room || "", emoji: rule.emoji || "",
+      custom: (!hasPre && rule.room) ? rule.room : "",
       periods: (rule.periods || []).slice(), days: (rule.days || []).slice(),
       repeat: rule.repeat || "weekly", refDate: sroomIsISO(rule.refDate) ? rule.refDate : sroomMonday(baseKey),
       term: rule.term || "all", months: (rule.months || []).slice(), dates: (rule.dates || []).slice(),
@@ -14129,15 +14333,16 @@ var CounselStudentHtml = (function(){
       var now = (!todayIsPreview() && !nowMarked && p.t1 && p.t2 && hhmm >= p.t1 && hhmm <= p.t2);
       if(now) nowMarked = true;
       var pgTxt = p.pages ? "(" + p.pages + ")" : "";
-      /* v3.7.0 — 그 교시에 걸린 특별실 규칙 배지 · 시트 전담/특별실 배지 */
+      /* v3.7.0 — 그 교시에 걸린 특별실 규칙 배지 (시트에서 자동으로 읽던 전담 배지는 r1에서 뺐어요) */
       var bdg = (typeof sroomBadgeAt === "function") ? sroomBadgeAt(dayKey, p.p) : null;
-      if(bdg && (bdg.sr || bdg.jd)) anyBadge = true;
-      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기">' +
+      var bdgHtml = sroomBadgeHtml(bdg);
+      if(bdgHtml) anyBadge = true;
+      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + (bdgHtml ? " hb" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기">' +
         '<span class="p-no">' + p.p + '</span>' +
         '<span class="p-subwrap">' +
           '<span class="p-subline">' +
             '<span class="p-sub" data-k="sub">' + esc(p.sub || "—") + '</span>' +
-            sroomBadgeHtml(bdg) +
+            (bdgHtml ? '<span class="p-bds">' + bdgHtml + '</span>' : '') +
           '</span>' +
           (pgTxt ? '<span class="p-pages" data-k="pages">' + esc(pgTxt) + '</span>' : '<span class="p-pages empty" data-k="pages">(쪽수)</span>') +
         '</span>' +
@@ -26456,6 +26661,10 @@ var CounselStudentHtml = (function(){
     if(rem.settings && Array.isArray(rem.settings.sroomRules)){
       DB.settings.sroomRules = rem.settings.sroomRules.map(normSroomRule).filter(Boolean);
     }
+    /* v3.7.0 r1 — 🧵 특별실 칩(사용자 추가)도 그 시점 백업에 있으면 그 시점 모습으로 */
+    if(rem.settings && Array.isArray(rem.settings.sroomPresets)){
+      DB.settings.sroomPresets = rem.settings.sroomPresets.map(normSroomPreset).filter(Boolean);
+    }
     DB.meta = keepMeta;
     /* 고른 시점이 이 기기보다 예전이어도 “이 기기가 최신”으로 찍어
        다음 동기화가 복원한 기록을 다시 덮어쓰지 않게 해요 */
@@ -26921,8 +27130,34 @@ var CounselStudentHtml = (function(){
     if($("#sroomFormModal")) $("#sroomFormModal").addEventListener("click", function(e){
       if(e.target === this){ closeSroomForm(); return; }
       var d = srfDraft; if(!d) return;
-      var b = e.target.closest("button[data-sroom],button[data-srfp],button[data-srfd],button[data-srfr],button[data-srft],button[data-srfm],button[data-srfdatedel]");
+      var b = e.target.closest("button[data-sroom],button[data-srfp],button[data-srfd],button[data-srfr],button[data-srft],button[data-srfm],button[data-srfdatedel],button[data-srfchipadd],button[data-srfchipedit],button[data-srfchipdel],button[data-srfemoji]");
       if(b){
+        if(b.hasAttribute("data-srfchipadd")){
+          if(srfChipUI.open && !srfChipUI.editId){ srfChipUI = {open:false, editId:null, emoji:"🏫", name:""}; sroomRenderForm(); }
+          else {
+            srfChipUI = {open:true, editId:null, emoji:"🏫", name:""};
+            sroomRenderForm();
+            var ni = $("#srfChipName"); if(ni){ try{ ni.focus(); }catch(err){} }
+          }
+          return;
+        }
+        if(b.hasAttribute("data-srfchipedit")){
+          var ce = String(b.getAttribute("data-srfchipedit") || ""), ch = null;
+          sroomCustomPresets().forEach(function(c){ if(c.id === ce) ch = c; });
+          if(ch){
+            srfChipUI = {open:true, editId:ce, emoji:ch.emoji || "", name:ch.name};
+            sroomRenderForm();
+            var ci = $("#srfChipName"); if(ci){ try{ ci.focus(); ci.select(); }catch(err){} }
+          }
+          return;
+        }
+        if(b.hasAttribute("data-srfchipdel")){ sroomChipDelete(String(b.getAttribute("data-srfchipdel") || "")); return; }
+        if(b.hasAttribute("data-srfemoji")){
+          if($("#srfChipName") && document.activeElement === $("#srfChipName")) srfChipUI.name = $("#srfChipName").value;
+          srfChipUI.emoji = b.getAttribute("data-srfemoji") || "";
+          sroomRenderChipAdd();
+          return;
+        }
         if(b.hasAttribute("data-sroom")){
           var k = b.dataset.sroom; d.preset = (d.preset === k) ? "" : k;
           if(d.preset){ d.custom = ""; if($("#srfCustom")) $("#srfCustom").value = ""; }
@@ -26958,12 +27193,29 @@ var CounselStudentHtml = (function(){
       if(!srfDraft) return;
       srfDraft.custom = this.value;
       if(this.value.trim()) srfDraft.preset = "";
-      Array.prototype.forEach.call($("#srfRooms").children, function(btn){
+      Array.prototype.forEach.call($("#srfRooms").querySelectorAll("button[data-sroom]"), function(btn){
         var on = srfDraft.preset && srfDraft.preset === btn.dataset.sroom;
         btn.classList.toggle("on", !!on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
     });
+    /* v3.7.0 r1 — 🧵 특별실 칩 추가·수정·삭제 */
+    if($("#srfChipManage")) $("#srfChipManage").addEventListener("click", function(){
+      srfChipManage = !srfChipManage;
+      sroomRenderForm();
+    });
+    if($("#srfChipOk")) $("#srfChipOk").addEventListener("click", sroomChipSave);
+    if($("#srfChipCancel")) $("#srfChipCancel").addEventListener("click", function(){
+      srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
+      sroomRenderForm();
+    });
+    if($("#srfChipName")){
+      $("#srfChipName").addEventListener("input", function(){ srfChipUI.name = this.value; });
+      $("#srfChipName").addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); sroomChipSave(); }
+        else if(ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); srfChipUI = {open:false, editId:null, emoji:"🏫", name:""}; sroomRenderForm(); }
+      });
+    }
     if($("#srfRef")) $("#srfRef").addEventListener("change", function(){
       if(srfDraft) srfDraft.refDate = this.value;
     });
