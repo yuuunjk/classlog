@@ -2521,23 +2521,8 @@ tfoot td{font-weight:400}
 .brand-date .brand-dot{flex:0 0 auto;margin-left:1px}
 .brand-date #todayLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-date #clockLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* v3.7.0 r7 — 📅 오늘(일일 일지) 수업일수 기준 디데이 배지: 헤더 날짜 줄(‹ 날짜 › · 오늘로 이동 · 수업 상태) 맨 오른쪽 끝
-   · 가로형: header.top 맨 오른쪽 끝 — 아래 오늘 알림장 카드 오른쪽 선과 0.0px 로 맞고, align-self:flex-end 로 날짜 줄과 같은 높이(아래 정렬)
-   · 세로형(폰·세로 태블릿): 날짜 줄(.brand-date) 맨 오른쪽 끝 (margin-left:auto) · 폭이 좁아 겹칠 때만 다음 줄 오른쪽으로 내려감
-   · r6 의 ‘오늘 알림장 카드 바로 위(.notice-col)’ 감싸개는 걷어 내 메모 필기 칸 높이를 r5 이전처럼 되돌림
-   주간일지 수업일수 바와 같은 schoolDayInfo() 숫자를 그대로 씀 · 오늘 탭에서만 보이고 남은 수업일이 30을 넘으면 숨김 */
-.sdd-chip{display:inline-flex;align-items:center;gap:4px;height:22px;flex:0 0 auto;
-  padding:0 8px 0 7px;border:1px solid #F2DFA2;border-radius:999px;background:#FFF3CE;color:#7C6320;
-  font-size:11px;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sdd-chip[hidden]{display:none}
-.sdd-chip .sdd-ic{font-size:11px;line-height:1;flex:0 0 auto}
-.sdd-chip .sdd-tx{flex:0 0 auto}
-.sdd-chip .sdd-n{margin-left:1px;padding:2px 5px;border-radius:999px;background:#FFE7A6;color:#7A5309;font-size:10.5px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
-.top > .sdd-chip{align-self:flex-end;margin-left:0}
-.brand-date .sdd-chip{height:19px;margin-left:auto;gap:3px;padding:0 5px 0 4px;font-size:10.5px}
-.brand-date .sdd-chip .sdd-n{font-size:10px;padding:1px 4px}
 @media (max-width:560px){
-  .brand p.brand-date{gap:1px;flex-wrap:wrap;row-gap:3px}
+  .brand p.brand-date{gap:1px}
   .brand-date .daynav-b{width:20px;height:20px;font-size:16px}
   .brand-date .daynav-t{height:20px;padding:0 6px;margin-left:1px;font-size:11px}
 }
@@ -2555,7 +2540,15 @@ td.c-sum{font-weight:600}
 #attSearch{font-weight:400}
 
 /* v2.6.0 — 설정 모달 탭 */
-.st-tabs{display:flex;gap:5px;padding:4px;background:#FBF1D6;border:1px solid #F5E8C5;border-radius:13px;margin:0 0 10px;position:sticky;top:0;z-index:3}
+/* v3.8.0 r2 — 설정 모달: 헤더·탭·확인 줄은 고정, 본문(.mbody)만 스크롤.
+   전에는 .mcard 가 통째로 스크롤돼서 sticky 탭이( top:0 ) 헤더 위로 올라 타 탭줄이 밀려 보였다. */
+#settingsModal .mcard{display:flex;flex-direction:column;overflow:hidden}
+#settingsModal .mhead{position:static;flex:0 0 auto}
+#settingsModal .mbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+#settingsModal .mfoot{position:static;flex:0 0 auto;border-top:1px solid var(--line-soft);background:#fff}
+.st-tabs{display:flex;gap:5px;padding:4px;background:#FBF1D6;border:1px solid #F5E8C5;border-radius:13px;margin:0 0 10px;position:sticky;top:-12px;z-index:3}
+.st-tabs::before{content:"";position:absolute;left:-20px;right:-20px;top:-12px;bottom:-1px;background:#fff;z-index:-1;pointer-events:none}
+.st-tabs::after{content:"";position:absolute;left:-20px;right:-20px;top:100%;height:8px;background:linear-gradient(180deg,#fff, rgba(255,255,255,0));pointer-events:none}
 .st-tab{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:400;color:#6B6049;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.14s}
 .st-tab:hover{background:#FFF9E7;color:var(--ink)}
 .st-tab.on{background:#3B3324;color:#FFF6DC;font-weight:600;box-shadow:0 3px 8px rgba(59,51,36,.18)}
@@ -4100,19 +4093,16 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
    ===================================================================== */
 /* --- D-day 관리 --- */
 .dday-form{display:grid;grid-template-columns:minmax(0,1fr) 138px auto;gap:7px;align-items:center;margin-bottom:10px}
-.dday-form .dd-pin{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap;grid-column:1/-1}
 .dday-list{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,360px);overflow:auto;padding-right:2px}
-.dday-row{display:grid;grid-template-columns:64px minmax(0,1fr) 128px auto auto;gap:7px;align-items:center;
+.dday-row{display:grid;grid-template-columns:64px minmax(0,1fr) 128px auto;gap:7px;align-items:center;
   border:1px solid var(--line);background:#FFFDF7;border-radius:12px;padding:7px 9px}
 .dday-row.past{opacity:.55}
 .dday-row .dd-n{font-size:12px;font-weight:800;color:#B4762A;text-align:center}
-.dday-row .dd-n.pin{color:#8C5CC4}
 .dday-form input[type="text"],.dday-form input[type="date"],
 .dday-row input[type="text"],.dday-row input[type="date"]{width:100%;border:1px solid var(--line);border-radius:9px;
   background:#FFFFFF;padding:6px 8px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink);height:32px}
 .dday-row button{border:1px solid var(--line);background:#FFFFFF;border-radius:9px;padding:6px 8px;cursor:pointer;
   font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2)}
-.dday-row button.pinbtn.on{background:#F3ECFB;border-color:#D5C4EE;color:#6E45A8}
 .dday-row button.del{color:#B08A85}
 .dday-empty{padding:14px 4px;font-size:12.5px;color:var(--ink-3);line-height:1.7;text-align:center}
 /* --- 통합 검색 --- */
@@ -4139,13 +4129,13 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 @keyframes srchHit{0%,35%{box-shadow:0 0 0 3px #F1C860;background:#FFF6D8}100%{box-shadow:none}}
 .srch-empty{padding:26px 6px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.8}
 @media (max-width:700px){
-  .dday-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t t" "d b" "p p"}
+  .dday-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t t" "d b"}
   .dday-form input[type="text"]{grid-area:t}.dday-form input[type="date"]{grid-area:d}
-  .dday-form .dd-addbtn{grid-area:b;width:100%}.dday-form .dd-pin{grid-area:p}
-  .dday-row{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"n t x" "n d d" "n p p";row-gap:5px}
+  .dday-form .dd-addbtn{grid-area:b;width:100%}
+  .dday-row{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"n t x" "n d d";row-gap:5px}
   .dday-row .dd-n{grid-area:n;align-self:start;padding-top:7px}
   .dday-row input[type="text"]{grid-area:t}.dday-row input[type="date"]{grid-area:d}
-  .dday-row .pinbtn{grid-area:p;justify-self:start}.dday-row .del{grid-area:x;justify-self:end}
+  .dday-row .del{grid-area:x;justify-self:end}
   .srch-list{max-height:56vh}
 }
 
@@ -5473,9 +5463,7 @@ body.app-locked{overflow:hidden}
 @media (max-width:960px), (orientation:portrait){
   .top{padding-right:0;flex-wrap:wrap;align-items:center;row-gap:7px}
   /* v3.6.0 r22 — 빈 자리(잠금·설정 단추)는 제목 줄에만 비워 두고, 날짜 넘기기 줄은 전체 너비로 */
-  /* v3.7.0 r7 — 수업일수 디데이 배지가 날짜 줄 맨 오른쪽 끝에 앉도록 브랜드 칸을 전체 너비로 (r5 규칙 복원) */
-  .brand{flex:1 1 100%;padding-right:0}
-  .brand-txt{flex:1 1 auto;min-width:0}
+  .brand{padding-right:0}
   .brand-line{padding-right:196px}
   .top-dday{flex:1 1 100%;justify-content:flex-end;margin-left:0;min-width:0}
   .dday-group{max-width:100%}
@@ -6769,14 +6757,10 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-copy:hover{background:#FFE9A8}
 
 .bw-ai{background:#FBFDFF;border-color:#D9E6F3}
-.bw-keyrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}
-.bw-keylbl{font-size:11.5px;font-weight:800;color:#3E5B78;white-space:nowrap}
-.bw-keyin{flex:1 1 170px;min-width:110px;height:29px;border:1px solid #CDDCEC;background:#fff;border-radius:9px;padding:0 9px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink)}
-.bw-keyin:focus{outline:none;border-color:#8FB4D9;box-shadow:0 0 0 2px #E1EEFA}
-.bw-keysave{height:29px;padding:0 10px;border:1px solid #BED4E8;background:#EEF5FC;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#2E5A86;cursor:pointer;white-space:nowrap}
-.bw-keysave:hover{background:#E0EEFA}
-.bw-keydel{height:29px;padding:0 9px;border:1px solid #E8C4C0;background:#FDF1EF;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#99352E;cursor:pointer;white-space:nowrap}
-.bw-keystate{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:#6C86A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-nokey{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px;padding:3px 10px;border:1px dashed #BED4E8;background:#F4F9FE;border-radius:10px;font-size:12px;font-weight:700;color:#3E5B78;line-height:1.35}
+.bw-nokey[hidden]{display:none}
+.bw-nokey button{margin-left:auto;height:25px;padding:0 11px;border:1px solid #BED4E8;background:#fff;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#2E5A86;cursor:pointer;white-space:nowrap}
+.bw-nokey button:hover{background:#E0EEFA}
 .bw-prevhead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px}
 .bw-prevhead b{font-size:11.5px;font-weight:800;color:#3E5B78}
 .bw-prevhead span{font-size:10.5px;font-weight:600;color:#7B93AB}
@@ -6803,7 +6787,6 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
   .bw-recs{max-height:176px}
   .bw-rec{align-items:flex-start}
   .bw-rec-txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:1px}
-  .bw-keystate{flex:1 1 100%}
   .bw-aigo{margin-left:0;flex:1 1 100%}
   .bw-byte{margin-left:0}
   .bw-copy{margin-left:auto}
@@ -7425,8 +7408,6 @@ setTimeout(function(){
     </div>
     <!-- 시안 — 🎓 D-day 배지는 헤더 오른쪽에, 가까운 날짜 순 2~4개 (관리는 ⚙️ 설정 › D-day) -->
     <div class="top-dday" id="ddayStrip" role="group" aria-label="D-day"></div>
-    <!-- v3.7.0 r7 — 📅 수업일수 기준 디데이 배지: 헤더 날짜 줄 맨 오른쪽 끝 (가로형은 이 자리 그대로, 세로형은 스크립트가 날짜 줄 오른쪽 끝으로 옮김) -->
-    <span class="sdd-chip" id="sddChip" role="status" hidden></span>
   </header>
 
   <!-- v2.9.2 — 오른쪽 세로 메뉴: 화면 위·아래 끝까지 풀높이, 맨 위에 🔒 잠금 · ⚙️ 설정 -->
@@ -9252,12 +9233,9 @@ setTimeout(function(){
           <b class="bw-sect">✨ Gemini로 문체 다듬기</b>
           <span class="bw-secnote">출석번호로만 구분 · 실명·성별·생년월일 전송 안 함</span>
         </div>
-        <div class="bw-keyrow">
-          <label class="bw-keylbl" for="bwKey">🔑 Gemini API 키</label>
-          <input id="bwKey" type="password" class="bw-keyin" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Gemini API 키 (이 기기에만 저장)">
-          <button type="button" class="bw-keysave" id="bwKeySave">저장</button>
-          <button type="button" class="bw-keydel" id="bwKeyDel" hidden>지우기</button>
-          <span class="bw-keystate" id="bwKeyState">이 기기에만 저장 · 백업·동기화 안 됨</span>
+        <div class="bw-nokey" id="bwNoKey" hidden>
+          <span>⚙️ 설정에서 Gemini API 키를 입력해 주세요.</span>
+          <button type="button" id="bwGoSettings">⚙️ 설정 열기</button>
         </div>
         <div class="bw-prevhead"><b>전송 미리보기 (익명)</b><span>이대로 전송돼요 · 빠진 이름은 직접 고칠 수 있어요</span></div>
         <textarea id="bwMasked" class="bw-masked" rows="4" spellcheck="false" placeholder="체크한 기록이 없어요."></textarea>
@@ -9383,10 +9361,9 @@ setTimeout(function(){
         <input id="ddayNewTitle" type="text" maxlength="40" placeholder="제목 (예: 2학기 기말평가)" aria-label="D-day 제목">
         <input id="ddayNewDate" type="date" aria-label="D-day 날짜">
         <button class="btn-primary dd-addbtn" id="ddayAdd" type="button">＋ 추가</button>
-        <label class="dd-pin"><input id="ddayNewPin" type="checkbox"> ⭐ 상단 고정</label>
       </div>
       <div class="dday-list" id="ddayList"></div>
-      <p class="set-note" style="margin:10px 0 0;text-align:left">지난 날짜는 헤더에서 저절로 숨겨지고, 여기 목록에는 남아요. 헤더에는 가까운 날짜 순 4개까지 보여요.</p>
+      <p class="set-note" style="margin:10px 0 0;text-align:left">D-30 이내로 들어온 가까운 일정만 헤더에 4개까지 보여요. 지난 날짜와 D-31 이상 남은 일정은 헤더에서 숨겨지고, 여기 목록에는 남아요.</p>
     </div>
     <div class="mfoot"><button class="btn-ghost" id="ddayDone" type="button">닫기</button></div>
   </div>
@@ -9425,7 +9402,7 @@ setTimeout(function(){
       </div>
 <div class="set-sec">🎓 D-day</div>
       <div class="set-row">
-        <div class="lb">헤더 D-day<small>가까운 일정을 헤더 오른쪽에 2~4개까지 보여 줘요. 여기서 추가·수정해요</small></div>
+        <div class="lb">헤더 D-day<small>D-30 이내로 들어온 가까운 일정을 헤더 오른쪽에 4개까지 보여 줘요. 여기서 추가·수정해요</small></div>
         <div class="right">
           <span class="hd-chip" id="stDdayChip">0개</span>
           <button class="btn-mini" id="stDdayBtn" type="button">🎓 D-day 관리</button>
@@ -9591,6 +9568,17 @@ setTimeout(function(){
           <a class="link-btn" href="https://open.neis.go.kr/portal/main.do" target="_blank" rel="noopener">발급</a>
         </div>
       </div>
+      <div class="set-sec">✨ 행발 초안 · Gemini</div>
+      <div class="set-row">
+        <div class="lb">Gemini API 키<small>✨ 행발 초안의 [익명 내용으로 AI 다듬기]에 쓰여요 · 이 기기에만 저장되고 백업·동기화·내보내기로 나가지 않아요</small></div>
+        <div class="right">
+          <input id="stGemKey" type="password" placeholder="AIza…" style="width:min(180px,44vw)" aria-label="Gemini API 키 (이 기기에만 저장)" autocomplete="off" spellcheck="false">
+          <button class="btn-mini" id="stGemKeySave" type="button">저장</button>
+          <button class="btn-mini ghost" id="stGemKeyDel" type="button" hidden>지우기</button>
+          <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">발급</a>
+        </div>
+      </div>
+      <p class="set-note" id="stGemKeyState" style="margin:-3px 0 9px">이 기기에만 저장 · 백업·동기화 안 됨</p>
       </div>
       <div class="st-pane" data-pane="theme">
 <div class="set-sec">🎨 화면 톤</div>
@@ -19127,6 +19115,8 @@ var CounselStudentHtml = (function(){
      · Gemini 문체 다듬기 : 출석번호 N번 학생으로만 익명화한 미리보기를 보여 주고
           [🔒 익명 내용으로 AI 다듬기]를 누른 순간에만 사용자 본인 키로 전송
      · API 키·초안·체크 상태는 이 기기 localStorage 에만 (DB·백업·동기화로 나가지 않음)
+     · v3.8.0 r2 — Gemini API 키 입력·저장·지우기는 ⚙️ 설정 › ☁️ 시트·캘린더 안에서만.
+          모달에는 키가 없을 때만 ‘⚙️ 설정에서 Gemini API 키를 입력해 주세요’ 안내 + [⚙️ 설정 열기]
      ============================================================ */
   var BW_LIMIT = 1500;
   var BW_KEY_STORE = "classlog.geminiKey.v1";
@@ -19430,11 +19420,13 @@ var CounselStudentHtml = (function(){
     var msg = $("#bwAiMsg"); if(msg){ msg.hidden = true; msg.textContent = ""; msg.className = "bw-aimsg"; }
     bwUpdateAnon();
   }
+  /* v3.8.0 r2 — Gemini API 키는 ⚙️ 설정 › ☁️ 시트·캘린더 안 ‘✨ 행발 초안 · Gemini’ 에서 넣고 지운다 (이 기기에만) */
   function bwKeyPaint(){
-    var k = bwKeyGet(), inp = $("#bwKey"), del = $("#bwKeyDel"), st = $("#bwKeyState");
+    var k = bwKeyGet(), inp = $("#stGemKey"), del = $("#stGemKeyDel"), st = $("#stGemKeyState");
     if(inp && document.activeElement !== inp) inp.value = k;
     if(del) del.hidden = !k;
     if(st) st.textContent = k ? ("저장됨 ✓ (" + (k.length > 4 ? "…" + k.slice(-4) : "••••") + ") · 이 기기에만 저장 · 백업·동기화 안 됨") : "이 기기에만 저장 · 백업·동기화 안 됨";
+    var nk = $("#bwNoKey"); if(nk) nk.hidden = !!k;
   }
   function bwRenderAll(){
     var st = (bwNo == null) ? null : byNo(Number(bwNo)); if(!st) return;
@@ -19543,7 +19535,7 @@ var CounselStudentHtml = (function(){
   }
   function bwAiErrText(e){
     if(!e) return "Gemini가 답하지 못했어요. 다시 한 번 눌러 주세요.";
-    if(e.code === "nokey" || e.code === "blank") return "먼저 🔑 Gemini API 키를 넣고 [저장]을 눌러 주세요.";
+    if(e.code === "nokey" || e.code === "blank") return "먼저 ⚙️ 설정에서 Gemini API 키를 입력하고 [저장]을 눌러 주세요.";
     if(e.code === "empty") return "Gemini가 빈 답을 보냈어요. 다시 한 번 눌러 주세요. " + bwAiDebug(e);
     if(e.code === "blocked") return "Gemini가 이 내용에 답하지 않았어요. 기록을 조금 더 다듬어 다시 해 보세요. " + bwAiDebug(e);
     var st = Number(e.status || 0);
@@ -19674,9 +19666,9 @@ var CounselStudentHtml = (function(){
       return;
     }
     if(!bwKeyGet()){
-      if(msg){ msg.hidden = false; msg.className = "bw-aimsg bad"; msg.textContent = "먼저 🔑 Gemini API 키를 넣고 [저장]을 눌러 주세요."; }
-      try{ if($("#bwKey")) $("#bwKey").focus(); }catch(e){}
-      toast("먼저 🔑 Gemini API 키를 넣어 주세요.");
+      if(msg){ msg.hidden = false; msg.className = "bw-aimsg bad"; msg.textContent = "먼저 ⚙️ 설정에서 Gemini API 키를 입력하고 [저장]을 눌러 주세요."; }
+      try{ if($("#bwGoSettings")) $("#bwGoSettings").focus(); }catch(e){}
+      toast("먼저 ⚙️ 설정에서 Gemini API 키를 입력해 주세요");
       return;
     }
     bwBusy = true;
@@ -24481,7 +24473,6 @@ var CounselStudentHtml = (function(){
     if(prev) prev.hidden = !onToday;
     if(next) next.hidden = !onToday;
     if(back) back.hidden = !onToday || pv === TODAY_ISO;
-    renderSchoolDdayChip();   /* v3.7.0 r4·r5·r6·r7 — 오늘 탭에서만 보이는 수업일수 디데이 배지 (헤더 날짜 줄 맨 오른쪽 끝) */
   }
   /* 날짜를 넘기기 전에 지금 쓰던 글 메모를 저장하고 초점을 풀어 둡니다 */
   function flushTodayMemo(){
@@ -24531,65 +24522,7 @@ var CounselStudentHtml = (function(){
     var remain = Math.max(0, (s1N - s1Done) + (s2N - s2Done));
     return {A:A, s1N:s1N, s2N:s2N, s1Done:s1Done, s2Done:s2Done, phase:phase, remain:remain};
   }
-  /* ============================================================
-     v3.7.0 r4·r5·r6·r7 — 📅 수업일수 기준 디데이 (오늘 탭 헤더 날짜 줄 맨 오른쪽 끝 배지)
-     주간일지 수업일수 바(renderSchoolDayBar)와 같은 schoolDayInfo() · acadDates() 를 그대로 쓰므로
-     숫자가 주간일지와 항상 같습니다.
-     · 1학기 중 : 여름방학식까지 남은 수업일 = s1N - s1Done (주간일지 1학기 ‘남은 N일’)
-     · 2학기 중 : 종업·졸업까지 남은 수업일 = s2N - s2Done (주간일지 2학기 ‘남은 N일’ = ‘전체 남은 수업 N일’)
-     · 방학·개학 전 : 종업·졸업까지 전체 남은 수업일 = remain (주간일지 ‘전체 남은 수업 N일’)
-     · 학년도가 끝난 뒤(after) · 수업일수가 0이면 배지를 숨깁니다.
-     · v3.7.0 r5 — 수업일 기준 D-30부터 자동 표시: 남은 수업일이 0~30일일 때만 보이고 30일을 넘으면 숨깁니다.
-     ============================================================ */
-  function schoolDayDday(){
-    var s = schoolDayInfo(), A = s.A;
-    if(!s.s1N && !s.s2N) return null;
-    if(s.phase === "after") return null;
-    var n, label, icon, target, tip;
-    if(s.phase === "s1"){
-      n = Math.max(0, s.s1N - s.s1Done);
-      label = "여름방학식까지 수업"; icon = "☀️"; target = A.summer;
-      tip = "여름방학식 " + koDateTight(target) + " · 1학기 남은 수업 " + n + "일";
-    } else {
-      n = Math.max(0, s.remain);
-      label = "종업·졸업까지 수업"; icon = "🏁"; target = A.end;
-      tip = "종업·졸업 " + koDateTight(target) + " · 전체 남은 수업 " + n + "일";
-    }
-    /* v3.7.0 r5 — 수업일 기준 D-30부터만 (0 <= 남은 수업일 <= 30), 31일 이상 남으면 숨김 */
-    if(!(n >= 0 && n <= 30)) return null;
-    return {n:n, label:label, icon:icon, target:target, tip:tip, phase:s.phase};
-  }
-  /* v3.7.0 r7 — 배지 자리: 가로형은 헤더 줄(header.top) 맨 오른쪽 끝에서 날짜 줄과 같은 높이(아래 정렬, CSS align-self:flex-end),
-     세로형은 날짜 줄(.brand-date) 맨 오른쪽 끝. 화면을 돌리면 matchMedia 로 자리를 바로 옮깁니다. */
-  var _sddMQ = null;
-  try{ _sddMQ = window.matchMedia("(max-width:960px), (orientation:portrait)"); }catch(e){}
-  function placeSchoolDdayChip(el){
-    var portrait = !!(_sddMQ && _sddMQ.matches);
-    var host = portrait ? document.querySelector(".brand-date") : document.querySelector("header.top");
-    if(host && el.parentNode !== host) host.appendChild(el);
-  }
-  function renderSchoolDdayChip(){
-    var el = $("#sddChip");
-    if(!el) return;
-    placeSchoolDdayChip(el);
-    var info = null;
-    try{ info = schoolDayDday(); }catch(e){ info = null; }
-    var show = !!info && (typeof currentView === "undefined" || currentView === "today");
-    el.hidden = !show;
-    if(!show){ el.innerHTML = ""; el.removeAttribute("title"); el.removeAttribute("aria-label"); return; }
-    var lab = info.n === 0 ? "D-DAY" : "D-" + info.n;
-    el.innerHTML = '<span class="sdd-ic" aria-hidden="true">' + info.icon + '</span>' +
-      '<span class="sdd-tx">' + info.label + '</span><b class="sdd-n">' + lab + '</b>';
-    el.title = info.tip;
-    el.setAttribute("aria-label", info.label + " " + lab + " · " + info.tip);
-  }
-  if(_sddMQ){
-    var _sddMQH = function(){ try{ renderSchoolDdayChip(); }catch(e){} };
-    if(_sddMQ.addEventListener) _sddMQ.addEventListener("change", _sddMQH);
-    else if(_sddMQ.addListener) _sddMQ.addListener(_sddMQH);
-  }
   function renderSchoolDayBar(){
-    renderSchoolDdayChip();
     var el = $("#sdBar");
     if(!el) return;
     var s = schoolDayInfo(), A = s.A;
@@ -24708,10 +24641,14 @@ var CounselStudentHtml = (function(){
     }
   }
 
-  function openSettingsModal(){
+  var settingsPaneWant = "lock";
+  function openSettingsModal(pane){
+    var want = pane || settingsPaneWant || "lock";
+    settingsPaneWant = "lock";
     renderSchoolSettings();
     renderAcadSettings();
-    if(typeof showSettingsPane === "function") showSettingsPane("lock");
+    if(typeof showSettingsPane === "function") showSettingsPane(want);
+    try{ bwKeyPaint(); }catch(e){}
     $("#stLock").value = String(DB.settings.lockMin);
     $("#stBackup").value = String(DB.settings.backupMs);
     $("#stNote").textContent = "기록은 먼저 이 태블릿에 저장되고, 드라이브에는 " + backupIntervalLabel() + " classlog-backup-날짜.json 으로 백업돼요.";
@@ -29609,17 +29546,23 @@ var CounselStudentHtml = (function(){
       bwDraftTimer = setTimeout(bwSaveDraftNow, 350);
     });
     if($("#bwCopy")) $("#bwCopy").addEventListener("click", bwCopyDraft);
-    if($("#bwKeySave")) $("#bwKeySave").addEventListener("click", function(){
-      var k = String(($("#bwKey") && $("#bwKey").value) || "").trim();
+    /* v3.8.0 r2 — Gemini API 키는 설정(☁️ 시트·캘린더) 안에서만 넣고 지운다 · 모달에는 [⚙️ 설정 열기] 안내만 */
+    if($("#stGemKeySave")) $("#stGemKeySave").addEventListener("click", function(){
+      var k = String(($("#stGemKey") && $("#stGemKey").value) || "").trim();
       bwKeySet(k); bwKeyPaint();
       toast(k ? "🔑 Gemini API 키를 이 기기에만 저장했어요" : "🔑 Gemini API 키를 지웠어요");
     });
-    if($("#bwKeyDel")) $("#bwKeyDel").addEventListener("click", function(){
-      bwKeySet(""); if($("#bwKey")) $("#bwKey").value = ""; bwKeyPaint();
+    if($("#stGemKeyDel")) $("#stGemKeyDel").addEventListener("click", function(){
+      bwKeySet(""); if($("#stGemKey")) $("#stGemKey").value = ""; bwKeyPaint();
       toast("🔑 Gemini API 키를 이 기기에서 지웠어요");
     });
-    if($("#bwKey")) $("#bwKey").addEventListener("keydown", function(e){
-      if(e.key === "Enter"){ e.preventDefault(); if($("#bwKeySave")) $("#bwKeySave").click(); }
+    if($("#stGemKey")) $("#stGemKey").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); if($("#stGemKeySave")) $("#stGemKeySave").click(); }
+    });
+    if($("#bwGoSettings")) $("#bwGoSettings").addEventListener("click", function(){
+      closeBwModal();
+      settingsPaneWant = "sheet";
+      try{ openSettingsGuard(); }catch(e){}
     });
     if($("#bwMasked")) $("#bwMasked").addEventListener("input", bwUpdateAnon);
     if($("#bwAiGo")) $("#bwAiGo").addEventListener("click", bwAiRun);
@@ -31388,9 +31331,6 @@ var CounselStudentHtml = (function(){
     ".dday-item .dd-n{background:#3A3220;border-color:#4A3F27;color:#E9C97A}" +
     ".dday-item:hover .dd-n{background:#443A24;border-color:#574A2C;color:#F0D48A}" +
     ".dday-sep{background:#2E323B}" +
-    /* v3.7.0 r4·r5·r6·r7 — 헤더 날짜 줄 수업일수 디데이 배지: 밤에도 눈부시지 않은 어두운 버터 알약 */
-    ".sdd-chip{background:#25231E;border-color:#322F27;color:#C7BC9E}" +
-    ".sdd-chip .sdd-n{background:#3A3220;color:#E9C97A}" +
     /* ── 탭·레일 ── */
     ".tabs{background:#1B1E24;border-color:#252931}" +
     ".tab{color:#9DA0A8}.tab:hover{background:#22252C;color:#CFCBC2}" +
@@ -36407,18 +36347,21 @@ var CounselStudentHtml = (function(){
   function ddayUpcoming(){
     return ddays().filter(function(x){ return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || "")) && x.date >= TODAY_ISO; })
       .sort(function(a, b){
-        if(!!a.pin !== !!b.pin) return a.pin ? -1 : 1;
         if(a.date !== b.date) return a.date < b.date ? -1 : 1;
         return String(a.title).localeCompare(String(b.title));
       });
   }
+  /* v3.8.0 r4 — 헤더 배너 표시 조건: 0 ≤ 남은 일수 ≤ 30 (D-30 이내로 들어왔을 때부터 자동 표시)
+     D-31 이상 남았거나 지난 항목은 오늘 화면 헤더에서 숨기고, D-day 관리 목록에서는 전체를 보고 고칠 수 있어요 */
+  function ddayBannerList(){
+    return ddayUpcoming().filter(function(x){ return ddayDiff(x.date) <= 30; });
+  }
   function renderDday(){
     var host = $("#ddayStrip");
     if(!host) return;
-    var all = ddayUpcoming();
-    if($("#stDdayChip")) $("#stDdayChip").textContent = all.length + "개";
-    /* 헤더에는 가까운 날짜 순 4개까지 — 관리 단추 없이 배지만 */
-    var up = all.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); }).slice(0, 4);
+    var bl = ddayBannerList();
+    if($("#stDdayChip")) $("#stDdayChip").textContent = bl.length + "개";
+    var up = bl.slice(0, 4);   /* 가까운 날짜 순 4개까지 — 관리 단추 없이 배지만 */
     if(!up.length){ host.innerHTML = ""; return; }
     host.innerHTML = '<div class="dday-group">' + up.map(function(x, i){
       return (i ? '<span class="dday-sep" aria-hidden="true"></span>' : "") +
@@ -36436,9 +36379,9 @@ var CounselStudentHtml = (function(){
     if(/학예회|발표회/.test(t)) return "🎄";
     if(/축제|운동회|행사/.test(t)) return "🎉";
     if(/체험|현장학습|수학여행/.test(t)) return "🚌";
+    if(/마감|제출/.test(t)) return "🗓️";
     if(/시험|평가|고사/.test(t)) return "📝";
-    if(/마감|제출/.test(t)) return "📌";
-    return "📌";
+    return "📅";
   }
   function renderDdayList(){
     var host = $("#ddayList");
@@ -36446,7 +36389,6 @@ var CounselStudentHtml = (function(){
     var list = ddays().slice().sort(function(a, b){
       var pa = a.date < TODAY_ISO, pb = b.date < TODAY_ISO;
       if(pa !== pb) return pa ? 1 : -1;
-      if(!!a.pin !== !!b.pin) return a.pin ? -1 : 1;
       return String(a.date).localeCompare(String(b.date));
     });
     if(!list.length){
@@ -36456,10 +36398,9 @@ var CounselStudentHtml = (function(){
     host.innerHTML = list.map(function(x){
       var past = x.date < TODAY_ISO;
       return '<div class="dday-row' + (past ? " past" : "") + '" data-ddid="' + esc(String(x.id)) + '">' +
-        '<span class="dd-n' + (x.pin ? " pin" : "") + '">' + ddayLabel(x.date) + '</span>' +
+        '<span class="dd-n">' + ddayLabel(x.date) + '</span>' +
         '<input type="text" maxlength="40" value="' + esc(x.title) + '" data-ddt="' + esc(String(x.id)) + '" aria-label="D-day 제목">' +
         '<input type="date" value="' + esc(x.date) + '" data-ddd="' + esc(String(x.id)) + '" aria-label="D-day 날짜">' +
-        '<button type="button" class="pinbtn' + (x.pin ? " on" : "") + '" data-ddp="' + esc(String(x.id)) + '">' + (x.pin ? "⭐ 고정" : "☆ 고정") + '</button>' +
         '<button type="button" class="del" data-ddx="' + esc(String(x.id)) + '" aria-label="삭제">✕</button>' +
       '</div>';
     }).join("");
@@ -36472,7 +36413,6 @@ var CounselStudentHtml = (function(){
   function openDday(){
     if($("#ddayNewDate") && !$("#ddayNewDate").value) $("#ddayNewDate").value = TODAY_ISO;
     if($("#ddayNewTitle")) $("#ddayNewTitle").value = "";
-    if($("#ddayNewPin")) $("#ddayNewPin").checked = false;
     renderDdayList();
     openModal("#ddayModal");
     setTimeout(function(){ if($("#ddayNewTitle")) $("#ddayNewTitle").focus(); }, 90);
@@ -36482,10 +36422,9 @@ var CounselStudentHtml = (function(){
     var d = String(($("#ddayNewDate") || {}).value || "").trim();
     if(!t){ toast("D-day 제목을 적어 주세요."); if($("#ddayNewTitle")) $("#ddayNewTitle").focus(); return; }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast("D-day 날짜를 골라 주세요."); if($("#ddayNewDate")) $("#ddayNewDate").focus(); return; }
-    ddays().push({id:"dd" + Date.now() + Math.random().toString(36).slice(2, 5), title:t, date:d,
-      pin:!!(($("#ddayNewPin") || {}).checked), madeAt:Date.now()});
+    ddays().push({id:"dd" + Date.now() + Math.random().toString(36).slice(2, 5), title:t, date:d, madeAt:Date.now()});
     ddaySave();
-    $("#ddayNewTitle").value = ""; $("#ddayNewPin").checked = false;
+    $("#ddayNewTitle").value = "";
     toast("🎓 D-day ‘" + t + "’ · " + ddayLabel(d) + " 를 더했어요");
     if($("#ddayNewTitle")) $("#ddayNewTitle").focus();
   }
@@ -36549,12 +36488,6 @@ var CounselStudentHtml = (function(){
       if(e.key === "Enter"){ e.preventDefault(); ddayAdd(); }
     });
     if($("#ddayList")) $("#ddayList").addEventListener("click", function(e){
-      var pin = e.target.closest("[data-ddp]");
-      if(pin){
-        var x = ddays().filter(function(v){ return String(v.id) === pin.dataset.ddp; })[0];
-        if(x){ x.pin = !x.pin; ddaySave(); toast(x.pin ? "⭐ 상단에 고정했어요" : "고정을 풀었어요"); }
-        return;
-      }
       var del = e.target.closest("[data-ddx]");
       if(del){
         var y = ddays().filter(function(v){ return String(v.id) === del.dataset.ddx; })[0];
