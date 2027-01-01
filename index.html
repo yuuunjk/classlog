@@ -6734,9 +6734,6 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-selacts{margin-left:auto;display:inline-flex;gap:4px;align-items:center}
 .bw-selacts button{height:25px;padding:0 9px;border:1px solid #E7D6AC;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;font-weight:700;color:#6E5B32;cursor:pointer;white-space:nowrap}
 .bw-selacts button:hover{background:#FFF4D2;border-color:#DCBE70;color:#5C4608}
-.bw-selacts .bw-go{background:#3B3324;border-color:#3B3324;color:#FFF6DC;padding:0 12px}
-.bw-selacts .bw-go:hover{background:#4C4230;border-color:#4C4230;color:#FFF6DC}
-.bw-num{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#EBD9A5;color:#5E4B1B;font-size:11px;font-weight:800}
 
 .bw-recs{display:flex;flex-direction:column;gap:3px;max-height:228px;overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
 .bw-recs::-webkit-scrollbar{width:7px}
@@ -6766,7 +6763,6 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-draft:focus{outline:none;border-color:#E3C36A;box-shadow:0 0 0 2px #FDF0C4}
 .bw-draft.over{border-color:#E08A83;box-shadow:0 0 0 2px #FBE3DF}
 .bw-draftfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
-.bw-areas{font-size:11px;font-weight:700;color:#7A6A48;min-width:0;line-height:1.4}
 .bw-byte{margin-left:auto;font-size:11.5px;font-weight:800;color:#5C6657;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bw-byte.over{color:#B3261E}
 .bw-copy{height:27px;padding:0 11px;border:1px solid #E8CE7C;background:#FFF4CE;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#6E4E05;cursor:pointer;white-space:nowrap}
@@ -9223,7 +9219,7 @@ setTimeout(function(){
   </div>
 </div>
 
-<!-- ================= ✨ 행동발달기록(행발) 초안 — 누가기록 체크 선택 · 기기 안 자동 조합 · 익명 AI 다듬기 (v3.8.0) ================= -->
+<!-- ================= ✨ 행동발달기록(행발) 초안 — 누가기록 체크 선택 · 익명 AI 다듬기 (v3.8.0) ================= -->
 <div class="modal" id="bwModal" aria-hidden="true">
   <div class="mcard bw-card" role="dialog" aria-modal="true" aria-labelledby="bwTitle">
     <div class="mhead">
@@ -9251,23 +9247,9 @@ setTimeout(function(){
         <div class="bw-recs" id="bwRecs" role="group" aria-label="행발에 넣을 누가기록 선택"></div>
       </section>
 
-      <section class="bw-sec">
-        <div class="bw-sechead">
-          <b class="bw-sect"><span class="bw-num">1</span>기기 안 자동 조합</b>
-          <span class="bw-secnote">외부 전송 0% · 내장 키워드·영역 사전으로 나이스체 문장 조합</span>
-          <span class="bw-selacts"><button type="button" class="bw-go" id="bwCompose">✨ 초안 조합</button></span>
-        </div>
-        <textarea id="bwDraft" class="bw-draft" rows="3" spellcheck="false" placeholder="위에서 기록을 고르고 [✨ 초안 조합]을 누르면 여기에 초안이 만들어져요. 직접 고쳐도 돼요."></textarea>
-        <div class="bw-draftfoot">
-          <span class="bw-areas" id="bwAreas"></span>
-          <span class="bw-byte" id="bwByte">0 / 1,500 byte</span>
-          <button type="button" class="bw-copy" id="bwCopy">📋 문구 복사</button>
-        </div>
-      </section>
-
       <section class="bw-sec bw-ai">
         <div class="bw-sechead">
-          <b class="bw-sect"><span class="bw-num">2</span>Gemini로 문체 다듬기 <small>(선택)</small></b>
+          <b class="bw-sect">✨ Gemini로 문체 다듬기</b>
           <span class="bw-secnote">출석번호로만 구분 · 실명·성별·생년월일 전송 안 함</span>
         </div>
         <div class="bw-keyrow">
@@ -9284,6 +9266,18 @@ setTimeout(function(){
           <button type="button" class="bw-aigo" id="bwAiGo">🔒 익명 내용으로 AI 다듬기</button>
         </div>
         <p class="bw-aimsg" id="bwAiMsg" hidden></p>
+      </section>
+
+      <section class="bw-sec">
+        <div class="bw-sechead">
+          <b class="bw-sect">📝 최종 행동발달기록 초안</b>
+          <span class="bw-secnote">AI가 다듬은 문단을 여기서 직접 고쳐요 · 1,500 byte 안으로</span>
+        </div>
+        <textarea id="bwDraft" class="bw-draft" rows="3" spellcheck="false" placeholder="위에서 기록을 고르고 [🔒 익명 내용으로 AI 다듬기]를 누르면 여기에 초안이 만들어져요. 직접 고쳐도 돼요."></textarea>
+        <div class="bw-draftfoot">
+          <span class="bw-byte" id="bwByte">0 / 1,500 byte</span>
+          <button type="button" class="bw-copy" id="bwCopy">📋 문구 복사</button>
+        </div>
       </section>
     </div>
     <div class="mfoot">
@@ -19130,8 +19124,7 @@ var CounselStudentHtml = (function(){
      ✨ 행동발달기록(행발) 초안 (v3.8.0)
      ------------------------------------------------------------
      · 기록 탭 [✨ 행발 초안] → 누가기록 중 행발에 넣을 기록만 클릭 체크
-     · ① 기기 안 자동 조합 : 내장 키워드·영역 사전으로 나이스체 문장 조합 (외부 전송 0회)
-     · ② Gemini 문체 다듬기 : 출석번호 N번 학생으로만 익명화한 미리보기를 보여 주고
+     · Gemini 문체 다듬기 : 출석번호 N번 학생으로만 익명화한 미리보기를 보여 주고
           [🔒 익명 내용으로 AI 다듬기]를 누른 순간에만 사용자 본인 키로 전송
      · API 키·초안·체크 상태는 이 기기 localStorage 에만 (DB·백업·동기화로 나가지 않음)
      ============================================================ */
@@ -19158,59 +19151,30 @@ var CounselStudentHtml = (function(){
     "7. 결과 문단만 답해라. 제목·머리말·목록·따옴표·설명을 붙이지 마라."
   ].join("\n");
 
-  /* 내장 키워드·영역 사전 — 기록 문장에서 낱말을 찾아 영역을 고르고, 영역마다 나이스체 문장 틀을 가진다 */
+  /* 내장 키워드 사전 — 누가기록 문장에서 낱말을 찾아 줄마다 영역 태그(배려·교우관계·… )만 고른다 */
   var BW_AREAS = [
     {k:"bae", label:"배려",
-     re:/배려|도움|도와|챙겨|챙기|양보|위로|부축|보살|돌봐|돌보|나눠|나누|내밀|친절|따뜻|아껴|힘들어하|어려워하|울먹|울고|걱정|세심/,
-     t:["평소 밝고 따뜻한 태도로 친구들을 대하며, 도움이 필요한 친구를 먼저 발견하고 자연스럽게 손을 내미는 배려심이 깊음.",
-        "주변을 세심하게 살피며 어려움을 겪는 친구에게 먼저 다가가 도움을 주는 따뜻한 마음을 지님.",
-        "친구의 입장을 헤아리며 작은 것도 함께 나누려는 배려심이 깊어 주변에 온기를 전함."]},
+     re:/배려|도움|도와|챙겨|챙기|양보|위로|부축|보살|돌봐|돌보|나눠|나누|내밀|친절|따뜻|아껴|힘들어하|어려워하|울먹|울고|걱정|세심/},
     {k:"gyo", label:"교우관계",
-     re:/친구|급우|모둠|화해|사과|갈등|다툼|다투|어울|우정|관계|다가가|마음을\s*풀|존중|경청|서로|사이좋|협력|함께\s*하/,
-     t:["갈등 상황에서도 감정에 치우치기보다 상대의 입장을 헤아리려 노력하여 주변 관계를 부드럽게 이끎.",
-        "친구와 사이가 어그러졌을 때에도 먼저 다가가 대화로 풀어 내는 성숙한 태도를 보임.",
-        "또래와 고루 어울리며 서로를 존중하는 태도로 친구들 사이에서 신뢰를 쌓아 감."]},
+     re:/친구|급우|모둠|화해|사과|갈등|다툼|다투|어울|우정|관계|다가가|마음을\s*풀|존중|경청|서로|사이좋|협력|함께\s*하/},
     {k:"chaek", label:"책임",
-     re:/책임|맡은|맡아|역할|끝까지|마무리|정리|준비|약속|규칙|지켜|지킴|숙제|과제|제출|깔끔|스스로|도맡|임무|분리수거|청소/,
-     t:["맡은 일은 끝까지 해내려는 책임감이 투철하여 공동체가 믿고 맡길 수 있는 학생임.",
-        "자신의 역할에 책임을 다하고 작은 약속도 성실히 지켜 주변의 신뢰를 얻음.",
-        "정리와 준비 등 생활 속 작은 일도 스스로 챙기며 꾸준함이 돋보임."]},
+     re:/책임|맡은|맡아|역할|끝까지|마무리|정리|준비|약속|규칙|지켜|지킴|숙제|과제|제출|깔끔|스스로|도맡|임무|분리수거|청소/},
     {k:"hak", label:"학습",
-     re:/수업|공부|학습|발표|질문|집중|탐구|노력|이해|문제|독서|독후|글을|생각|의견|참여|열심|진지|호기심|실력|성적|시험|정답|풀이|계산|암기|노트|필기|배움|지식/,
-     t:["수업에 적극적으로 참여하며 궁금한 점을 스스로 탐구하고자 하는 호기심과 배움의 태도가 돋보임.",
-        "과제와 준비를 성실히 하며 집중력 있게 학습에 임하는 태도가 돋보임.",
-        "자신의 생각을 논리적으로 표현하고 친구의 의견을 경청하며 배움을 넓혀 감."]},
+     re:/수업|공부|학습|발표|질문|집중|탐구|노력|이해|문제|독서|독후|글을|생각|의견|참여|열심|진지|호기심|실력|성적|시험|정답|풀이|계산|암기|노트|필기|배움|지식/},
     {k:"saeng", label:"생활습관",
-     re:/위생|손\s*씻|손씻|식사|급식|우유|정리정돈|환경|쓰레기|자리|교실|예절|인사|바른|고운|언어|복도|계단|실내|질서|줄\s*서|줄서|시간\s*약속|정숙|깨끗/,
-     t:["기본 생활 습관이 바르고 자신의 자리를 깔끔하게 정리하는 성실함이 돋보임.",
-        "인사를 바르게 하고 예절을 지키는 고운 습관으로 교실 분위기를 밝게 만듦.",
-        "급식과 청소 등 공동의 공간을 아끼고 정리하는 생활 태도가 바름."]},
+     re:/위생|손\s*씻|손씻|식사|급식|우유|정리정돈|환경|쓰레기|자리|교실|예절|인사|바른|고운|언어|복도|계단|실내|질서|줄\s*서|줄서|시간\s*약속|정숙|깨끗/},
     {k:"lead", label:"리더십",
-     re:/이끌|리더|조장|모둠장|반장|주도|앞장|제안|계획|조직|행사|솔선|대표|발표회|의견을\s*모|중심이/,
-     t:["모둠 안에서 먼저 솔선하며 친구들을 이끄는 리더십이 돋보임.",
-        "공동의 일에 주도적으로 참여하며 계획을 세워 차근차근 해내는 힘이 있음.",
-        "친구들의 의견을 고루 듣고 조율하여 공동체를 긍정적인 방향으로 이끎."]},
+     re:/이끌|리더|조장|모둠장|반장|주도|앞장|제안|계획|조직|행사|솔선|대표|발표회|의견을\s*모|중심이/},
     {k:"art", label:"예술·체육",
-     re:/체육|운동|달리기|공놀이|축구|피구|농구|줄넘기|음악|노래|악기|리코더|미술|그림|만들기|꾸미|춤|댄스|체력|활발|재능|작품|색칠|표현|창작/,
-     t:["체육 활동에 즐겁게 참여하며 활발한 기운으로 친구들에게 좋은 에너지를 전함.",
-        "음악·미술 활동에서 자신만의 감각을 살려 표현하는 재능이 돋보임.",
-        "몸을 움직이는 활동에서 보여 주는 적극성과 협동심이 돋보임."]},
+     re:/체육|운동|달리기|공놀이|축구|피구|농구|줄넘기|음악|노래|악기|리코더|미술|그림|만들기|꾸미|춤|댄스|체력|활발|재능|작품|색칠|표현|창작/},
     {k:"jung", label:"정직·존중",
-     re:/정직|솔직|양심|거짓|성실|꾸준|묵묵|존중|감사|고맙|감사를|받침|인사성/,
-     t:["정직하고 솔직한 태도로 자신의 잘못을 인정하고 고치려는 모습이 돋보임.",
-        "어른과 친구 모두에게 존중과 감사의 마음을 표현하는 예의가 바름.",
-        "맡은 바를 묵묵히 해내며 꾸준함으로 주변의 신뢰를 얻음."]},
+     re:/정직|솔직|양심|거짓|성실|꾸준|묵묵|존중|감사|고맙|감사를|받침|인사성/},
     {k:"pos", label:"긍정·활력",
-     re:/밝|웃|긍정|활기|명랑|즐거|재미|열정|자신감|용기|도전|신나|의욕|쾌활|활짝/,
-     t:["밝고 긍정적인 마음가짐으로 학급 분위기를 환하게 만드는 학생임.",
-        "어떤 일에도 즐거움을 찾아내는 활기찬 에너지로 주변에 기분 좋은 영향을 줌.",
-        "새로운 일에 용기 있게 도전하며 자신감 있는 모습으로 친구들에게 힘을 줌."]}
+     re:/밝|웃|긍정|활기|명랑|즐거|재미|열정|자신감|용기|도전|신나|의욕|쾌활|활짝/}
   ];
   var bwNo = null, bwPeriod = "all", bwSel = {}, bwBusy = false, bwDraftTimer = null, bwMaskedN = 0;
 
-  function bwAreaIdx(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return i; } return 99; }
-  function bwAreaOf(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return BW_AREAS[i]; } return null; }
-  function bwAreaLabel(k){ var a = bwAreaOf(k); return a ? a.label : "지도·유의"; }
+  function bwAreaLabel(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return BW_AREAS[i].label; } return "지도·유의"; }
   function bwClassify(text, cat){
     var s = String(text || ""), best = "", bestN = 0;
     for(var i = 0; i < BW_AREAS.length; i++){
@@ -19226,37 +19190,6 @@ var CounselStudentHtml = (function(){
       else if(cat === "guide") best = "guide";
     }
     return best || "guide";
-  }
-  function bwClassMap(recs){
-    var c = {}, growth = 0;
-    recs.forEach(function(r){
-      var k = bwClassify(r.text, r.cat);
-      if(k === "guide"){ growth++; return; }
-      c[k] = (c[k] || 0) + 1;
-    });
-    return {counts:c, growth:growth,
-      order:Object.keys(c).sort(function(a, b){ return (c[b] - c[a]) || (bwAreaIdx(a) - bwAreaIdx(b)); })};
-  }
-  function bwComposeText(no, recs){
-    if(!recs || !recs.length) return null;
-    var cm = bwClassMap(recs), order = cm.order;
-    var seed = recHash(String(no) + "|" + recs.map(function(r){ return String(r.id); }).join(","));
-    var parts = [];
-    order.slice(0, 3).forEach(function(k){
-      var a = bwAreaOf(k);
-      if(!a) return;
-      var h = parseInt(recHash(seed + "|" + k), 36) || 0;
-      parts.push(a.t[h % a.t.length]);
-    });
-    if(cm.growth > 0) parts.push("앞으로는 자신의 행동을 한 번 더 돌아보고 차분하게 생활하는 태도를 길러 가길 기대함.");
-    if(!order.length){
-      parts.push("앞으로의 성장이 더욱 기대되는 학생임.");
-    } else if(cm.counts.bae || cm.counts.gyo || cm.counts.jung){
-      parts.push("타인을 존중하는 온화한 성품을 지녀 공동체 안에서 긍정적인 영향을 주는 학생임.");
-    } else {
-      parts.push("자신의 장점을 바탕으로 공동체 안에서 긍정적인 영향을 주는 학생임.");
-    }
-    return {text:parts.join(" "), counts:cm.counts, growth:cm.growth, order:order};
   }
 
   /* ---------- 익명화 : 우리 반 학생 이름(성 포함·이름만) → 친구/급우, 본인 이름 → 학생 ---------- */
@@ -19430,15 +19363,6 @@ var CounselStudentHtml = (function(){
       el.classList.toggle("all", list.length > 0 && n === list.length);
     }
   }
-  function bwAreasPaint(){
-    var el = $("#bwAreas"); if(!el) return;
-    var sel = bwSelRecs();
-    if(!sel.length){ el.textContent = ""; return; }
-    var cm = bwClassMap(sel);
-    var arr = cm.order.map(function(k){ return bwAreaLabel(k) + " " + cm.counts[k]; });
-    if(cm.growth) arr.push("지도·유의 " + cm.growth);
-    el.textContent = "영역: " + arr.join(" · ");
-  }
   function bwRenderRecs(){
     var box = $("#bwRecs"); if(!box) return;
     var list = bwPeriodRecs();
@@ -19446,7 +19370,6 @@ var CounselStudentHtml = (function(){
     box.innerHTML = list.length ? list.map(bwRecRowHtml).join("")
       : '<div class="bw-recs-empty">이 기간에 누가기록이 없어요.<br>기록 탭에서 오늘 본 모습을 먼저 남겨 주세요.</div>';
     bwUpdateSelCnt();
-    bwAreasPaint();
   }
   function bwUpdateByte(){
     var ta = $("#bwDraft"), el = $("#bwByte"); if(!ta || !el) return;
@@ -19556,7 +19479,6 @@ var CounselStudentHtml = (function(){
       }
     }
     bwUpdateSelCnt();
-    bwAreasPaint();
     bwRebuildMasked();
   }
   function bwSetPeriod(per){
@@ -19565,17 +19487,6 @@ var CounselStudentHtml = (function(){
     if(seg) seg.querySelectorAll("[data-bwper]").forEach(function(b){ var on = b.dataset.bwper === bwPeriod; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     bwRenderRecs();
     bwRebuildMasked();
-  }
-  function bwCompose(){
-    var sel = bwSelRecs();
-    if(!sel.length){ toast("행발에 넣을 기록을 먼저 체크해 주세요."); return; }
-    var out = bwComposeText(bwNo, sel);
-    if(!out || !out.text){ toast("조합할 문장을 만들지 못했어요."); return; }
-    var ta = $("#bwDraft"); if(!ta) return;
-    ta.value = out.text;
-    bwUpdateByte();
-    bwSaveDraftNow();
-    toast("✨ 기기 안에서 초안을 조합했어요 (외부 전송 없음)");
   }
   function bwCopyDraft(){
     var ta = $("#bwDraft"), txt = String((ta && ta.value) || "");
@@ -29692,7 +29603,6 @@ var CounselStudentHtml = (function(){
       bwPeriodRecs().forEach(function(r){ delete bwSel[String(r.id)]; });
       bwSelSave(); bwRenderRecs(); bwRebuildMasked();
     });
-    if($("#bwCompose")) $("#bwCompose").addEventListener("click", bwCompose);
     if($("#bwDraft")) $("#bwDraft").addEventListener("input", function(){
       bwUpdateByte();
       clearTimeout(bwDraftTimer);
@@ -31254,9 +31164,9 @@ var CounselStudentHtml = (function(){
       noticeDefaultBody:noticeDefaultBody, mergeNoticeTemplates:mergeCloudNoticeTemplates,
       renderNotice:renderNotice, noticeTemplates:function(){ return DB.noticeTemplates; },
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt },
-      /* v3.8.0 검증용 — ✨ 행발 초안 (자동 조합·익명화·기기 전용 저장) */
-      bwOpen:openBwModal, bwCompose:bwCompose, bwAnon:bwAnonymize, bwClassify:bwClassify,
-      bwComposeText:bwComposeText, bwCleanAiText:bwCleanAiText, bwCallGemini:bwCallGemini
+      /* v3.8.0 검증용 — ✨ 행발 초안 (영역 분류·익명화·기기 전용 저장) */
+      bwOpen:openBwModal, bwAnon:bwAnonymize, bwClassify:bwClassify,
+      bwCleanAiText:bwCleanAiText, bwCallGemini:bwCallGemini
     };
   }
 
