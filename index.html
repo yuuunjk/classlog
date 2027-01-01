@@ -2521,10 +2521,10 @@ tfoot td{font-weight:400}
 .brand-date .brand-dot{flex:0 0 auto;margin-left:1px}
 .brand-date #todayLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-date #clockLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* v3.7.0 r6 — 📅 오늘(일일 일지) 수업일수 기준 디데이 배지: 오른쪽 열 ‘오늘 알림장’ 카드 바로 위 우측 정렬 (r5 헤더 오른쪽 상단 → 자리 이동 · 문구·표시 조건 그대로)
-   · 오른쪽 열 알림장 칸(.notice-col) 맨 위에 .sdd-chip 이 앉아 카드 오른쪽 끝에 줄을 맞춤 (가로·세로·폰 모두 같은 자리)
-   · 카드와 간격 5px · 배지를 숨기면([hidden] display:none) flex 간격도 남지 않아 빈 줄 0px
-   · 알림장 칸(.notice-col)이 ‘오늘 알림장’ 카드를 감싸므로 옆의 ‘오늘 할 일’ 카드 높이는 그대로 (align-self:start)
+/* v3.7.0 r7 — 📅 오늘(일일 일지) 수업일수 기준 디데이 배지: 헤더 날짜 줄(‹ 날짜 › · 오늘로 이동 · 수업 상태) 맨 오른쪽 끝
+   · 가로형: header.top 맨 오른쪽 끝 — 아래 오늘 알림장 카드 오른쪽 선과 0.0px 로 맞고, align-self:flex-end 로 날짜 줄과 같은 높이(아래 정렬)
+   · 세로형(폰·세로 태블릿): 날짜 줄(.brand-date) 맨 오른쪽 끝 (margin-left:auto) · 폭이 좁아 겹칠 때만 다음 줄 오른쪽으로 내려감
+   · r6 의 ‘오늘 알림장 카드 바로 위(.notice-col)’ 감싸개는 걷어 내 메모 필기 칸 높이를 r5 이전처럼 되돌림
    주간일지 수업일수 바와 같은 schoolDayInfo() 숫자를 그대로 씀 · 오늘 탭에서만 보이고 남은 수업일이 30을 넘으면 숨김 */
 .sdd-chip{display:inline-flex;align-items:center;gap:4px;height:22px;flex:0 0 auto;
   padding:0 8px 0 7px;border:1px solid #F2DFA2;border-radius:999px;background:#FFF3CE;color:#7C6320;
@@ -2533,10 +2533,9 @@ tfoot td{font-weight:400}
 .sdd-chip .sdd-ic{font-size:11px;line-height:1;flex:0 0 auto}
 .sdd-chip .sdd-tx{flex:0 0 auto}
 .sdd-chip .sdd-n{margin-left:1px;padding:2px 5px;border-radius:999px;background:#FFE7A6;color:#7A5309;font-size:10.5px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
-.notice-col{display:flex;flex-direction:column;gap:5px;min-width:0}
-.notice-col > .notice-card{flex:1 1 auto}
-.notice-col > .sdd-chip{align-self:flex-end}
-.today-bottom > .todo-card{align-self:start}
+.top > .sdd-chip{align-self:flex-end;margin-left:0}
+.brand-date .sdd-chip{height:19px;margin-left:auto;gap:3px;padding:0 5px 0 4px;font-size:10.5px}
+.brand-date .sdd-chip .sdd-n{font-size:10px;padding:1px 4px}
 @media (max-width:560px){
   .brand p.brand-date{gap:1px;flex-wrap:wrap;row-gap:3px}
   .brand-date .daynav-b{width:20px;height:20px;font-size:16px}
@@ -4091,9 +4090,10 @@ body{--rail-w:118px;--rail-gap:26px;--rail-top:96px;--rail-ic:18px;--rail-tab-h:
 .ev-srow.ev-3l .l4 .k{color:#A0917A;font-weight:700}
 .ev-srow.ev-3l .l4 b{color:#8A6A15;font-weight:700}
 
-/* ---------- ⑦ 주간 일지 — 과목명 가운데 정렬 ---------- */
-.wd-subj{align-items:center !important}
-.wd-subj span{text-align:center !important}
+/* ---------- ⑦ 주간 일지 — 과목명 왼쪽 정렬 ----------
+   v3.7.0 r7 — 가운데 → 왼쪽: 3글자(동아리)와 2글자(국어·창체) 교시 칩의 왼쪽 끝을 ‘시간표’ 라벨·‘전원 출석’ 칩과 같은 선에 0.0px 로 맞춥니다 */
+.wd-subj{align-items:flex-start !important;justify-content:flex-start !important;text-align:left !important}
+.wd-subj span{text-align:left !important;margin-left:0 !important;margin-right:auto !important}
 
 /* =====================================================================
    v3.1.0 r11 — 🔍 통합 검색 · 🎓 D-day
@@ -5473,7 +5473,9 @@ body.app-locked{overflow:hidden}
 @media (max-width:960px), (orientation:portrait){
   .top{padding-right:0;flex-wrap:wrap;align-items:center;row-gap:7px}
   /* v3.6.0 r22 — 빈 자리(잠금·설정 단추)는 제목 줄에만 비워 두고, 날짜 넘기기 줄은 전체 너비로 */
-  .brand{padding-right:0}
+  /* v3.7.0 r7 — 수업일수 디데이 배지가 날짜 줄 맨 오른쪽 끝에 앉도록 브랜드 칸을 전체 너비로 (r5 규칙 복원) */
+  .brand{flex:1 1 100%;padding-right:0}
+  .brand-txt{flex:1 1 auto;min-width:0}
   .brand-line{padding-right:196px}
   .top-dday{flex:1 1 100%;justify-content:flex-end;margin-left:0;min-width:0}
   .dday-group{max-width:100%}
@@ -6468,6 +6470,21 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 .p-badge .pb-e{font-size:10.5px;line-height:1}
 .p-badge.jd{background:#EEEAF8;border-color:#C9BFE8;color:#54459A}
 .p-badge.sr{background:#E8F1FB;border-color:#B9D4EF;color:#2B5F94}
+/* v3.7.0 r7 — 특별실 칩 = 누를 수 있는 버튼 (그 규칙 수정 · 시트 칩이면 규칙으로 추가)
+   + 특별실 칩이 없는 교시에는 같은 배지 열 자리에 은은한 ＋ 슬롯 (누르면 그 교시·요일로 특별실 추가)
+   · 배지·슬롯 모두 .p-bds(과목줄 + 62px) 안에서 시작해 세로 줄맞춤 0.0px 그대로
+   · 슬롯은 min-width 58 · min-height 19 + ::after 로 손가락 클릭 영역을 넓혀 둠 (줄 높이는 그대로) */
+button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.p-badge.sr.sp-edit:hover{background:#DCEAF8;border-color:#9FC3E8;color:#1F4E7E}
+.p-badge.sr.sp-edit:active{background:#CFE2F5}
+.sp-slot{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:0 0 auto;height:19px;min-width:58px;min-height:19px;padding:0 7px;
+  border:1px dashed #ECE3CD;border-radius:999px;background:transparent;color:#D3C9AF;font-family:inherit;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+.sp-slot .sp-plus{flex:0 0 auto;font-size:11px;line-height:1}
+.sp-slot .sp-lab{display:none;flex:0 0 auto}
+.sp-slot::after{content:"";position:absolute;inset:-7px -5px}
+.sp-slot:hover,.sp-slot:focus-visible{border-color:#D9C48C;background:#FFF7DF;color:#8A6A15}
+.sp-slot:hover .sp-lab,.sp-slot:focus-visible .sp-lab{display:inline}
+.sp-slot:focus-visible{outline:2px solid #F0C250;outline-offset:2px}
 /* v3.7.0 r1 — 배지 세로 줄맞춤
    배지가 있는 줄(.hb)은 과목 칸을 고정 슬롯 58px(한글 4글자까지)로 잡고, 그 오른쪽(+4px)에서 배지가 시작해요.
    그래서 과목이 2글자(수학·독서)든 3글자(동아리·창체)든 4글자(과학탐구)든 배지 왼쪽 x가 언제나 같아요.
@@ -6519,6 +6536,9 @@ html[data-theme="night"] .seat-tools .tb-btn.cur{background:#262A22;border-color
 /* ③ 특별실 규칙 목록 · 추가/수정 모달 */
 #sroomModal .mcard{width:min(560px,100%)}
 #sroomFormModal .mcard{width:min(680px,100%);max-height:min(92vh,840px)}
+/* v3.7.0 r7 — 규칙 수정 모드일 때만 왼쪽에 🗑️ 삭제 (추가일 때는 숨김) */
+#sroomFormModal .mfoot .btn-danger{margin-right:auto}
+#sroomFormModal #srfDel[hidden]{display:none}
 /* v3.7.0 r1 — 🧵 특별실 칩 직접 추가·수정·삭제 */
 .srf-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .srf-chipmanage{margin-left:auto;height:26px;padding:0 9px;border:1px solid #E5D8BC;background:#FFFDF6;border-radius:999px;
@@ -7210,6 +7230,8 @@ setTimeout(function(){
     </div>
     <!-- 시안 — 🎓 D-day 배지는 헤더 오른쪽에, 가까운 날짜 순 2~4개 (관리는 ⚙️ 설정 › D-day) -->
     <div class="top-dday" id="ddayStrip" role="group" aria-label="D-day"></div>
+    <!-- v3.7.0 r7 — 📅 수업일수 기준 디데이 배지: 헤더 날짜 줄 맨 오른쪽 끝 (가로형은 이 자리 그대로, 세로형은 스크립트가 날짜 줄 오른쪽 끝으로 옮김) -->
+    <span class="sdd-chip" id="sddChip" role="status" hidden></span>
   </header>
 
   <!-- v2.9.2 — 오른쪽 세로 메뉴: 화면 위·아래 끝까지 풀높이, 맨 위에 🔒 잠금 · ⚙️ 설정 -->
@@ -7317,9 +7339,6 @@ setTimeout(function(){
       <div class="col-right">
 
         <div class="today-bottom">
-          <!-- v3.7.0 r6 — 📅 수업일수 기준 디데이 배지: ‘오늘 알림장’ 카드 바로 위 우측 정렬 (r5 헤더 오른쪽 상단 → 이동) -->
-          <div class="notice-col">
-          <span class="sdd-chip" id="sddChip" role="status" hidden></span>
           <section class="card notice-card">
             <div class="card-head" style="margin-bottom:6px">
               <div class="card-title"><span class="ic">📢</span><span id="noticeTitle">오늘 알림장</span></div>
@@ -7337,7 +7356,6 @@ setTimeout(function(){
               <button id="noticeAdd" type="submit">추가</button>
             </form>
           </section>
-          </div>
 
           <section class="card todo-card">
             <div class="card-head" style="margin-bottom:6px">
@@ -8559,6 +8577,7 @@ setTimeout(function(){
       </div>
     </div>
     <div class="mfoot">
+      <button class="btn-danger" id="srfDel" type="button" hidden>🗑️ 삭제</button>
       <button class="btn-ghost" id="srfCancel" type="button">취소</button>
       <button class="btn-primary" id="srfSave" type="button">추가</button>
     </div>
@@ -14083,19 +14102,33 @@ var CounselStudentHtml = (function(){
   function sroomBadgeAt(key, p){
     var sr = null;
     var r = sroomRuleFor(key, p);
-    if(r) sr = {room:r.room, emoji:r.emoji || "", preset:r.preset || "", src:"rule"};
+    if(r) sr = {room:r.room, emoji:r.emoji || "", preset:r.preset || "", src:"rule", ruleId:r.id || ""};
     else {
       var sh = sroomSheetRooms(key)[p];
       if(sh) sr = sh;
     }
     return {jd: "", sr: sr};
   }
-  function sroomBadgeHtml(b){
+  /* v3.7.0 r7 — 특별실 칩은 누를 수 있는 버튼 (누르면 그 규칙 수정 · 시트 칩이면 규칙으로 추가) */
+  function sroomBadgeHtml(b, pno){
     var html = "";
     if(b && b.jd) html += '<span class="p-badge jd" title="' + esc("전담 수업 · " + b.jd) + '">전담</span>';
-    if(b && b.sr) html += '<span class="p-badge sr" title="' + esc(b.sr.room + " · " + (b.sr.src === "rule" ? "특별실 규칙" : "전담 및 특별실 시트")) + '">' +
-      (b.sr.emoji ? '<span class="pb-e">' + esc(b.sr.emoji) + '</span>' : '') + esc(b.sr.room) + '</span>';
+    if(b && b.sr){
+      var isRule = (b.sr.src === "rule");
+      var tip = b.sr.room + " · " + (isRule ? "특별실 규칙 · 눌러서 수정" : "전담 및 특별실 시트 · 눌러서 규칙으로 추가");
+      html += '<button type="button" class="p-badge sr sp-edit" data-spedit="1" data-sprule="' + esc(isRule ? (b.sr.ruleId || "") : "") + '"' +
+        ' data-spp="' + esc(String(pno || "")) + '" data-sproom="' + esc(b.sr.room || "") + '" data-spemoji="' + esc(b.sr.emoji || "") + '" data-sppreset="' + esc(b.sr.preset || "") + '"' +
+        ' title="' + esc((pno ? pno + "교시 · " : "") + tip) + '"' +
+        ' aria-label="' + esc((pno ? pno + "교시 · " : "") + b.sr.room + " 특별실 " + (isRule ? "규칙 수정" : "규칙으로 추가")) + '">' +
+        (b.sr.emoji ? '<span class="pb-e" aria-hidden="true">' + esc(b.sr.emoji) + '</span>' : '') + esc(b.sr.room) + '</button>';
+    }
     return html;
+  }
+  /* v3.7.0 r7 — 특별실 칩이 없는 교시에도 같은 배지 열 자리에 은은한 ＋ 슬롯 (누르면 그 교시·요일로 특별실 추가) */
+  function sroomSlotHtml(pno){
+    return '<button type="button" class="sp-slot" data-spadd="1" data-spp="' + esc(String(pno || "")) + '"' +
+      ' aria-label="' + esc(String(pno || "") + "교시 특별실 추가") + '" title="' + esc(String(pno || "") + "교시에 특별실 추가") + '">' +
+      '<span class="sp-plus" aria-hidden="true">+</span><span class="sp-lab">특별실</span></button>';
   }
   function sroomFmtDate(k){ var d = parseISO(k); return d.getFullYear() + ". " + pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + "."; }
   /* 그날 적용된 특별실 요약 — 같은 특별실은 교시를 묶어서 [{emoji, room, periods:[2,3]}] */
@@ -14249,6 +14282,7 @@ var CounselStudentHtml = (function(){
       : '<span class="srf-none">지정한 날짜 없음</span>';
     $("#srfTitle").textContent = d.id ? "특별실 규칙 수정" : "특별실 규칙 추가";
     $("#srfSave").textContent = d.id ? "저장" : "추가";
+    if($("#srfDel")) $("#srfDel").hidden = !d.id;   /* v3.7.0 r7 — 수정 모드일 때만 삭제 버튼 */
   }
   /* 칩 추가/수정 저장 — 새 칩은 바로 목록에 남고 자동으로 선택해요 */
   function sroomChipSave(){
@@ -14305,14 +14339,41 @@ var CounselStudentHtml = (function(){
     sroomRenderForm();
     toast("‘" + hit.name + "’ 칩을 지웠어요 · 이미 만든 규칙·배지는 그대로 남아요");
   }
-  function openSroomForm(id){
+  /* v3.7.0 r7 — 일일 일지 교시 줄의 특별실 칩·빈칸 ＋ 슬롯에서 바로 수정/추가 모달 열기
+     · 규칙으로 매칭된 칩(data-sprule) → 그 규칙을 수정 모드로 (장소·교시·요일·반복·기간 그대로 채워짐, 저장/삭제)
+     · 시트에서 온 칩 → 그 장소·교시·요일을 미리 채운 ‘특별실 규칙 추가’ 모드
+     · 빈칸 ＋ 슬롯 → 그 교시와 그날 요일을 미리 고른 ‘특별실 규칙 추가’ 모드 */
+  var srfChipMode = false;   /* true = 교시 줄에서 바로 연 경우 — 저장·삭제 뒤 목록을 띄우지 않고 일일 일지로 돌아감 */
+  function openSroomFromPeriod(btn){
+    if(!btn) return;
+    var key = todayViewISO();
+    var pno = Number(btn.getAttribute("data-spp")) || 0;
+    var ruleId = btn.getAttribute("data-sprule") || "";
+    if(btn.hasAttribute("data-spedit") && ruleId){
+      var hit = null;
+      sroomRules().forEach(function(r){ if(r.id === ruleId) hit = r; });
+      if(hit){ openSroomForm(ruleId, {fromChip:true}); return; }
+    }
+    var di = sroomDowIdx(key);
+    openSroomForm(null, {
+      fromChip: true, baseKey: key,
+      periods: (pno ? [pno] : []), days: (di >= 0 ? [di] : []),
+      preset: btn.getAttribute("data-sppreset") || "",
+      room: btn.getAttribute("data-sproom") || "",
+      emoji: btn.getAttribute("data-spemoji") || ""
+    });
+  }
+  function openSroomForm(id, opts){
+    opts = opts || {};
     var y = (typeof acadYearBase === "function" ? acadYearBase() : new Date().getFullYear());
     var rule = null;
     if(id) sroomRules().forEach(function(r){ if(r.id === id) rule = r; });
-    var baseKey = todayViewISO();
+    var baseKey = opts.baseKey || todayViewISO();
+    srfChipMode = !!opts.fromChip;
     srfChipUI = {open:false, editId:null, emoji:"🏫", name:""};
     srfChipManage = false;
     var hasPre = !!(rule && rule.preset && sroomPreset(rule.preset));
+    var optPre = (!rule && opts.preset && sroomPreset(opts.preset)) ? sroomPreset(opts.preset) : null;
     srfDraft = rule ? {
       id: rule.id, preset: hasPre ? rule.preset : "", room: rule.room || "", emoji: rule.emoji || "",
       custom: (!hasPre && rule.room) ? rule.room : "",
@@ -14321,7 +14382,10 @@ var CounselStudentHtml = (function(){
       term: rule.term || "all", months: (rule.months || []).slice(), dates: (rule.dates || []).slice(),
       created: rule.created || Date.now()
     } : {
-      id: null, preset: "", room: "", emoji: "", custom: "", periods: [], days: [],
+      id: null, preset: optPre ? optPre.key : "",
+      room: optPre ? (opts.room || optPre.label) : "", emoji: optPre ? (opts.emoji || optPre.emoji) : "",
+      custom: (!optPre && opts.room) ? String(opts.room) : "",
+      periods: (opts.periods || []).slice(), days: (opts.days || []).slice(),
       repeat: "weekly", refDate: sroomMonday(baseKey), term: "all", months: [], dates: [], created: Date.now()
     };
     if($("#srfSub")) $("#srfSub").textContent = y + "학년도 · 조건을 골라 조합합니다 (안 고른 조건은 제한 없음)";
@@ -14361,7 +14425,8 @@ var CounselStudentHtml = (function(){
     renderToday();
     try{ if(currentView === "week") renderWeek(); }catch(e){}
     if($("#sroomModal").classList.contains("open")) renderSroomList();
-    else openSroomList();
+    else if(!srfChipMode) openSroomList();   /* v3.7.0 r7 — 교시 줄에서 바로 연 경우엔 목록 없이 일일 일지로 */
+    srfChipMode = false;
     toast(idx >= 0 ? "🏫 특별실 규칙을 수정했어요" : "🏫 특별실 규칙을 추가했어요");
   }
 
@@ -14388,14 +14453,16 @@ var CounselStudentHtml = (function(){
       var pgTxt = p.pages ? "(" + p.pages + ")" : "";
       /* v3.7.0 — 그 교시에 걸린 특별실 규칙 배지 (시트에서 자동으로 읽던 전담 배지는 r1에서 뺐어요) */
       var bdg = (typeof sroomBadgeAt === "function") ? sroomBadgeAt(dayKey, p.p) : null;
-      var bdgHtml = sroomBadgeHtml(bdg);
+      var bdgHtml = sroomBadgeHtml(bdg, p.p);
       if(bdgHtml) anyBadge = true;
-      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + (bdgHtml ? " hb" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기">' +
+      /* v3.7.0 r7 — 특별실 칩이 없는 교시에는 같은 배지 열 자리에 은은한 ＋ 슬롯 (빈칸을 눌러 그 교시로 특별실 추가) */
+      var bdsHtml = bdgHtml || ((typeof sroomSlotHtml === "function") ? sroomSlotHtml(p.p) : "");
+      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + (bdsHtml ? " hb" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기 · 특별실 칩·＋를 누르면 특별실 규칙">' +
         '<span class="p-no">' + p.p + '</span>' +
         '<span class="p-subwrap">' +
           '<span class="p-subline">' +
             '<span class="p-sub" data-k="sub">' + esc(p.sub || "—") + '</span>' +
-            (bdgHtml ? '<span class="p-bds">' + bdgHtml + '</span>' : '') +
+            (bdsHtml ? '<span class="p-bds">' + bdsHtml + '</span>' : '') +
           '</span>' +
           (pgTxt ? '<span class="p-pages" data-k="pages">' + esc(pgTxt) + '</span>' : '<span class="p-pages empty" data-k="pages">(쪽수)</span>') +
         '</span>' +
@@ -14409,7 +14476,8 @@ var CounselStudentHtml = (function(){
     if(!lunchPlaced) html += lunchHtml;
     if(typeof dismissalRowHtml === "function") html += dismissalRowHtml();
     $("#periods").innerHTML = html;
-    $("#periods").classList.toggle("has-srm", anyBadge);
+    /* v3.7.0 r7 — 빈칸 교시에도 ＋ 슬롯이 앉아 특별실 배지 열(과목줄 + 62px)을 늘 같은 폭으로 씀 */
+    $("#periods").classList.toggle("has-srm", anyBadge || !!ps.length);
     syncPeriodHighlight(ps);
     renderSroomSum();
   }
@@ -23402,7 +23470,7 @@ var CounselStudentHtml = (function(){
     if(prev) prev.hidden = !onToday;
     if(next) next.hidden = !onToday;
     if(back) back.hidden = !onToday || pv === TODAY_ISO;
-    renderSchoolDdayChip();   /* v3.7.0 r4·r5·r6 — 오늘 탭에서만 보이는 수업일수 디데이 배지 (오늘 알림장 카드 바로 위) */
+    renderSchoolDdayChip();   /* v3.7.0 r4·r5·r6·r7 — 오늘 탭에서만 보이는 수업일수 디데이 배지 (헤더 날짜 줄 맨 오른쪽 끝) */
   }
   /* 날짜를 넘기기 전에 지금 쓰던 글 메모를 저장하고 초점을 풀어 둡니다 */
   function flushTodayMemo(){
@@ -23452,7 +23520,7 @@ var CounselStudentHtml = (function(){
     return {A:A, s1N:s1N, s2N:s2N, s1Done:s1Done, s2Done:s2Done, phase:phase, remain:remain};
   }
   /* ============================================================
-     v3.7.0 r4·r5·r6 — 📅 수업일수 기준 디데이 (오늘 탭 오른쪽 열 ‘오늘 알림장’ 카드 바로 위 배지)
+     v3.7.0 r4·r5·r6·r7 — 📅 수업일수 기준 디데이 (오늘 탭 헤더 날짜 줄 맨 오른쪽 끝 배지)
      주간일지 수업일수 바(renderSchoolDayBar)와 같은 schoolDayInfo() · acadDates() 를 그대로 쓰므로
      숫자가 주간일지와 항상 같습니다.
      · 1학기 중 : 여름방학식까지 남은 수업일 = s1N - s1Done (주간일지 1학기 ‘남은 N일’)
@@ -23479,10 +23547,19 @@ var CounselStudentHtml = (function(){
     if(!(n >= 0 && n <= 30)) return null;
     return {n:n, label:label, icon:icon, target:target, tip:tip, phase:s.phase};
   }
-  /* v3.7.0 r6 — 배지 자리는 HTML 그대로 ‘오늘 알림장’ 카드 바로 위(.notice-col > #sddChip) · 화면 폭과 상관없이 같은 자리라 옮기는 코드 없음 */
+  /* v3.7.0 r7 — 배지 자리: 가로형은 헤더 줄(header.top) 맨 오른쪽 끝에서 날짜 줄과 같은 높이(아래 정렬, CSS align-self:flex-end),
+     세로형은 날짜 줄(.brand-date) 맨 오른쪽 끝. 화면을 돌리면 matchMedia 로 자리를 바로 옮깁니다. */
+  var _sddMQ = null;
+  try{ _sddMQ = window.matchMedia("(max-width:960px), (orientation:portrait)"); }catch(e){}
+  function placeSchoolDdayChip(el){
+    var portrait = !!(_sddMQ && _sddMQ.matches);
+    var host = portrait ? document.querySelector(".brand-date") : document.querySelector("header.top");
+    if(host && el.parentNode !== host) host.appendChild(el);
+  }
   function renderSchoolDdayChip(){
     var el = $("#sddChip");
     if(!el) return;
+    placeSchoolDdayChip(el);
     var info = null;
     try{ info = schoolDayDday(); }catch(e){ info = null; }
     var show = !!info && (typeof currentView === "undefined" || currentView === "today");
@@ -23493,6 +23570,11 @@ var CounselStudentHtml = (function(){
       '<span class="sdd-tx">' + info.label + '</span><b class="sdd-n">' + lab + '</b>';
     el.title = info.tip;
     el.setAttribute("aria-label", info.label + " " + lab + " · " + info.tip);
+  }
+  if(_sddMQ){
+    var _sddMQH = function(){ try{ renderSchoolDdayChip(); }catch(e){} };
+    if(_sddMQ.addEventListener) _sddMQ.addEventListener("change", _sddMQH);
+    else if(_sddMQ.addListener) _sddMQ.addListener(_sddMQH);
   }
   function renderSchoolDayBar(){
     renderSchoolDdayChip();
@@ -27142,6 +27224,9 @@ var CounselStudentHtml = (function(){
 
     /* 오늘: 시간표 */
     $("#periods").addEventListener("click", function(e){
+      /* v3.7.0 r7 — 특별실 칩을 누르면 그 규칙 수정(시트 칩이면 규칙으로 추가) · 빈칸 ＋ 슬롯을 누르면 그 교시·요일로 특별실 추가 */
+      var spb = e.target.closest("[data-spedit],[data-spadd]");
+      if(spb){ e.preventDefault(); e.stopPropagation(); openSroomFromPeriod(spb); return; }
       /* v2.8.1 — 점심 줄을 누르면 오늘 급식 & 알레르기 팝업 */
       if(e.target.closest("#lunchRow")){ openLunchModal(); return; }
       var del = e.target.closest("[data-delp]");
@@ -27222,7 +27307,7 @@ var CounselStudentHtml = (function(){
         toast("🏫 특별실 규칙을 삭제했어요");
       }, "삭제", "🗑️");
     });
-    function closeSroomForm(){ closeModal("#sroomFormModal"); srfDraft = null; }
+    function closeSroomForm(){ closeModal("#sroomFormModal"); srfDraft = null; srfChipMode = false; }
     if($("#srfX")) $("#srfX").addEventListener("click", closeSroomForm);
     if($("#srfCancel")) $("#srfCancel").addEventListener("click", closeSroomForm);
     if($("#sroomFormModal")) $("#sroomFormModal").addEventListener("click", function(e){
@@ -27318,6 +27403,22 @@ var CounselStudentHtml = (function(){
       if(srfDraft) srfDraft.refDate = this.value;
     });
     if($("#srfSave")) $("#srfSave").addEventListener("click", saveSroomForm);
+    /* v3.7.0 r7 — 규칙 수정 모달에서 바로 삭제 (교시 줄에서 연 경우에도) */
+    if($("#srfDel")) $("#srfDel").addEventListener("click", function(){
+      var d = srfDraft; if(!d || !d.id) return;
+      var id = d.id, rule = null;
+      sroomRules().forEach(function(r){ if(r.id === id) rule = r; });
+      if(!rule) return;
+      askConfirm("🏫 특별실 규칙 삭제", (rule.room || "특별실") + " · " + sroomCondSummary(rule) + " 규칙을 지울까요?", function(){
+        DB.settings.sroomRules = sroomRules().filter(function(r){ return r.id !== id; });
+        save();
+        closeSroomForm();
+        renderToday();
+        try{ if(currentView === "week") renderWeek(); }catch(e){}
+        if($("#sroomModal") && $("#sroomModal").classList.contains("open")) renderSroomList();
+        toast("🏫 특별실 규칙을 삭제했어요");
+      }, "삭제", "🗑️");
+    });
     /* v3.2.0 — 주간일지 제목 줄의 ‘주간학습안내 시간표 자동 채우기’ */
     if($("#weekAutoBtn")) $("#weekAutoBtn").addEventListener("click", function(){ renderAutoModal(); openModal("#autoModal"); });
     $("#atClose").addEventListener("click", function(){ closeModal("#autoModal"); });
@@ -30203,7 +30304,7 @@ var CounselStudentHtml = (function(){
     ".dday-item .dd-n{background:#3A3220;border-color:#4A3F27;color:#E9C97A}" +
     ".dday-item:hover .dd-n{background:#443A24;border-color:#574A2C;color:#F0D48A}" +
     ".dday-sep{background:#2E323B}" +
-    /* v3.7.0 r4·r5·r6 — 오늘 알림장 위 수업일수 디데이 배지: 밤에도 눈부시지 않은 어두운 버터 알약 */
+    /* v3.7.0 r4·r5·r6·r7 — 헤더 날짜 줄 수업일수 디데이 배지: 밤에도 눈부시지 않은 어두운 버터 알약 */
     ".sdd-chip{background:#25231E;border-color:#322F27;color:#C7BC9E}" +
     ".sdd-chip .sdd-n{background:#3A3220;color:#E9C97A}" +
     /* ── 탭·레일 ── */
