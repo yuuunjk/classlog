@@ -8615,7 +8615,7 @@ setTimeout(function(){
       <div class="srf-sec">
         <div class="srf-lbl srf-lbl-row"><span>특별실</span><button class="srf-chipmanage" id="srfChipManage" type="button" aria-pressed="false" title="내가 추가한 칩 수정·삭제">✏️ 칩 관리</button></div>
         <div class="srf-chips" id="srfRooms"></div>
-        <div class="srf-chipnote" id="srfChipNote" hidden>✏️ · ✕ 는 내가 추가한 칩에만 보여요 · 기본 7종은 그대로</div>
+        <div class="srf-chipnote" id="srfChipNote" hidden>✏️ · ✕ 는 내가 추가한 칩에만 보여요 · 기본 8종은 그대로</div>
         <div class="srf-chipadd" id="srfChipAddRow" hidden>
           <div class="srf-lbl srf-chipadd-lbl" id="srfChipAddTitle">새 칩 만들기</div>
           <div class="srf-chips" id="srfChipEmojis"></div>
@@ -13998,7 +13998,7 @@ var CounselStudentHtml = (function(){
        - months  : [1..12]         (비면 모든 달)
        - dates   : ["YYYY-MM-DD"]  (있으면 그 날짜에만 적용 — 요일·반복·학기·월 조건은 보지 않음)
      ============================================================ */
-  /* v3.7.0 r3 — 🏫 기본 특별실 칩 7종 (사용자 지정 순서 그대로: 체육관 · 운동장 · 음악실 · 도서관 · 전담실 · 시청각실 · 컴퓨터실) */
+  /* v3.7.0 r10 — 🏫 기본 특별실 칩 8종 (r3의 7종 순서 그대로 끝에 교실 추가: 체육관 · 운동장 · 음악실 · 도서관 · 전담실 · 시청각실 · 컴퓨터실 · 교실) */
   var SROOM_PRESETS = [
     {key:"gym",        label:"체육관",   emoji:"🏟️"},
     {key:"playground", label:"운동장",   emoji:"🏃"},
@@ -14006,7 +14006,8 @@ var CounselStudentHtml = (function(){
     {key:"library",    label:"도서관",   emoji:"📚"},
     {key:"jeondam",    label:"전담실",   emoji:"🏫"},
     {key:"av",         label:"시청각실", emoji:"📽️"},
-    {key:"computer",   label:"컴퓨터실", emoji:"💻"}
+    {key:"computer",   label:"컴퓨터실", emoji:"💻"},
+    {key:"classroom",  label:"교실",     emoji:"🏫"}
   ];
   /* 시트 '전담 및 특별실' 에 옛 이름(도서실)이 적혀 있어도 도서관 칩 이모지로 이어 줘요 */
   var SROOM_LABEL_ALIAS = {"도서실":"library"};
@@ -14038,7 +14039,7 @@ var CounselStudentHtml = (function(){
     Array.prototype.push.apply(arr, out);
     return arr;
   }
-  /* 기본 7종 + 내가 추가한 칩 — 모두 {key, label, emoji, custom} 모양 */
+  /* 기본 8종 + 내가 추가한 칩 — 모두 {key, label, emoji, custom} 모양 */
   function sroomAllPresets(){
     var out = SROOM_PRESETS.map(function(p){ return {key:p.key, label:p.label, emoji:p.emoji, custom:false}; });
     sroomCustomPresets().forEach(function(c){
