@@ -6543,10 +6543,10 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
   border:1px solid #E6D8B6;border-radius:16px;background:#FFFDF8;color:var(--ink);text-align:left;
   box-shadow:0 16px 36px rgba(60,42,10,.22),0 2px 6px rgba(60,42,10,.10)}
 .sp-pop:focus{outline:none}
-.sp-pop-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
-.sp-pop-tit{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+/* v3.7.0 r9 — 제목 아래 ‘오늘(MM/DD)만 적용’ 보조 문구 제거: 제목과 ✕ 를 한 줄 가운데로 맞추고 칩 목록과 8px 로 이어지게 */
+.sp-pop-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sp-pop-tit{flex:1 1 auto;min-width:0;display:flex;align-items:center;min-height:26px}
 .sp-pop-t{font-size:14px;font-weight:800;letter-spacing:-.02em;color:#3D3424;line-height:1.25}
-.sp-pop-sub{font-size:11.5px;font-weight:700;color:#8A7B60;line-height:1.25}
 .sp-pop-x{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:#8A7B60;
   font-family:inherit;font-size:13px;font-weight:800;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0}
 .sp-pop-x:hover{background:#F7EEDB;color:#5C4C2E}
@@ -8668,13 +8668,12 @@ setTimeout(function(){
   </div>
 </div>
 
-<!-- v3.7.0 r8 — ⚡ 일일 일지 특별실 단순 칩 선택 팝오버 (그날 그 교시만 · 반복 규칙은 그대로) -->
+<!-- v3.7.0 r9 — ⚡ 일일 일지 특별실 단순 칩 선택 팝오버 (제목 아래 ‘만 적용’ 보조 문구 제거 · 그날 그 교시만 · 반복 규칙은 그대로) -->
 <div class="sp-pop-back" id="spPopBack" hidden></div>
 <div class="sp-pop" id="spPop" role="dialog" aria-modal="false" aria-labelledby="spPopTitle" tabindex="-1" hidden>
   <div class="sp-pop-head">
     <div class="sp-pop-tit">
       <b class="sp-pop-t" id="spPopTitle">1교시 특별실</b>
-      <span class="sp-pop-sub" id="spPopSub">오늘(01/01)만 적용</span>
     </div>
     <button class="sp-pop-x" id="spPopX" type="button" aria-label="닫기" title="닫기">✕</button>
   </div>
@@ -14518,7 +14517,6 @@ var CounselStudentHtml = (function(){
     var curPreset = (b && b.sr) ? String(b.sr.preset || "") : "";
     var isOff = !!(ov && ov.off);
     if($("#spPopTitle")) $("#spPopTitle").textContent = pno + "교시 특별실";
-    if($("#spPopSub")) $("#spPopSub").textContent = sroomDayLabel(key) + "만 적용";
     var presets = sroomAllPresets();
     var activeKey = "";
     if(!isOff && curRoom){
@@ -14534,7 +14532,7 @@ var CounselStudentHtml = (function(){
       host.innerHTML = presets.map(function(p){
         var on = (activeKey === p.key);
         return '<button type="button" class="sp-chip' + (on ? " on" : "") + '" data-spchip="' + esc(p.key) + '" aria-pressed="' + (on ? "true" : "false") + '"' +
-          ' title="' + esc(p.label + " · " + pno + "교시에 " + sroomDayLabel(key) + "만 적용") + '">' +
+          ' title="' + esc(p.label + " · " + pno + "교시 · " + sroomDayLabel(key)) + '">' +
           (p.emoji ? '<span class="sp-e" aria-hidden="true">' + esc(p.emoji) + '</span>' : '') +
           '<span>' + esc(p.label) + '</span></button>';
       }).join("");
