@@ -6533,6 +6533,90 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
   .periods.has-srm .period.lunch-row .p-time{grid-area:time;align-self:center}
 }
 
+/* =====================================================================
+   v3.7.0 r8 — ⚡ 일일 일지 특별실 단순 칩 선택 팝오버
+   · 교시 줄의 특별실 칩 / 빈칸 ＋ 슬롯을 누르면 그 교시·그날만 쓰는 칩을 한 번에 고르는 작은 팝오버
+   · 반복 규칙 모달과 달리 조건 없이 탭 한 번으로 적용 · 그날 그 교시만 바뀌고 규칙은 그대로
+   ===================================================================== */
+.sp-pop-back{position:fixed;inset:0;z-index:70;background:transparent}
+.sp-pop{position:fixed;z-index:71;box-sizing:border-box;width:296px;max-width:calc(100vw - 16px);padding:11px 12px 10px;
+  border:1px solid #E6D8B6;border-radius:16px;background:#FFFDF8;color:var(--ink);text-align:left;
+  box-shadow:0 16px 36px rgba(60,42,10,.22),0 2px 6px rgba(60,42,10,.10)}
+.sp-pop:focus{outline:none}
+.sp-pop-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.sp-pop-tit{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sp-pop-t{font-size:14px;font-weight:800;letter-spacing:-.02em;color:#3D3424;line-height:1.25}
+.sp-pop-sub{font-size:11.5px;font-weight:700;color:#8A7B60;line-height:1.25}
+.sp-pop-x{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:#8A7B60;
+  font-family:inherit;font-size:13px;font-weight:800;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.sp-pop-x:hover{background:#F7EEDB;color:#5C4C2E}
+.sp-pop-chips{display:flex;flex-wrap:wrap;gap:5px}
+.sp-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:31px;padding:0 10px;
+  border:1px solid #E5D8BC;border-radius:999px;background:#fff;color:#574D3E;
+  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap;cursor:pointer;
+  transition:background .12s,border-color .12s}
+.sp-chip .sp-e{font-size:12.5px;line-height:1}
+.sp-chip:hover{background:#FFF7E2;border-color:#E2C97A}
+.sp-chip:active{background:#FDEFC6}
+.sp-chip.on{background:#E3F0FC;border-color:#8FB9E6;color:#1B4A78;box-shadow:inset 0 0 0 1px #8FB9E6}
+.sp-pop-custom{display:flex;align-items:center;gap:5px;margin-top:8px;min-width:0}
+.sp-pop-in{flex:1 1 auto;min-width:0;width:auto;height:34px;border:1px solid #E5D8BC;border-radius:10px;background:#fff;
+  padding:0 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sp-pop-in::placeholder{color:#B9AC93;font-weight:600}
+.sp-pop-in:focus{outline:none;border-color:#9CC9AE;box-shadow:0 0 0 2px #E4F2E8}
+.sp-pop-apply{flex:0 0 auto;height:34px;padding:0 12px;border:0;border-radius:10px;background:#3B3324;color:#FFF6DC;
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.sp-pop-apply:hover{background:#2E281C}
+.sp-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+.sp-pop-none{height:28px;padding:0 11px;border:1px solid #EAD9D1;border-radius:999px;background:#FFF8F5;color:#9A4A3F;
+  font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.sp-pop-none:hover{background:#FCEBE5;border-color:#E3BDB4}
+.sp-pop-none.on{background:#FBE3DF;border-color:#DC9E95;color:#8C3A30;box-shadow:inset 0 0 0 1px #DC9E95}
+.sp-pop-none[disabled]{opacity:.45;cursor:not-allowed}
+.sp-pop-rules{border:0;background:transparent;padding:4px 2px;color:#8A7B60;font-family:inherit;font-size:11.5px;font-weight:700;
+  cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.sp-pop-rules:hover{color:#5C4C2E}
+@media (max-width:560px){
+  .sp-pop{left:8px !important;right:8px;top:auto !important;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;
+    padding:12px 13px 12px;border-radius:18px}
+  .sp-pop-chips{gap:6px}
+  .sp-chip{height:36px;padding:0 12px;font-size:13px}
+  .sp-chip .sp-e{font-size:13.5px}
+  .sp-pop-in{height:38px;font-size:13px}
+  .sp-pop-apply{height:38px;font-size:13px;padding:0 14px}
+  .sp-pop-none{height:32px;font-size:12.5px}
+  .sp-pop-rules{font-size:12.5px}
+}
+/* v3.7.0 r8 — ✏️ 오늘 메모 툴바: 좁아져도 겹치지 않게 글자 없이 아이콘만 (이름은 title·aria-label 로)
+   · 높이는 r7 과 같은 27px(굵기 버튼 20px) 그대로 — 메모 필기 칸 높이 329 유지 */
+#view-today .memo-tools .tool{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:27px;padding:0 5px;
+  font-size:14px;line-height:1;letter-spacing:0}
+#view-today .memo-tools .tool.arrow{font-size:15px;padding:0 6px}
+#view-today .memo-tools .tool.psz{min-width:23px;height:20px;padding:0 3px}
+#view-today .memo-tools .tool.psz svg{width:14px}
+#view-today .memo-tools .tool.penonly{gap:1px;padding:0 6px}
+#view-today .memo-tools .tool .tool-s{font-size:10px;font-weight:800;line-height:1;letter-spacing:0;margin-top:1px}
+#view-today .memo-tools .tool.text-toggle{padding:0 6px}
+@media (min-width:1081px){
+  #view-today .memo-tools{gap:5px}
+  #view-today .memo-tools .tool{padding:0 5px;font-size:14px}
+  #view-today .memo-tools .tool.arrow{padding:0 6px;font-size:15px}
+  #view-today .memo-tools .tool.psz{padding:0 3px}
+  #view-today .memo-tools .tool-div{margin:2px 1px}
+  #view-today .memo-tools .tool-color{padding:0 1px}
+  #view-today .memo-tools .color-dots{gap:3px}
+  #view-today .memo-tools .cdot{width:12px;height:12px}
+  #view-today .memo-tools .tool-size{gap:1px}
+  #view-today .memo-tools .tool.text-toggle{padding:0 6px}
+}
+@media (max-width:560px){
+  #view-today .memo-tools{gap:4px}
+  #view-today .memo-tools .tool{min-width:32px;height:32px;padding:0 5px;font-size:15px}
+  #view-today .memo-tools .tool.arrow{padding:0 5px}
+  #view-today .memo-tools .tool.psz{min-width:28px;height:24px;padding:0 4px}
+  #view-today .memo-tools .tool.psz svg{width:15px}
+  #view-today .memo-tools .tool-div{min-height:16px;margin:2px 0}
+}
 /* ③ 특별실 규칙 목록 · 추가/수정 모달 */
 #sroomModal .mcard{width:min(560px,100%)}
 #sroomFormModal .mcard{width:min(680px,100%);max-height:min(92vh,840px)}
@@ -7398,16 +7482,16 @@ setTimeout(function(){
           </div>
           <div class="memo-tools">
             <div class="tool-seg">
-              <button class="tool on" id="penBtn" data-tool="pen" type="button">✏️ 펜</button>
-              <button class="tool" id="hiBtn" data-tool="hi" type="button" title="형광펜 — 굵고 반톱하게 칠합니다">🖍️ 형광펜</button>
-              <button class="tool" id="eraserBtn" data-tool="eraser" type="button">🧽 지우개</button>
+              <button class="tool on" id="penBtn" data-tool="pen" type="button" title="펜" aria-label="펜">✏️</button>
+              <button class="tool" id="hiBtn" data-tool="hi" type="button" title="형광펜 — 굵고 반투명하게 칠합니다" aria-label="형광펜">🖍️</button>
+              <button class="tool" id="eraserBtn" data-tool="eraser" type="button" title="지우개" aria-label="지우개">🧽</button>
               <span class="tool-div" aria-hidden="true"></span>
-              <button class="tool arrow" id="undoBtn" type="button" title="되돌리기 (한 획)" aria-label="필기 되돌리기">↩</button>
-              <button class="tool arrow" id="redoBtn" type="button" title="다시 하기" aria-label="필기 다시 하기">↪</button>
+              <button class="tool arrow" id="undoBtn" type="button" title="실행 취소 (필기 되돌리기 · 한 획)" aria-label="실행 취소">↩</button>
+              <button class="tool arrow" id="redoBtn" type="button" title="다시 실행" aria-label="다시 실행">↪</button>
               <span class="tool-div" aria-hidden="true"></span>
-              <button class="tool danger" id="memoClear" type="button">🗑️ 비우기</button>
+              <button class="tool danger" id="memoClear" type="button" title="비우기 — 필기와 글을 모두 지웁니다" aria-label="비우기">🗑️</button>
               <span class="tool-div" aria-hidden="true"></span>
-              <button class="tool penonly" id="penOnlyBtn" type="button" aria-pressed="true">🖊️ S펜</button>
+              <button class="tool penonly" id="penOnlyBtn" type="button" aria-pressed="true" title="S펜 전용 — 손바닥 터치를 무시해요 · 누르면 손터치 허용" aria-label="S펜 전용 (켜짐 · 손바닥 터치 무시) — 누르면 손터치 허용">🖊️<span class="tool-s" aria-hidden="true">S</span></button>
               <span class="tool-div" aria-hidden="true"></span>
               <span class="tool-color">
                 <span class="color-dots" id="colorDots" role="group" aria-label="펜 색"></span>
@@ -7420,7 +7504,7 @@ setTimeout(function(){
               </span>
             </div>
             <span class="tool-right">
-              <button class="tool text-toggle" id="textBtn" type="button">⌨️ 텍스트</button>
+              <button class="tool text-toggle" id="textBtn" type="button" title="텍스트 — 글 메모로 쓰기" aria-label="텍스트">⌨️</button>
             </span>
           </div>
           <div class="memo-stage" id="memoStage">
@@ -8581,6 +8665,27 @@ setTimeout(function(){
       <button class="btn-ghost" id="srfCancel" type="button">취소</button>
       <button class="btn-primary" id="srfSave" type="button">추가</button>
     </div>
+  </div>
+</div>
+
+<!-- v3.7.0 r8 — ⚡ 일일 일지 특별실 단순 칩 선택 팝오버 (그날 그 교시만 · 반복 규칙은 그대로) -->
+<div class="sp-pop-back" id="spPopBack" hidden></div>
+<div class="sp-pop" id="spPop" role="dialog" aria-modal="false" aria-labelledby="spPopTitle" tabindex="-1" hidden>
+  <div class="sp-pop-head">
+    <div class="sp-pop-tit">
+      <b class="sp-pop-t" id="spPopTitle">1교시 특별실</b>
+      <span class="sp-pop-sub" id="spPopSub">오늘(01/01)만 적용</span>
+    </div>
+    <button class="sp-pop-x" id="spPopX" type="button" aria-label="닫기" title="닫기">✕</button>
+  </div>
+  <div class="sp-pop-chips" id="spPopChips" role="group" aria-label="특별실 칩 (누르면 바로 적용)"></div>
+  <div class="sp-pop-custom">
+    <input class="sp-pop-in" id="spPopInput" type="text" maxlength="16" placeholder="직접 입력 (예: 가사실)" autocomplete="off" enterkeyhint="done" aria-label="특별실 직접 입력">
+    <button class="sp-pop-apply" id="spPopApply" type="button">적용</button>
+  </div>
+  <div class="sp-pop-foot">
+    <button class="sp-pop-none" id="spPopNone" type="button" aria-pressed="false">없음(해제)</button>
+    <button class="sp-pop-rules" id="spPopRules" type="button" title="반복되는 특별실 규칙 관리">반복 규칙 관리 ›</button>
   </div>
 </div>
 
@@ -11887,7 +11992,8 @@ var CounselStudentHtml = (function(){
   }
 
   function blankDay(){
-    return {periods:[], notices:[], tasks:[], memo:"", strokes:[], pnotes:{}, attendance:[], journal:"", work:{memo:"", strokes:[]}};
+    /* v3.7.0 r8 — sroomDay: 그날만 특별실 일시 지정 {교시: {room,emoji,preset} | {off:true}} */
+    return {periods:[], notices:[], tasks:[], memo:"", strokes:[], pnotes:{}, attendance:[], journal:"", work:{memo:"", strokes:[]}, sroomDay:{}};
   }
 
   function demoDays(){
@@ -12320,7 +12426,11 @@ var CounselStudentHtml = (function(){
   }
   if(DB.students) DB.students = DB.students.map(normStudent).filter(function(s){ return s.name; });
   if(DB.days) Object.keys(DB.days).forEach(function(k){
-    var r = DB.days[k]; if(r) r.periods = normPeriods(r.periods);
+    var r = DB.days[k]; if(!r) return;
+    r.periods = normPeriods(r.periods);
+    /* v3.7.0 r8 — 그날만 특별실 일시 지정(sroomDay)도 정리해 둬요 */
+    var sm = normSroomDayMap(r.sroomDay);
+    if(Object.keys(sm).length) r.sroomDay = sm; else delete r.sroomDay;
   });
 
   /* v2.7.3 — 체험학습 기록의 날짜와 기간이 어긋나 저장된 경우(예: 6일 날짜 · 8일 기간)를
@@ -12596,6 +12706,7 @@ var CounselStudentHtml = (function(){
       base.journal    = (rem.journal == null) ? "" : String(rem.journal);
       base.pnotes     = (rem.pnotes && typeof rem.pnotes === "object" && !Array.isArray(rem.pnotes)) ? rem.pnotes : {};
       base.work       = (rem.work && typeof rem.work === "object" && !Array.isArray(rem.work)) ? rem.work : {memo:"", strokes:[]};
+      base.sroomDay   = normSroomDayMap(rem.sroomDay);   /* v3.7.0 r8 — 그날만 특별실 일시 지정 */
     }
     if(!local) return base;
     if(!base.periods.length) base.periods = local.periods || [];
@@ -12615,6 +12726,10 @@ var CounselStudentHtml = (function(){
       var r = base.pnotes[k];
       if(!r || (!String(r.memo || "").trim() && !(Array.isArray(r.strokes) && r.strokes.length))) base.pnotes[k] = lp[k];
     });
+    /* v3.7.0 r8 — 그날만 특별실 일시 지정: 백업에 있는 교시가 우선, 빈 교시만 이 기기 기록으로 */
+    var lsd = normSroomDayMap(local.sroomDay);
+    if(!base.sroomDay) base.sroomDay = {};
+    Object.keys(lsd).forEach(function(k){ if(!base.sroomDay[k]) base.sroomDay[k] = lsd[k]; });
     base.attendance = mergeAttList(local.attendance, base.attendance);
     return base;
   }
@@ -14096,10 +14211,33 @@ var CounselStudentHtml = (function(){
     }
     return "";
   }
-  /* 그 날짜·교시에 보여 줄 배지 — 내가 만든 특별실 규칙이 있으면 규칙, 없으면 시트 특별실 표만.
-     v3.7.0 r1 — 시트 전담수업 시간표(jeonTable)에서 [전담] 배지를 자동으로 읽지 않아요.
-     (시간표 칸이 어긋나 엉뚱한 교시에 붙던 문제 · 전담은 ＋ 칩 추가로 ‘전담’ 칩을 만들어 원하는 교시에만 붙여요) */
-  function sroomBadgeAt(key, p){
+  /* v3.7.0 r8 — ⚡ 그날 그 교시만 따로 고른 특별실(일시 지정) — days[날짜].sroomDay["3"] 에 담아요.
+     · {room, emoji, preset, at} : 그날 그 교시엔 이 칩 (반복 규칙·시트보다 우선 · 다른 날 영향 0)
+     · {off:true, at}           : 그날 그 교시만 없음(해제) — 규칙이 있어도 그날은 빈칸 ＋ 슬롯
+     · day 레코드 안에 있어서 기기 저장·드라이브 백업·JSON 내보내기에 그대로 함께 실려요 */
+  function normSroomDayMap(m){
+    var out = {};
+    if(!m || typeof m !== "object" || Array.isArray(m)) return out;
+    Object.keys(m).forEach(function(k){
+      if(!/^[1-8]$/.test(String(k))) return;
+      var o = m[k];
+      if(!o || typeof o !== "object") return;
+      if(o.off){ out[String(k)] = {off:true, at:Number(o.at) || 0}; return; }
+      var room = String(o.room == null ? "" : o.room).replace(/\s+/g, " ").trim().slice(0, 16);
+      if(!room) return;
+      out[String(k)] = {room:room, emoji:String(o.emoji || "").slice(0, 8), preset:String(o.preset || ""), at:Number(o.at) || 0};
+    });
+    return out;
+  }
+  function sroomDayOverride(key, p){
+    var rec = dayOf(key);
+    var m = rec && rec.sroomDay;
+    if(!m || typeof m !== "object" || Array.isArray(m)) return null;
+    var o = m[String(p)];
+    return (o && typeof o === "object") ? o : null;
+  }
+  /* 일시 지정을 빼고 본래 반복 규칙·시트만의 배지 — 없음(해제) 뒤에 무엇이 깔려 있는지 볼 때 씀 */
+  function sroomBaseBadgeAt(key, p){
     var sr = null;
     var r = sroomRuleFor(key, p);
     if(r) sr = {room:r.room, emoji:r.emoji || "", preset:r.preset || "", src:"rule", ruleId:r.id || ""};
@@ -14109,25 +14247,38 @@ var CounselStudentHtml = (function(){
     }
     return {jd: "", sr: sr};
   }
-  /* v3.7.0 r7 — 특별실 칩은 누를 수 있는 버튼 (누르면 그 규칙 수정 · 시트 칩이면 규칙으로 추가) */
+  /* 그 날짜·교시에 보여 줄 배지 — 일시 지정(r8) > 내가 만든 특별실 규칙 > 시트 특별실 표만.
+     v3.7.0 r1 — 시트 전담수업 시간표(jeonTable)에서 [전담] 배지를 자동으로 읽지 않아요.
+     (시간표 칸이 어긋나 엉뚱한 교시에 붙던 문제 · 전담은 ＋ 칩 추가로 ‘전담’ 칩을 만들어 원하는 교시에만 붙여요) */
+  function sroomBadgeAt(key, p){
+    var ov = sroomDayOverride(key, p);
+    if(ov){
+      if(ov.off) return {jd: "", sr: null, dayOff: true};
+      return {jd: "", sr: {room:ov.room, emoji:ov.emoji || "", preset:ov.preset || "", src:"day"}, dayOverride: true};
+    }
+    return sroomBaseBadgeAt(key, p);
+  }
+  /* v3.7.0 r7 — 특별실 칩은 누를 수 있는 버튼
+     v3.7.0 r8 — 누르면 그 규칙 수정이 아니라 ‘그날 그 교시만’ 단순 칩 선택 팝오버가 열려요 (r8: src "day" = 일시 지정) */
   function sroomBadgeHtml(b, pno){
     var html = "";
     if(b && b.jd) html += '<span class="p-badge jd" title="' + esc("전담 수업 · " + b.jd) + '">전담</span>';
     if(b && b.sr){
-      var isRule = (b.sr.src === "rule");
-      var tip = b.sr.room + " · " + (isRule ? "특별실 규칙 · 눌러서 수정" : "전담 및 특별실 시트 · 눌러서 규칙으로 추가");
-      html += '<button type="button" class="p-badge sr sp-edit" data-spedit="1" data-sprule="' + esc(isRule ? (b.sr.ruleId || "") : "") + '"' +
+      var isRule = (b.sr.src === "rule"), isDay = (b.sr.src === "day");
+      var tip = b.sr.room + " · " + (isDay ? "오늘만 지정 · 눌러서 바꾸기" : isRule ? "특별실 규칙 · 눌러서 바꾸기" : "전담 및 특별실 시트 · 눌러서 바꾸기");
+      html += '<button type="button" class="p-badge sr sp-edit" data-spedit="1" data-sprule="' + esc(isRule ? (b.sr.ruleId || "") : "") + '" data-spsrc="' + esc(b.sr.src || "") + '"' +
         ' data-spp="' + esc(String(pno || "")) + '" data-sproom="' + esc(b.sr.room || "") + '" data-spemoji="' + esc(b.sr.emoji || "") + '" data-sppreset="' + esc(b.sr.preset || "") + '"' +
         ' title="' + esc((pno ? pno + "교시 · " : "") + tip) + '"' +
-        ' aria-label="' + esc((pno ? pno + "교시 · " : "") + b.sr.room + " 특별실 " + (isRule ? "규칙 수정" : "규칙으로 추가")) + '">' +
+        ' aria-label="' + esc((pno ? pno + "교시 · " : "") + b.sr.room + " 특별실 바꾸기") + '">' +
         (b.sr.emoji ? '<span class="pb-e" aria-hidden="true">' + esc(b.sr.emoji) + '</span>' : '') + esc(b.sr.room) + '</button>';
     }
     return html;
   }
-  /* v3.7.0 r7 — 특별실 칩이 없는 교시에도 같은 배지 열 자리에 은은한 ＋ 슬롯 (누르면 그 교시·요일로 특별실 추가) */
+  /* v3.7.0 r7 — 특별실 칩이 없는 교시에도 같은 배지 열 자리에 은은한 ＋ 슬롯
+     v3.7.0 r8 — 누르면 그 교시·그날만 쓰는 단순 칩 선택 팝오버가 열려요 */
   function sroomSlotHtml(pno){
     return '<button type="button" class="sp-slot" data-spadd="1" data-spp="' + esc(String(pno || "")) + '"' +
-      ' aria-label="' + esc(String(pno || "") + "교시 특별실 추가") + '" title="' + esc(String(pno || "") + "교시에 특별실 추가") + '">' +
+      ' aria-label="' + esc(String(pno || "") + "교시 특별실 고르기 (오늘만)") + '" title="' + esc(String(pno || "") + "교시 특별실 고르기 · 오늘만 적용") + '">' +
       '<span class="sp-plus" aria-hidden="true">+</span><span class="sp-lab">특별실</span></button>';
   }
   function sroomFmtDate(k){ var d = parseISO(k); return d.getFullYear() + ". " + pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + "."; }
@@ -14339,29 +14490,127 @@ var CounselStudentHtml = (function(){
     sroomRenderForm();
     toast("‘" + hit.name + "’ 칩을 지웠어요 · 이미 만든 규칙·배지는 그대로 남아요");
   }
-  /* v3.7.0 r7 — 일일 일지 교시 줄의 특별실 칩·빈칸 ＋ 슬롯에서 바로 수정/추가 모달 열기
-     · 규칙으로 매칭된 칩(data-sprule) → 그 규칙을 수정 모드로 (장소·교시·요일·반복·기간 그대로 채워짐, 저장/삭제)
-     · 시트에서 온 칩 → 그 장소·교시·요일을 미리 채운 ‘특별실 규칙 추가’ 모드
-     · 빈칸 ＋ 슬롯 → 그 교시와 그날 요일을 미리 고른 ‘특별실 규칙 추가’ 모드 */
-  var srfChipMode = false;   /* true = 교시 줄에서 바로 연 경우 — 저장·삭제 뒤 목록을 띄우지 않고 일일 일지로 돌아감 */
-  function openSroomFromPeriod(btn){
+  /* v3.7.0 r8 — ⚡ 일일 일지 교시 줄의 특별실 칩 · 빈칸 ＋ 슬롯 → 단순 칩 선택 팝오버
+     · 그날 그 교시만 적용 (days[날짜].sroomDay[교시]) — 반복 규칙·다른 날은 그대로
+     · 칩을 누르면 바로 적용되고 팝오버가 닫힘 · 직접 입력 · 없음(해제) · 아래 조용한 ‘반복 규칙 관리 ›’ */
+  var srfChipMode = false;   /* 규칙 추가/수정 모달을 교시 줄에서 바로 연 경우 표시 (r8부터 규칙은 목록에서만 열어요) */
+  var spPopState = null;
+  function spPopIsOpen(){ var p = $("#spPop"); return !!(p && !p.hidden); }
+  function closeSpPop(refocus){
+    var p = $("#spPop"), b = $("#spPopBack");
+    if(p){ p.hidden = true; p.style.visibility = ""; }
+    if(b) b.hidden = true;
+    var anchor = spPopState && spPopState.anchor;
+    spPopState = null;
+    if(refocus !== false && anchor && document.body.contains(anchor)){ try{ anchor.focus({preventScroll:true}); }catch(e){} }
+  }
+  function sroomDayLabel(key){
+    var d = parseISO(key);
+    var md = pad(d.getMonth() + 1) + "/" + pad(d.getDate());
+    return (key === TODAY_ISO ? "오늘" : "이 날") + "(" + md + ")";
+  }
+  function renderSpPop(){
+    if(!spPopState) return;
+    var key = spPopState.key, pno = spPopState.pno;
+    var ov = sroomDayOverride(key, pno);
+    var b = sroomBadgeAt(key, pno);
+    var curRoom = (b && b.sr) ? String(b.sr.room || "") : "";
+    var curPreset = (b && b.sr) ? String(b.sr.preset || "") : "";
+    var isOff = !!(ov && ov.off);
+    if($("#spPopTitle")) $("#spPopTitle").textContent = pno + "교시 특별실";
+    if($("#spPopSub")) $("#spPopSub").textContent = sroomDayLabel(key) + "만 적용";
+    var presets = sroomAllPresets();
+    var activeKey = "";
+    if(!isOff && curRoom){
+      presets.forEach(function(p){
+        if(activeKey) return;
+        /* 프리셋 키가 있으면 키로(시트 ‘도서실’→도서관 별칭 포함), 없으면 이름으로 맞춰요 */
+        if(curPreset){ if(p.key === curPreset) activeKey = p.key; }
+        else if(curRoom === p.label) activeKey = p.key;
+      });
+    }
+    var host = $("#spPopChips");
+    if(host){
+      host.innerHTML = presets.map(function(p){
+        var on = (activeKey === p.key);
+        return '<button type="button" class="sp-chip' + (on ? " on" : "") + '" data-spchip="' + esc(p.key) + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+          ' title="' + esc(p.label + " · " + pno + "교시에 " + sroomDayLabel(key) + "만 적용") + '">' +
+          (p.emoji ? '<span class="sp-e" aria-hidden="true">' + esc(p.emoji) + '</span>' : '') +
+          '<span>' + esc(p.label) + '</span></button>';
+      }).join("");
+    }
+    if($("#spPopInput")) $("#spPopInput").value = "";
+    var nb = $("#spPopNone");
+    if(nb){
+      nb.classList.toggle("on", isOff);
+      nb.setAttribute("aria-pressed", isOff ? "true" : "false");
+      nb.disabled = (!curRoom && !isOff);
+      nb.title = (curRoom && !isOff) ? (pno + "교시 특별실 칩을 " + sroomDayLabel(key) + "만 빼요 · 반복 규칙은 그대로") : (isOff ? "이 교시는 " + sroomDayLabel(key) + " 특별실 없음" : "이 교시에는 뺄 특별실 칩이 없어요");
+    }
+  }
+  function placeSpPop(anchor){
+    var pop = $("#spPop"); if(!pop || !anchor) return;
+    if(window.innerWidth <= 560){ pop.style.left = ""; pop.style.top = ""; return; }   /* 폰에서는 아래쪽 시트로 (CSS) */
+    var r = anchor.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = r.left;
+    if(left + pw > vw - 8) left = vw - pw - 8;
+    if(left < 8) left = 8;
+    var top = r.bottom + 6;
+    if(top + ph > vh - 8) top = Math.max(8, r.top - ph - 6);
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+  }
+  function openSpPop(btn){
     if(!btn) return;
     var key = todayViewISO();
     var pno = Number(btn.getAttribute("data-spp")) || 0;
-    var ruleId = btn.getAttribute("data-sprule") || "";
-    if(btn.hasAttribute("data-spedit") && ruleId){
-      var hit = null;
-      sroomRules().forEach(function(r){ if(r.id === ruleId) hit = r; });
-      if(hit){ openSroomForm(ruleId, {fromChip:true}); return; }
-    }
-    var di = sroomDowIdx(key);
-    openSroomForm(null, {
-      fromChip: true, baseKey: key,
-      periods: (pno ? [pno] : []), days: (di >= 0 ? [di] : []),
-      preset: btn.getAttribute("data-sppreset") || "",
-      room: btn.getAttribute("data-sproom") || "",
-      emoji: btn.getAttribute("data-spemoji") || ""
-    });
+    if(!pno) return;
+    var pop = $("#spPop"), back = $("#spPopBack");
+    if(!pop) return;
+    spPopState = {key:key, pno:pno, anchor:btn};
+    renderSpPop();
+    back.hidden = false;
+    pop.hidden = false;
+    pop.style.visibility = "hidden";
+    placeSpPop(btn);
+    pop.style.visibility = "";
+    try{ pop.focus({preventScroll:true}); }catch(e){}
+  }
+  /* 일시 지정 저장 — 그날 그 교시만 바뀌고 반복 규칙·다른 날은 건드리지 않아요 */
+  function spPopWrite(key, pno, o){
+    var rec = ensureDay(key);
+    var m = (rec.sroomDay && typeof rec.sroomDay === "object" && !Array.isArray(rec.sroomDay)) ? rec.sroomDay : (rec.sroomDay = {});
+    var val = {at: Date.now()};
+    if(o && o.off) val.off = true;
+    else { val.room = o.room; val.emoji = o.emoji || ""; val.preset = o.preset || ""; }
+    m[String(pno)] = val;
+    save();
+    closeSpPop(false);
+    renderToday();
+    try{ if(currentView === "week") renderWeek(); }catch(e){}
+    var day = sroomDayLabel(key);
+    var label = (o && o.off) ? "없음(해제)" : ((o.emoji ? o.emoji + " " : "") + o.room);
+    toast(pno + "교시 특별실 → " + label + " · " + day + "만 적용");
+  }
+  function spPopApplyPreset(key){
+    if(!spPopState) return;
+    var pre = sroomPreset(key);
+    if(!pre) return;
+    var st = spPopState;
+    spPopWrite(st.key, st.pno, {room:pre.label, emoji:pre.emoji || "", preset:pre.key});
+  }
+  function spPopApplyInput(){
+    if(!spPopState) return;
+    var inp = $("#spPopInput");
+    var v = String((inp && inp.value) || "").replace(/\s+/g, " ").trim().slice(0, 16);
+    if(!v){ toast("특별실 이름을 적어 주세요"); if(inp){ try{ inp.focus(); }catch(e){} } return; }
+    var exact = null;
+    sroomAllPresets().forEach(function(p){ if(!exact && p.label === v) exact = p; });
+    var st = spPopState;
+    if(exact) spPopWrite(st.key, st.pno, {room:exact.label, emoji:exact.emoji || "", preset:exact.key});
+    else spPopWrite(st.key, st.pno, {room:v, emoji:"", preset:""});
   }
   function openSroomForm(id, opts){
     opts = opts || {};
@@ -14457,7 +14706,7 @@ var CounselStudentHtml = (function(){
       if(bdgHtml) anyBadge = true;
       /* v3.7.0 r7 — 특별실 칩이 없는 교시에는 같은 배지 열 자리에 은은한 ＋ 슬롯 (빈칸을 눌러 그 교시로 특별실 추가) */
       var bdsHtml = bdgHtml || ((typeof sroomSlotHtml === "function") ? sroomSlotHtml(p.p) : "");
-      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + (bdsHtml ? " hb" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기 · 특별실 칩·＋를 누르면 특별실 규칙">' +
+      html += '<div class="period' + (now ? " now" : "") + (p.p === selNo ? " sel" : "") + (bdsHtml ? " hb" : "") + '" data-p="' + p.p + '" data-i="' + i + '" title="교시를 누르면 오른쪽 수업 필기가 바뀝니다 · 과목·쪽수·내용을 누르면 고치기 · 특별실 칩·＋를 누르면 오늘만 특별실 선택">' +
         '<span class="p-no">' + p.p + '</span>' +
         '<span class="p-subwrap">' +
           '<span class="p-subline">' +
@@ -14938,8 +15187,11 @@ var CounselStudentHtml = (function(){
         $$("#penSizes .psz").forEach(function(x){ x.classList.toggle("on", x === b); });
       });
     }
-    $("#penOnlyBtn").textContent = memo.penOnly ? "🖊️ S펜" : "✋ 손터치";
+    /* v3.7.0 r8 — 툴바는 아이콘만 (원래 이름은 title·aria-label 로) · S펜 버튼은 🖊️S / ✋ 두 모습 */
+    $("#penOnlyBtn").innerHTML = memo.penOnly ? '🖊️<span class="tool-s" aria-hidden="true">S</span>' : '✋';
     $("#penOnlyBtn").setAttribute("aria-pressed", memo.penOnly ? "true" : "false");
+    $("#penOnlyBtn").setAttribute("aria-label", memo.penOnly ? "S펜 전용 (켜짐 · 손바닥 터치 무시) — 누르면 손터치 허용" : "S펜 전용 (꺼짐 · 손터치 허용) — 누르면 S펜 전용");
+    $("#penOnlyBtn").title = memo.penOnly ? "S펜 전용 — 손바닥 터치를 무시해요 · 누르면 손터치 허용" : "손터치 허용 — 손가락으로도 써요 · 누르면 S펜 전용";
     $("#textBtn").classList.toggle("on", memo.textMode);
     $("#memoStage").classList.toggle("text-mode", memo.textMode);
     $("#memoText").hidden = !memo.textMode;
@@ -23484,6 +23736,7 @@ var CounselStudentHtml = (function(){
   }
   function setTodayViewISO(k){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ""))) return;
+    if(typeof spPopIsOpen === "function" && spPopIsOpen()) closeSpPop(false);
     flushTodayMemo();
     try{ redoStrokes = []; }catch(e){}
     _activeISO = k;
@@ -27224,9 +27477,9 @@ var CounselStudentHtml = (function(){
 
     /* 오늘: 시간표 */
     $("#periods").addEventListener("click", function(e){
-      /* v3.7.0 r7 — 특별실 칩을 누르면 그 규칙 수정(시트 칩이면 규칙으로 추가) · 빈칸 ＋ 슬롯을 누르면 그 교시·요일로 특별실 추가 */
+      /* v3.7.0 r8 — 특별실 칩·빈칸 ＋ 슬롯을 누르면 그날 그 교시만 쓰는 단순 칩 선택 팝오버 (반복 규칙 무변경) */
       var spb = e.target.closest("[data-spedit],[data-spadd]");
-      if(spb){ e.preventDefault(); e.stopPropagation(); openSroomFromPeriod(spb); return; }
+      if(spb){ e.preventDefault(); e.stopPropagation(); openSpPop(spb); return; }
       /* v2.8.1 — 점심 줄을 누르면 오늘 급식 & 알레르기 팝업 */
       if(e.target.closest("#lunchRow")){ openLunchModal(); return; }
       var del = e.target.closest("[data-delp]");
@@ -27307,6 +27560,29 @@ var CounselStudentHtml = (function(){
         toast("🏫 특별실 규칙을 삭제했어요");
       }, "삭제", "🗑️");
     });
+    /* v3.7.0 r8 — ⚡ 특별실 단순 칩 선택 팝오버 */
+    if($("#spPopBack")) $("#spPopBack").addEventListener("click", function(){ closeSpPop(); });
+    if($("#spPopX")) $("#spPopX").addEventListener("click", function(){ closeSpPop(); });
+    if($("#spPopChips")) $("#spPopChips").addEventListener("click", function(e){
+      var b = e.target.closest("[data-spchip]");
+      if(b) spPopApplyPreset(b.getAttribute("data-spchip"));
+    });
+    if($("#spPopApply")) $("#spPopApply").addEventListener("click", spPopApplyInput);
+    if($("#spPopInput")) $("#spPopInput").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); spPopApplyInput(); }
+      else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeSpPop(); }
+    });
+    if($("#spPopNone")) $("#spPopNone").addEventListener("click", function(){
+      if(!spPopState) return;
+      var st = spPopState;
+      spPopWrite(st.key, st.pno, {off:true});
+    });
+    if($("#spPopRules")) $("#spPopRules").addEventListener("click", function(){ closeSpPop(false); openSroomList(); });
+    document.addEventListener("keydown", function(e){
+      if((e.key === "Escape" || e.key === "Esc") && spPopIsOpen()){ e.preventDefault(); e.stopPropagation(); closeSpPop(); }
+    }, true);
+    window.addEventListener("resize", function(){ if(spPopIsOpen()) closeSpPop(false); });
+    window.addEventListener("scroll", function(){ if(spPopIsOpen()) closeSpPop(false); }, true);
     function closeSroomForm(){ closeModal("#sroomFormModal"); srfDraft = null; srfChipMode = false; }
     if($("#srfX")) $("#srfX").addEventListener("click", closeSroomForm);
     if($("#srfCancel")) $("#srfCancel").addEventListener("click", closeSroomForm);
