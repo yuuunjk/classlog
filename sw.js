@@ -36,7 +36,8 @@
 /* v3.7.0 r8 — ⚡ 일일 일지 특별실 칩·빈칸 ＋ 슬롯을 누르면 반복 규칙 모달 대신 그날 그 교시만 쓰는 단순 칩 선택 팝오버(기본 7종+내 칩 탭 한 번 즉시 적용 · 직접 입력 · 없음(해제) · 작은 ‘반복 규칙 관리 ›’) · 일시 지정은 days[날짜].sroomDay 로 등록해 규칙·시트보다 우선(다른 날 무영향, 백업·동기화 포함) · ✏️ 오늘 메모 툴바 글자 없이 아이콘만(title·aria-label 로 이름 유지 · 높이 27px 그대로) · 화면 버전 v3.7.0 유지, 캐시만 올림 */
 /* v3.7.0 r9 — 🧹 특별실 단순 칩 팝오버(#spPop) 제목 아래 ‘오늘(MM/DD)만 적용 · 이 날(MM/DD)만 적용’ 보조 문구 제거(제목과 ✕ 한 줄 가운데 · 칩 목록과 8px) · 화면 버전 v3.7.0 유지, 캐시만 올림 */
 /* v3.7.0 r10 — 🏫 기본 특별실 칩에 교실(🏫 classroom) 추가 — 기본 7종 → 8종(끝에 추가 · 기존 순서·키·커스텀 칩·규칙 그대로 · #spPop·규칙 모달 자동 반영) · 화면 버전 v3.7.0 유지, 캐시만 올림 */
-var CACHE = "classlog-v3.7.0-r10";
+/* v3.8.0 — ✨ 행동발달기록(행발) 초안: 기록 탭 [✨ 행발 초안] → 누가기록 클릭 체크 선택 → ① 기기 안 자동 조합(외부 전송 0회) · ② 익명 미리보기 확인 후에만 본인 Gemini API 키로 문체 다듬기(출석번호 N번 학생·친구/급우 치환, 실명·성별·생년월일 미전송) · 나이스 byte 실시간 계산 · 문구 복사 · 초안·체크·API 키는 기기 localStorage 에만 · 화면 버전 v3.8.0, 캐시 classlog-v3.8.0 */
+var CACHE = "classlog-v3.8.0";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2", "./assets/NanumPenScript.ttf",
   "./vendor/html2canvas.min.js", "./vendor/jspdf.umd.min.js",

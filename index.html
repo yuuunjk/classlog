@@ -6699,6 +6699,121 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
   .srm-item{flex-wrap:wrap;gap:6px}
 }
 
+/* ============================================================
+   v3.8.0 — ✨ 행동발달기록(행발) 초안 (기록 탭 · 누가기록 체크 선택 · 익명 AI 미리보기)
+   ============================================================ */
+.btn-mini.rc-bwbtn{background:linear-gradient(135deg,#FFF7DE,#FDECC0);border-color:#E8CE7E;color:#7A5606;font-weight:700}
+.btn-mini.rc-bwbtn:hover{background:linear-gradient(135deg,#FFF1C6,#FBE3A4);border-color:#DCBB5E;color:#5E4102}
+#bwModal{z-index:63}
+.bw-card.mcard{width:min(800px,100%);max-height:min(840px,96vh);display:flex;flex-direction:column;overflow:hidden}
+.bw-card .mhead{padding:10px 16px 8px;flex:0 0 auto}
+.bw-card .mhead p{margin-top:2px}
+.bw-card .mhead .micon{width:34px;height:34px;font-size:17px}
+.bw-body{padding:8px 16px 6px;display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1 1 auto;min-height:0}
+.bw-card .mfoot{padding:6px 16px 10px;flex:0 0 auto;align-items:center}
+.bw-card .mfoot .btn-primary{padding:8px 20px}
+.bw-draftnote{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+
+.bw-toprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bw-stu{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.bw-stu select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink);max-width:190px}
+.bw-stu select:focus{outline:none;border-color:#EBD070;box-shadow:0 0 0 2px #FDF0C4}
+.bw-seg{display:inline-flex;background:#FBF1D6;border:1px solid #F0E1B8;border-radius:9px;padding:2px;gap:1px}
+.bw-seg button{border:0;background:transparent;border-radius:7px;padding:3px 9px;font-family:inherit;font-size:12px;font-weight:700;color:#7A6A48;cursor:pointer;white-space:nowrap}
+.bw-seg button.on{background:#3B3324;color:#FFF6DC}
+.bw-selcnt{margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#EAF4EE;border:1px solid #C5E1CF;color:#2C6650;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bw-selcnt.all{background:#FFF3C8;border-color:#E8CE7A;color:#7A5606}
+.bw-selcnt.zero{background:#FDF0EF;border-color:#EEA9A3;color:#99352E}
+
+.bw-sec{border:1px solid var(--line);background:#FFFDF7;border-radius:13px;padding:6px 9px 7px;min-width:0}
+.bw-sechead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.bw-sect{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#5E4B1B;letter-spacing:-.02em;white-space:nowrap}
+.bw-sect small{font-size:11px;font-weight:700;color:var(--ink-3)}
+.bw-sect .bw-cnt{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.bw-secnote{font-size:11px;font-weight:600;color:var(--ink-3);line-height:1.4;min-width:0}
+.bw-selacts{margin-left:auto;display:inline-flex;gap:4px;align-items:center}
+.bw-selacts button{height:25px;padding:0 9px;border:1px solid #E7D6AC;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;font-weight:700;color:#6E5B32;cursor:pointer;white-space:nowrap}
+.bw-selacts button:hover{background:#FFF4D2;border-color:#DCBE70;color:#5C4608}
+.bw-selacts .bw-go{background:#3B3324;border-color:#3B3324;color:#FFF6DC;padding:0 12px}
+.bw-selacts .bw-go:hover{background:#4C4230;border-color:#4C4230;color:#FFF6DC}
+.bw-num{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#EBD9A5;color:#5E4B1B;font-size:11px;font-weight:800}
+
+.bw-recs{display:flex;flex-direction:column;gap:3px;max-height:228px;overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#E6D5A6 transparent}
+.bw-recs::-webkit-scrollbar{width:7px}
+.bw-recs::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.bw-recs-empty{padding:12px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-4);line-height:1.6}
+.bw-rec{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid #EDE2C6;background:#fff;border-radius:9px;padding:4px 8px 4px 7px;font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s;opacity:.7}
+.bw-rec:hover{border-color:#E0CB96;background:#FFFDF4}
+.bw-rec .bw-ck{flex:0 0 auto;width:18px;height:18px;border-radius:6px;border:1.5px solid #D8C79E;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;line-height:1}
+.bw-rec.on{opacity:1;background:linear-gradient(90deg,#FFF9E8,#FFFDF5);border-color:#D9BE74;box-shadow:inset 3px 0 0 #E2B84A}
+.bw-rec.on .bw-ck{background:#3B3324;border-color:#3B3324;color:#FFF3BF}
+.bw-rec-area{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:18px;padding:0 6px;border-radius:5px;font-size:10.5px;font-weight:800;border:1px solid transparent;white-space:nowrap}
+.bw-rec-area.a-bae{background:#FDECEF;color:#A33B57;border-color:#F3C9D3}
+.bw-rec-area.a-gyo{background:#E9F6EE;color:#25704A;border-color:#C7E4D2}
+.bw-rec-area.a-chaek{background:#E9F2FC;color:#2C5C8F;border-color:#C5DAF2}
+.bw-rec-area.a-hak{background:#FFF4C4;color:#7A5800;border-color:#F0DFA0}
+.bw-rec-area.a-saeng{background:#E6F6F4;color:#1E7069;border-color:#BFE3DE}
+.bw-rec-area.a-lead{background:#F2EAFB;color:#6B3E9C;border-color:#DCC8EF}
+.bw-rec-area.a-art{background:#FFF0E6;color:#B25A13;border-color:#F7D2B8}
+.bw-rec-area.a-jung{background:#ECEEFA;color:#3D4B96;border-color:#CDD4EF}
+.bw-rec-area.a-pos{background:#FFF7DB;color:#8A6200;border-color:#EEDB95}
+.bw-rec-area.a-guide{background:#FBE8E6;color:#A33B2E;border-color:#F1C4BE}
+.bw-rec-date{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bw-rec-txt{flex:1 1 auto;min-width:0;font-size:12px;font-weight:400;color:var(--ink-2);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-rec.on .bw-rec-txt{color:var(--ink)}
+
+.bw-draft{width:100%;min-height:66px;border:1px solid #E7D6AC;background:#fff;border-radius:11px;padding:7px 10px;font-family:inherit;font-size:12.5px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical}
+.bw-draft:focus{outline:none;border-color:#E3C36A;box-shadow:0 0 0 2px #FDF0C4}
+.bw-draft.over{border-color:#E08A83;box-shadow:0 0 0 2px #FBE3DF}
+.bw-draftfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
+.bw-areas{font-size:11px;font-weight:700;color:#7A6A48;min-width:0;line-height:1.4}
+.bw-byte{margin-left:auto;font-size:11.5px;font-weight:800;color:#5C6657;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bw-byte.over{color:#B3261E}
+.bw-copy{height:27px;padding:0 11px;border:1px solid #E8CE7C;background:#FFF4CE;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#6E4E05;cursor:pointer;white-space:nowrap}
+.bw-copy:hover{background:#FFE9A8}
+
+.bw-ai{background:#FBFDFF;border-color:#D9E6F3}
+.bw-keyrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+.bw-keylbl{font-size:11.5px;font-weight:800;color:#3E5B78;white-space:nowrap}
+.bw-keyin{flex:1 1 170px;min-width:110px;height:29px;border:1px solid #CDDCEC;background:#fff;border-radius:9px;padding:0 9px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink)}
+.bw-keyin:focus{outline:none;border-color:#8FB4D9;box-shadow:0 0 0 2px #E1EEFA}
+.bw-keysave{height:29px;padding:0 10px;border:1px solid #BED4E8;background:#EEF5FC;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#2E5A86;cursor:pointer;white-space:nowrap}
+.bw-keysave:hover{background:#E0EEFA}
+.bw-keydel{height:29px;padding:0 9px;border:1px solid #E8C4C0;background:#FDF1EF;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#99352E;cursor:pointer;white-space:nowrap}
+.bw-keystate{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:#6C86A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-prevhead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.bw-prevhead b{font-size:11.5px;font-weight:800;color:#3E5B78}
+.bw-prevhead span{font-size:10.5px;font-weight:600;color:#7B93AB}
+.bw-masked{width:100%;min-height:70px;border:1px solid #CDDCEC;background:#fff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:11.5px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical}
+.bw-masked:focus{outline:none;border-color:#8FB4D9;box-shadow:0 0 0 2px #E1EEFA}
+.bw-aifoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
+.bw-anon{font-size:11px;font-weight:700;color:#6C86A0;min-width:0;line-height:1.4}
+.bw-anon.ok{color:#2C6650}
+.bw-anon.bad{color:#B3261E}
+.bw-aigo{margin-left:auto;height:32px;padding:0 13px;border:0;border-radius:10px;background:linear-gradient(135deg,#3E6E9E,#2F5985);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 9px rgba(47,89,133,.22)}
+.bw-aigo:hover{filter:brightness(1.06)}
+.bw-aigo:disabled{opacity:.45;cursor:default;box-shadow:none}
+.bw-aimsg{margin:6px 0 0;font-size:11.5px;font-weight:700;color:#3E5B78;line-height:1.45}
+.bw-aimsg.ok{color:#2C6650}
+.bw-aimsg.bad{color:#B3261E}
+@media (max-width:560px){
+  #bwModal{padding:8px}
+  .bw-card.mcard{width:100%;max-height:96vh;border-radius:18px}
+  .bw-body{padding:8px 10px 6px}
+  .bw-card .mhead{padding:11px 12px 8px}
+  .bw-card .mfoot{padding:7px 12px 10px}
+  .bw-sec{padding:7px 8px 8px}
+  .bw-secnote{flex:1 1 100%;order:5}
+  .bw-recs{max-height:176px}
+  .bw-rec{align-items:flex-start}
+  .bw-rec-txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:1px}
+  .bw-keystate{flex:1 1 100%}
+  .bw-aigo{margin-left:0;flex:1 1 100%}
+  .bw-byte{margin-left:0}
+  .bw-copy{margin-left:auto}
+  .bw-selcnt{margin-left:0}
+}
+
 </style>
 <style id="lockCss">
 /* ===== 학급일지 5색 파스텔 톤 + 나이트 모드 (앱 THEMES 값 그대로) ===== */
@@ -7854,6 +7969,8 @@ setTimeout(function(){
     <div class="rc-toolbar">
       <div class="rc-tool-t"><span class="ic">📒</span>학생별 누가기록 <span class="muted" id="rcTotalNote">0건</span></div>
       <span class="rc-tool-r">
+        <!-- v3.8.0 — ✨ 행발 초안: 누가기록을 골라 나이스체 행동발달기록 초안 만들기 -->
+        <button class="btn-mini rc-bwbtn" id="rcBehaviorBtn" type="button" title="이 학생의 누가기록으로 행동발달기록(행발) 초안을 만들어요">✨ 행발 초안</button>
         <button class="btn-mini ghost" id="rcCsvAll" type="button" title="우리 반 전체 누가기록을 엑셀(CSV)로 내려받아요">📥 전체 누가기록 엑셀</button>
         <button class="btn-mini primary" id="rcAddBtn" type="button">＋ 누가기록 추가</button>
       </span>
@@ -9106,6 +9223,77 @@ setTimeout(function(){
   </div>
 </div>
 
+<!-- ================= ✨ 행동발달기록(행발) 초안 — 누가기록 체크 선택 · 기기 안 자동 조합 · 익명 AI 다듬기 (v3.8.0) ================= -->
+<div class="modal" id="bwModal" aria-hidden="true">
+  <div class="mcard bw-card" role="dialog" aria-modal="true" aria-labelledby="bwTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FFF3D2,#F7DF9F)">✨</div>
+      <div><h2 id="bwTitle">행동발달기록 초안</h2><p>넣고 싶은 누가기록만 골라 나이스체 초안을 만들어요 · AI에는 익명으로만 전송</p></div>
+      <button class="mx" id="bwClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mbody bw-body">
+      <div class="bw-toprow">
+        <label class="bw-stu"><span>학생</span><select id="bwStu" aria-label="행발 초안을 만들 학생"></select></label>
+        <div class="bw-seg" id="bwPeriod" role="group" aria-label="누가기록 기간">
+          <button type="button" data-bwper="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-bwper="s1" aria-pressed="false">1학기</button>
+          <button type="button" data-bwper="s2" aria-pressed="false">2학기</button>
+        </div>
+        <span class="bw-selcnt" id="bwSelCnt">0건 선택됨</span>
+      </div>
+
+      <section class="bw-sec">
+        <div class="bw-sechead">
+          <b class="bw-sect">📒 누가기록 <span class="bw-cnt" id="bwRecCnt">0건</span></b>
+          <span class="bw-secnote">행발에 넣고 싶은 기록만 클릭해서 체크하세요</span>
+          <span class="bw-selacts"><button type="button" id="bwSelAll">전체 선택</button><button type="button" id="bwSelNone">전체 해제</button></span>
+        </div>
+        <div class="bw-recs" id="bwRecs" role="group" aria-label="행발에 넣을 누가기록 선택"></div>
+      </section>
+
+      <section class="bw-sec">
+        <div class="bw-sechead">
+          <b class="bw-sect"><span class="bw-num">1</span>기기 안 자동 조합</b>
+          <span class="bw-secnote">외부 전송 0% · 내장 키워드·영역 사전으로 나이스체 문장 조합</span>
+          <span class="bw-selacts"><button type="button" class="bw-go" id="bwCompose">✨ 초안 조합</button></span>
+        </div>
+        <textarea id="bwDraft" class="bw-draft" rows="3" spellcheck="false" placeholder="위에서 기록을 고르고 [✨ 초안 조합]을 누르면 여기에 초안이 만들어져요. 직접 고쳐도 돼요."></textarea>
+        <div class="bw-draftfoot">
+          <span class="bw-areas" id="bwAreas"></span>
+          <span class="bw-byte" id="bwByte">0 / 1,500 byte</span>
+          <button type="button" class="bw-copy" id="bwCopy">📋 문구 복사</button>
+        </div>
+      </section>
+
+      <section class="bw-sec bw-ai">
+        <div class="bw-sechead">
+          <b class="bw-sect"><span class="bw-num">2</span>Gemini로 문체 다듬기 <small>(선택)</small></b>
+          <span class="bw-secnote">출석번호로만 구분 · 실명·성별·생년월일 전송 안 함</span>
+        </div>
+        <div class="bw-keyrow">
+          <label class="bw-keylbl" for="bwKey">🔑 Gemini API 키</label>
+          <input id="bwKey" type="password" class="bw-keyin" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Gemini API 키 (이 기기에만 저장)">
+          <button type="button" class="bw-keysave" id="bwKeySave">저장</button>
+          <button type="button" class="bw-keydel" id="bwKeyDel" hidden>지우기</button>
+          <span class="bw-keystate" id="bwKeyState">이 기기에만 저장 · 백업·동기화 안 됨</span>
+        </div>
+        <div class="bw-prevhead"><b>전송 미리보기 (익명)</b><span>이대로 전송돼요 · 빠진 이름은 직접 고칠 수 있어요</span></div>
+        <textarea id="bwMasked" class="bw-masked" rows="4" spellcheck="false" placeholder="체크한 기록이 없어요."></textarea>
+        <div class="bw-aifoot">
+          <span class="bw-anon" id="bwAnon">익명화: —</span>
+          <button type="button" class="bw-aigo" id="bwAiGo">🔒 익명 내용으로 AI 다듬기</button>
+        </div>
+        <p class="bw-aimsg" id="bwAiMsg" hidden></p>
+      </section>
+    </div>
+    <div class="mfoot">
+      <span class="bw-draftnote" id="bwDraftNote">초안은 이 기기에만 임시 저장돼요</span>
+      <span style="flex:1 1 auto"></span>
+      <button class="btn-primary" id="bwDone" type="button">완료</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= ☁️ 드라이브 백업 골라서 복원 ================= -->
 <div class="modal" id="bkPickModal" aria-hidden="true">
   <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="bkPickTitle">
@@ -9467,7 +9655,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.7.0</span>
+          <span class="hd-chip blue">v3.8.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -18936,6 +19124,667 @@ var CounselStudentHtml = (function(){
       setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 2000);
       toast("📥 누가기록 " + (rows.length - 1) + "건을 엑셀(CSV)로 내려받았어요");
     }catch(e){ toast("이 브라우저에서는 내보내기를 지원하지 않아요."); }
+  }
+
+  /* ============================================================
+     ✨ 행동발달기록(행발) 초안 (v3.8.0)
+     ------------------------------------------------------------
+     · 기록 탭 [✨ 행발 초안] → 누가기록 중 행발에 넣을 기록만 클릭 체크
+     · ① 기기 안 자동 조합 : 내장 키워드·영역 사전으로 나이스체 문장 조합 (외부 전송 0회)
+     · ② Gemini 문체 다듬기 : 출석번호 N번 학생으로만 익명화한 미리보기를 보여 주고
+          [🔒 익명 내용으로 AI 다듬기]를 누른 순간에만 사용자 본인 키로 전송
+     · API 키·초안·체크 상태는 이 기기 localStorage 에만 (DB·백업·동기화로 나가지 않음)
+     ============================================================ */
+  var BW_LIMIT = 1500;
+  var BW_KEY_STORE = "classlog.geminiKey.v1";
+  var BW_DRAFT_STORE = "classlog.bwDrafts.v1";
+  /* famtrip·japan-shopping 에서 검증한 폴백 순서 — 404(모델 없음·신규 키 차단)·429·5xx 면 다음 모델로 */
+  var BW_MODELS = ["gemini-3.5-flash","gemini-3-flash","gemini-3.5-flash-lite","gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+  var BW_MODEL_SKIP = /tts|image|embedding|audio|native|live|learnlm/i;
+  var BW_GOLDEN = "평소 밝고 따뜻한 태도로 친구들을 대하며, 도움이 필요한 친구를 먼저 발견하고 자연스럽게 손을 내미는 배려심이 깊음. 갈등 상황에서도 감정에 치우치기보다 상대의 입장을 헤아리려 노력하여 주변 관계를 부드럽게 이끎. 타인을 존중하는 온화한 성품을 지녀 공동체 안에서 긍정적인 영향을 주는 학생임.";
+  var BW_SYSTEM_PROMPT = [
+    "너는 초등학교 담임교사가 학생의 누가기록을 바탕으로 학교생활기록부(나이스)의 행동특성 및 발달 상황(행발) 초안을 쓰도록 문체를 다듬어 주는 도우미야.",
+    "",
+    "[황금 기준 문체 — 이 예시의 어조와 구성을 그대로 본떠]",
+    "\"" + BW_GOLDEN + "\"",
+    "",
+    "[규칙]",
+    "1. 입력은 '출석번호 N번 학생'의 누가기록이다. 학생의 실명·성별·생년월일은 알 수 없으며, 알려고 하지 마라. 입력에 없는 사실을 지어내지 마라.",
+    "2. 구체적인 날짜·장소·에피소드(예: \"3/12\", \"우유 팩 정리\", \"보건실 부축\")를 하나씩 나열하지 말고, 그 기록들이 보여 주는 성품·태도·공동체 안의 긍정적인 영향으로 매끄럽게 녹여 써라.",
+    "3. 문장 종결은 나이스 어조('~함.', '~돋보임.', '~이끎.', '~학생임.')만 사용하고, '~습니다/해요' 같은 존댓말이나 1인칭은 쓰지 마라.",
+    "4. 3~4문장, 한 문단으로 써라. 분량은 250~450바이트(UTF-8) 정도로 간결하게 써라.",
+    "5. 입력의 '친구', '급우', '학생'은 이름을 익명화한 표현이다. 다른 이름이나 '○○', 'OO' 같은 자리표시자를 절대 만들지 마라.",
+    "6. 부정적인 내용을 새로 더하지 마라. '지도·유의' 기록이 있다면 탓하지 말고 앞으로의 성장 가능성과 바람으로 부드럽게 표현해도 좋다.",
+    "7. 결과 문단만 답해라. 제목·머리말·목록·따옴표·설명을 붙이지 마라."
+  ].join("\n");
+
+  /* 내장 키워드·영역 사전 — 기록 문장에서 낱말을 찾아 영역을 고르고, 영역마다 나이스체 문장 틀을 가진다 */
+  var BW_AREAS = [
+    {k:"bae", label:"배려",
+     re:/배려|도움|도와|챙겨|챙기|양보|위로|부축|보살|돌봐|돌보|나눠|나누|내밀|친절|따뜻|아껴|힘들어하|어려워하|울먹|울고|걱정|세심/,
+     t:["평소 밝고 따뜻한 태도로 친구들을 대하며, 도움이 필요한 친구를 먼저 발견하고 자연스럽게 손을 내미는 배려심이 깊음.",
+        "주변을 세심하게 살피며 어려움을 겪는 친구에게 먼저 다가가 도움을 주는 따뜻한 마음을 지님.",
+        "친구의 입장을 헤아리며 작은 것도 함께 나누려는 배려심이 깊어 주변에 온기를 전함."]},
+    {k:"gyo", label:"교우관계",
+     re:/친구|급우|모둠|화해|사과|갈등|다툼|다투|어울|우정|관계|다가가|마음을\s*풀|존중|경청|서로|사이좋|협력|함께\s*하/,
+     t:["갈등 상황에서도 감정에 치우치기보다 상대의 입장을 헤아리려 노력하여 주변 관계를 부드럽게 이끎.",
+        "친구와 사이가 어그러졌을 때에도 먼저 다가가 대화로 풀어 내는 성숙한 태도를 보임.",
+        "또래와 고루 어울리며 서로를 존중하는 태도로 친구들 사이에서 신뢰를 쌓아 감."]},
+    {k:"chaek", label:"책임",
+     re:/책임|맡은|맡아|역할|끝까지|마무리|정리|준비|약속|규칙|지켜|지킴|숙제|과제|제출|깔끔|스스로|도맡|임무|분리수거|청소/,
+     t:["맡은 일은 끝까지 해내려는 책임감이 투철하여 공동체가 믿고 맡길 수 있는 학생임.",
+        "자신의 역할에 책임을 다하고 작은 약속도 성실히 지켜 주변의 신뢰를 얻음.",
+        "정리와 준비 등 생활 속 작은 일도 스스로 챙기며 꾸준함이 돋보임."]},
+    {k:"hak", label:"학습",
+     re:/수업|공부|학습|발표|질문|집중|탐구|노력|이해|문제|독서|독후|글을|생각|의견|참여|열심|진지|호기심|실력|성적|시험|정답|풀이|계산|암기|노트|필기|배움|지식/,
+     t:["수업에 적극적으로 참여하며 궁금한 점을 스스로 탐구하고자 하는 호기심과 배움의 태도가 돋보임.",
+        "과제와 준비를 성실히 하며 집중력 있게 학습에 임하는 태도가 돋보임.",
+        "자신의 생각을 논리적으로 표현하고 친구의 의견을 경청하며 배움을 넓혀 감."]},
+    {k:"saeng", label:"생활습관",
+     re:/위생|손\s*씻|손씻|식사|급식|우유|정리정돈|환경|쓰레기|자리|교실|예절|인사|바른|고운|언어|복도|계단|실내|질서|줄\s*서|줄서|시간\s*약속|정숙|깨끗/,
+     t:["기본 생활 습관이 바르고 자신의 자리를 깔끔하게 정리하는 성실함이 돋보임.",
+        "인사를 바르게 하고 예절을 지키는 고운 습관으로 교실 분위기를 밝게 만듦.",
+        "급식과 청소 등 공동의 공간을 아끼고 정리하는 생활 태도가 바름."]},
+    {k:"lead", label:"리더십",
+     re:/이끌|리더|조장|모둠장|반장|주도|앞장|제안|계획|조직|행사|솔선|대표|발표회|의견을\s*모|중심이/,
+     t:["모둠 안에서 먼저 솔선하며 친구들을 이끄는 리더십이 돋보임.",
+        "공동의 일에 주도적으로 참여하며 계획을 세워 차근차근 해내는 힘이 있음.",
+        "친구들의 의견을 고루 듣고 조율하여 공동체를 긍정적인 방향으로 이끎."]},
+    {k:"art", label:"예술·체육",
+     re:/체육|운동|달리기|공놀이|축구|피구|농구|줄넘기|음악|노래|악기|리코더|미술|그림|만들기|꾸미|춤|댄스|체력|활발|재능|작품|색칠|표현|창작/,
+     t:["체육 활동에 즐겁게 참여하며 활발한 기운으로 친구들에게 좋은 에너지를 전함.",
+        "음악·미술 활동에서 자신만의 감각을 살려 표현하는 재능이 돋보임.",
+        "몸을 움직이는 활동에서 보여 주는 적극성과 협동심이 돋보임."]},
+    {k:"jung", label:"정직·존중",
+     re:/정직|솔직|양심|거짓|성실|꾸준|묵묵|존중|감사|고맙|감사를|받침|인사성/,
+     t:["정직하고 솔직한 태도로 자신의 잘못을 인정하고 고치려는 모습이 돋보임.",
+        "어른과 친구 모두에게 존중과 감사의 마음을 표현하는 예의가 바름.",
+        "맡은 바를 묵묵히 해내며 꾸준함으로 주변의 신뢰를 얻음."]},
+    {k:"pos", label:"긍정·활력",
+     re:/밝|웃|긍정|활기|명랑|즐거|재미|열정|자신감|용기|도전|신나|의욕|쾌활|활짝/,
+     t:["밝고 긍정적인 마음가짐으로 학급 분위기를 환하게 만드는 학생임.",
+        "어떤 일에도 즐거움을 찾아내는 활기찬 에너지로 주변에 기분 좋은 영향을 줌.",
+        "새로운 일에 용기 있게 도전하며 자신감 있는 모습으로 친구들에게 힘을 줌."]}
+  ];
+  var bwNo = null, bwPeriod = "all", bwSel = {}, bwBusy = false, bwDraftTimer = null, bwMaskedN = 0;
+
+  function bwAreaIdx(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return i; } return 99; }
+  function bwAreaOf(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return BW_AREAS[i]; } return null; }
+  function bwAreaLabel(k){ var a = bwAreaOf(k); return a ? a.label : "지도·유의"; }
+  function bwClassify(text, cat){
+    var s = String(text || ""), best = "", bestN = 0;
+    for(var i = 0; i < BW_AREAS.length; i++){
+      var m = s.match(new RegExp(BW_AREAS[i].re.source, "g"));
+      var n = m ? m.length : 0;
+      if(n > bestN){ best = BW_AREAS[i].k; bestN = n; }
+    }
+    if(!best){
+      if(cat === "study") best = "hak";
+      else if(cat === "peer") best = "gyo";
+      else if(cat === "talent") best = "art";
+      else if(cat === "char") best = "saeng";
+      else if(cat === "guide") best = "guide";
+    }
+    return best || "guide";
+  }
+  function bwClassMap(recs){
+    var c = {}, growth = 0;
+    recs.forEach(function(r){
+      var k = bwClassify(r.text, r.cat);
+      if(k === "guide"){ growth++; return; }
+      c[k] = (c[k] || 0) + 1;
+    });
+    return {counts:c, growth:growth,
+      order:Object.keys(c).sort(function(a, b){ return (c[b] - c[a]) || (bwAreaIdx(a) - bwAreaIdx(b)); })};
+  }
+  function bwComposeText(no, recs){
+    if(!recs || !recs.length) return null;
+    var cm = bwClassMap(recs), order = cm.order;
+    var seed = recHash(String(no) + "|" + recs.map(function(r){ return String(r.id); }).join(","));
+    var parts = [];
+    order.slice(0, 3).forEach(function(k){
+      var a = bwAreaOf(k);
+      if(!a) return;
+      var h = parseInt(recHash(seed + "|" + k), 36) || 0;
+      parts.push(a.t[h % a.t.length]);
+    });
+    if(cm.growth > 0) parts.push("앞으로는 자신의 행동을 한 번 더 돌아보고 차분하게 생활하는 태도를 길러 가길 기대함.");
+    if(!order.length){
+      parts.push("앞으로의 성장이 더욱 기대되는 학생임.");
+    } else if(cm.counts.bae || cm.counts.gyo || cm.counts.jung){
+      parts.push("타인을 존중하는 온화한 성품을 지녀 공동체 안에서 긍정적인 영향을 주는 학생임.");
+    } else {
+      parts.push("자신의 장점을 바탕으로 공동체 안에서 긍정적인 영향을 주는 학생임.");
+    }
+    return {text:parts.join(" "), counts:cm.counts, growth:cm.growth, order:order};
+  }
+
+  /* ---------- 익명화 : 우리 반 학생 이름(성 포함·이름만) → 친구/급우, 본인 이름 → 학생 ---------- */
+  function bwEscapeRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function bwNameVariantsOf(name){
+    var nm = String(name || "").replace(/\s+/g, "");
+    if(nm.length < 2) return [];
+    var vs = [nm];
+    var two = /^(?:남궁|황보|제갈|선우|독고|사공|서문|동방|사마|어금)$/.test(nm.slice(0, 2));
+    if(nm.length === 3){
+      var g = nm.slice(1);
+      if(g.length >= 2) vs.push(g);
+    } else if(nm.length === 4){
+      if(two){ var g2 = nm.slice(2); if(g2.length >= 2) vs.push(g2); }
+      else { vs.push(nm.slice(1)); vs.push(nm.slice(2)); }
+    }
+    return vs;
+  }
+  function bwNameVars(){
+    var out = [];
+    DB.students.forEach(function(st){
+      bwNameVariantsOf(st.name).forEach(function(v){ if(out.indexOf(v) < 0) out.push(v); });
+    });
+    return out.sort(function(a, b){ return b.length - a.length; });
+  }
+  function bwAbsorbRe(vars){
+    return new RegExp("(?:" + vars.map(function(v){ return v.split("").map(bwEscapeRe).join("\\s*"); }).join("|") + ")(?:이(?=[가는를도와랑한에보처같의만부까야지네서]))?", "g");
+  }
+  function bwAnonymize(text, targetNo){
+    var s = String(text || ""), count = 0, marks = 0;
+    s = s.replace(/[○◯〇]+/g, function(){ marks++; return "친구"; });
+    s = s.replace(/\bO{2,}\b/g, function(){ marks++; return "친구"; });
+    var vars = bwNameVars();
+    if(vars.length){
+      var st = (targetNo == null) ? null : byNo(Number(targetNo));
+      var own = {};
+      if(st) bwNameVariantsOf(st.name).forEach(function(v){ own[v] = 1; });
+      var re = bwAbsorbRe(vars);
+      s = s.replace(re, function(m, off, whole){
+        var mn = m.replace(/\s+/g, ""), v = "";
+        for(var i = 0; i < vars.length; i++){ if(mn === vars[i]){ v = vars[i]; break; } }
+        if(!v){ for(var j = 0; j < vars.length; j++){ if(mn === vars[j] + "이"){ v = vars[j]; break; } } }
+        if(!v) v = mn;
+        var after = whole.slice(off + m.length);
+        count++;
+        if(own[v]) return "학생";
+        var collective = /모둠|조별|학급|반\s*전체|단체|함께|서로|같이|우리\s*반/.test(whole);
+        if(/^들/.test(after) || (collective && /^(?:와|과|랑|하고)/.test(after))) return "급우";
+        return "친구";
+      });
+    }
+    /* 이름이 여러 개 이어 나오면 "친구들"로 매끄럽게 ("서연, 지호와 함께" → "친구들과 함께") */
+    s = s.replace(/(?:친구|급우)(?:\s*(?:,|·|\/|와|과|랑|하고)\s*(?:친구|급우))+/g, "친구들");
+    /* 조사 다듬기 — 이름 자리에 들어간 말에 맞는 조사로 */
+    s = s.replace(/(친구|급우|학생)(은|을|과|으로|가|는|를|와|랑|야|아|이랑|이와|이과|이는|이를|이가)/g, function(m, w, p){
+      if(w === "학생"){
+        if(p === "가" || p === "이가") return "학생이";
+        if(p === "는" || p === "이는") return "학생은";
+        if(p === "를" || p === "이를") return "학생을";
+        if(p === "와" || p === "이와") return "학생과";
+        if(p === "과" || p === "이과") return "학생과";
+        if(p === "랑" || p === "이랑") return "학생이랑";
+        if(p === "야" || p === "아") return "학생아";
+        return m;
+      }
+      if(p === "은" || p === "이는") return w + "는";
+      if(p === "을" || p === "이를") return w + "를";
+      if(p === "과" || p === "이과") return w + "와";
+      if(p === "으로") return w + "로";
+      if(p === "이랑") return w + "랑";
+      if(p === "이와") return w + "와";
+      if(p === "이가") return w + "가";
+      if(p === "야" || p === "아") return w + "야";
+      return m;
+    });
+    s = s.replace(/(친구|급우)이(?=[\s.,!?~)\]》」』]|$)/g, "$1가");
+    s = s.replace(/(친구들|급우들)(가|를|와|는)/g, function(m, w, p){
+      if(p === "가") return w + "이";
+      if(p === "를") return w + "을";
+      if(p === "와") return w + "과";
+      if(p === "는") return w + "은";
+      return m;
+    });
+    return {text:s, count:count, marks:marks};
+  }
+  function bwFindNames(text){
+    var s = String(text || ""), flat = s.replace(/\s+/g, ""), hits = [], vars = bwNameVars();
+    for(var i = 0; i < vars.length; i++){ if(s.indexOf(vars[i]) >= 0 || flat.indexOf(vars[i]) >= 0) hits.push(vars[i]); }
+    return hits;
+  }
+  function bwFindMarks(text){
+    var s = String(text || "");
+    var a = s.match(/[○◯〇]+/g) || [], b = s.match(/\bO{2,}\b/g) || [];
+    return a.concat(b);
+  }
+
+  /* ---------- 이 기기에만: 초안·체크 상태·Gemini 키 (DB·백업·동기화에 안 실림) ---------- */
+  function bwStoreAll(){
+    try{ var o = JSON.parse(localStorage.getItem(BW_DRAFT_STORE) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
+  }
+  function bwStoreSave(all){ try{ localStorage.setItem(BW_DRAFT_STORE, JSON.stringify(all)); }catch(e){} }
+  function bwStuState(no){
+    var all = bwStoreAll(), s = all[String(no)];
+    return (s && typeof s === "object") ? s : {};
+  }
+  function bwStuPatch(no, patch){
+    if(no == null) return;
+    var all = bwStoreAll();
+    var cur = (all[String(no)] && typeof all[String(no)] === "object") ? all[String(no)] : {};
+    Object.keys(patch).forEach(function(k){ cur[k] = patch[k]; });
+    cur.updatedAt = Date.now();
+    all[String(no)] = cur;
+    bwStoreSave(all);
+  }
+  function bwKeyGet(){ try{ return String(localStorage.getItem(BW_KEY_STORE) || "").trim(); }catch(e){ return ""; } }
+  function bwKeySet(k){ try{ if(k) localStorage.setItem(BW_KEY_STORE, k); else localStorage.removeItem(BW_KEY_STORE); }catch(e){} }
+
+  /* ---------- 기간·선택 ---------- */
+  function bwPeriodRecs(){
+    var all = recSorted(recOf(bwNo));
+    if(bwPeriod === "all") return all;
+    var ad = acadDates();
+    if(bwPeriod === "s1") return all.filter(function(r){ var d = String(r.date || ""); return d >= ad.s1 && d < ad.s2; });
+    return all.filter(function(r){ var d = String(r.date || ""); return d >= ad.s2 && d <= ad.end; });
+  }
+  function bwSelRecs(){
+    return bwPeriodRecs().filter(function(r){ return !!bwSel[String(r.id)]; });
+  }
+  function bwSelSave(){
+    var ids = Object.keys(bwSel).filter(function(k){ return bwSel[k]; });
+    bwStuPatch(bwNo, {sel: ids});
+  }
+  function bwLoadStudent(no){
+    bwNo = Number(no);
+    bwPeriod = "all";
+    bwSel = {};
+    var st = bwStuState(bwNo), all = recOf(bwNo);
+    if(Array.isArray(st.sel)){
+      var want = {};
+      st.sel.forEach(function(id){ want[String(id)] = 1; });
+      all.forEach(function(r){ if(want[String(r.id)]) bwSel[String(r.id)] = 1; });
+    } else {
+      all.forEach(function(r){ bwSel[String(r.id)] = 1; });
+    }
+  }
+
+  /* ---------- 그리기 ---------- */
+  function bwFmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function bwByteLen(s){
+    try{ if(typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(s || "")).length; }catch(e){}
+    try{ return unescape(encodeURIComponent(String(s || ""))).length; }catch(e){ return String(s || "").length; }
+  }
+  function bwRecRowHtml(r){
+    var k = bwClassify(r.text, r.cat);
+    var on = !!bwSel[String(r.id)];
+    var dlab = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? mdLabel(r.date) : "";
+    return '<button type="button" class="bw-rec' + (on ? " on" : "") + '" data-bwrec="' + esc(String(r.id)) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(String(r.text || "")) + '">' +
+      '<span class="bw-ck" aria-hidden="true">' + (on ? "✓" : "") + '</span>' +
+      '<span class="bw-rec-area a-' + k + '">' + esc(bwAreaLabel(k)) + '</span>' +
+      '<span class="bw-rec-txt">' + esc(r.text || "") + '</span>' +
+      '<span class="bw-rec-date">' + esc(dlab) + '</span>' +
+    '</button>';
+  }
+  function bwUpdateSelCnt(){
+    var list = bwPeriodRecs();
+    var n = list.filter(function(r){ return !!bwSel[String(r.id)]; }).length;
+    var el = $("#bwSelCnt");
+    if(el){
+      el.textContent = n + "건 선택됨";
+      el.classList.toggle("zero", n === 0);
+      el.classList.toggle("all", list.length > 0 && n === list.length);
+    }
+  }
+  function bwAreasPaint(){
+    var el = $("#bwAreas"); if(!el) return;
+    var sel = bwSelRecs();
+    if(!sel.length){ el.textContent = ""; return; }
+    var cm = bwClassMap(sel);
+    var arr = cm.order.map(function(k){ return bwAreaLabel(k) + " " + cm.counts[k]; });
+    if(cm.growth) arr.push("지도·유의 " + cm.growth);
+    el.textContent = "영역: " + arr.join(" · ");
+  }
+  function bwRenderRecs(){
+    var box = $("#bwRecs"); if(!box) return;
+    var list = bwPeriodRecs();
+    if($("#bwRecCnt")) $("#bwRecCnt").textContent = list.length + "건";
+    box.innerHTML = list.length ? list.map(bwRecRowHtml).join("")
+      : '<div class="bw-recs-empty">이 기간에 누가기록이 없어요.<br>기록 탭에서 오늘 본 모습을 먼저 남겨 주세요.</div>';
+    bwUpdateSelCnt();
+    bwAreasPaint();
+  }
+  function bwUpdateByte(){
+    var ta = $("#bwDraft"), el = $("#bwByte"); if(!ta || !el) return;
+    var n = bwByteLen(ta.value);
+    el.textContent = bwFmtNum(n) + " / " + bwFmtNum(BW_LIMIT) + " byte" + (n > BW_LIMIT ? " · ⚠️ " + bwFmtNum(n - BW_LIMIT) + " byte 초과" : "");
+    el.classList.toggle("over", n > BW_LIMIT);
+    ta.classList.toggle("over", n > BW_LIMIT);
+  }
+  function bwSyncAiBtn(){
+    var btn = $("#bwAiGo"); if(!btn) return;
+    var m = $("#bwMasked"), v = m ? String(m.value || "").trim() : "";
+    var bad = m ? (bwFindNames(m.value).length + bwFindMarks(m.value).length) : 0;
+    btn.disabled = bwBusy || !bwSelRecs().length || !v || bad > 0;
+    btn.textContent = bwBusy ? "⏳ 문체 다듬는 중…" : "🔒 익명 내용으로 AI 다듬기";
+  }
+  function bwFitMasked(){
+    var m = $("#bwMasked"); if(!m) return;
+    if(window.innerWidth > 560){ m.style.height = ""; return; }
+    m.style.height = "auto";
+    var h = Math.max(70, Math.min(220, m.scrollHeight + 2));
+    m.style.height = h + "px";
+  }
+  function bwUpdateAnon(){
+    var el = $("#bwAnon"), m = $("#bwMasked"); if(!el) return;
+    try{ bwFitMasked(); }catch(e){}
+    if(!m || !String(m.value || "").trim()){
+      el.textContent = "익명화: —";
+      el.className = "bw-anon";
+      bwSyncAiBtn();
+      return;
+    }
+    var res = bwFindNames(m.value), marks = bwFindMarks(m.value);
+    if(res.length || marks.length){
+      el.textContent = "⚠️ 아직 남은 이름·표시 " + res.length + "곳" + (res.length ? " (" + res.slice(0, 3).join(", ") + ")" : "") + (marks.length ? " · ○○ " + marks.length + "곳" : "") + " — 지우거나 '친구'로 고쳐 주세요";
+      el.className = "bw-anon bad";
+    } else {
+      el.textContent = "익명화 OK · 이름 " + bwMaskedN + "곳 → 친구/급우 · 남은 실명 0건 · ○○ 0건";
+      el.className = "bw-anon ok";
+    }
+    bwSyncAiBtn();
+  }
+  function bwBuildMasked(){
+    var sel = bwSelRecs();
+    if(!sel.length){ bwMaskedN = 0; return ""; }
+    var lines = ["출석번호 " + bwNo + "번 학생 누가기록 (선택 " + sel.length + "건)", ""];
+    var total = 0;
+    sel.slice().reverse().forEach(function(r, i){
+      var an = bwAnonymize(r.text, bwNo);
+      total += an.count;
+      lines.push((i + 1) + ". [" + recCatOf(r.cat).label + "] " + an.text);
+    });
+    bwMaskedN = total;
+    return lines.join("\n");
+  }
+  function bwRebuildMasked(){
+    var m = $("#bwMasked"); if(!m) return;
+    m.value = bwBuildMasked();
+    var msg = $("#bwAiMsg"); if(msg){ msg.hidden = true; msg.textContent = ""; msg.className = "bw-aimsg"; }
+    bwUpdateAnon();
+  }
+  function bwKeyPaint(){
+    var k = bwKeyGet(), inp = $("#bwKey"), del = $("#bwKeyDel"), st = $("#bwKeyState");
+    if(inp && document.activeElement !== inp) inp.value = k;
+    if(del) del.hidden = !k;
+    if(st) st.textContent = k ? ("저장됨 ✓ (" + (k.length > 4 ? "…" + k.slice(-4) : "••••") + ") · 이 기기에만 저장 · 백업·동기화 안 됨") : "이 기기에만 저장 · 백업·동기화 안 됨";
+  }
+  function bwRenderAll(){
+    var st = (bwNo == null) ? null : byNo(Number(bwNo)); if(!st) return;
+    var selStu = $("#bwStu");
+    if(selStu){
+      var studs = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+      selStu.innerHTML = studs.map(function(x){ return '<option value="' + x.no + '">' + x.no + '번 · ' + esc(x.name) + '</option>'; }).join("");
+      selStu.value = String(bwNo);
+    }
+    var seg = $("#bwPeriod");
+    if(seg) seg.querySelectorAll("[data-bwper]").forEach(function(b){ var on = b.dataset.bwper === bwPeriod; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    bwRenderRecs();
+    var saved = bwStuState(bwNo);
+    if($("#bwDraft")) $("#bwDraft").value = String(saved.text || "");
+    bwUpdateByte();
+    bwRebuildMasked();
+    bwKeyPaint();
+    if($("#bwAiMsg")){ $("#bwAiMsg").hidden = true; $("#bwAiMsg").textContent = ""; $("#bwAiMsg").className = "bw-aimsg"; }
+    if($("#bwDraftNote")) $("#bwDraftNote").textContent = saved.text ? "이 기기에만 저장된 초안을 불러왔어요" : "초안은 이 기기에만 임시 저장돼요";
+  }
+
+  /* ---------- 동작 ---------- */
+  function bwSaveDraftNow(){
+    if(bwNo == null) return;
+    var ta = $("#bwDraft"); if(!ta) return;
+    bwStuPatch(bwNo, {text: ta.value});
+    if($("#bwDraftNote")) $("#bwDraftNote").textContent = "이 기기에만 임시 저장됨 · " + (typeof timeLabel === "function" ? timeLabel(Date.now()) : "방금");
+  }
+  function bwToggleRec(id){
+    id = String(id);
+    if(bwSel[id]) delete bwSel[id]; else bwSel[id] = 1;
+    bwSelSave();
+    var btns = document.querySelectorAll("#bwRecs .bw-rec");
+    for(var i = 0; i < btns.length; i++){
+      if(btns[i].dataset.bwrec === id){
+        var on = !!bwSel[id];
+        btns[i].classList.toggle("on", on);
+        btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+        var ck = btns[i].querySelector(".bw-ck");
+        if(ck) ck.textContent = on ? "✓" : "";
+        break;
+      }
+    }
+    bwUpdateSelCnt();
+    bwAreasPaint();
+    bwRebuildMasked();
+  }
+  function bwSetPeriod(per){
+    bwPeriod = per || "all";
+    var seg = $("#bwPeriod");
+    if(seg) seg.querySelectorAll("[data-bwper]").forEach(function(b){ var on = b.dataset.bwper === bwPeriod; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    bwRenderRecs();
+    bwRebuildMasked();
+  }
+  function bwCompose(){
+    var sel = bwSelRecs();
+    if(!sel.length){ toast("행발에 넣을 기록을 먼저 체크해 주세요."); return; }
+    var out = bwComposeText(bwNo, sel);
+    if(!out || !out.text){ toast("조합할 문장을 만들지 못했어요."); return; }
+    var ta = $("#bwDraft"); if(!ta) return;
+    ta.value = out.text;
+    bwUpdateByte();
+    bwSaveDraftNow();
+    toast("✨ 기기 안에서 초안을 조합했어요 (외부 전송 없음)");
+  }
+  function bwCopyDraft(){
+    var ta = $("#bwDraft"), txt = String((ta && ta.value) || "");
+    if(!txt.trim()){ toast("복사할 문구가 없어요."); return; }
+    function ok(){ toast("📋 문구를 복사했어요"); }
+    function fb(){
+      try{
+        var t = document.createElement("textarea");
+        t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.left = "-9999px"; t.style.top = "0";
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, txt.length);
+        var done = document.execCommand("copy");
+        document.body.removeChild(t);
+        if(done) ok(); else toast("이 브라우저에서는 복사가 막혔어요. 문구를 길게 눌러 복사해 주세요.");
+      }catch(e){ toast("복사하지 못했어요. 문구를 길게 눌러 복사해 주세요."); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb);
+    else fb();
+  }
+  function openBwModal(no){
+    var n = (no == null || no === "") ? recSelNo : Number(no);
+    var st = (n == null) ? null : byNo(Number(n));
+    if(!st){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
+    bwLoadStudent(st.no);
+    bwBusy = false;
+    bwRenderAll();
+    openModal("#bwModal");
+    try{
+      var card = document.querySelector("#bwModal .bw-body");
+      if(card) card.scrollTop = 0;
+    }catch(e){}
+  }
+  function closeBwModal(){
+    if(bwNo != null) bwSaveDraftNow();
+    closeModal("#bwModal");
+  }
+  function bwChangeStu(no){
+    var n = Number(no);
+    if(!byNo(n)) return;
+    if(bwNo != null) bwSaveDraftNow();
+    recSelNo = n;
+    try{ renderRecord(); }catch(e){}
+    bwLoadStudent(n);
+    bwBusy = false;
+    bwRenderAll();
+  }
+
+  /* ---------- Gemini 호출 (텍스트만 · 익명 미리보기 그대로 전송) ---------- */
+  function bwAiDebug(e){
+    if(!e) return "";
+    var b = [];
+    if(e.model) b.push(e.model);
+    if(e.status) b.push(String(e.status));
+    return b.length ? "(" + b.join(" · ") + ")" : "";
+  }
+  function bwAiErrText(e){
+    if(!e) return "Gemini가 답하지 못했어요. 다시 한 번 눌러 주세요.";
+    if(e.code === "nokey" || e.code === "blank") return "먼저 🔑 Gemini API 키를 넣고 [저장]을 눌러 주세요.";
+    if(e.code === "empty") return "Gemini가 빈 답을 보냈어요. 다시 한 번 눌러 주세요. " + bwAiDebug(e);
+    if(e.code === "blocked") return "Gemini가 이 내용에 답하지 않았어요. 기록을 조금 더 다듬어 다시 해 보세요. " + bwAiDebug(e);
+    var st = Number(e.status || 0);
+    var raw = String(e.apiMsg || "") + " " + String(e.message || "");
+    if(!st){
+      if(e.timedOut || e.name === "AbortError") return "Gemini 응답이 너무 늦어요(시간 초과). 잠시 뒤 다시 해 보세요. " + bwAiDebug(e);
+      return "인터넷에 연결하지 못했어요. 연결을 확인해 주세요.";
+    }
+    if(st === 401 || st === 403 || (st === 400 && /api.?key|API_KEY_INVALID|API key not valid|SERVICE_DISABLED|location is not supported|country/i.test(raw)))
+      return "Gemini API 키가 맞지 않거나 이 키로는 쓸 수 없어요. 키를 다시 확인해 주세요. " + bwAiDebug(e);
+    if(st === 429) return "Gemini 무료 한도를 넘었어요. 조금 뒤 다시 해 보세요. " + bwAiDebug(e);
+    if(st === 404 || (st === 400 && /not found|no longer available|not available to new users|deprecated|does not exist|not supported/i.test(raw)))
+      return "이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요. 잠시 뒤 다시 해 보세요. " + bwAiDebug(e);
+    if(st >= 500) return "Gemini 서버가 잠시 응답하지 않아요. 조금 뒤 다시 해 보세요. " + bwAiDebug(e);
+    return "Gemini가 답하지 못했어요. 잠시 뒤 다시 해 보세요. " + bwAiDebug(e) + (e.apiMsg ? " — " + String(e.apiMsg).slice(0, 70) : "");
+  }
+  function bwCleanAiText(text, no){
+    var t = String(text || "").replace(/```[a-zA-Z]*\s*/g, "").replace(/```/g, "").trim();
+    if(!t) return "";
+    t = t.split(/\r?\n/).map(function(l){
+      return l.replace(/^\s*(?:[-*•·]|\d+[.)])\s*/, "").replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+    }).filter(function(l){ return !!l; }).join(" ");
+    t = t.replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").replace(/\s+/g, " ").trim();
+    try{ t = bwAnonymize(t, no).text; }catch(e){}
+    return String(t || "").trim();
+  }
+  function bwCallGemini(maskedText, no){
+    var key = bwKeyGet();
+    if(!key){ var e0 = new Error("nokey"); e0.code = "nokey"; return Promise.reject(e0); }
+    var payload = {
+      systemInstruction: { parts: [{ text: BW_SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: maskedText }] }],
+      generationConfig: { temperature: 0.55, maxOutputTokens: 2048 }
+    };
+    var queue = BW_MODELS.slice(0, 6), hints = [], tried = {}, lastErr = null, last429 = null, guard = 0;
+    function isFatal(e){
+      var st = e && e.status;
+      var raw = String((e && e.apiMsg) || "");
+      if(st === 401 || st === 403) return true;
+      return st === 400 && /api.?key|API_KEY_INVALID|SERVICE_DISABLED|location is not supported|country/i.test(raw);
+    }
+    function isUnsupported(e){
+      if(!e) return false;
+      if(e.status === 404) return true;
+      var raw = String(e.apiMsg || "") + " " + String(e.message || "");
+      return e.status === 400 && /not found|no longer available|not available to new users|deprecated|does not exist|not supported/i.test(raw);
+    }
+    function hintOf(e, cur){
+      var hits = String((e && e.apiMsg) || "").match(/models\/(gemini-[a-z0-9.-]+)/gi) || [];
+      for(var i = 0; i < hits.length; i++){
+        var n = hits[i].replace(/^models\//i, "").replace(/[.,)\]]+$/, "").toLowerCase();
+        if(n && n !== String(cur || "").toLowerCase() && !BW_MODEL_SKIP.test(n)) return n;
+      }
+      return "";
+    }
+    function once(model){
+      return new Promise(function(resolve, reject){
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timedOut = false;
+        var timer = setTimeout(function(){ timedOut = true; try{ if(ctrl) ctrl.abort(); }catch(e){} }, 45000);
+        fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function(res){
+          return res.text().then(function(raw){
+            clearTimeout(timer);
+            var data = null; try{ data = JSON.parse(raw); }catch(e){ data = null; }
+            if(!res.ok){
+              var msg = (data && data.error && data.error.message) || raw || ("HTTP " + res.status);
+              var er = new Error(String(msg)); er.status = res.status; er.model = model; er.apiMsg = String(msg);
+              reject(er); return;
+            }
+            var cand = data && data.candidates && data.candidates[0];
+            var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+            var text = "";
+            parts.forEach(function(p){ if(p && typeof p.text === "string" && !p.thought) text += p.text; });
+            resolve({text:text, model:model, finishReason:String((cand && cand.finishReason) || ""), blockReason:String((data && data.promptFeedback && data.promptFeedback.blockReason) || "")});
+          });
+        }).catch(function(err){
+          clearTimeout(timer);
+          var er = new Error(String((err && err.message) || err || ""));
+          er.status = 0; er.model = model; er.timedOut = timedOut;
+          if(err && err.name === "AbortError") er.name = "AbortError";
+          reject(er);
+        });
+      });
+    }
+    function next(e){
+      while(guard < 16){
+        guard++;
+        var m = hints.length ? hints.shift() : queue.shift();
+        if(!m || tried[m]) continue;
+        tried[m] = true;
+        return attempt(m);
+      }
+      throw (last429 || lastErr || e || new Error("no model"));
+    }
+    function attempt(model){
+      return once(model).then(function(out){
+        var text = bwCleanAiText(out.text, no);
+        if(text) return {text:text, model:out.model};
+        return next({status:0, model:model, code:(out.text ? "empty" : (out.blockReason ? "blocked" : "empty"))});
+      }, function(e){
+        if(e.status === 0 || isFatal(e)) throw e;
+        if(e.status === 429){ last429 = e; return next(e); }
+        if(isUnsupported(e)){
+          var h = hintOf(e, model);
+          if(h && !tried[h] && hints.indexOf(h) < 0) hints.unshift(h);
+          lastErr = e; return next(e);
+        }
+        lastErr = e; return next(e);
+      });
+    }
+    return next(null);
+  }
+  function bwAiRun(){
+    if(bwBusy) return;
+    var msg = $("#bwAiMsg"), maskedEl = $("#bwMasked");
+    var masked = String((maskedEl && maskedEl.value) || "").trim();
+    if(!bwSelRecs().length){ toast("행발에 넣을 기록을 먼저 체크해 주세요."); return; }
+    if(!masked){ toast("전송할 익명 미리보기가 비어 있어요."); return; }
+    var res = bwFindNames(masked), marks = bwFindMarks(masked);
+    if(res.length || marks.length){
+      if(msg){ msg.hidden = false; msg.className = "bw-aimsg bad"; msg.textContent = "⚠️ 미리보기에 아직 이름" + (res.length ? "(" + res.slice(0, 3).join(", ") + ")" : "") + (marks.length ? "·○○ 표시" : "") + "가 남아 있어요. 지우거나 '친구'로 고친 뒤 보내 주세요."; }
+      toast("미리보기에 남은 이름을 먼저 지워 주세요.");
+      return;
+    }
+    if(!bwKeyGet()){
+      if(msg){ msg.hidden = false; msg.className = "bw-aimsg bad"; msg.textContent = "먼저 🔑 Gemini API 키를 넣고 [저장]을 눌러 주세요."; }
+      try{ if($("#bwKey")) $("#bwKey").focus(); }catch(e){}
+      toast("먼저 🔑 Gemini API 키를 넣어 주세요.");
+      return;
+    }
+    bwBusy = true;
+    bwSyncAiBtn();
+    if(msg){ msg.hidden = false; msg.className = "bw-aimsg"; msg.textContent = "🔒 익명 내용만 Gemini로 보내 문체를 다듬는 중이에요…"; }
+    bwCallGemini(masked, bwNo).then(function(out){
+      bwBusy = false;
+      var ta = $("#bwDraft");
+      if(ta){ ta.value = out.text; bwUpdateByte(); bwSaveDraftNow(); }
+      bwSyncAiBtn();
+      if(msg){ msg.hidden = false; msg.className = "bw-aimsg ok"; msg.textContent = "✨ AI가 문체를 다듬었어요 (" + out.model + ") · 마음에 안 들면 직접 고치세요"; }
+      toast("✨ AI가 문체를 다듬었어요");
+    }, function(err){
+      bwBusy = false;
+      bwSyncAiBtn();
+      var txt = bwAiErrText(err);
+      if(msg){ msg.hidden = false; msg.className = "bw-aimsg bad"; msg.textContent = "⚠️ " + txt; }
+      toast("⚠️ AI 다듬기를 하지 못했어요");
+    });
   }
 
   /* ============================================================
@@ -28818,6 +29667,53 @@ var CounselStudentHtml = (function(){
       $("#rcText").focus();
     });
 
+    /* v3.8.0 — ✨ 행동발달기록(행발) 초안 (기록 탭) */
+    if($("#rcBehaviorBtn")) $("#rcBehaviorBtn").addEventListener("click", function(){ openBwModal(recSelNo); });
+    if($("#bwClose")) $("#bwClose").addEventListener("click", closeBwModal);
+    if($("#bwDone")) $("#bwDone").addEventListener("click", closeBwModal);
+    if($("#bwModal")) $("#bwModal").addEventListener("click", function(e){ if(e.target === this) closeBwModal(); });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && $("#bwModal") && $("#bwModal").classList.contains("open")) closeBwModal();
+    });
+    if($("#bwStu")) $("#bwStu").addEventListener("change", function(){ bwChangeStu(this.value); });
+    if($("#bwPeriod")) $("#bwPeriod").addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwper]"); if(!b) return;
+      bwSetPeriod(b.dataset.bwper);
+    });
+    if($("#bwRecs")) $("#bwRecs").addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwrec]"); if(!b) return;
+      bwToggleRec(b.dataset.bwrec);
+    });
+    if($("#bwSelAll")) $("#bwSelAll").addEventListener("click", function(){
+      bwPeriodRecs().forEach(function(r){ bwSel[String(r.id)] = 1; });
+      bwSelSave(); bwRenderRecs(); bwRebuildMasked();
+    });
+    if($("#bwSelNone")) $("#bwSelNone").addEventListener("click", function(){
+      bwPeriodRecs().forEach(function(r){ delete bwSel[String(r.id)]; });
+      bwSelSave(); bwRenderRecs(); bwRebuildMasked();
+    });
+    if($("#bwCompose")) $("#bwCompose").addEventListener("click", bwCompose);
+    if($("#bwDraft")) $("#bwDraft").addEventListener("input", function(){
+      bwUpdateByte();
+      clearTimeout(bwDraftTimer);
+      bwDraftTimer = setTimeout(bwSaveDraftNow, 350);
+    });
+    if($("#bwCopy")) $("#bwCopy").addEventListener("click", bwCopyDraft);
+    if($("#bwKeySave")) $("#bwKeySave").addEventListener("click", function(){
+      var k = String(($("#bwKey") && $("#bwKey").value) || "").trim();
+      bwKeySet(k); bwKeyPaint();
+      toast(k ? "🔑 Gemini API 키를 이 기기에만 저장했어요" : "🔑 Gemini API 키를 지웠어요");
+    });
+    if($("#bwKeyDel")) $("#bwKeyDel").addEventListener("click", function(){
+      bwKeySet(""); if($("#bwKey")) $("#bwKey").value = ""; bwKeyPaint();
+      toast("🔑 Gemini API 키를 이 기기에서 지웠어요");
+    });
+    if($("#bwKey")) $("#bwKey").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); if($("#bwKeySave")) $("#bwKeySave").click(); }
+    });
+    if($("#bwMasked")) $("#bwMasked").addEventListener("input", bwUpdateAnon);
+    if($("#bwAiGo")) $("#bwAiGo").addEventListener("click", bwAiRun);
+
     /* 상담 (v2.6.0) — v3.8.0 r4: 두 버튼 모두 작은 내보내기 창에서 ‘상담 내용 요약 포함’을 고르고 저장 */
     if($("#counselExport")) $("#counselExport").addEventListener("click", function(){ openCounselExport("xlsx"); });
     /* v3.5.0 r12 — 🖨️ 개인 상담 출력 (미리보기 · 기간 · 이름 가리기) */
@@ -30357,7 +31253,10 @@ var CounselStudentHtml = (function(){
       noticeWithName:noticeWithName, noticeGivenName:noticeGivenName, noticeHasBatchim:noticeHasBatchim,
       noticeDefaultBody:noticeDefaultBody, mergeNoticeTemplates:mergeCloudNoticeTemplates,
       renderNotice:renderNotice, noticeTemplates:function(){ return DB.noticeTemplates; },
-      render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt }
+      render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt },
+      /* v3.8.0 검증용 — ✨ 행발 초안 (자동 조합·익명화·기기 전용 저장) */
+      bwOpen:openBwModal, bwCompose:bwCompose, bwAnon:bwAnonymize, bwClassify:bwClassify,
+      bwComposeText:bwComposeText, bwCleanAiText:bwCleanAiText, bwCallGemini:bwCallGemini
     };
   }
 
@@ -34954,7 +35853,7 @@ var CounselStudentHtml = (function(){
         '" alt="' + esc(title) + ' 자리배치도"></figure>' +
         '<div class="bar"><a download="' + esc("자리배치_" + TODAY_ISO + ".png") + '" href="' + pic.url +
         '">🖼️ 그림(PNG)으로 저장</a><span>위 그림은 화면 그대로 담은 사진이라, 인쇄해도 모양이 바뀌지 않아요.</span></div>' +
-        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
+        '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.8.0 에서 내보냄</p>' +
         '</div></body></html>';
       try{
         var blob = new Blob([html], {type:"text/html;charset=utf-8"});
@@ -35092,7 +35991,7 @@ var CounselStudentHtml = (function(){
       (boardFirst ? board : "") +
       '<div class="stage">' + body + '</div>' +
       (boardFirst ? "" : board) +
-      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.7.0 에서 내보냄</p>' +
+      '<p class="foot">' + esc(DB.className || "우리 반") + ' · 학급일지 v3.8.0 에서 내보냄</p>' +
       '</body></html>';
     try{
       var blob = new Blob([html], {type:"text/html;charset=utf-8"});
