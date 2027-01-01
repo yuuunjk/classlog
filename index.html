@@ -3753,7 +3753,9 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .rc-list{display:flex;flex-direction:column;gap:7px}
 .rc-rec{background:#fff;border:1px solid #ECE1C2;border-radius:11px;padding:9px 11px}
 .rc-rec:hover{border-color:#E7D6AC}
+/* v3.8.0 r5 — 누가기록 카드 머리: ‘직접 입력’ 글자 대신 ‘날짜 / 구분’ (날짜 먼저 · 빗금 · 구분 배지) */
 .rc-rec-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.rc-rec-when{display:inline-flex;align-items:center;gap:4px;min-width:0;flex-wrap:nowrap}
 .rc-badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid transparent;white-space:nowrap}
 .rc-badge.b-char{background:#EBF3FF;color:#1E5494;border-color:#CFE2F8}
 .rc-badge.b-study{background:#FFF3BF;color:#7A5800;border-color:#F0DFA0}
@@ -3761,8 +3763,9 @@ table.stu-table td.td-seat{padding:0 3px !important}
 .rc-badge.b-talent{background:#F7ECFB;color:#7A3E9B;border-color:#E6CDEF}
 .rc-badge.b-guide{background:#FFF0E6;color:#B84200;border-color:#F7D2B8}
 .rc-rec-src{font-size:10.5px;color:#8C7F60;font-weight:600}
-.rc-rec-date{margin-left:auto;font-size:11px;color:#8C7F60;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rc-rec-acts{display:flex;gap:2px}
+.rc-rec-date{font-size:11px;color:#8C7F60;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-rec-sl{font-size:11px;color:#BFB295;font-weight:600;line-height:1}
+.rc-rec-acts{display:flex;gap:2px;margin-left:auto}
 .rc-rec-acts button{width:22px;height:22px;display:grid;place-items:center;border:1px solid transparent;background:transparent;
   border-radius:6px;font-size:11px;cursor:pointer;color:#A0917A;padding:0;line-height:1}
 .rc-rec-acts button:hover{background:#FFF3D6;border-color:#EFDCAB;color:#7A5309}
@@ -18953,9 +18956,12 @@ var CounselStudentHtml = (function(){
     var c = recCatOf(r.cat);
     return '<article class="rc-rec" data-rcrec="' + esc(String(r.id)) + '">' +
       '<div class="rc-rec-top">' +
-        '<span class="rc-badge b-' + c.k + '">' + esc(c.label) + '</span>' +
-        '<span class="rc-rec-src">' + (r.src === "class" ? "✏️ 수업 필기에서 가져옴" : r.src === "memo" ? "📝 생활 메모에서 가져옴" : "직접 입력") + '</span>' +
-        '<span class="rc-rec-date">' + esc(recDateLabel(r.date)) + '</span>' +
+        '<span class="rc-rec-when">' +
+          '<span class="rc-rec-date">' + esc(recDateLabel(r.date)) + '</span> ' +
+          '<span class="rc-rec-sl" aria-hidden="true">/</span> ' +
+          '<span class="rc-badge b-' + c.k + '">' + esc(c.label) + '</span>' +
+        '</span>' +
+        (r.src === "class" ? '<span class="rc-rec-src">✏️ 수업 필기에서 가져옴</span>' : r.src === "memo" ? '<span class="rc-rec-src">📝 생활 메모에서 가져옴</span>' : '') +
         '<span class="rc-rec-acts">' +
           '<button type="button" data-rcedit="' + esc(String(r.id)) + '" title="수정" aria-label="수정">✏️</button>' +
           '<button type="button" data-rcdel="' + esc(String(r.id)) + '" title="삭제" aria-label="삭제">✕</button>' +
