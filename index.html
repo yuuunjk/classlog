@@ -1222,6 +1222,7 @@ table.stu-table{min-width:1208px;table-layout:fixed}
 .set-row:first-child{border-top:0}
 .set-row .lb{font-size:12.5px;font-weight:700;color:var(--ink)}
 .set-row .lb small{display:block;font-size:12.5px;font-weight:400;color:var(--ink-4);margin-top:1px}
+@media (max-width:600px){.set-row .lb small br.sync-hint-br{display:none}}
 .set-row .right{margin-left:auto;display:flex;align-items:center;gap:5px}
 .set-row select,.set-row input{border:1px solid var(--line);background:#FFFDF6;border-radius:9px;padding:6px 9px;font-size:12.5px;font-weight:600;color:var(--ink)}
 .set-row input:focus,.set-row select:focus{outline:none;border-color:#EBD070;background:#fff}
@@ -9103,6 +9104,23 @@ setTimeout(function(){
   </div>
 </div>
 
+<!-- ================= 🔑 교사 동기화 만료 안내 (v3.8.0 r6) ================= -->
+<div class="modal" id="syncExpireModal" aria-hidden="true">
+  <div class="mcard" style="width:min(440px,100%)" role="dialog" aria-modal="true" aria-labelledby="syncExpireTitle">
+    <div class="mhead">
+      <div class="micon" style="background:linear-gradient(150deg,#FDF4E3,#F7E2BC);box-shadow:inset 0 0 0 1px #EAD1A2">⏳</div>
+      <div><h2 id="syncExpireTitle">🔑 교사 동기화 다시 연결 안내</h2></div>
+    </div>
+    <div class="mbody" style="padding:14px 18px 6px">
+      <p id="syncExpireMsg" style="margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2)">교사 동기화 로그인이 3일 뒤 만료돼요. 만료되면 기기 간 자동 동기화가 잠시 멈추니 미리 다시 로그인해 주세요.</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn-ghost" id="syncExpireLater" type="button">나중에</button>
+      <button class="btn-primary" id="syncExpireRelogin" type="button">지금 다시 로그인</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 📤 상담 내보내기 — 형식(엑셀 통계 · PDF 보고서 · 나이스 업로드)을 고르고 바로 저장 ================= -->
 <div class="modal" id="cnExpModal" aria-hidden="true">
   <div class="mcard" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="cnExpTitle">
@@ -9532,7 +9550,7 @@ setTimeout(function(){
         </div>
       </div>
       <div class="set-row">
-        <div class="lb">교사 동기화 암호<small>Apps Script 편집기에서 setSyncPassword(&quot;암호&quot;)로 정한 그 암호예요</small></div>
+        <div class="lb">교사 동기화 암호<small>Apps Script 편집기에서 setSyncPassword(&quot;암호&quot;)로 정한 암호예요 · 잊었을 땐 새 암호로<br class="sync-hint-br"> 다시 실행하면 바로 바뀌어요 (재배포 불필요 · 보안상 원문은 저장되지 않아 보이지 않아요)</small></div>
         <div class="right">
           <input id="stSyncPw" type="password" placeholder="동기화 암호" style="width:min(150px,38vw)" aria-label="교사 동기화 암호" autocomplete="current-password">
           <button class="btn-mini" id="stSyncLogin" type="button">로그인</button>
@@ -13286,6 +13304,7 @@ var CounselStudentHtml = (function(){
   /* 다른 앱에서 돌아오거나 화면을 켜거나 인터넷이 다시 될 때 — 바로 한 번 (겹친 호출은 1.2초 안에 한 번만) */
   function cloudSyncOnWake(){
     if(typeof document !== "undefined" && document.hidden) return;
+    try{ syncExpireCheckSoon(); }catch(e){}
     if(!sheetUrl() || !syncToken()) return;
     if(Date.now() - lastRemoteWakeAt < 1200) return;
     lastRemoteWakeAt = Date.now();
@@ -23844,8 +23863,12 @@ var CounselStudentHtml = (function(){
       return s;
     }catch(e){ return null; }
   }
+  var SYNC_SESSION_DAYS = 30;
   function saveSyncSession(token, exp){
-    try{ localStorage.setItem(AUTH_STORE_KEY, JSON.stringify({ token:String(token), exp:Number(exp) || 0 })); }catch(e){}
+    var ms = Number(exp) || 0;
+    if(ms > 0 && ms < 100000000000) ms *= 1000;                       /* 서버가 초 단위로 주면 ms 로 */
+    if(!(ms > Date.now())) ms = Date.now() + SYNC_SESSION_DAYS * 86400000;  /* 서버 응답에 만료 시각이 없으면 로그인 때부터 30일 */
+    try{ localStorage.setItem(AUTH_STORE_KEY, JSON.stringify({ token:String(token), exp:ms })); }catch(e){}
   }
   function clearSyncSession(){
     try{ localStorage.removeItem(AUTH_STORE_KEY); }catch(e){}
@@ -23907,6 +23930,48 @@ var CounselStudentHtml = (function(){
     }
     if($("#stSyncLogout")) $("#stSyncLogout").hidden = !s;
     if($("#stSyncLogin")) $("#stSyncLogin").textContent = s ? "다시 로그인" : "로그인";
+    syncExpireCheckSoon();
+  }
+
+  /* v3.8.0 r6 — 교사 동기화 로그인 만료 3·2·1일 전 하루 한 번씩 안내 팝업
+     · 세션 만료 시각(s.exp)까지 남은 일수(올림)가 3·2·1일일 때만
+     · 단계별로 하루 한 번(localStorage classlog.syncExpireNotice.v1) · 앱 잠금·다른 팝업 뒤에선 미룸 */
+  var SYNC_EXPIRE_NOTICE_KEY = "classlog.syncExpireNotice.v1";
+  var syncExpireShown = "";
+  var syncExpireTimer = null;
+  function syncExpireNoticeLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(SYNC_EXPIRE_NOTICE_KEY) || "{}");
+      return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+    }catch(e){ return {}; }
+  }
+  function syncExpireCheck(){
+    try{
+      var s = loadSyncSession();
+      if(!s || !s.exp) return false;
+      var days = Math.ceil((Number(s.exp) - Date.now()) / 86400000);
+      if(!(days >= 1) || days > 3) return false;
+      var today = iso(new Date());
+      var seen = days + "|" + today;
+      if(syncExpireShown === seen) return false;
+      var o = syncExpireNoticeLoad();
+      if(o[String(days)] === today) return false;
+      var ov = $("#appLock");
+      if(ov && !ov.hidden) return false;
+      if(document.querySelector(".modal.open")) return false;
+      var msg = $("#syncExpireMsg"), modal = $("#syncExpireModal");
+      if(!msg || !modal) return false;
+      msg.textContent = "교사 동기화 로그인이 " + days + "일 뒤 만료돼요. 만료되면 기기 간 자동 동기화가 잠시 멈추니 미리 다시 로그인해 주세요.";
+      o[String(days)] = today;
+      try{ localStorage.setItem(SYNC_EXPIRE_NOTICE_KEY, JSON.stringify(o)); }catch(e){}
+      syncExpireShown = seen;
+      openModal("#syncExpireModal");
+      return true;
+    }catch(e){ return false; }
+  }
+  function syncExpireCheckSoon(){
+    clearTimeout(syncExpireTimer);
+    syncExpireTimer = setTimeout(function(){ try{ syncExpireCheck(); }catch(e){} }, 80);
   }
 
   function syncLogin(){
@@ -23925,7 +23990,7 @@ var CounselStudentHtml = (function(){
         if(el){ el.value = ""; el.focus(); }
         return;
       }
-      saveSyncSession(res.token, res.exp);
+      saveSyncSession(res.token, res.exp || res.expiresAt);
       if(el) el.value = "";                 /* 암호는 화면에도 남기지 않아요 */
       renderSyncAuth();
       toast("🔑 동기화 로그인 완료 · " + (res.days || 30) + "일 동안 기억해요");
@@ -24648,6 +24713,7 @@ var CounselStudentHtml = (function(){
   }
 
   var settingsPaneWant = "lock";
+  var syncExpireFocusPw = false;
   function openSettingsModal(pane){
     var want = pane || settingsPaneWant || "lock";
     settingsPaneWant = "lock";
@@ -24660,6 +24726,13 @@ var CounselStudentHtml = (function(){
     $("#stNote").textContent = "기록은 먼저 이 태블릿에 저장되고, 드라이브에는 " + backupIntervalLabel() + " classlog-backup-날짜.json 으로 백업돼요.";
     renderSettingsSummary();
     openModal("#settingsModal");
+    if(want === "sheet" && syncExpireFocusPw){
+      syncExpireFocusPw = false;
+      setTimeout(function(){
+        var sp = $("#stSyncPw");
+        if(sp){ try{ sp.focus(); sp.scrollIntoView({ block:"center" }); }catch(e){} }
+      }, 120);
+    }
   }
 
   function unlockSettings(pw, isPattern){
@@ -30808,6 +30881,14 @@ var CounselStudentHtml = (function(){
     });
     $("#cfCancel").addEventListener("click", function(){ confirmCb = null; closeModal("#confirmModal"); });
     $("#confirmModal").addEventListener("click", function(e){ if(e.target.id === "confirmModal"){ confirmCb = null; closeModal("#confirmModal"); } });
+    /* v3.8.0 r6 — 🔑 교사 동기화 만료 안내 팝업: 나중에 / 지금 다시 로그인(⚙️ 설정 › ☁️ 시트·캘린더 + #stSyncPw 포커스) */
+    if($("#syncExpireLater")) $("#syncExpireLater").addEventListener("click", function(){ closeModal("#syncExpireModal"); });
+    if($("#syncExpireRelogin")) $("#syncExpireRelogin").addEventListener("click", function(){
+      closeModal("#syncExpireModal");
+      settingsPaneWant = "sheet";
+      syncExpireFocusPw = true;
+      try{ openSettingsGuard(); }catch(e){}
+    });
     $$(".modal").forEach(function(m){
       if(m.id === "confirmModal") return;
       m.addEventListener("click", function(e){ if(e.target === m) closeModal("#" + m.id); });
@@ -30962,6 +31043,7 @@ var CounselStudentHtml = (function(){
     $("#appLock").hidden = true;
     document.body.classList.remove("app-locked");
     scheduleAppLock();
+    try{ syncExpireCheckSoon(); }catch(e){}   /* v3.8.0 r6 — 앱 잠금을 풀면 밀어 둔 만료 안내를 띄워요 */
   }
   function scheduleAppLock(){
     clearTimeout(appLockTimer);
@@ -31020,6 +31102,7 @@ var CounselStudentHtml = (function(){
     /* v2.6.4 → v3.7.0 r5 — 새로고침(당겨서 새로고침) 뒤에도 보던 탭·서브탭 그대로:
        자료는 새로 받고 화면만 유지해요. 저장값이 이상하면 ‘오늘’로 돌아갑니다. */
     try{ uiApply(); }catch(e){}
+    try{ syncExpireCheckSoon(); }catch(e){}   /* v3.8.0 r6 — 교사 동기화 만료 3·2·1일 전 안내 */
     if($("#cDate")) $("#cDate").value = TODAY_ISO;
     try{ cnSnipsPaint(); }catch(e){}   /* v3.6.0 r26 — 상담 4칸 상용구 칩 */
     save({ noSync: true });   /* v2.6.2 — 여기서 syncRev 를 찍으면 드라이브 백업을 못 불러와요 */
@@ -31050,6 +31133,7 @@ var CounselStudentHtml = (function(){
         }
       }
       renderBackupLabels();
+      try{ syncExpireCheck(); }catch(e){}      /* v3.8.0 r6 — 자정이 지나며 남은 일수가 줄어든 경우도 안내 */
       if(stuUnlocked){
         var left = Math.max(1, Math.ceil((DB.settings.lockMin*60000 - (Date.now() - (window.__unlockAt || Date.now())))/60000));
         if($("#stuLockChip")) $("#stuLockChip").textContent = "🔓 잠금 해제 · " + left + "분";
@@ -36121,7 +36205,7 @@ var CounselStudentHtml = (function(){
         $("#appLock").hidden = true;
         try{ openSettingsGuard(); showSettingsPane("lock"); }catch(e){}
       });
-      old.querySelector("#appLockSkip").addEventListener("click", function(){ $("#appLock").hidden = true; });
+      old.querySelector("#appLockSkip").addEventListener("click", function(){ $("#appLock").hidden = true; try{ syncExpireCheckSoon(); }catch(e){} });
     }
   }
 
@@ -37054,7 +37138,7 @@ var CounselStudentHtml = (function(){
   document.addEventListener("visibilitychange", function(){
     try{
       if(document.visibilityState === "hidden") flushCloudNow();
-      else cloudSyncOnWake();
+      else { cloudSyncOnWake(); syncExpireCheckSoon(); }
     }catch(e){}
   });
   /* 이미 켜 둔 PC 창·태블릿으로 돌아왔을 때 — 다른 기기 기록이 더 새로우면 조용히 반영 */
