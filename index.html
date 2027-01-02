@@ -9496,7 +9496,7 @@ setTimeout(function(){
         <button class="btn-primary dd-addbtn" id="ddayAdd" type="button">＋ 추가</button>
       </div>
       <div class="dday-list" id="ddayList"></div>
-      <p class="set-note" style="margin:10px 0 0;text-align:left">D-30 이내로 들어온 가까운 일정만 헤더에 4개까지 보여요. 지난 날짜와 D-31 이상 남은 일정은 헤더에서 숨겨지고, 여기 목록에는 남아요.<br><b>수업일</b> 단추를 켜면 주말·공휴일·재량휴업일을 빼고 수업일로 세요 — 졸업·종업·방학·개학은 자동으로 켜져요.</p>
+      <p class="set-note" style="margin:10px 0 0;text-align:left">D-30 이내로 들어온 가까운 일정만 헤더에 4개까지 보여요. 지난 날짜와 D-31 이상 남은 일정은 헤더에서 숨겨지고, 여기 목록에는 남아요.<br><b>수업일</b> 단추를 켜면 주말·공휴일·재량휴업일을 빼고 수업일로 세요 — 쉬는 날에는 다음 수업일 기준으로 세고, 졸업·종업·방학·개학은 자동으로 켜져요.</p>
     </div>
     <div class="mfoot"><button class="btn-ghost" id="ddayDone" type="button">닫기</button></div>
   </div>
@@ -37477,6 +37477,8 @@ var CounselStudentHtml = (function(){
      · 졸업·종업·방학·개학·입학·수료 같은 학교 일정은 주말·공휴일·재량휴업일을 빼고 ‘수업일’로 세요.
        (항목에 school:true/false 가 있으면 그 값, 없으면 제목으로 자동 판단)
      · 수업일 D-N = 오늘 다음 날부터 그 날까지의 수업일 수 (그 날이 수업일이면 그 날 포함 · 0이면 D-DAY)
+     · v3.9.0 r2 — 오늘이 주말·공휴일·재량휴업일이면 다음 수업일을 오늘로 놓고 세요
+       (토 1/2·일 1/3 → 월 1/4 기준: 졸업 1/6 D-2 · 월 1/4 D-2 · 화 1/5 D-1 · 수 1/6 D-DAY)
      · 날짜 기준 D-N = 오늘과 그 날의 날짜 차이 (기존 그대로) */
   var DDAY_SCHOOL_RE = /졸업|종업|방학|개학|입학|수료/;
   function ddayIsSchool(x){
@@ -37494,6 +37496,10 @@ var CounselStudentHtml = (function(){
     return n;
   }
   function ddayDiff(date){ return Math.round((parseISO(date) - parseISO(TODAY_ISO)) / 86400000); }
+  /* v3.9.0 r2 — 수업일 기준 D-day 의 ‘오늘’: 수업일이면 오늘, 쉬는 날이면 다음 수업일 */
+  function ddayBaseISO(){
+    return isSchoolDayISO(TODAY_ISO) ? TODAY_ISO : nextSchoolDayISO(TODAY_ISO);
+  }
   function ddayDaysLeft(x){
     var o = (x && typeof x === "object") ? x : { date:x };
     var date = String(o.date || "");
@@ -37501,7 +37507,11 @@ var CounselStudentHtml = (function(){
     var cal = ddayDiff(date);
     if(!ddayIsSchool(o)) return cal;
     if(cal === 0) return 0;
-    if(cal > 0) return countSchoolDaysAfter(TODAY_ISO, date);
+    if(cal > 0){
+      var base = ddayBaseISO();
+      if(date <= base) return 0;
+      return countSchoolDaysAfter(base, date);
+    }
     return -Math.max(1, countSchoolDaysAfter(date, TODAY_ISO));
   }
   function ddayLabel(x){
