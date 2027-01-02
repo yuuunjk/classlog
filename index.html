@@ -6692,19 +6692,32 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 }
 
 /* ============================================================
-   v3.8.0 — ✨ 행동발달기록(행발) 초안 (기록 탭 · 누가기록 체크 선택 · 익명 AI 미리보기)
+   v3.8.0 → v3.9.0 — ✨ 행발 문구 (기록 탭 · 누가기록 체크 선택 · 익명 AI 미리보기 · 개별 작성/전체 모아보기)
    ============================================================ */
 .btn-mini.rc-bwbtn{background:linear-gradient(135deg,#FFF7DE,#FDECC0);border-color:#E8CE7E;color:#7A5606;font-weight:700}
 .btn-mini.rc-bwbtn:hover{background:linear-gradient(135deg,#FFF1C6,#FBE3A4);border-color:#DCBB5E;color:#5E4102}
+/* v3.9.0 — 기록 탭 툴바 [📥 엑셀 ▾] 드롭다운 */
+.rc-dd{position:relative;display:inline-flex}
+.rc-dd-menu{position:absolute;top:calc(100% + 5px);right:0;z-index:72;min-width:172px;max-width:calc(100vw - 24px);background:#FFFDF8;border:1px solid #E6D8B4;border-radius:12px;box-shadow:0 10px 24px rgba(94,74,20,.18);padding:4px;display:flex;flex-direction:column;gap:2px}
+.rc-dd-menu[hidden]{display:none}
+.rc-dd-menu button{display:flex;align-items:center;gap:5px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:7px 9px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.rc-dd-menu button:hover,.rc-dd-menu button:focus-visible{background:#FFF1C9;color:#5C4608;outline:none}
 #bwModal{z-index:63}
-.bw-card.mcard{width:min(800px,100%);max-height:min(840px,96vh);display:flex;flex-direction:column;overflow:hidden}
-.bw-card .mhead{padding:10px 16px 8px;flex:0 0 auto}
-.bw-card .mhead p{margin-top:2px}
+.bw-card.mcard{width:min(800px,100%);max-height:min(860px,97vh);display:flex;flex-direction:column;overflow:hidden}
+.bw-card .mhead{padding:8px 16px 6px;flex:0 0 auto}
+.bw-card .mhead p{margin-top:0}
 .bw-card .mhead .micon{width:34px;height:34px;font-size:17px}
-.bw-body{padding:8px 16px 6px;display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1 1 auto;min-height:0}
+.bw-body{padding:7px 16px 5px;display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1 1 auto;min-height:0}
+/* v3.9.0 — 개별 작성 | 전체 모아보기 탭 */
+.bw-tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid #F0E5C8;flex:0 0 auto;background:#FFFDF7}
+.bw-tabs button{position:relative;border:0;background:transparent;padding:5px 12px 6px;font-family:inherit;font-size:13px;font-weight:800;color:#94835F;cursor:pointer;border-radius:9px 9px 0 0;white-space:nowrap;letter-spacing:-.02em}
+.bw-tabs button:hover{color:#5C4608;background:#FFF6DE}
+.bw-tabs button.on{color:#44350E;background:#FFF3CE;box-shadow:inset 0 -2px 0 #D9A93C}
+.bw-pane{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bw-pane[hidden]{display:none}
 .bw-card .mfoot{padding:6px 16px 10px;flex:0 0 auto;align-items:center}
 .bw-card .mfoot .btn-primary{padding:8px 20px}
-.bw-draftnote{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.bw-draftnote{font-size:11.5px;font-weight:600;color:var(--ink-3);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .bw-toprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bw-stu{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-3);white-space:nowrap}
@@ -6717,7 +6730,7 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-selcnt.all{background:#FFF3C8;border-color:#E8CE7A;color:#7A5606}
 .bw-selcnt.zero{background:#FDF0EF;border-color:#EEA9A3;color:#99352E}
 
-.bw-sec{border:1px solid var(--line);background:#FFFDF7;border-radius:13px;padding:6px 9px 7px;min-width:0}
+.bw-sec{border:1px solid var(--line);background:#FFFDF7;border-radius:13px;padding:5px 9px 6px;min-width:0}
 .bw-sechead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
 .bw-sect{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#5E4B1B;letter-spacing:-.02em;white-space:nowrap}
 .bw-sect small{font-size:11px;font-weight:700;color:var(--ink-3)}
@@ -6731,7 +6744,7 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-recs::-webkit-scrollbar{width:7px}
 .bw-recs::-webkit-scrollbar-thumb{background:#E6D5A6;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 .bw-recs-empty{padding:12px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-4);line-height:1.6}
-.bw-rec{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid #EDE2C6;background:#fff;border-radius:9px;padding:4px 8px 4px 7px;font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s;opacity:.7}
+.bw-rec{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid #EDE2C6;background:#fff;border-radius:9px;padding:3px 8px 3px 7px;font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s;opacity:.7}
 .bw-rec:hover{border-color:#E0CB96;background:#FFFDF4}
 .bw-rec .bw-ck{flex:0 0 auto;width:18px;height:18px;border-radius:6px;border:1.5px solid #D8C79E;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;line-height:1}
 .bw-rec.on{opacity:1;background:linear-gradient(90deg,#FFF9E8,#FFFDF5);border-color:#D9BE74;box-shadow:inset 3px 0 0 #E2B84A}
@@ -6780,6 +6793,34 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
 .bw-redup:hover{background:#FFF4D2;border-color:#DCBE70;color:#5C4608}
 .bw-copy{height:27px;padding:0 11px;border:1px solid #E8CE7C;background:#FFF4CE;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#6E4E05;cursor:pointer;white-space:nowrap}
 .bw-copy:hover{background:#FFE9A8}
+/* v3.9.0 — 생성할 문구 목표 · 기존 문구 교체/뒤에 덧붙이기 · 현재 byte */
+.bw-optrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.bw-cur{font-size:11.5px;font-weight:800;color:#5C6657;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bw-optrow .bw-cur{margin-left:auto}
+.bw-lenrow .bw-lenfix{margin-left:auto}
+/* v3.9.0 — 전체 모아보기 (작성 현황 · 학생별 행발 문구) */
+.bwl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 1px}
+.bwl-top b{font-size:13px;font-weight:800;color:#5E4B1B;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bwl-bar{flex:1 1 140px;height:8px;border-radius:99px;background:#F4EAD0;overflow:hidden;min-width:90px}
+.bwl-bar i{display:block;height:100%;background:linear-gradient(90deg,#F2CE6B,#E2B140);border-radius:99px;transition:width .2s}
+.bwl-list{display:flex;flex-direction:column;gap:5px}
+.bwl-row{border:1px solid #EDE2C6;background:#fff;border-radius:11px;padding:6px 9px;display:flex;flex-direction:column;gap:4px;min-width:0;font-family:inherit;text-align:left;color:var(--ink)}
+.bwl-row.done{background:linear-gradient(90deg,#FFFBF0,#FFFFFF);border-color:#E3D2A2}
+.bwl-row.empty{cursor:pointer;width:100%;transition:background .12s,border-color .12s}
+.bwl-row.empty:hover{border-color:#D9BE74;background:#FFFCF0}
+.bwl-head{display:flex;align-items:center;gap:6px;min-width:0}
+.bwl-no{flex:0 0 auto;display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:7px;background:#F6EDD6;color:#6E5B32;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.bwl-name{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bwl-bytes{font-size:11px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:6px}
+.bwl-acts{display:inline-flex;gap:4px;align-items:center;flex:0 0 auto;margin-left:auto}
+.bwl-acts button{height:25px;padding:0 9px;border:1px solid #E7D6AC;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;font-weight:800;color:#6E5B32;cursor:pointer;white-space:nowrap}
+.bwl-acts button:hover{background:#FFF4D2;border-color:#DCBE70;color:#5C4608}
+.bwl-acts button.bwl-save{background:#3B3324;border-color:#3B3324;color:#FFF3BF}
+.bwl-acts button.bwl-save:hover{background:#4A412E;border-color:#4A412E;color:#FFF6D2}
+.bwl-text{font-size:12px;line-height:1.5;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
+.bwl-empty{font-size:12px;font-weight:600;color:#B3A482;line-height:1.4}
+.bwl-edit{width:100%;min-height:62px;border:1px solid #E3CF9E;background:#fff;border-radius:10px;padding:6px 9px;font-family:inherit;font-size:12px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical}
+.bwl-edit:focus{outline:none;border-color:#E3C36A;box-shadow:0 0 0 2px #FDF0C4}
 .bw-xlsx{height:32px;padding:0 12px;border:1px solid #B9D3E8;background:#F3F9FE;border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;color:#2E5A86;cursor:pointer;white-space:nowrap}
 .bw-xlsx:hover{background:#E0EEFA;border-color:#9CC0DE;color:#1F446B}
 
@@ -6820,6 +6861,12 @@ button.p-badge{font-family:inherit;cursor:pointer;-webkit-appearance:none;appear
   .bw-lenrow{gap:5px}
   .bw-redup{margin-left:0;flex:1 1 100%}
   .bw-selcnt{margin-left:0}
+  .bw-tabs{padding:0 10px}
+  .bw-lenrow .bw-lenfix{margin-left:0;flex:0 0 auto}
+}
+@media (max-width:560px){
+  .rc-tool-r .rc-dd{flex:1 1 auto;display:flex}
+  .rc-tool-r .rc-dd>.btn-mini{flex:1 1 auto;justify-content:center}
 }
 
 </style>
@@ -7975,10 +8022,16 @@ setTimeout(function(){
     <div class="rc-toolbar">
       <div class="rc-tool-t"><span class="ic">📒</span>학생별 누가기록 <span class="muted" id="rcTotalNote">0건</span></div>
       <span class="rc-tool-r">
-        <!-- v3.8.0 — ✨ 행발 초안: 누가기록을 골라 나이스체 행동발달기록 초안 만들기 -->
-        <button class="btn-mini rc-bwbtn" id="rcBehaviorBtn" type="button" title="이 학생의 누가기록으로 행동발달기록(행발) 초안을 만들어요">✨ 행발 초안</button>
-        <button class="btn-mini ghost" id="rcCsvAll" type="button" title="우리 반 전체 누가기록을 엑셀(CSV)로 내려받아요">📥 전체 누가기록 엑셀</button>
-        <button class="btn-mini primary" id="rcAddBtn" type="button">＋ 누가기록 추가</button>
+        <!-- v3.9.0 — ✨ 행발 문구 · 📋 행발 모음 · 📥 엑셀 ▾ (＋ 누가기록 추가 버튼은 없앰 — 왼쪽에서 학생을 고르면 바로 입력) -->
+        <button class="btn-mini rc-bwbtn" id="rcBehaviorBtn" type="button" title="이 학생의 누가기록으로 행발 문구를 만들어요">✨ 행발 문구</button>
+        <button class="btn-mini ghost" id="rcBwListBtn" type="button" title="전체 학생의 행발 문구를 모아 보고 · 비어 있는 학생은 눌러서 바로 쓰기">📋 행발 모음</button>
+        <span class="rc-dd">
+          <button class="btn-mini ghost" id="rcExcelBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rcExcelMenu" title="엑셀로 내려받기 · 전체 누가기록(CSV) / 전체 행발(XLSX)">📥 엑셀 ▾</button>
+          <span class="rc-dd-menu" id="rcExcelMenu" role="menu" aria-label="엑셀 내려받기" hidden>
+            <button type="button" role="menuitem" id="rcCsvAll" title="우리 반 전체 누가기록을 엑셀(CSV)로 내려받아요">📥 전체 누가기록 엑셀</button>
+            <button type="button" role="menuitem" id="rcBwXlsxAll" title="전체 학생을 번호순으로 · 최종 행동발달이 비어 있는 학생은 빈칸으로 저장 (번호 · 학생이름 · 최종 행동발달)">📥 전체 행발 엑셀</button>
+          </span>
+        </span>
       </span>
     </div>
 
@@ -9246,17 +9299,22 @@ setTimeout(function(){
   </div>
 </div>
 
-<!-- ================= ✨ 행동발달기록(행발) 초안 — 누가기록 체크 선택 · 익명 AI 다듬기 (v3.8.0) ================= -->
+<!-- ================= ✨ 행발 문구 — 누가기록 체크 선택 · 익명 AI 다듬기 · 전체 모아보기 (v3.9.0) ================= -->
 <div class="modal" id="bwModal" aria-hidden="true">
   <div class="mcard bw-card" role="dialog" aria-modal="true" aria-labelledby="bwTitle">
     <div class="mhead">
       <div class="micon" style="background:linear-gradient(150deg,#FFF3D2,#F7DF9F)">✨</div>
-      <div><h2 id="bwTitle">행동발달기록 초안</h2><p>누가기록을 골라 나이스체 초안을 만들어요 · 익명 전송</p></div>
+      <div><h2 id="bwTitle">행발 문구</h2><p>누가기록을 골라 나이스체 문구를 만들어요 · 익명 전송</p></div>
       <button class="mx" id="bwClose" type="button" aria-label="닫기">✕</button>
     </div>
+    <div class="bw-tabs" id="bwTabs" role="tablist" aria-label="행발 문구 화면">
+      <button type="button" role="tab" id="bwTabWrite" data-bwtab="write" class="on" aria-selected="true" aria-controls="bwPaneWrite">개별 작성</button>
+      <button type="button" role="tab" id="bwTabList" data-bwtab="list" aria-selected="false" aria-controls="bwPaneList">전체 모아보기</button>
+    </div>
     <div class="mbody bw-body">
+      <div class="bw-pane" id="bwPaneWrite" role="tabpanel" aria-labelledby="bwTabWrite">
       <div class="bw-toprow">
-        <label class="bw-stu"><span>학생</span><select id="bwStu" aria-label="행발 초안을 만들 학생"></select></label>
+        <label class="bw-stu"><span>학생</span><select id="bwStu" aria-label="행발 문구를 만들 학생"></select></label>
         <div class="bw-seg" id="bwPeriod" role="group" aria-label="누가기록 기간">
           <button type="button" data-bwper="all" class="on" aria-pressed="true">전체</button>
           <button type="button" data-bwper="s1" aria-pressed="false">1학기</button>
@@ -9295,15 +9353,21 @@ setTimeout(function(){
       <section class="bw-sec">
         <div class="bw-sechead">
           <b class="bw-sect">📝 최종 행동발달</b>
-          <span class="bw-secnote">목표 byte에 맞춘 AI 초안 · 직접 고쳐도 돼요</span>
+          <span class="bw-secnote">생성할 문구 목표 byte에 맞춘 AI 문구 · 직접 고쳐도 돼요</span>
         </div>
-        <textarea id="bwDraft" class="bw-draft" rows="3" spellcheck="false" placeholder="위에서 기록을 고르고 [🔒 익명 내용으로 AI 다듬기]를 누르면 여기에 초안이 만들어져요. 직접 고쳐도 돼요."></textarea>
-        <div class="bw-lenrow">
-          <label class="bw-target" title="목표 바이트 수 (100~1,500 byte · 한글 1자=3, 영문·숫자·공백·문장부호 1자=1)"><span>목표</span><input id="bwTarget" type="number" inputmode="numeric" min="100" max="1500" step="50" value="1500" aria-label="목표 바이트 수" title="목표 바이트 수 (100~1,500 byte · 한글 1자=3, 영문·숫자·공백·문장부호 1자=1)"><span>byte</span></label>
-          <span class="bw-presets" id="bwPresets" role="group" aria-label="목표 바이트 빠른 선택"><button type="button" data-bwt="300">300</button><button type="button" data-bwt="500">500</button><button type="button" data-bwt="800">800</button><button type="button" data-bwt="1000">1,000</button><button type="button" data-bwt="1500" class="on">1,500</button></span>
-          <button type="button" class="bw-lenfix" id="bwLenFix" hidden title="목표 바이트에 맞춰 AI가 길이를 한 번 더 조정해요">↔ 길이 보정</button>
-          <span class="bw-byte" id="bwByte">0 / 1,500 byte</span>
+        <div class="bw-optrow">
+          <div class="bw-seg bw-modeseg" id="bwMode" role="group" aria-label="기존 문구 처리 방식">
+            <button type="button" data-bwmode="replace" class="on" aria-pressed="true" title="AI가 만든 문구로 최종 행동발달을 새로 씁니다">기존 문구 교체</button>
+            <button type="button" data-bwmode="append" aria-pressed="false" title="기존 문구는 그대로 두고, 새 문구만 만들어 뒤에 한 칸 띄워 이어 붙입니다">뒤에 덧붙이기</button>
+          </div>
+          <span class="bw-cur" id="bwByte">현재 0 byte</span>
           <button type="button" class="bw-copy" id="bwCopy">📋 문구 복사</button>
+        </div>
+        <textarea id="bwDraft" class="bw-draft" rows="3" spellcheck="false" placeholder="위에서 기록을 고르고 [🔒 익명 내용으로 AI 다듬기]를 누르면 여기에 문구가 만들어져요. 직접 고쳐도 돼요."></textarea>
+        <div class="bw-lenrow">
+          <label class="bw-target" title="생성할 문구의 목표 바이트 수 (100~1,500 byte · 한글 1자=3, 영문·숫자·공백·문장부호 1자=1)"><span>생성할 문구 목표</span><input id="bwTarget" type="number" inputmode="numeric" min="100" max="1500" step="50" value="300" aria-label="생성할 문구 목표 바이트 수" title="생성할 문구 목표 바이트 수 (100~1,500 byte · 한글 1자=3, 영문·숫자·공백·문장부호 1자=1)"><span>byte</span></label>
+          <span class="bw-presets" id="bwPresets" role="group" aria-label="생성할 문구 목표 바이트 빠른 선택"><button type="button" data-bwt="150">150</button><button type="button" data-bwt="200">200</button><button type="button" data-bwt="300" class="on">300</button><button type="button" data-bwt="500">500</button><button type="button" data-bwt="800">800</button></span>
+          <button type="button" class="bw-lenfix" id="bwLenFix" hidden title="생성할 문구의 목표 바이트에 맞춰 AI가 길이를 한 번 더 조정해요">↔ 길이 보정</button>
         </div>
         <div class="bw-duprow" id="bwDupRow" hidden>
           <span class="bw-dupbadge" id="bwDupBadge"></span>
@@ -9311,11 +9375,19 @@ setTimeout(function(){
           <button type="button" class="bw-redup" id="bwDupRedo">♻️ 다른 표현으로 다시 다듬기</button>
         </div>
       </section>
+      </div>
+      <div class="bw-pane" id="bwPaneList" role="tabpanel" aria-labelledby="bwTabList" hidden>
+        <div class="bwl-top">
+          <b id="bwListSum">작성 0 / 0명</b>
+          <span class="bwl-bar" id="bwListBarWrap" role="progressbar" aria-label="행발 문구 작성 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bwListBar" style="width:0%"></i></span>
+        </div>
+        <div class="bwl-list" id="bwList"></div>
+      </div>
     </div>
     <div class="mfoot">
-      <span class="bw-draftnote" id="bwDraftNote">초안은 이 기기에만 임시 저장돼요</span>
+      <span class="bw-draftnote" id="bwDraftNote">교사 동기화로 기기끼리 이어져요</span>
       <span style="flex:1 1 auto"></span>
-      <button type="button" class="bw-xlsx" id="bwXlsxAll" title="전체 학생을 번호순으로 · 최종 행동발달이 비어 있는 학생은 빈칸으로 저장 (번호 · 학생이름 · 최종 행동발달)">📥 전체 엑셀</button>
+      <button type="button" class="bw-xlsx" id="bwXlsxAll" title="전체 학생을 번호순으로 · 최종 행동발달이 비어 있는 학생은 빈칸으로 저장 (번호 · 학생이름 · 최종 행동발달)">📥 전체 행발 엑셀</button>
       <button class="btn-primary" id="bwDone" type="button">완료</button>
     </div>
   </div>
@@ -9623,9 +9695,9 @@ setTimeout(function(){
           <a class="link-btn" href="https://open.neis.go.kr/portal/main.do" target="_blank" rel="noopener">발급</a>
         </div>
       </div>
-      <div class="set-sec">✨ 행발 초안 · Gemini</div>
+      <div class="set-sec">✨ 행발 문구 · Gemini</div>
       <div class="set-row">
-        <div class="lb">Gemini API 키<small>✨ 행발 초안의 [익명 내용으로 AI 다듬기]에 쓰여요 · 이 기기에만 저장되고 백업·동기화·내보내기로 나가지 않아요</small></div>
+        <div class="lb">Gemini API 키<small>✨ 행발 문구의 [🔒 익명 내용으로 AI 다듬기]에 쓰여요 · 이 기기에만 저장되고 백업·동기화·내보내기로 나가지 않아요</small></div>
         <div class="right">
           <input id="stGemKey" type="password" placeholder="AIza…" style="width:min(180px,44vw)" aria-label="Gemini API 키 (이 기기에만 저장)" autocomplete="off" spellcheck="false">
           <button class="btn-mini" id="stGemKeySave" type="button">저장</button>
@@ -9692,7 +9764,7 @@ setTimeout(function(){
 <div class="set-row">
         <div class="lb">웹앱 새로고침<small>캐시만 새로 받아 최신 판으로 다시 열어요 · 기록·웹앱 주소·필기는 그대로 남아요</small></div>
         <div class="right">
-          <span class="hd-chip blue">v3.8.0</span>
+          <span class="hd-chip blue">v3.9.0</span>
           <button class="btn-mini ghost" id="webReloadBtn" type="button" title="저장된 캐시를 지우고 최신 배포본으로 다시 열어요">🔄 웹앱 새로고침</button>
         </div>
       </div>
@@ -11211,7 +11283,7 @@ var NeisCounselXlsx = (function (global) {
 })(typeof window !== 'undefined' ? window : this);
 </script>
 
-<!-- v3.8.0 r7 — ✨ 행발 초안 › 최종 행동발달 전체 엑셀(.xlsx) 빌더 (외부 라이브러리 0 · STORE ZIP + OOXML) -->
+<!-- v3.9.0 — ✨ 행발 문구 › 최종 행동발달 전체 엑셀(.xlsx) 빌더 (v3.8.0 r7 · 외부 라이브러리 0 · STORE ZIP + OOXML) -->
 <script>
 /* =====================================================================
    학급일지 · 최종 행동발달 전체 .xlsx 빌더 (v3.8.0 r7)
@@ -12660,6 +12732,8 @@ var CounselStudentHtml = (function(){
   if(!Array.isArray(DB.evalSubjects)) DB.evalSubjects = ["국어","수학","사회","과학","영어","도덕","실과","음악","미술","체육","창체"];
   /* v2.8.2 — 기록(학생별 누가기록) */
   if(!Array.isArray(DB.records)) DB.records = [];
+  /* v3.9.0 — ✨ 행발 문구(학생별 최종 행동발달 문구) — 교사 동기화 드라이브 백업으로 기기끼리 이어집니다 */
+  if(!DB.behaviorDrafts || typeof DB.behaviorDrafts !== "object" || Array.isArray(DB.behaviorDrafts)) DB.behaviorDrafts = {};
   /* v3.2.0 — 📷 상담 진술서 사진은 한 곳(DB.photos)에 두고 기록은 id 만 가리켜요
      (같은 사진을 여러 학생 기록에 붙여도 용량이 늘지 않습니다) */
   if(!DB.photos || typeof DB.photos !== "object" || Array.isArray(DB.photos)) DB.photos = {};
@@ -13049,6 +13123,11 @@ var CounselStudentHtml = (function(){
     if(Array.isArray(rem.meetings) && rem.meetings.length) return true;
     if(rem.budget && ((rem.budget.items || []).length)) return true;
     if(rem.info && (((rem.info.school || []).length) || ((rem.info.rooms || []).length))) return true;
+    if(rem.behaviorDrafts && typeof rem.behaviorDrafts === "object"){
+      var bAny = false;
+      Object.keys(rem.behaviorDrafts).forEach(function(k){ var e = rem.behaviorDrafts[k]; if(e && String(e.text || "").trim()) bAny = true; });
+      if(bAny) return true;
+    }
     return false;
   }
   /* 이 기기에 “사람이 남긴” 기록이 얼마나 있는지.
@@ -13065,6 +13144,11 @@ var CounselStudentHtml = (function(){
     });
     n += (DB.counsel || []).length;
     n += (DB.records || []).length;
+    /* v3.9.0 — ✨ 행발 문구도 사람이 남긴 기록으로 셉니다 (빈 기기가 아니라고 보게) */
+    try{
+      var dm = bwDraftMap(DB.behaviorDrafts);
+      Object.keys(dm).forEach(function(k){ if(String(dm[k].text || "").trim()) n++; });
+    }catch(e){}
     return n;
   }
   function mergeCloudStudents(remStudents, fresh){
@@ -13210,6 +13294,14 @@ var CounselStudentHtml = (function(){
         key:(r.key || ""), madeAt:Number(r.madeAt) || 0});
       ids[String(r.id)] = true;
     });
+  }
+  /* v3.9.0 — ✨ 행발 문구(DB.behaviorDrafts)도 기기끼리 합칩니다
+     · 학생 번호별로 updatedAt 최신값 우선 · 빈칸은 내용을 덮어쓰지 않음 */
+  function mergeCloudBehaviorDrafts(remDrafts){
+    if(!remDrafts || typeof remDrafts !== "object" || Array.isArray(remDrafts)){ bwDraftsNormalize(); return false; }
+    var before = JSON.stringify(bwDraftMap(DB.behaviorDrafts));
+    DB.behaviorDrafts = bwMergeDrafts(DB.behaviorDrafts, remDrafts);
+    return JSON.stringify(bwDraftMap(DB.behaviorDrafts)) !== before;
   }
   function mergeCloudPhotos(remPhotos){
     if(!remPhotos || typeof remPhotos !== "object" || Array.isArray(remPhotos)) return;
@@ -13380,6 +13472,8 @@ var CounselStudentHtml = (function(){
     mergeCloudChecks(rem.checks);
     mergeCloudEvals(rem.evals, rem.evalSubjects);
     mergeCloudRecords(rem.records);
+    /* v3.9.0 — ✨ 행발 문구도 새 기기로 (updatedAt 최신 우선 · 빈칸은 내용을 덮지 않음) */
+    mergeCloudBehaviorDrafts(rem.behaviorDrafts);
     /* v2.10.0 — 🗣️ 회의 기록 · 💰 예산도 새 기기로 따라와요 */
     mergeCloudMeetings(rem.meetings, newer);
     mergeCloudBudget(rem.budget);
@@ -19366,19 +19460,23 @@ var CounselStudentHtml = (function(){
   }
 
   /* ============================================================
-     ✨ 행동발달기록(행발) 초안 (v3.8.0)
+     ✨ 행발 문구 (v3.9.0 · v3.8.0 에서 시작)
      ------------------------------------------------------------
-     · 기록 탭 [✨ 행발 초안] → 누가기록 중 행발에 넣을 기록만 클릭 체크
+     · 기록 탭 [✨ 행발 문구] → 누가기록 중 행발에 넣을 기록만 클릭 체크
+     · [📋 행발 모음] → 같은 팝업의 [전체 모아보기] 탭 (작성 현황 · 학생별 수정·복사)
      · Gemini 문체 다듬기 : 출석번호 N번 학생으로만 익명화한 미리보기를 보여 주고
           [🔒 익명 내용으로 AI 다듬기]를 누른 순간에만 사용자 본인 키로 전송
-     · API 키·초안·체크 상태는 이 기기 localStorage 에만 (DB·백업·동기화로 나가지 않음)
+     · v3.9.0 — 행발 문구 본문은 DB.behaviorDrafts { 학생번호: {text, updatedAt} } 로
+          교사 동기화 드라이브 백업에 실려 기기끼리 이어집니다 (updatedAt 최신 우선 · 빈칸은 내용을 덮지 않음)
+     · Gemini API 키(BW_KEY_STORE)만은 계속 이 기기 localStorage 에만 (DB·백업·동기화·내보내기로 나가지 않음)
+          체크한 누가기록(sel) · AI 여부(ai) 표시도 이 기기에만
      · v3.8.0 r2 — Gemini API 키 입력·저장·지우기는 ⚙️ 설정 › ☁️ 시트·캘린더 안에서만.
           모달에는 키가 없을 때만 ‘⚙️ 설정에서 Gemini API 키를 입력해 주세요’ 안내 + [⚙️ 설정 열기]
      ============================================================ */
   var BW_LIMIT = 1500;
-  var BW_TARGET_DEFAULT = 1500, BW_TARGET_MIN = 100, BW_TARGET_MAX = 1500;
-  var BW_KEY_STORE = "classlog.geminiKey.v1";
-  var BW_DRAFT_STORE = "classlog.bwDrafts.v1";
+  var BW_TARGET_DEFAULT = 300, BW_TARGET_MIN = 100, BW_TARGET_MAX = 1500;
+  var BW_KEY_STORE = "classlog.geminiKey.v1";      /* Gemini API 키 — 이 기기에만 · 절대 DB·백업·동기화·내보내기 금지 */
+  var BW_DRAFT_STORE = "classlog.bwDrafts.v1";      /* v3.9.0 — 기기 전용 보조 저장(체크 sel · ai) · 구버전 text 는 DB.behaviorDrafts 로 이관 */
   var BW_TARGET_STORE = "classlog.bwTargetBytes.v1";
   var BW_DUP_MIN = 8;   /* v3.8.0 r7 — 글자 8자 이상 겹치면 중복 표현으로 안내 */
   /* famtrip·japan-shopping 에서 검증한 폴백 순서 — 404(모델 없음·신규 키 차단)·429·5xx 면 다음 모델로 */
@@ -19386,7 +19484,7 @@ var CounselStudentHtml = (function(){
   var BW_MODEL_SKIP = /tts|image|embedding|audio|native|live|learnlm/i;
   var BW_GOLDEN = "평소 밝고 따뜻한 태도로 친구들을 대하며, 도움이 필요한 친구를 먼저 발견하고 자연스럽게 손을 내미는 배려심이 깊음. 갈등 상황에서도 감정에 치우치기보다 상대의 입장을 헤아리려 노력하여 주변 관계를 부드럽게 이끎. 타인을 존중하는 온화한 성품을 지녀 공동체 안에서 긍정적인 영향을 주는 학생임.";
 
-  /* ---------- v3.8.0 r7 — 목표 바이트 수 (기기에만 저장 · 100~1,500) ---------- */
+  /* ---------- v3.8.0 r7 — 생성할 문구 목표 바이트 수 (기기에만 저장 · 100~1,500 · 기본 300) ---------- */
   function bwTargetClamp(v){
     v = Math.round(Number(v));
     if(!isFinite(v) || v <= 0) return BW_TARGET_DEFAULT;
@@ -19421,6 +19519,7 @@ var CounselStudentHtml = (function(){
       "8. [학생 안 중복 금지] 한 학생의 초안 안에서 같은 표현·어구·문장 구조를 반복하지 마라. '평소 ~', '~하는 모습이 돋보임', '~을 잘함' 같은 서두·맺음 어구는 한 번만 쓰고, 같은 성품이나 행동은 한 번만 다뤄라. 여러 기록은 서로 다른 어휘와 문장 구조로 하나의 흐름으로 엮어라.",
       "9. [학생 간 중복 금지] 아래 [사용 금지: 다른 학생에게 이미 쓴 표현]에 있는 문구·서두·맺음은 다른 학생에게 이미 쓴 것이니 이 학생에게는 그대로 쓰지 마라. 같은 행동을 쓰더라도 다른 어휘·다른 문장 구조·다른 전개 방식으로 써라. (예: '친구를 잘 도와줌' → '주변이 어려움을 겪으면 먼저 다가가 손을 내미는 다정함', '발표를 열심히 함' → '생각을 망설임 없이 꺼내어 학급 토론의 폭을 넓힘')"
     ];
+    if(opts.append) lines.push("", "[뒤에 덧붙이기 — 이어 쓰기]", "이번 요청은 이미 작성된 [기존 문구] 뒤에 이어 붙일 새 문단 하나만 만드는 것이다. 규칙 4의 목표 " + tgt + "바이트(" + lo + "~" + hi + "바이트)는 이번에 새로 쓰는 문단만의 분량이며 기존 문구의 분량은 세지 않는다. [기존 문구]에 이미 나온 일화·성품·표현·문장 구조·서두·맺음은 반복하지 말고, 같은 기록이라도 기존 문구와 겹치지 않는 새로운 어휘와 전개로 써라. 결과는 이어 붙일 새 문단 하나만 답해라(기존 문구는 다시 쓰지 마라).");
     var ban = bwBannedPrompt(opts.no);
     if(ban) lines.push("", ban);
     if(opts.extraBanned && opts.extraBanned.length){
@@ -19455,6 +19554,9 @@ var CounselStudentHtml = (function(){
      re:/밝|웃|긍정|활기|명랑|즐거|재미|열정|자신감|용기|도전|신나|의욕|쾌활|활짝/}
   ];
   var bwNo = null, bwPeriod = "all", bwSel = {}, bwBusy = false, bwDraftTimer = null, bwMaskedN = 0, bwFromAi = false, bwDupTimer = null;
+  /* v3.9.0 — 기존 문구 교체/뒤에 덧붙이기 · 마지막으로 만든 문구 조각 · 팝업 탭(개별 작성/전체 모아보기) */
+  var bwMode = "replace", bwLastChunk = null, bwLastBase = "";
+  var bwTab = "write", bwListEditNo = null, bwListEditText = "";
 
   function bwAreaLabel(k){ for(var i = 0; i < BW_AREAS.length; i++){ if(BW_AREAS[i].k === k) return BW_AREAS[i].label; } return "지도·유의"; }
   function bwClassify(text, cat){
@@ -19568,30 +19670,113 @@ var CounselStudentHtml = (function(){
     return a.concat(b);
   }
 
-  /* ---------- 이 기기에만: 초안·체크 상태·Gemini 키 (DB·백업·동기화에 안 실림) ---------- */
+  /* ---------- v3.9.0 — 행발 문구 본문은 DB.behaviorDrafts (교사 동기화 드라이브 백업으로 기기끼리 이어짐) · 체크 sel · ai 표시만 기기에 ---------- */
+  /* DB.behaviorDrafts = { "출석번호": { text: "최종 행동발달 문구", updatedAt: 1767… } } */
+  function bwNormDraftEntry(v){
+    if(!v || typeof v !== "object" || Array.isArray(v)) return null;
+    var t = (typeof v.text === "string") ? v.text : (v.text == null ? "" : String(v.text));
+    var ts = Number(v.updatedAt);
+    if(!isFinite(ts) || ts < 0) ts = 0;
+    return {text: t, updatedAt: Math.round(ts)};
+  }
+  function bwDraftMap(src){
+    var out = {};
+    if(!src || typeof src !== "object" || Array.isArray(src)) return out;
+    Object.keys(src).forEach(function(k){
+      var e = bwNormDraftEntry(src[k]);
+      if(e && (String(e.text || "").trim() || e.updatedAt)) out[String(k)] = e;
+    });
+    return out;
+  }
+  /* 병합 규칙 — 학생 번호별로 updatedAt 최신값 우선 · 빈칸은 내용을 덮어쓰지 않음 (양쪽 비면 값이 있는 쪽) */
+  function bwMergeDrafts(local, remote){
+    var L = bwDraftMap(local), R = bwDraftMap(remote), out = {}, seen = {};
+    Object.keys(L).concat(Object.keys(R)).forEach(function(k){
+      k = String(k);
+      if(seen[k]) return;
+      seen[k] = 1;
+      var a = L[k], b = R[k];
+      if(!a){ out[k] = {text: b.text, updatedAt: b.updatedAt}; return; }
+      if(!b){ out[k] = {text: a.text, updatedAt: a.updatedAt}; return; }
+      var ae = !String(a.text || "").trim(), be = !String(b.text || "").trim();
+      if(ae && !be){ out[k] = {text: b.text, updatedAt: b.updatedAt}; return; }
+      if(be && !ae){ out[k] = {text: a.text, updatedAt: a.updatedAt}; return; }
+      /* 둘 다 비었거나 둘 다 내용이 있으면 updatedAt 이 더 최신인 쪽 (같으면 이 기기 값 유지) */
+      out[k] = (b.updatedAt > a.updatedAt) ? {text: b.text, updatedAt: b.updatedAt} : {text: a.text, updatedAt: a.updatedAt};
+    });
+    return out;
+  }
+  function bwDraftsNormalize(){
+    if(!DB.behaviorDrafts || typeof DB.behaviorDrafts !== "object" || Array.isArray(DB.behaviorDrafts)) DB.behaviorDrafts = {};
+    return DB.behaviorDrafts;
+  }
+  function bwDraftGet(no){
+    if(no == null) return {text: "", updatedAt: 0};
+    var m = (DB && DB.behaviorDrafts && typeof DB.behaviorDrafts === "object") ? DB.behaviorDrafts : {};
+    var e = bwNormDraftEntry(m[String(no)]);
+    return e || {text: "", updatedAt: 0};
+  }
+  /* 문구 저장 — 바뀔 때만 updatedAt 갱신 + save() → 1초 뒤 교사 동기화 드라이브로 */
+  function bwDraftSet(no, text){
+    if(no == null) return false;
+    var s = String(no), t = String(text == null ? "" : text);
+    var m = bwDraftsNormalize();
+    var prev = bwDraftGet(no);
+    if(prev.text === t) return false;
+    if(!t.trim()){
+      /* 빈칸은 내용을 덮어쓰지 않음 — 빈 문구를 남기지 않고 지워요 */
+      if(m[s]){ delete m[s]; save(); }
+      return true;
+    }
+    m[s] = {text: t, updatedAt: Date.now()};
+    save();
+    return true;
+  }
+  /* v3.9.0 — 기기 전용 보조 저장: 체크한 누가기록(sel) · AI 로 만든 문구인지(ai) */
   function bwStoreAll(){
     try{ var o = JSON.parse(localStorage.getItem(BW_DRAFT_STORE) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
   }
   function bwStoreSave(all){ try{ localStorage.setItem(BW_DRAFT_STORE, JSON.stringify(all)); }catch(e){} }
   function bwStuState(no){
-    var all = bwStoreAll(), s = all[String(no)];
-    return (s && typeof s === "object") ? s : {};
+    var all = bwStoreAll(), s = all[String(no)], d = bwDraftGet(no);
+    var o = {text: d.text, updatedAt: d.updatedAt, ai: !!(s && s.ai)};
+    if(s && Array.isArray(s.sel)) o.sel = s.sel;
+    return o;
   }
   function bwStuPatch(no, patch){
     if(no == null) return;
     var all = bwStoreAll();
     var cur = (all[String(no)] && typeof all[String(no)] === "object") ? all[String(no)] : {};
     Object.keys(patch).forEach(function(k){ cur[k] = patch[k]; });
-    cur.updatedAt = Date.now();
+    delete cur.text; delete cur.updatedAt;          /* v3.9.0 — 본문·시각은 DB.behaviorDrafts 에만 */
     all[String(no)] = cur;
     bwStoreSave(all);
+  }
+  /* v3.9.0 — v3.8.0 때 기기에만 쌓인 문구(classlog.bwDrafts.v1 의 text)를 DB.behaviorDrafts 로 이관 */
+  function bwMigrateLegacy(){
+    try{
+      var all = bwStoreAll(), changed = false, dirty = false;
+      var m = bwDraftsNormalize();
+      Object.keys(all).forEach(function(k){
+        var s = all[k]; if(!s || typeof s !== "object") return;
+        var t = (typeof s.text === "string") ? s.text : "";
+        if(t.trim()){
+          var cur = bwNormDraftEntry(m[String(k)]);
+          var ts = Number(s.updatedAt) || Date.now();
+          if(!cur || !String(cur.text || "").trim() || ts > cur.updatedAt){ m[String(k)] = {text: t, updatedAt: Math.round(ts)}; changed = true; }
+        }
+        if(s.text !== undefined || s.updatedAt !== undefined){ try{ delete s.text; delete s.updatedAt; }catch(e){} all[k] = s; dirty = true; }
+      });
+      if(dirty) bwStoreSave(all);
+      if(changed && DB.mode === "mine") save();
+    }catch(e){}
   }
   function bwKeyGet(){ try{ return String(localStorage.getItem(BW_KEY_STORE) || "").trim(); }catch(e){ return ""; } }
   function bwKeySet(k){ try{ if(k) localStorage.setItem(BW_KEY_STORE, k); else localStorage.removeItem(BW_KEY_STORE); }catch(e){} }
 
   /* ---------- v3.8.0 r7 — 다른 학생에게 이미 쓴 표현 (학생 간 중복 금지) ---------- */
   function bwOtherDraftList(no){
-    var all = bwStoreAll(), out = [];
+    var all = bwDraftMap(DB.behaviorDrafts), out = [];
     Object.keys(all).forEach(function(k){
       if(String(k) === String(no)) return;
       var s = all[k], t = (s && typeof s.text === "string") ? s.text.trim() : "";
@@ -19625,7 +19810,7 @@ var CounselStudentHtml = (function(){
   function bwBannedPrompt(no){
     var b = bwBannedPhrases(no);
     if(!b.students) return "";
-    var lines = ["[사용 금지: 다른 학생에게 이미 쓴 표현]", "(다른 학생 " + b.students + "명의 행발 초안에서 뽑은 표현이다. 아래 문구·서두·맺음은 그대로 쓰지 말고, 같은 내용이어도 다른 어휘·문장 구조·전개로 써라.)"];
+    var lines = ["[사용 금지: 다른 학생에게 이미 쓴 표현]", "(다른 학생 " + b.students + "명의 행발 문구에서 뽑은 표현이다. 아래 문구·서두·맺음은 그대로 쓰지 말고, 같은 내용이어도 다른 어휘·문장 구조·전개로 써라.)"];
     if(b.phrases.length) lines.push("- 이미 쓴 문구: " + b.phrases.map(function(x){ return '"' + x + '"'; }).join(" / "));
     if(b.starts.length) lines.push("- 이미 쓴 문장 서두: " + b.starts.map(function(x){ return '"' + x + '"'; }).join(" / "));
     if(b.ends.length) lines.push("- 이미 쓴 문장 맺음: " + b.ends.map(function(x){ return '"' + x + '"'; }).join(" / "));
@@ -19731,6 +19916,8 @@ var CounselStudentHtml = (function(){
     bwNo = Number(no);
     bwPeriod = "all";
     bwSel = {};
+    bwMode = "replace";            /* v3.9.0 — 학생을 바꿀 때는 ‘기존 문구 교체’부터 */
+    bwLastChunk = null; bwLastBase = "";
     var st = bwStuState(bwNo), all = recOf(bwNo);
     if(Array.isArray(st.sel)){
       var want = {};
@@ -19803,19 +19990,43 @@ var CounselStudentHtml = (function(){
     listEl.title = res.cross.concat(res.self, res.selfStarts).join(" / ");
     if(redo) redo.hidden = false;
   }
+  /* v3.9.0 — 최종 행동발달 칸에는 현재 전체 누적 byte 만 담백하게 참고 표시 */
   function bwUpdateByte(){
     var ta = $("#bwDraft"), el = $("#bwByte"); if(!ta || !el) return;
-    var n = bwByteLen(ta.value), tgt = bwTarget;
-    var pct = tgt ? n / tgt : 0;
-    var over = n > tgt * 1.10, short = n > 0 && pct < 0.75;
-    el.textContent = bwFmtNum(n) + " / " + bwFmtNum(tgt) + " byte" + (over ? " · +" + bwFmtNum(n - tgt) : "");
-    el.classList.toggle("over", over);
-    el.classList.toggle("ok", n > 0 && !over && !short);
-    el.classList.toggle("short", short);
-    ta.classList.toggle("over", over);
-    var fx = $("#bwLenFix"); if(fx) fx.hidden = !(bwFromAi && n > 0 && (pct > 1.10 || pct < 0.75));
+    var n = bwByteLen(ta.value);
+    el.textContent = "현재 " + bwFmtNum(n) + " byte";
+    el.className = "bw-cur";
+    ta.classList.remove("over");
+    var fx = $("#bwLenFix");
+    if(fx){
+      /* 길이 보정은 이번에 생성한 문구 조각 기준 (덧붙이기에서는 기존 문구 제외) */
+      var chunk = (bwLastChunk == null) ? "" : String(bwLastChunk);
+      var cn = chunk ? bwByteLen(chunk) : 0, pct = bwTarget ? cn / bwTarget : 0;
+      fx.hidden = !(bwFromAi && cn > 0 && (pct > 1.10 || pct < 0.75));
+    }
     clearTimeout(bwDupTimer);
     bwDupTimer = setTimeout(function(){ try{ bwPaintDup(); }catch(e){} }, 100);
+  }
+  /* v3.9.0 — 기존 문구 교체 / 뒤에 덧붙이기 */
+  function bwModeSync(){
+    var seg = $("#bwMode"); if(!seg) return;
+    seg.querySelectorAll("[data-bwmode]").forEach(function(b){ var on = b.dataset.bwmode === bwMode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  }
+  function bwSetMode(m){
+    bwMode = (m === "append") ? "append" : "replace";
+    bwModeSync();
+  }
+  /* 덧붙이기는 기존 문장을 건드리지 않고, 새로 생성한 문구를 공백 1칸과 함께 뒤에 이어 붙임 */
+  function bwComposeOut(base, chunk){
+    var b = String(base == null ? "" : base), c = String(chunk == null ? "" : chunk);
+    if(bwMode !== "append" || !b.trim()) return c;
+    return b.replace(/\s+$/, "") + " " + c;
+  }
+  function bwExistingBlock(base){
+    var raw = String(base == null ? "" : base);
+    if(!raw.trim()) return "";
+    var safe = raw; try{ safe = bwAnonymize(raw, bwNo).text; }catch(e){}
+    return "\n\n[기존 문구 — 다시 쓰지 말고 이 내용 뒤에 새 문단만 이어 붙여라]\n" + safe;
   }
   function bwSetTarget(v, commit){
     var raw = String(v == null ? "" : v).replace(/[^\d]/g, "");
@@ -19826,7 +20037,7 @@ var CounselStudentHtml = (function(){
       if(!commit) return;
       n = bwTargetClamp(n);
       if(inp) inp.value = String(n);
-      toast("목표 byte는 " + bwFmtNum(BW_TARGET_MIN) + "~" + bwFmtNum(BW_TARGET_MAX) + " 사이로 맞춰요");
+      toast("생성할 문구 목표는 " + bwFmtNum(BW_TARGET_MIN) + "~" + bwFmtNum(BW_TARGET_MAX) + " byte 사이로 맞춰요");
     }
     var changed = n !== bwTarget;
     bwTarget = n; bwTargetSave(n);
@@ -19893,7 +20104,7 @@ var CounselStudentHtml = (function(){
     var msg = $("#bwAiMsg"); if(msg){ msg.hidden = true; msg.textContent = ""; msg.className = "bw-aimsg"; }
     bwUpdateAnon();
   }
-  /* v3.8.0 r2 — Gemini API 키는 ⚙️ 설정 › ☁️ 시트·캘린더 안 ‘✨ 행발 초안 · Gemini’ 에서 넣고 지운다 (이 기기에만) */
+  /* v3.8.0 r2 — Gemini API 키는 ⚙️ 설정 › ☁️ 시트·캘린더 안 ‘✨ 행발 문구 · Gemini’ 에서 넣고 지운다 (이 기기에만) */
   function bwKeyPaint(){
     var k = bwKeyGet(), inp = $("#stGemKey"), del = $("#stGemKeyDel"), st = $("#stGemKeyState");
     if(inp && document.activeElement !== inp) inp.value = k;
@@ -19901,35 +20112,56 @@ var CounselStudentHtml = (function(){
     if(st) st.textContent = k ? ("저장됨 ✓ (" + (k.length > 4 ? "…" + k.slice(-4) : "••••") + ") · 이 기기에만 저장 · 백업·동기화 안 됨") : "이 기기에만 저장 · 백업·동기화 안 됨";
     var nk = $("#bwNoKey"); if(nk) nk.hidden = !!k;
   }
+  /* v3.9.0 — 학생 드롭다운: 작성 완료(문구가 있는) 학생에 ✅ */
+  function bwPaintStuSelect(){
+    var selStu = $("#bwStu"); if(!selStu) return;
+    var studs = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
+    var dm = bwDraftMap(DB.behaviorDrafts);
+    selStu.innerHTML = studs.map(function(x){
+      var has = !!(dm[String(x.no)] && String(dm[String(x.no)].text || "").trim());
+      return '<option value="' + x.no + '">' + x.no + '번 · ' + esc(x.name) + (has ? ' ✅' : '') + '</option>';
+    }).join("");
+    if(bwNo != null) selStu.value = String(bwNo);
+  }
+  function bwNotePaint(){
+    var el = $("#bwDraftNote"); if(!el) return;
+    var d = (bwNo == null) ? {text:"", updatedAt:0} : bwDraftGet(bwNo);
+    if(String(d.text || "").trim()) el.textContent = "저장됨 · " + (typeof timeLabel === "function" ? timeLabel(d.updatedAt || Date.now()) : "방금");
+    else el.textContent = "교사 동기화로 기기끼리 이어져요";
+  }
   function bwRenderAll(){
     var st = (bwNo == null) ? null : byNo(Number(bwNo)); if(!st) return;
-    var selStu = $("#bwStu");
-    if(selStu){
-      var studs = DB.students.slice().sort(function(a, b){ return a.no - b.no; });
-      selStu.innerHTML = studs.map(function(x){ return '<option value="' + x.no + '">' + x.no + '번 · ' + esc(x.name) + '</option>'; }).join("");
-      selStu.value = String(bwNo);
-    }
+    bwPaintStuSelect();
     var seg = $("#bwPeriod");
     if(seg) seg.querySelectorAll("[data-bwper]").forEach(function(b){ var on = b.dataset.bwper === bwPeriod; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     bwRenderRecs();
     var saved = bwStuState(bwNo);
     if($("#bwTarget")) $("#bwTarget").value = String(bwTarget);
     bwPresetSync();
+    bwModeSync();
     if($("#bwDraft")) $("#bwDraft").value = String(saved.text || "");
     bwFromAi = !!saved.ai;
     bwUpdateByte();
     bwRebuildMasked();
     bwKeyPaint();
     if($("#bwAiMsg")){ $("#bwAiMsg").hidden = true; $("#bwAiMsg").textContent = ""; $("#bwAiMsg").className = "bw-aimsg"; }
-    if($("#bwDraftNote")) $("#bwDraftNote").textContent = saved.text ? "이 기기에만 저장된 초안을 불러왔어요" : "초안은 이 기기에만 임시 저장돼요";
+    bwNotePaint();
   }
 
   /* ---------- 동작 ---------- */
+  function bwAfterDraftChange(){
+    try{ bwPaintStuSelect(); }catch(e){}
+    try{ if(bwTab === "list") bwRenderList(); }catch(e){}
+  }
   function bwSaveDraftNow(){
-    if(bwNo == null) return;
-    var ta = $("#bwDraft"); if(!ta) return;
-    bwStuPatch(bwNo, {text: ta.value, ai: !!bwFromAi});
-    if($("#bwDraftNote")) $("#bwDraftNote").textContent = "이 기기에만 임시 저장됨 · " + (typeof timeLabel === "function" ? timeLabel(Date.now()) : "방금");
+    if(bwNo == null) return false;
+    var ta = $("#bwDraft"); if(!ta) return false;
+    var txt = String(ta.value == null ? "" : ta.value);
+    var changed = bwDraftSet(bwNo, txt);
+    bwStuPatch(bwNo, {ai: !!bwFromAi});
+    bwNotePaint();
+    if(changed) bwAfterDraftChange();
+    return changed;
   }
   function bwToggleRec(id){
     id = String(id);
@@ -19958,15 +20190,16 @@ var CounselStudentHtml = (function(){
   }
   /* v3.8.0 r7 — 📥 최종 행동발달 전체 엑셀 (전체 학생 번호순 · 번호 · 학생이름 · 최종 행동발달 · 미작성은 빈칸) */
   function bwSavedRows(){
-    var all = bwStoreAll();
+    var all = bwDraftMap(DB.behaviorDrafts);
     return DB.students.slice().sort(function(a, b){ return Number(a.no) - Number(b.no); }).map(function(st){
       var s = all[String(st.no)] || {};
-      return {no:Number(st.no), name:String(st.name || ""), text:String(s.text == null ? "" : s.text).trim()};
+      var t = String(s.text == null ? "" : s.text).trim();
+      return {no:Number(st.no), name:String(st.name || ""), text:t, bytes:bwByteLen(t)};
     });
   }
   function bwExportAllXlsx(){
     try{
-      if(bwNo != null) bwSaveDraftNow();
+      if(bwNo != null && $("#bwModal") && $("#bwModal").classList.contains("open")) bwSaveDraftNow();
       var rows = bwSavedRows();
       if(!rows.length){ toast("학생 명단이 비어 있어요."); return; }
       if(typeof BwBehaviorXlsx === "undefined"){ toast("엑셀 생성 기능을 불러오지 못했어요."); return; }
@@ -19981,10 +20214,9 @@ var CounselStudentHtml = (function(){
       toast("📥 최종 행동발달 전체 " + rows.length + "명 · 작성 " + done + "명 · 빈칸 " + (rows.length - done) + "명을 엑셀로 저장했어요");
     }catch(e){ toast("이 브라우저에서는 엑셀 저장을 지원하지 않아요."); }
   }
-  function bwCopyDraft(){
-    var ta = $("#bwDraft"), txt = String((ta && ta.value) || "");
-    if(!txt.trim()){ toast("복사할 문구가 없어요."); return; }
-    function ok(){ toast("📋 문구를 복사했어요"); }
+  function bwCopyText(txt, okMsg){
+    txt = String(txt == null ? "" : txt);
+    function ok(){ toast(okMsg || "📋 문구를 복사했어요"); }
     function fb(){
       try{
         var t = document.createElement("textarea");
@@ -19998,14 +20230,20 @@ var CounselStudentHtml = (function(){
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb);
     else fb();
   }
-  function openBwModal(no){
+  function bwCopyDraft(){
+    var ta = $("#bwDraft"), txt = String((ta && ta.value) || "");
+    if(!txt.trim()){ toast("복사할 문구가 없어요."); return; }
+    bwCopyText(txt, "📋 문구를 복사했어요");
+  }
+  function openBwModal(no, opts){
+    opts = opts || {};
+    var tab = (opts.tab === "list") ? "list" : "write";
     var n = (no == null || no === "") ? recSelNo : Number(no);
     var st = (n == null) ? null : byNo(Number(n));
-    if(!st){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
-    bwLoadStudent(st.no);
-    bwBusy = false;
-    bwRenderAll();
+    if(tab === "write" && !st){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
+    if(st){ bwLoadStudent(st.no); bwBusy = false; bwRenderAll(); }
     openModal("#bwModal");
+    bwSetTab(tab);
     try{
       var card = document.querySelector("#bwModal .bw-body");
       if(card) card.scrollTop = 0;
@@ -20013,6 +20251,7 @@ var CounselStudentHtml = (function(){
   }
   function closeBwModal(){
     if(bwNo != null) bwSaveDraftNow();
+    bwListEditNo = null; bwListEditText = "";
     closeModal("#bwModal");
   }
   function bwChangeStu(no){
@@ -20024,6 +20263,119 @@ var CounselStudentHtml = (function(){
     bwLoadStudent(n);
     bwBusy = false;
     bwRenderAll();
+  }
+
+  /* v3.9.0 — 기록 탭 [📥 엑셀 ▾] 드롭다운 열기/닫기 */
+  function rcExcelMenuSet(open){
+    var menu = $("#rcExcelMenu"), btn = $("#rcExcelBtn");
+    if(!menu || !btn) return;
+    var on = !!open;
+    menu.hidden = !on;
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+
+  /* ---------- v3.9.0 — 개별 작성 | 전체 모아보기 (행발 모음) 탭 ---------- */
+  function bwSetTab(tab){
+    var next = (tab === "list") ? "list" : "write";
+    if(bwTab === "write" && next === "list" && bwNo != null) bwSaveDraftNow();
+    bwTab = next;
+    var pw = $("#bwPaneWrite"), pl = $("#bwPaneList");
+    if(pw) pw.hidden = (bwTab !== "write");
+    if(pl) pl.hidden = (bwTab !== "list");
+    var tabs = document.querySelectorAll("#bwTabs [data-bwtab]");
+    for(var i = 0; i < tabs.length; i++){
+      var on = tabs[i].dataset.bwtab === bwTab;
+      tabs[i].classList.toggle("on", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    if(bwTab === "write"){
+      if(bwNo == null){
+        var first = DB.students.slice().sort(function(a, b){ return a.no - b.no; })[0];
+        if(first){ bwLoadStudent(first.no); bwBusy = false; bwRenderAll(); }
+      } else bwPaintStuSelect();
+    } else {
+      bwListEditNo = null; bwListEditText = "";
+      bwRenderList();
+    }
+    try{ var body = document.querySelector("#bwModal .bw-body"); if(body) body.scrollTop = 0; }catch(e){}
+  }
+  function bwRenderList(){
+    var box = $("#bwList"); if(!box) return;
+    var rows = bwSavedRows();
+    var total = rows.length, done = rows.filter(function(r){ return !!r.text; }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var sum = $("#bwListSum"); if(sum) sum.textContent = "작성 " + done + " / " + total + "명";
+    var bar = $("#bwListBar"); if(bar) bar.style.width = pct + "%";
+    var wrap = $("#bwListBarWrap"); if(wrap) wrap.setAttribute("aria-valuenow", String(pct));
+    if(!total){ box.innerHTML = '<div class="bw-recs-empty">학생 명단이 비어 있어요.</div>'; return; }
+    var h = "";
+    rows.forEach(function(r){
+      var nm = esc(r.name), no = r.no;
+      if(bwListEditNo === no){
+        h += '<div class="bwl-row done editing" data-bwlno="' + no + '">' +
+          '<div class="bwl-head"><span class="bwl-no">' + no + '</span><span class="bwl-name">' + nm + '</span>' +
+          '<span class="bwl-bytes" id="bwlEditBytes">' + bwFmtNum(bwByteLen(bwListEditText)) + ' byte</span>' +
+          '<span class="bwl-acts"><button type="button" class="bwl-save" data-bwlsave="' + no + '">저장</button><button type="button" data-bwlcancel="' + no + '">취소</button></span></div>' +
+          '<textarea class="bwl-edit" id="bwlEditTa" rows="3" spellcheck="false" aria-label="' + nm + ' 행발 문구 수정">' + esc(bwListEditText) + '</textarea>' +
+        '</div>';
+      } else if(r.text){
+        h += '<div class="bwl-row done" data-bwlno="' + no + '">' +
+          '<div class="bwl-head"><span class="bwl-no">' + no + '</span><span class="bwl-name">' + nm + '</span>' +
+          '<span class="bwl-bytes">' + bwFmtNum(r.bytes) + ' byte</span>' +
+          '<span class="bwl-acts"><button type="button" data-bwledit="' + no + '" title="이 학생 문구를 이 자리에서 고쳐요">✏️ 수정</button><button type="button" data-bwlcopy="' + no + '" title="이 학생 문구를 복사해요">📋 복사</button></span></div>' +
+          '<div class="bwl-text">' + esc(r.text) + '</div>' +
+        '</div>';
+      } else {
+        h += '<button type="button" class="bwl-row empty" data-bwlgo="' + no + '" title="눌러서 ' + nm + ' 학생 행발 문구 쓰기">' +
+          '<span class="bwl-head"><span class="bwl-no">' + no + '</span><span class="bwl-name">' + nm + '</span><span class="bwl-bytes"></span></span>' +
+          '<span class="bwl-empty">비어 있음 · 눌러서 쓰기 ›</span>' +
+        '</button>';
+      }
+    });
+    box.innerHTML = h;
+  }
+  function bwListEditStart(no){
+    var n = Number(no); if(!byNo(n)) return;
+    bwListEditNo = n;
+    bwListEditText = String(bwDraftGet(n).text || "");
+    bwRenderList();
+    var t = $("#bwlEditTa");
+    if(t){ try{ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }catch(e){} }
+  }
+  function bwListEditSave(no){
+    var n = Number(no);
+    var t = $("#bwlEditTa");
+    var txt = t ? String(t.value == null ? "" : t.value) : String(bwListEditText || "");
+    bwListEditNo = null; bwListEditText = "";
+    bwDraftSet(n, txt);
+    if(bwNo != null && Number(bwNo) === n){
+      var ta = $("#bwDraft");
+      if(ta){
+        ta.value = txt; bwFromAi = false; bwLastChunk = null; bwLastBase = "";
+        bwStuPatch(n, {ai: false});
+        bwUpdateByte();
+      }
+      bwNotePaint();
+    }
+    bwRenderList();
+    bwPaintStuSelect();
+    toast("✏️ " + (byNo(n) ? byNo(n).name + " " : "") + "행발 문구를 저장했어요");
+  }
+  function bwListCopy(no){
+    var n = Number(no), d = bwDraftGet(n), txt = String(d.text || "").trim();
+    if(!txt){ toast("복사할 문구가 없어요."); return; }
+    var st = byNo(n);
+    bwCopyText(txt, "📋 " + (st ? st.name + " 문구를" : "문구를") + " 복사했어요");
+  }
+  function bwJumpStudent(no){
+    var n = Number(no); if(!byNo(n)) return;
+    if(bwNo != null && bwTab === "write") bwSaveDraftNow();
+    recSelNo = n;
+    try{ renderRecord(); }catch(e){}
+    bwLoadStudent(n);
+    bwBusy = false;
+    bwRenderAll();
+    bwSetTab("write");
   }
 
   /* ---------- Gemini 호출 (텍스트만 · 익명 미리보기 그대로 전송) ---------- */
@@ -20068,7 +20420,7 @@ var CounselStudentHtml = (function(){
     var key = bwKeyGet();
     if(!key){ var e0 = new Error("nokey"); e0.code = "nokey"; return Promise.reject(e0); }
     var tgt = bwTargetClamp(opts.target || bwTarget || BW_TARGET_DEFAULT);
-    var sys = bwBuildSystemPrompt({target: tgt, no: no, redo: !!opts.redo, extraBanned: opts.extraBanned || []});
+    var sys = bwBuildSystemPrompt({target: tgt, no: no, redo: !!opts.redo, extraBanned: opts.extraBanned || [], append: !!opts.append});
     var payload = {
       systemInstruction: { parts: [{ text: sys }] },
       contents: [{ role: "user", parts: [{ text: maskedText }] }],
@@ -20193,37 +20545,51 @@ var CounselStudentHtml = (function(){
       return;
     }
     var ta = $("#bwDraft");
-    var cur = ta ? String(ta.value || "").trim() : "";
+    var curRaw = ta ? String(ta.value || "") : "";
+    var cur = curRaw.trim();
     var mode = opts.redo ? "redo" : (opts.fix ? "fix" : "gen");
-    if((mode === "fix" || mode === "redo") && !cur){ toast("먼저 초안을 만들어 주세요"); return; }
+    var append = (bwMode === "append");
+    /* v3.9.0 — 덧붙이기: 기존 문장은 건드리지 않고, 새로 생성하는 문구만 목표 byte(±10%)에 맞춰 뒤에 공백 1칸과 함께 이어 붙임 */
+    var base = "";
+    if(append){ base = (mode === "gen") ? cur : String(bwLastBase || "").trim(); }
+    var prevChunk = (mode === "fix" || mode === "redo") ? String((bwLastChunk != null ? bwLastChunk : cur) || "") : "";
+    if((mode === "fix" || mode === "redo") && !prevChunk){ toast("먼저 문구를 만들어 주세요"); return; }
     var tgt = bwTarget;
-    var userTxt = masked, extra = [];
+    var userBase = (append && base) ? (masked + bwExistingBlock(base)) : masked;
+    var extra = [];
+    var userTxt = userBase;
     if(mode === "fix"){
-      userTxt = bwAdjustUserText(masked, cur, tgt, true);
+      userTxt = bwAdjustUserText(userBase, prevChunk, tgt, true);
     } else if(mode === "redo"){
-      var dd = bwDupCheck(cur, bwNo);
+      var dd = bwDupCheck(prevChunk, bwNo);
       extra = dd.cross.concat(dd.self, dd.selfStarts);
-      userTxt = bwRedoUserText(masked, cur, extra);
+      userTxt = bwRedoUserText(userBase, prevChunk, extra);
     }
+    var callOpts = {target: tgt, redo: mode === "redo", extraBanned: extra, append: append && !!base};
     bwBusy = true;
     bwSyncAiBtn();
     if(msg){ msg.hidden = false; msg.className = "bw-aimsg"; msg.textContent = (mode === "fix" || mode === "redo") ? "🔒 익명 내용만 Gemini로 보내 다시 다듬는 중이에요…" : "🔒 익명 내용만 Gemini로 보내 문체를 다듬는 중이에요…"; }
     function finish(out){
       bwBusy = false;
       var ta2 = $("#bwDraft");
-      if(ta2){ ta2.value = out.text; bwFromAi = true; bwUpdateByte(); }
+      var finalText = bwComposeOut(base, out.text);
+      if(ta2){
+        ta2.value = finalText; bwFromAi = true; bwLastChunk = out.text; bwLastBase = base;
+        bwUpdateByte();
+      }
       bwSaveDraftNow();
       bwSyncAiBtn();
       var n = bwByteLen(out.text), pct = tgt ? n / tgt : 0;
       if(msg){ msg.hidden = false; msg.className = "bw-aimsg ok"; msg.textContent = "✨ 다듬었어요 (" + out.model + ")" + ((pct > 1.10 || pct < 0.75) ? " · 길이는 [길이 보정]으로 맞춰요" : ""); }
       toast("✨ 다듬었어요");
+      try{ bwPaintDup(); }catch(e){}
     }
-    bwCallGemini(userTxt, bwNo, {target: tgt, redo: mode === "redo", extraBanned: extra}).then(function(out){
+    bwCallGemini(userTxt, bwNo, callOpts).then(function(out){
       var n = bwByteLen(out.text), pct = tgt ? n / tgt : 0;
       if(mode === "gen" && (pct > 1.10 || pct < 0.75)){
-        /* 길이가 목표에서 벗어나면 자동으로 1회만 다시 맞춘다 (무한 호출 금지) */
+        /* 새로 만든 문구가 목표에서 벗어나면 자동으로 1회만 다시 맞춘다 (무한 호출 금지) */
         if(msg){ msg.hidden = false; msg.className = "bw-aimsg"; msg.textContent = "📏 목표 " + bwFmtNum(tgt) + " byte에 맞춰 길이를 조정하는 중이에요…"; }
-        return bwCallGemini(bwAdjustUserText(masked, out.text, tgt, false), bwNo, {target: tgt, temperature: 0.4}).then(function(out2){
+        return bwCallGemini(bwAdjustUserText(userBase, out.text, tgt, false), bwNo, {target: tgt, temperature: 0.4, append: append && !!base}).then(function(out2){
           return {text: out2.text, model: out2.model};
         }, function(){ return out; });
       }
@@ -28307,6 +28673,7 @@ var CounselStudentHtml = (function(){
         DB.days = {};
         DB.evals = [];
         DB.records = [];
+        DB.behaviorDrafts = {};                   /* v3.9.0 — ✨ 행발 문구도 새 학년도에는 비워요 */
         DB.counsel = [];
         DB.photos = {};
         DB.savedMemos = [];
@@ -28378,6 +28745,8 @@ var CounselStudentHtml = (function(){
     });
     DB.evals = []; mergeCloudEvals(rem.evals, rem.evalSubjects);
     DB.records = []; mergeCloudRecords(rem.records);
+    /* v3.9.0 — ✨ 행발 문구: 그 시점 백업에 있으면 그 시점 모습으로 (예전 백업에 없으면 지금 것 유지) */
+    if(rem.behaviorDrafts && typeof rem.behaviorDrafts === "object" && !Array.isArray(rem.behaviorDrafts)) DB.behaviorDrafts = bwDraftMap(rem.behaviorDrafts);
     DB.meetings = []; mergeCloudMeetings(rem.meetings);
     DB.budget = (rem.budget && typeof rem.budget === "object" && !Array.isArray(rem.budget)) ? clone(rem.budget) : {cats:[], items:[]};
     if(rem.seating && typeof rem.seating === "object") DB.seating = clone(rem.seating);
@@ -30110,7 +30479,8 @@ var CounselStudentHtml = (function(){
     });
     /* v3.1.0 ⑦ — 기록 탭의 ‘메모에서 가져오기’ 영역은 없어졌어요(자동 연동) */
     if($("#rcCsv")) $("#rcCsv").addEventListener("click", function(){ exportRecCsv(recSelNo); });
-    if($("#rcCsvAll")) $("#rcCsvAll").addEventListener("click", function(){ exportRecCsv(null); });
+    if($("#rcCsvAll")) $("#rcCsvAll").addEventListener("click", function(){ rcExcelMenuSet(false); exportRecCsv(null); });
+    /* v3.9.0 — ＋ 누가기록 추가 버튼은 없어졌어요 · 혹시 남아 있어도 오류가 없도록 null-safe 가드 유지 */
     if($("#rcAddBtn")) $("#rcAddBtn").addEventListener("click", function(){
       if(recSelNo == null){ toast("왼쪽에서 학생을 먼저 골라 주세요."); return; }
       if(!$("#rcText")) return;
@@ -30118,14 +30488,58 @@ var CounselStudentHtml = (function(){
       $("#rcText").focus();
     });
 
-    /* v3.8.0 — ✨ 행동발달기록(행발) 초안 (기록 탭) */
+    /* v3.9.0 — ✨ 행발 문구 (기록 탭): ✨ 행발 문구 · 📋 행발 모음 · 📥 엑셀 ▾ */
     if($("#rcBehaviorBtn")) $("#rcBehaviorBtn").addEventListener("click", function(){ openBwModal(recSelNo); });
+    if($("#rcBwListBtn")) $("#rcBwListBtn").addEventListener("click", function(){ openBwModal(null, {tab:"list"}); });
+    if($("#rcExcelBtn")) $("#rcExcelBtn").addEventListener("click", function(e){
+      if(e && e.stopPropagation) e.stopPropagation();
+      var menu = $("#rcExcelMenu");
+      rcExcelMenuSet(menu ? menu.hidden : false);
+    });
+    if($("#rcBwXlsxAll")) $("#rcBwXlsxAll").addEventListener("click", function(){ rcExcelMenuSet(false); bwExportAllXlsx(); });
+    document.addEventListener("click", function(e){
+      var menu = $("#rcExcelMenu");
+      if(!menu || menu.hidden) return;
+      if(e.target && e.target.closest && (e.target.closest("#rcExcelMenu") || e.target.closest("#rcExcelBtn"))) return;
+      rcExcelMenuSet(false);
+    });
     if($("#bwClose")) $("#bwClose").addEventListener("click", closeBwModal);
     if($("#bwDone")) $("#bwDone").addEventListener("click", closeBwModal);
     if($("#bwModal")) $("#bwModal").addEventListener("click", function(e){ if(e.target === this) closeBwModal(); });
     document.addEventListener("keydown", function(e){
-      if(e.key === "Escape" && $("#bwModal") && $("#bwModal").classList.contains("open")) closeBwModal();
+      if(e.key !== "Escape") return;
+      rcExcelMenuSet(false);
+      if($("#bwModal") && $("#bwModal").classList.contains("open")) closeBwModal();
     });
+    if($("#bwTabs")) $("#bwTabs").addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwtab]"); if(!b) return;
+      bwSetTab(b.dataset.bwtab);
+    });
+    if($("#bwMode")) $("#bwMode").addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwmode]"); if(!b) return;
+      bwSetMode(b.dataset.bwmode);
+    });
+    if($("#bwList")){
+      $("#bwList").addEventListener("click", function(e){
+        var go = e.target.closest("[data-bwlgo]");
+        if(go){ bwJumpStudent(Number(go.dataset.bwlgo)); return; }
+        var ed = e.target.closest("[data-bwledit]");
+        if(ed){ bwListEditStart(Number(ed.dataset.bwledit)); return; }
+        var cp = e.target.closest("[data-bwlcopy]");
+        if(cp){ bwListCopy(Number(cp.dataset.bwlcopy)); return; }
+        var sv = e.target.closest("[data-bwlsave]");
+        if(sv){ bwListEditSave(Number(sv.dataset.bwlsave)); return; }
+        var cn = e.target.closest("[data-bwlcancel]");
+        if(cn){ bwListEditNo = null; bwListEditText = ""; bwRenderList(); return; }
+      });
+      $("#bwList").addEventListener("input", function(e){
+        if(e.target && e.target.id === "bwlEditTa"){
+          bwListEditText = String(e.target.value || "");
+          var eb = $("#bwlEditBytes"); if(eb) eb.textContent = bwFmtNum(bwByteLen(bwListEditText)) + " byte";
+        }
+      });
+    }
+    try{ bwMigrateLegacy(); }catch(e){}
     if($("#bwStu")) $("#bwStu").addEventListener("change", function(){ bwChangeStu(this.value); });
     if($("#bwPeriod")) $("#bwPeriod").addEventListener("click", function(e){
       var b = e.target.closest("[data-bwper]"); if(!b) return;
@@ -30145,6 +30559,7 @@ var CounselStudentHtml = (function(){
     });
     if($("#bwDraft")) $("#bwDraft").addEventListener("input", function(){
       bwFromAi = false;
+      bwLastChunk = null; bwLastBase = "";
       bwUpdateByte();
       clearTimeout(bwDraftTimer);
       bwDraftTimer = setTimeout(bwSaveDraftNow, 350);
@@ -31736,13 +32151,18 @@ var CounselStudentHtml = (function(){
       noticeDefaultBody:noticeDefaultBody, mergeNoticeTemplates:mergeCloudNoticeTemplates,
       renderNotice:renderNotice, noticeTemplates:function(){ return DB.noticeTemplates; },
       render:{ today:renderToday, week:renderWeek, month:renderMonth, att:renderAtt },
-      /* v3.8.0 검증용 — ✨ 행발 초안 (영역 분류·익명화·기기 전용 저장) */
+      /* v3.8.0 검증용 — ✨ 행발 문구 (영역 분류·익명화·기기 전용 저장) */
       bwOpen:openBwModal, bwAnon:bwAnonymize, bwClassify:bwClassify,
       bwCleanAiText:bwCleanAiText, bwCallGemini:bwCallGemini,
       /* v3.8.0 r7 검증용 — 목표 byte · 프롬프트 조립 · 중복 감지 */
       bwByteLen:bwByteLen, bwBuildPrompt:bwBuildSystemPrompt, bwBanned:bwBannedPhrases,
       bwBannedPrompt:bwBannedPrompt, bwDupCheck:bwDupCheck, bwTargetClamp:bwTargetClamp,
-      bwGetTarget:function(){ return bwTarget; }, bwSavedRows:bwSavedRows, bwExportAllXlsx:bwExportAllXlsx
+      bwGetTarget:function(){ return bwTarget; }, bwSavedRows:bwSavedRows, bwExportAllXlsx:bwExportAllXlsx,
+      /* v3.9.0 검증용 — 행발 문구 드라이브 동기화(behaviorDrafts) · 개별/모아보기 탭 · 교체/덧붙이기 */
+      bwMergeDrafts:bwMergeDrafts, bwDraftGet:bwDraftGet, bwDraftSet:bwDraftSet, bwMergeCloud:mergeCloudBehaviorDrafts,
+      bwSetTab:bwSetTab, bwSetMode:bwSetMode, bwGetMode:function(){ return bwMode; }, bwCompose:bwComposeOut,
+      bwJump:bwJumpStudent, bwRenderList:bwRenderList, bwGetDrafts:function(){ return DB.behaviorDrafts; },
+      dbSnapshot:function(){ return JSON.parse(JSON.stringify(DB)); }
     };
   }
 
